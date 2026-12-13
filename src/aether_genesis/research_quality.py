@@ -170,7 +170,7 @@ def assess_proposals(
             else "novel_review" if score >= 60
             else "novel_needs_refinement"
         )
-        item = dict(proposal)
+        item: dict[str, Any] = dict(proposal)
         item.update({
             "quality_score": score,
             "quality_checks_passed": passed_checks,
