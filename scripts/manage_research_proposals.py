@@ -1,4 +1,4 @@
-"""Review Gemini research proposals and link them to finished, ledger-backed experiments."""
+"""Record independent AI review decisions and link proposals to finished experiments."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,7 @@ def main() -> int:
     parser.add_argument("--ledger", type=Path, required=True)
     commands = parser.add_subparsers(dest="command", required=True)
 
-    review = commands.add_parser("review", help="Record a human approval or rejection")
+    review = commands.add_parser("review", help="Record an independent AI model approval or rejection")
     review.add_argument("--proposal-ref", required=True)
     review.add_argument("--decision", choices=("approved", "rejected"), required=True)
     review.add_argument("--reviewer-reference", required=True)
