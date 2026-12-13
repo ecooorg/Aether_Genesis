@@ -3,7 +3,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-from typing import Any
 
 import pytest
 
@@ -50,9 +49,9 @@ def _github_file_response(content: bytes) -> bytes:
 
 def test_read_only_adapter_fetches_a_commit_pinned_file() -> None:
     content = b"def solve(value):\n    return value + 1\n"
-    seen: list[Any] = []
+    seen: list[object] = []
 
-    def opener(request: Any, timeout: float) -> FakeResponse:
+    def opener(request: object, timeout: float) -> FakeResponse:
         seen.append(request)
         assert timeout == 15.0
         return FakeResponse(_github_file_response(content))
@@ -61,8 +60,8 @@ def test_read_only_adapter_fetches_a_commit_pinned_file() -> None:
     assert source.content == content
     assert source.sha256 == hashlib.sha256(content).hexdigest()
     assert source.commit_sha == COMMIT
-    assert f"ref={COMMIT}" in seen[0].full_url
-    assert seen[0].get_header("Authorization") is None
+    assert f"ref={COMMIT}" in getattr(seen[0], "full_url")
+    assert getattr(seen[0], "get_header")("Authorization") is None
 
 
 def test_read_only_adapter_rejects_unapproved_repositories_refs_and_paths() -> None:
@@ -98,7 +97,7 @@ def test_adapter_rejects_symlinks_and_invalid_git_blob_hashes() -> None:
 
 
 def test_adapter_sanitizes_github_http_errors() -> None:
-    def opener(request: Any, timeout: float) -> FakeResponse:
+    def opener(request: object, timeout: float) -> FakeResponse:
         raise OSError("private transport details")
     adapter = GitHubReadOnlyAdapter(opener)
     with pytest.raises(RuntimeError, match="OSError") as caught:
