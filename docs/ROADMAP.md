@@ -60,6 +60,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Archive-write kill switch.
 - [x] Add a minimal non-root worker image build recipe and provisioning guide.
 - [x] Build an ephemeral worker image from a digest-pinned Python base on GitHub-hosted rootless Docker; retain worker digest and runtime attestation artifacts.
+- [x] Verify effective memory, CPU and PID cgroup v2 limits from inside the real worker container; disk-I/O throttling remains unavailable on the hosted runner.
 - [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
 - [ ] Adversarial escape tests and independent launch review — deferred to Stage B; benign integration is not hostile-code containment evidence.
 - [ ] Implement a concrete model/provider candidate generator — Gemini text proposals are not candidate source and do not satisfy this item.

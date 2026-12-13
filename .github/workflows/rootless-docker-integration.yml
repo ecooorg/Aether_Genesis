@@ -113,6 +113,12 @@ jobs:
       - name: Install project test dependencies
         run: python -m pip install -e ".[dev]"
 
+      - name: Verify enforced cgroup v2 limits
+        run: |
+          python scripts/probe_rootless_runtime.py \
+            --image "$AETHER_ROOTLESS_DOCKER_IMAGE" \
+            --output artifacts/rootless/resource-limits.json
+
       - name: Run real rootless worker integration
         run: |
           PYTHONPATH=src python - <<'PY'

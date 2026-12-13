@@ -100,7 +100,7 @@ Preserve the run manifest, candidate source, bounded diagnostic output, evaluato
 
 ## Residual risks and limitations
 
-The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has passed benign worker and policy-negative integration tests on an ephemeral GitHub-hosted rootless daemon, but no adversarial escape suite or independent security review has been completed. That host reported no io.max disk-I/O throttling support. The current evaluator is not independently deployed, and public fixtures are not secret holdouts. The AI-assisted audit is a preliminary static review, not a human security certification.
+The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has passed benign worker and policy-negative integration tests on an ephemeral GitHub-hosted rootless daemon, but no adversarial escape suite or independent security review has been completed. That host reported no io.max disk-I/O throttling support; effective memory, CPU and PID limits are verified from inside the worker container. The current evaluator is not independently deployed, and public fixtures are not secret holdouts. The AI-assisted audit is a preliminary static review, not a human security certification.
 
 ## Operational ownership
 
