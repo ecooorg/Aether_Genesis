@@ -158,8 +158,11 @@ class EvidenceLedger:
             rows = connection.execute(
                 "SELECT event_json FROM evidence_events ORDER BY seq"
             ).fetchall()
+            head = connection.execute(
+                "SELECT COALESCE(MAX(seq), 0) AS head_seq FROM evidence_events"
+            ).fetchone()
         events = [json.loads(str(row["event_json"])) for row in rows]
-        return events, len(events)
+        return events, int(head["head_seq"])
 
     def events(self) -> list[dict[str, Any]]:
         return self.snapshot()[0]
