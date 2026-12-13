@@ -43,6 +43,13 @@ jobs:
 
       - name: Install rootless Docker prerequisites
         run: |
+          # The hosted runner's optional Microsoft feed can intermittently return 403;
+          # this workflow does not install packages from that feed.
+          for source in /etc/apt/sources.list.d/*; do
+            if [ -f "$source" ] && grep -q "packages.microsoft.com" "$source"; then
+              sudo mv "$source" "$source.disabled"
+            fi
+          done
           sudo apt-get update
           sudo apt-get install -y uidmap dbus-user-session slirp4netns fuse-overlayfs
           if ! command -v dockerd-rootless-setuptool.sh >/dev/null 2>&1; then
