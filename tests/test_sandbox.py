@@ -235,7 +235,7 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
     )
     calls: list[list[object]] = []
 
-    def fake_run(candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
+    def fake_run(self, candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
         assert candidate == source
         calls.append(inputs)
         return CandidateRun(
@@ -243,7 +243,7 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
             ({"ok": True, "value": inputs[0] + 1},),
         )
 
-    monkeypatch.setattr(runner, "run", fake_run)
+    monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
     suite = TaskSuite(
         "held-out", "v1",
         (TaskCase("case-a", 1, 2), TaskCase("case-b", 2, 3)),
@@ -270,11 +270,11 @@ def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
     )
     calls: list[list[object]] = []
 
-    def fake_run(candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
+    def fake_run(self, candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
         calls.append(inputs)
         return CandidateRun(digest, "timed_out", error="worker timeout")
 
-    monkeypatch.setattr(runner, "run", fake_run)
+    monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
     suite = TaskSuite(
         "held-out", "v1",
         (TaskCase("case-a", 1, 2), TaskCase("case-b", 2, 3)),
@@ -285,3 +285,31 @@ def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
 
     assert report.status == "timed_out"
     assert calls == [[1]]
+
+
+
+def test_real_rootless_evaluator_withholds_other_suite_cases() -> None:
+    import hashlib
+
+    source = (
+        b"def solve(value):\\n"
+        b"    import sys\\n"
+        b"    frame = sys._getframe()\\n"
+        b"    while frame is not None:\\n"
+        b"        payload = frame.f_globals.get('payload')\\n"
+        b"        if isinstance(payload, dict) and 'inputs' in payload:\\n"
+        b"            return len(payload['inputs'])\\n"
+        b"        frame = frame.f_back\\n"
+        b"    return -1\\n"
+    )
+    digest = hashlib.sha256(source).hexdigest()
+    suite = TaskSuite(
+        "worker-isolation", "v1",
+        (TaskCase("first", 10, 1), TaskCase("second", 20, 1)),
+        protected=True,
+    )
+    request = EvaluationRequest(digest, "worker-isolation", "v1", 11, "v1", 20)
+    report = _configured_rootless_runner().evaluate(request, suite, source)
+
+    assert report.status == "passed", report.failures
+    assert report.metrics["accuracy"] == 1.0
