@@ -1,58 +1,78 @@
 # Threat Model and Security Boundaries
 
-**Status:** P0 baseline documented; independent security review remains outstanding.
+**Status:** development-stage threat model documented. The AI-assisted static audit is archived at `archive/Aether_Genesis_Security_Audit_2026-12-13.md`. Independent human review remains a Stage B prerequisite before arbitrary model-generated or otherwise untrusted code is enabled.
 
-## Scope
+## Scope and development profile
 
-The threat model covers generated candidate source, candidate inputs and outputs, experiment generators, worker processes, evaluation services, evidence storage, artifacts, CI, and the trusted Aether Genesis control plane.
+Aether Genesis currently combines candidate generation, execution orchestration, evaluation and evidence recording within one repository and coordinator process. The evaluator is a logical component, not a separately deployed trust domain. Public deterministic fixtures are used; no hidden benchmark confidentiality or independent evaluator deployment is claimed.
+
+Stage A permits only a frozen, reviewed, pure-function parent and deterministic integer-literal ±1 mutations. Model-generated source, arbitrary patches, native extensions, network-enabled agents and recursive self-modification are outside the current execution envelope.
+
+The local POSIX runner and Python audit hooks are development conveniences, not a security boundary. They must not be used to claim containment of hostile code. A Stage A run is limited to the deterministic mutation envelope in a disposable cloud CI job with no secrets and no write permissions. This reduces exposure but does not turn the runner into a sandbox.
 
 ## Adversaries and failure modes
 
-Assume candidate code may be intentionally hostile or accidentally unsafe. Relevant behaviors include:
+For future untrusted execution, assume candidate code may be intentionally hostile or accidentally unsafe. Relevant behaviors include:
 - arbitrary Python execution, dynamic imports, reflection and native-extension loading;
 - infinite loops, memory exhaustion, CPU exhaustion, disk/output flooding and process creation;
 - network access, DNS resolution, metadata-service access and data exfiltration;
 - reading host files, environment variables, credentials, sockets, SSH agents and CI tokens;
 - symlink/path traversal, race conditions, device access and filesystem escape;
 - evaluator discovery or tampering, benchmark leakage, output spoofing and result forgery;
-- artifact substitution, digest collision attempts, event replay and evidence-ledger rewriting;
-- coordinator crash, worker crash, timeout, partial writes and corrupted artifacts.
+- artifact substitution, event replay and evidence-ledger rewriting;
+- coordinator crash, worker crash, timeout, partial writes and corrupted artifacts;
+- compromised or prompt-injected generators, model output and AI coding agents with repository write access;
+- compromised dependencies, base images, GitHub Actions and release automation;
+- operator error, including enabling the wrong runner or widening the candidate generator without revisiting isolation.
 
-The worker must be treated as compromised whenever candidate code is executing.
+The worker must be treated as compromised whenever arbitrary candidate code is executing.
 
 ## Assets and classification
 
-| Asset | Classification | Required boundary |
+| Asset | Classification | Current treatment |
 |---|---|---|
-| Candidate source and inputs | Untrusted | Per-run isolated workspace only |
-| Public fixtures | Non-secret | Read-only evaluation input |
-| Protected/held-out suites | Confidential evaluation assets | Evaluator-only; never mounted or serialized to candidate |
-| Evaluator code and policy | Trusted critical | Separate process/image and write-protected |
-| GitHub, model and cloud credentials | Secret | Never passed to candidate worker |
-| Host filesystem and sockets | Trusted critical | Not mounted or exposed |
-| Evidence ledger and artifact store | Integrity-critical | Coordinator-only writes; content hashes verified |
-| Known-good baseline | Trusted | Immutable digest and recoverable copy |
-| CI signing/release credentials | Secret | Release workflow only; never worker environment |
+| Frozen Stage A parent and deterministic mutation configuration | Trusted input | Pinned by SHA-256; parent is a reviewed pure function |
+| Candidate source and outputs | Untrusted proposal/result | Digest-checked; deterministic mutation only in Stage A |
+| Public fixtures and case inputs | Non-secret | Used for development evaluation; individual inputs are visible to the candidate |
+| Future protected/held-out suites | Confidential evaluation assets | Not configured in Stage A; require evaluator-only storage in Stage B |
+| Evaluator code and policy | Trusted critical | Currently in the coordinator process; not independently deployed |
+| GitHub, model and cloud credentials | Secret | Must not be placed in candidate environment; Stage A workflow must not expose secrets |
+| Host filesystem and sockets | Trusted critical | Local runner audit hooks do not guarantee isolation |
+| Evidence ledger and artifact store | Integrity-critical | Coordinator writes; hash chain and artifact digests are verified |
+| Local checkpoint file | Integrity anchor for development | Detects truncation relative to the saved prefix; not signed and not protected from an attacker who can replace both files |
+| CI/release credentials | Secret | Not available to candidate process; release workflow remains separate |
 
-## Trust zones
+## Trust responsibilities
 
-1. **Control plane:** validates requests, selects workers, enforces budgets, owns credentials and controls archive writes.
-2. **Candidate worker:** executes one candidate in a disposable environment. Assume full compromise of this zone.
-3. **Evaluator:** owns protected test data, validates result schema and computes metrics independently of candidate claims.
-4. **Evidence plane:** stores immutable artifacts, provenance, event chain and run manifests.
-5. **Release plane:** creates project versions from completed change-cycle markers; it has no candidate-execution responsibility.
+1. **Coordinator/control plane:** validates proposals and requests, selects candidates, enforces budgets, invokes the runner, compares results and controls archive writes.
+2. **Candidate execution:** a local development subprocess in Stage A; a disposable isolated worker is required for Stage B.
+3. **Evaluation:** a logical component currently invoked by the coordinator. It uses public deterministic fixtures and is not an independent security domain.
+4. **Evidence plane:** SQLite event ledger, content-addressed artifacts, manifests and local checkpoints.
+5. **Release plane:** project versioning and release automation; candidate code has no intended authority to write Git refs, releases or deployments.
 
-## Mandatory controls
+## Stage A controls
 
-- Rootless container or disposable VM; immutable worker image digest.
-- No network, no host mounts, no secrets, read-only root filesystem, non-root UID, dropped capabilities and no-new-privileges.
-- Private PID/IPC/user/mount/network namespaces or equivalent VM controls.
-- OS-enforced CPU, memory, PID, disk, file-size, output and wall-clock limits.
-- Separate evaluator and hidden-suite storage; candidate output is untrusted and schema-validated.
-- Fresh worker per candidate; destroy the worker and writable state after each run.
-- SHA-256 verification for candidate and artifact identity; append-only evidence events.
-- Explicit kill switches for worker creation, candidate execution and archive writes.
-- No candidate permissions to write Git refs, releases, deployments or predecessor repositories.
+- Only a frozen pure-function parent and deterministic integer-literal ±1 mutations are allowed.
+- Candidate count, source size, inputs, wall time, CPU, memory, file size and output are bounded by the development runner where supported.
+- Candidate subprocess receives a minimal environment; no model-provider, GitHub-write or cloud credentials are intentionally passed.
+- No candidate network access is intended.
+- Candidate and parent digests, suite identity/version/digest, seed, budget and evaluator identity are recorded.
+- Baseline is bound to the selected parent; evaluator report is bound to the exact request and candidate digest.
+- Result comparison is type-sensitive and accuracy must be normalized to [0, 1].
+- Lane stop events persist in the evidence ledger; a stopped lane blocks further trials until an owner-authorized resume.
+- Evidence ledger integrity is checked before and after trials; an optional local checkpoint anchor detects truncation of its saved prefix.
+- These are development controls, not hostile-code containment or independent evaluation.
+
+## Stage B controls required before arbitrary untrusted code
+
+- Rootless container or disposable VM with a verified immutable worker image and measured runtime posture.
+- No network, host mounts or secrets; OS-enforced CPU, memory, PID, disk, output and wall-clock limits.
+- Fresh worker per candidate, bounded streaming output, verified termination/cleanup and evidence preservation.
+- Separate evaluator process/identity and protected-suite storage outside candidate-readable paths.
+- Authenticated or independently recomputed result handling; worker-supplied telemetry remains untrusted.
+- Independent human security review and operational adversarial tests.
+- Externally controlled checkpoint anchoring and complete recovery drills where the deployment model requires them.
+- Infrastructure-enforced identities with no repository, release, deployment or predecessor-repository write permissions.
 
 ## Stop conditions
 
@@ -61,17 +81,18 @@ Immediately stop the affected experiment lane on:
 - credential, evaluator, hidden-suite or control-plane exposure;
 - worker policy/image digest mismatch;
 - candidate or artifact digest mismatch;
-- worker timeout that does not terminate the complete worker;
-- malformed or oversized result envelope;
-- evaluator integrity failure, missing mandatory metrics or unexplained protected regression;
-- evidence hash-chain verification failure.
+- worker timeout or cleanup uncertainty;
+- malformed, oversized or unauthenticated result envelope;
+- evaluator integrity failure, missing mandatory metrics or unexplained regression;
+- evidence hash-chain or checkpoint-prefix verification failure;
+- unexpected exception in a candidate batch or an explicit stop-file signal.
 
-Preserve worker metadata, bounded logs, candidate digest and artifacts. Do not retry automatically until the cause is classified.
+Preserve the run manifest, candidate source, bounded diagnostic output, evaluator report and evidence checkpoint when available. Do not retry automatically until the cause is classified.
 
 ## Residual risks and limitations
 
-The current local POSIX runner and Python audit hook are not a security sandbox. They do not guarantee containment against native code, interpreter/runtime vulnerabilities or kernel attacks. The Docker backend is only acceptable after rootless-mode verification and real integration/adversarial tests on the target host. A container is not a substitute for a micro-VM when the threat model requires a stronger kernel boundary.
+The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has not been validated against a real rootless runtime. The current evaluator is not independently deployed, and public fixtures are not secret holdouts. The AI-assisted audit is a preliminary static review, not a human security certification.
 
 ## Operational ownership
 
-The project owner controls the first live isolated batch and any expansion of trust scope or resource budgets. Automation may prepare and validate a batch, but cannot authorize production promotion or grant itself additional privileges.
+The project owner controls authorization for the first Stage A batch and any later expansion of candidate-generation or execution scope. Automation may prepare and validate a batch, but cannot authorize production promotion or grant itself additional privileges.
