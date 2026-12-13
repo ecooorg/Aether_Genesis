@@ -670,6 +670,8 @@ class EvolutionEngine:
         )
         if baseline_identity != request_identity:
             raise ValueError("baseline and candidate evaluation requests are not paired")
+        if suite.holdout:
+            raise ValueError("holdout suites cannot be used for candidate evolution")
         if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
             raise ValueError("evaluation request does not bind the supplied task suite")
         if suite.protected and request.protected_suite_version != suite.version:
@@ -918,6 +920,8 @@ class EvolutionEngine:
             raise ValueError("batch limits must be positive")
         if not 1 <= max_attempts <= 10:
             raise ValueError("max_attempts must be between one and ten")
+        if suite.holdout:
+            raise ValueError("holdout suites cannot be used for candidate evolution")
         if not specs or len(specs) > max_candidates:
             raise ValueError("candidate batch is empty or exceeds its count limit")
         integrity_problems = self._verify_ledger()
@@ -959,6 +963,8 @@ class EvolutionEngine:
             for spec in specs
         ):
             raise ValueError("queued candidate requests must share the baseline identity")
+        if suite.holdout:
+            raise ValueError("holdout suites cannot be used for candidate evolution")
         if (
             suite.suite_id != baseline.request.task_set_id
             or suite.version != baseline.request.task_set_version
