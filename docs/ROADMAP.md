@@ -21,13 +21,13 @@ Exit: clean install and deterministic offline tests.
 Exit: experiments are reproducible and independently auditable.
 
 ## M2 — Closed research loop (offline)
-- [ ] Observation ingestion.
-- [ ] Capability-gap detector.
-- [ ] Goal and competing-hypothesis interfaces.
-- [ ] Budgeted experiment scheduler.
-- [ ] Synthetic task environment and deterministic fixtures.
+- [x] Evidence-backed observation ingestion and summaries.
+- [x] Repeated-evidence capability-gap detector.
+- [x] Measurable goal and competing-hypothesis generators.
+- [x] Deterministic budgeted proposal scheduler.
+- [x] Synthetic deterministic task fixtures and offline evaluator.
 
-Exit: detect a seeded limitation and run bounded experiments without external credentials.
+Exit: detect a seeded limitation, execute a bounded offline experiment, evaluate it and feed the result back into the next cycle. Proposal scheduling is implemented; trusted offline execution and feedback remain open.
 
 ## M3 — Candidate evolution
 - [ ] Isolated candidate workspace and execution adapter.
