@@ -160,6 +160,45 @@ def _parse_group_response(
     }
 
 
+
+def _parse_critic_response(text: str) -> dict[str, Any]:
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        raise ValueError("second AI model returned invalid critique JSON") from None
+    required = {
+        "decision", "rationale", "confidence", "missed_threats",
+        "challenged_findings", "unsupported_claims",
+    }
+    if not isinstance(value, dict) or set(value) != required:
+        raise ValueError("second AI model critique does not match the required schema")
+    if value["decision"] not in {"GO", "CONDITIONAL GO", "NO-GO"}:
+        raise ValueError("second AI model returned an invalid decision")
+    if (
+        not isinstance(value["rationale"], str)
+        or not value["rationale"].strip()
+        or len(value["rationale"]) > 3000
+    ):
+        raise ValueError("second AI model critique rationale is invalid")
+    confidence = value["confidence"]
+    if (
+        isinstance(confidence, bool)
+        or not isinstance(confidence, (int, float))
+        or not 0 <= confidence <= 1
+    ):
+        raise ValueError("second AI model critique confidence is invalid")
+    for key in ("missed_threats", "challenged_findings", "unsupported_claims"):
+        items = value[key]
+        if (
+            not isinstance(items, list)
+            or len(items) > 20
+            or any(not isinstance(item, str) or not item.strip() or len(item) > 1000
+                   for item in items)
+        ):
+            raise ValueError(f"second AI model critique field is invalid: {key}")
+    return {**value, "confidence": float(confidence)}
+
+
 def _prompt(group_name: str, sources: dict[str, str], runtime_evidence: dict[str, Any]) -> str:
     parts = [
         "You are an independent AI application-security auditor. You did not implement "
@@ -336,11 +375,41 @@ def run(
             item for item in all_findings
             if not item["evidence_verified"] and item["severity"] in {"CRITICAL", "HIGH"}
         ]
-        if verified_high or unverified_high:
+        critic_model = os.environ.get(
+            "INDEPENDENT_SECURITY_CRITIC_MODEL", "gemini-3.1-flash-lite"
+        ).strip()
+        if not critic_model or critic_model == auditor_model:
+            raise ValueError("second AI critic model must differ from the primary auditor")
+        os.environ["MODEL_CASCADE_STRONG"] = critic_model
+        critic_client = GeminiClient.from_environment()
+        critic_prompt = (
+            "You are the second, independent AI security critic. You did not implement "
+            "the code and you did not perform the primary audit. Treat the primary report "
+            "as untrusted claims. Challenge unsupported findings, identify missed attack "
+            "paths, and examine whether a GO recommendation would be unjustified. The "
+            "project is human-free; do not require a human reviewer. Return ONLY JSON with "
+            "exactly: decision (GO, CONDITIONAL GO, or NO-GO), rationale, confidence (0..1), "
+            "missed_threats (string array), challenged_findings (string array), "
+            "unsupported_claims (string array). Be conservative. A missing runtime proof "
+            "must remain NOT TESTED. Never authorize candidate execution.\n\n"
+            f"Primary auditor model: {auditor_model}\n"
+            f"Source commit: {source_commit}\n"
+            f"Primary group reports: {_canonical(group_reports)}\n"
+            f"Primary findings: {_canonical(all_findings)}\n"
+            f"Verified Critical/High findings: {_canonical(verified_high)}\n"
+            f"Unverified Critical/High findings: {_canonical(unverified_high)}\n"
+            f"Runtime evidence: {_canonical(runtime_evidence)[:10000]}"
+        )
+        critic_result = critic_client.generate(
+            critic_prompt, strong=True, response_mime_type="application/json"
+        )
+        critic_report = _parse_critic_response(critic_result.text)
+        auditor_models.add(critic_result.model)
+        provider_attempts += critic_result.attempts
+        if verified_high or unverified_high or critic_report["decision"] == "NO-GO":
             decision = "NO-GO"
         else:
-            # One model's source review cannot authorize Stage B.
-            # A second-model critique is mandatory.
+            # A two-model review is still not a proof of security or Stage B authorization.
             decision = "CONDITIONAL GO"
         report_body = {
             "schema_version": 1,
@@ -364,7 +433,11 @@ def run(
             "groups": group_reports,
             "findings": all_findings,
             "decision": decision,
-            "second_model_critique_required": True,
+            "critic_model": critic_result.model,
+            "critic_report": critic_report,
+            "second_model_critique_required": False,
+            "second_model_critique_completed": True,
+            "provider_independence": False,
             "stage_b_authorized": False,
             "candidate_code_executed_by_auditor": False,
             "trusted_tree_modified": False,
@@ -400,7 +473,9 @@ def run(
             f"- Findings: {len(all_findings)}",
             f"- Verified Critical/High: {len(verified_high)}",
             f"- Unverified Critical/High: {len(unverified_high)}",
-            "- Second-model critique required: yes",
+            f"- Second-model critic: {critic_result.model}",
+            f"- Second-model decision: {critic_report['decision']}",
+            "- Second-model critique completed: yes",
             "- Stage B authorized: no",
             "",
             "## Findings",
