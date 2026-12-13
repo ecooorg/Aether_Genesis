@@ -10,6 +10,8 @@ from aether_genesis.proposal_registry import ProposalRegistry
 _SOURCE_SHA = "a" * 64
 _CONFIG_SHA = "b" * 64
 _ARTIFACT_SHA = "c" * 64
+_REVIEW_SHA = "d" * 64
+_REVIEW_ACTOR = "ai-model:claude-sonnet-4-5"
 
 
 def _proposal(proposal_id: str = "seed-study") -> dict[str, object]:
@@ -47,8 +49,8 @@ def test_proposal_registry_links_human_approval_to_measured_experiment_outcome(
     proposals.review(
         proposal_ref,
         decision="approved",
-        reviewer_reference="human-review-ADR-001",
-        reviewer_actor="github-reviewer",
+        reviewer_reference="sha256:" + _REVIEW_SHA,
+        reviewer_actor=_REVIEW_ACTOR,
     )
     experiments = ExperimentRegistry(ledger)
     experiments.create(ExperimentSpec(
@@ -79,7 +81,7 @@ def test_proposal_registry_links_human_approval_to_measured_experiment_outcome(
         event for event in ledger.events()
         if event["event_type"] == "research.model_proposal.reviewed"
     )
-    assert review_event["payload"]["reviewer_actor"] == "github-reviewer"
+    assert review_event["payload"]["reviewer_actor"] == _REVIEW_ACTOR
     high_bucket = summary["buckets"][2]
     assert high_bucket["sample_count"] == 1
     assert high_bucket["success_rate"] == 1.0
@@ -97,7 +99,8 @@ def test_proposal_registry_requires_approval_and_a_finished_experiment(tmp_path)
     with pytest.raises(ValueError, match="approved"):
         registry.link_experiment(proposal_ref, "experiment-1")
     registry.review(
-        proposal_ref, decision="rejected", reviewer_reference="human-review-ADR-002"
+        proposal_ref, decision="rejected", reviewer_reference="sha256:" + _REVIEW_SHA,
+        reviewer_actor=_REVIEW_ACTOR,
     )
     with pytest.raises(ValueError, match="approved"):
         registry.link_experiment(proposal_ref, "experiment-1")
@@ -112,7 +115,7 @@ def test_proposal_registry_refuses_unregistered_or_unfinished_experiments(tmp_pa
         source_document_sha256=_SOURCE_SHA,
     )
     registry.review(
-        proposal_ref, decision="approved", reviewer_reference="human-review-ADR-003"
+        proposal_ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA
     )
     with pytest.raises(ValueError, match="already exist"):
         registry.link_experiment(proposal_ref, "missing-experiment")
@@ -167,7 +170,7 @@ def test_one_experiment_cannot_calibrate_multiple_proposals(tmp_path) -> None:
         source_document_sha256=_SOURCE_SHA,
     )
     for ref in refs:
-        registry.review(ref, decision="approved", reviewer_reference="review-127")
+        registry.review(ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA)
     experiments = ExperimentRegistry(ledger)
     experiments.create(ExperimentSpec(
         experiment_id="single-experiment",
