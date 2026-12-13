@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .benchmark import TaskSuite
+from .config import Settings
 from .evaluation import EvaluationReport, EvaluationRequest
 from .evolution import CandidateRun, RunnerLimits
 
@@ -311,3 +312,27 @@ class DockerRootlessRunner:
 
 def sys_platform_linux() -> bool:
     return os.name == "posix" and os.uname().sysname == "Linux"
+
+
+
+def build_candidate_runner(
+    settings: Settings, *, worker_image: str | None = None
+) -> DockerRootlessRunner:
+    """Build the configured runner; execution remains disabled unless explicitly enabled."""
+    if settings.sandbox_backend != "docker-rootless":
+        raise ValueError("sandbox_backend must be set to docker-rootless")
+    if worker_image is None:
+        raise ValueError("a digest-pinned worker image is required")
+    limits = RunnerLimits(
+        wall_seconds=settings.max_experiment_seconds,
+        memory_mb=settings.max_candidate_memory_mb,
+        cpu_seconds=min(settings.max_experiment_seconds, 30),
+    )
+    return DockerRootlessRunner(
+        DockerSandboxConfig(
+            image=worker_image,
+            enabled=settings.candidate_execution_enabled,
+            limits=limits,
+            max_processes=settings.max_candidate_processes,
+        )
+    )
