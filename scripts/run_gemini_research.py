@@ -34,7 +34,8 @@ def _prompt(readme: str, roadmap: str) -> str:
         "credential changes, bypassing CI, direct writes to main, executing model-written "
         "code, weakening safety gates, or enabling Stage B. Do not output code, patches, "
         "shell commands, markdown fences, or claims of measured results. These are "
-        "untrusted hypotheses for independent AI review; no proposal will be executed automatically.\n\n"
+        "untrusted hypotheses for independent AI review; no proposal will be "
+        "executed automatically.\n\n"
         f"README context:\n{readme[:MAX_CONTEXT_CHARS // 2]}\n\n"
         f"Roadmap context:\n{roadmap[:MAX_CONTEXT_CHARS // 2]}"
     )
