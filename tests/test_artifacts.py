@@ -54,3 +54,19 @@ def test_restore_refuses_overwrite_and_verifies_before_writing(tmp_path) -> None
     with pytest.raises(ValueError, match="SHA-256"):
         store.restore(reference.sha256, tmp_path / "recovery" / "must-not-exist.bin")
     assert not (tmp_path / "recovery" / "must-not-exist.bin").exists()
+
+
+
+def test_artifact_put_and_restore_fsync_directory_entries(tmp_path, monkeypatch) -> None:
+    import aether_genesis.artifacts as artifact_module
+
+    synced: list[str] = []
+    monkeypatch.setattr(
+        artifact_module, "_fsync_directory",
+        lambda path: synced.append(str(path)),
+    )
+    store = ArtifactStore(tmp_path / "artifacts")
+    reference = store.put(b"durable bytes")
+    store.restore(reference.sha256, tmp_path / "restore" / "item.bin")
+    assert len(synced) == 2
+    assert all(synced)

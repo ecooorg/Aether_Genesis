@@ -129,3 +129,34 @@ def test_checkpoint_anchor_rejects_modified_checkpoint_digest(tmp_path) -> None:
     data["head_record_sha256"] = "f" * 64
     checkpoint.write_text(json.dumps(data), encoding="utf-8")
     assert ledger.verify_against_checkpoint(checkpoint) == ["checkpoint digest mismatch"]
+
+
+
+def test_sqlite_connections_use_full_synchronous_durability(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "durable.sqlite3")
+    connection = ledger._connect()
+    try:
+        assert connection.execute("PRAGMA synchronous").fetchone()[0] == 2
+    finally:
+        connection.close()
+
+
+def test_disk_full_append_is_atomic_and_preserves_existing_ledger(tmp_path) -> None:
+    path = tmp_path / "full.sqlite3"
+    ledger = EvidenceLedger(path)
+    ledger.append(ResearchEvent(event_type="baseline", payload={"value": "kept"}))
+    with sqlite3.connect(path) as connection:
+        pages = int(connection.execute("PRAGMA page_count").fetchone()[0])
+        connection.execute(f"PRAGMA max_page_count = {pages}")
+    before = ledger.checkpoint()
+    try:
+        ledger.append(ResearchEvent(
+            event_type="disk-full",
+            payload={"value": "x" * 500_000},
+        ))
+    except sqlite3.OperationalError as exc:
+        assert "full" in str(exc).lower() or "disk" in str(exc).lower()
+    else:
+        raise AssertionError("SQLite disk-full simulation unexpectedly succeeded")
+    assert ledger.verify() == []
+    assert ledger.checkpoint() == before

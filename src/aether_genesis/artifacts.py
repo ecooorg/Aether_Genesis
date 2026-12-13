@@ -8,6 +8,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def _fsync_directory(path: Path) -> None:
+    """Persist directory-entry changes after atomic link/replace operations."""
+    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 @dataclass(frozen=True, slots=True)
 class ArtifactRef:
     sha256: str
@@ -49,10 +58,16 @@ class ArtifactStore:
                     stream.write(data)
                     stream.flush()
                     os.fsync(stream.fileno())
+                created = False
                 try:
                     os.link(temporary_name, target)
+                    created = True
                 except FileExistsError:
                     pass
+                if self._digest(target.read_bytes()) != digest:
+                    raise ValueError(f"artifact collision or corruption at {target}")
+                if created:
+                    _fsync_directory(target.parent)
             finally:
                 Path(temporary_name).unlink(missing_ok=True)
         return ArtifactRef(
@@ -84,11 +99,13 @@ class ArtifactStore:
                 os.fsync(stream.fileno())
             if overwrite:
                 os.replace(temporary_name, target)
+                _fsync_directory(target.parent)
             else:
                 try:
                     os.link(temporary_name, target)
                 except FileExistsError as exc:
                     raise FileExistsError(f"restore target already exists: {target}") from exc
+                _fsync_directory(target.parent)
         finally:
             Path(temporary_name).unlink(missing_ok=True)
         return target
