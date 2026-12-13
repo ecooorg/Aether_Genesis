@@ -42,7 +42,7 @@ Run the narrowest relevant test first, then the full checks above for changes af
 - Compare candidates with a pinned parent and baseline; enforce protected capability floors and fail closed on missing required metrics or identity mismatches.
 - Preserve diversity and lineage, but novelty never bypasses correctness, regression or governance gates.
 - Keep interfaces provider-neutral. Add a provider only behind a bounded contract; do not make core correctness depend on a live model or network service.
-- Keep the trusted runtime immutable to candidate code. Archive acceptance is not promotion; promotion/deployment requires a separate human-governed process.
+- Keep the trusted runtime immutable to candidate code. Archive acceptance is not promotion; promotion/deployment requires a separate automated gate with independent AI security review and second-model critique; no single model may self-approve.
 - Prefer the smallest evidence-backed change. Do not add parallel subsystems when an existing bounded context can be extended.
 
 ## Safety and authorization boundaries
@@ -54,7 +54,7 @@ Run the narrowest relevant test first, then the full checks above for changes af
 - Candidate workers must have no permission to write repository refs, releases, deployments, evaluator policy, protected suites or predecessor repositories.
 - Never enable network access for a candidate as a workaround. Keep evaluator and protected holdout assets outside candidate-readable paths.
 - Preserve kill switches, resource limits, digest checks, immutable manifests and evidence integrity checks. Never weaken or bypass them to make tests or a trial pass.
-- Do not start an untrusted evolution batch until every applicable P0–P6 exit criterion has objective evidence, independent launch review is complete, and the owner explicitly authorizes the first isolated batch. The authorization to implement the plan is not authorization to launch candidates.
+- Do not start an untrusted evolution batch until every applicable P0–P6 exit criterion has objective evidence, an independent AI security audit and a second-model critique are complete, and the automated launch gate records GO for the exact commit and worker image. No model may approve its own implementation; development authorization is not authorization to execute arbitrary candidate code.
 - The owner's standing authorization for autonomous repository development does not waive security gates, authorize hostile-code execution, or permit production promotion.
 
 ## P0–P6 execution discipline
@@ -64,7 +64,7 @@ The owner has authorized continuous development of this repository. Continue thr
 1. Work from the next incomplete task in `docs/PRE_EVOLUTION_PLAN.md`; respect dependencies and preserve the P0–P6 order.
 2. Implement, test, document and record evidence for each task. Continue independent work while another check or external task is pending.
 3. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
-4. If a task needs unavailable infrastructure, credentials, independent review or a safety authorization that cannot be inferred, record it as externally blocked with exact evidence and the minimum required owner action. Continue every other unblocked task; do not mark the gate complete.
+4. If a task needs unavailable infrastructure, credentials or a separate-model audit, record it as externally blocked with exact evidence and the automated prerequisite. Do not substitute human review. Continue every other unblocked task; do not mark the gate complete.
 5. Do not stop after a commit, release, successful subtask or progress update while authorized work remains. Stop only when the authorized scope is verified or all remaining work is genuinely blocked by external prerequisites or a platform/tool limit.
 6. Keep roadmap and plan checkboxes synchronized with implementation and observed CI evidence. A unit test of a policy builder is not proof of real host isolation.
 
