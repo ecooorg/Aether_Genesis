@@ -7,6 +7,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+
 @dataclass(frozen=True, slots=True)
 class ArtifactRef:
     sha256: str
@@ -38,7 +39,10 @@ class ArtifactStore:
         digest = self._digest(data)
         target = self._path(digest)
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists():
+        if target.exists():
+            if self._digest(target.read_bytes()) != digest:
+                raise ValueError(f"existing artifact at {target} is corrupt")
+        else:
             descriptor, temporary_name = tempfile.mkstemp(prefix=".artifact-", dir=target.parent)
             try:
                 with os.fdopen(descriptor, "wb") as stream:
@@ -51,7 +55,11 @@ class ArtifactStore:
                     pass
             finally:
                 Path(temporary_name).unlink(missing_ok=True)
-        return ArtifactRef(digest, len(data), target.relative_to(self.root).as_posix())
+        return ArtifactRef(
+            digest,
+            len(data),
+            target.relative_to(self.root).as_posix(),
+        )
 
     def get(self, digest: str) -> bytes:
         data = self._path(digest).read_bytes()
