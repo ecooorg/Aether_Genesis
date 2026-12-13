@@ -11,6 +11,7 @@ from .contracts import ResearchEvent
 from .evidence import EvidenceLedger
 from .goals import GoalGenerator, HypothesisGenerator
 from .observation import Observation, SelfObservation
+from .scheduler import BudgetScheduler, ScheduledExperiment
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +37,7 @@ class ResearchOrchestrator:
         self.detector = detector or CapabilityGapDetector(self.observations)
         self.goal_generator = GoalGenerator()
         self.hypothesis_generator = HypothesisGenerator()
+        self.scheduler = BudgetScheduler(ledger)
 
     def run_cycle(
         self,
@@ -49,6 +51,7 @@ class ResearchOrchestrator:
         gaps = self.detector.detect(capabilities)
         sequences: list[int] = []
         goals_count = hypotheses_count = experiments_count = 0
+        proposals: list[ScheduledExperiment] = []
         for gap in gaps:
             goal = self.goal_generator.generate(gap, budget_seconds=budget_seconds)
             goal_event = self.ledger.append(
@@ -102,7 +105,19 @@ class ResearchOrchestrator:
                     )
                 )
                 sequences.append(experiment_event["seq"])
+                proposals.append(
+                    ScheduledExperiment(
+                        experiment_id=experiment_id,
+                        priority=1.0 / (1.0 + gap.failure_rate),
+                        budget_seconds=budget_seconds,
+                    )
+                )
                 experiments_count += 1
+        scheduled = self.scheduler.schedule(
+            proposals,
+            total_budget_seconds=budget_seconds,
+            max_experiments=max_hypotheses_per_gap,
+        )
         self.ledger.append(
             ResearchEvent(
                 event_type="research.cycle.completed",
@@ -111,6 +126,8 @@ class ResearchOrchestrator:
                     "goals_created": goals_count,
                     "hypotheses_created": hypotheses_count,
                     "experiments_proposed": experiments_count,
+                    "experiments_scheduled": len(scheduled),
+                    "allocated_seconds": sum(item.budget_seconds for item in scheduled),
                 },
             )
         )
