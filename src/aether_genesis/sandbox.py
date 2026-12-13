@@ -22,7 +22,7 @@ from .config import Settings
 from .evaluation import EvaluationReport, EvaluationRequest, json_values_equal
 from .evolution import CandidateRun, RunnerLimits
 
-_IMAGE_DIGEST = re.compile(r"^[^@]+@sha256:[0-9a-f]{64}$")
+_IMAGE_DIGEST = re.compile(r"^(?:[^@]+@sha256:[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
 _CONTAINER_HARNESS = r"""
 import base64, json, os, pathlib, random, sys
 payload = json.load(sys.stdin)

@@ -10,6 +10,13 @@ def test_container_image_must_be_pinned_by_digest() -> None:
         DockerSandboxConfig(image="python:3.12-slim")
 
 
+def test_local_worker_image_id_is_an_immutable_digest() -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True)
+    )
+    assert runner.config.image.startswith("sha256:")
+
+
 def test_rootless_container_command_is_fail_closed() -> None:
     runner = DockerRootlessRunner(
         DockerSandboxConfig(
