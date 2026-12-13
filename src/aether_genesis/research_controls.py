@@ -170,6 +170,15 @@ class CandidateAttemptRegistry:
                     raise ValueError("candidate attempt terminal event has no running attempt")
                 attempts[digest]["status"] = str(payload.get("status", ""))
                 attempts[digest]["experiment_id"] = payload.get("experiment_id")
+            elif event.get("event_type") == "evolution.candidate.compared":
+                # Backfill the registry from pre-registry ledger history.
+                digest = str(payload.get("candidate_sha256", ""))
+                if _SHA256.fullmatch(digest) and digest not in attempts:
+                    attempts[digest] = {
+                        "candidate_sha256": digest,
+                        "experiment_id": payload.get("experiment_id"),
+                        "status": str(payload.get("candidate_status", "legacy")),
+                    }
         return attempts
 
     def begin(self, source: bytes, *, experiment_id: str, parent_sha256: str,
@@ -307,18 +316,22 @@ class SearchSaturationController:
             raise ValueError("accepted count is outside the window attempt count")
         if any(not math.isfinite(value) for value in quality_deltas):
             raise ValueError("quality deltas must be finite")
+        direction_events = self._events(direction_id)
         history = [
-            event for event in self._events(direction_id)
+            event for event in direction_events
             if event["event_type"] == "evolution.search.window"
         ]
         if any(event.get("payload", {}).get("window_id") == window_id for event in history):
             raise ValueError("search window_id is already recorded")
         previous_stale = 0
-        for event in reversed(history):
-            if event["payload"].get("stale"):
-                previous_stale += 1
-            else:
+        for event in reversed(direction_events):
+            if event["event_type"] == "evolution.search.resumed":
                 break
+            if event["event_type"] == "evolution.search.window":
+                if event["payload"].get("stale"):
+                    previous_stale += 1
+                else:
+                    break
         unique = len(set(candidate_sha256))
         best_delta = max(quality_deltas, default=0.0)
         stale = accepted == 0 and best_delta <= self.minimum_quality_delta
