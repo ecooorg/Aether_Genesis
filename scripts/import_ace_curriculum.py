@@ -5,8 +5,8 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.research_controls import AceCurriculumAdapter
