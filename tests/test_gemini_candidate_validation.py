@@ -41,7 +41,7 @@ def _write_fixture(root: Path, source: str = "def solve(value):\n    return valu
 def test_candidate_artifact_passes_static_review_without_execution(tmp_path: Path) -> None:
     path = _write_fixture(tmp_path)
     report = validate_gemini_candidate.validate(path, repository_root=tmp_path)
-    assert report["status"] == "ready_for_human_review"
+    assert report["status"] == "ready_for_independent_ai_review"
     assert report["checks"]["candidate_digest_matches"]
     assert report["checks"]["parent_digest_matches_current_source"]
     assert report["checks"]["source_code_executed"] is False
