@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import UTC, datetime
@@ -61,7 +62,7 @@ def run(
                 "key_slot": proposal.key_slot,
                 "total_tokens": proposal.total_tokens,
                 "parent_path": parent.relative_to(root).as_posix(),
-                "parent_sha256": __import__("hashlib").sha256(
+                "parent_sha256": hashlib.sha256(
                     parent_source.encode("utf-8")
                 ).hexdigest(),
             },
