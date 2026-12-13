@@ -1,69 +1,175 @@
-# Implementation status — 2026-12-13
+# Aether Genesis — Implementation and Security Remediation Status
 
-**Repository:** ecooorg/Aether_Genesis  
-**Implementation code revision:** de4316f952d0bc30474ef2467088fab6beb2492e. Later commits in this handoff update documentation only.
+**Updated:** 2026-12-13  
+**Governance:** human-free development and verification; independent AI models and automated controls only.  
+**Stage B:** NO-GO pending a fresh independent AI security re-audit.
 
-This note records the implementation and the latest verified workflow evidence. Artifacts are retained by GitHub Actions; they are not committed into the trusted source tree.
+## 1. Verified baseline
 
-## Verified execution
+The earlier implementation completed:
+- ACE curriculum import with six bounded skills and 600 generated public Genesis transfer cases;
+- Stage A deterministic matrix with 25 scenarios, 50 candidate trials, 25 accepted and 25 rejected;
+- event-sourced ProposalRegistry with cycle-scoped proposal references and experiment linkage;
+- inert Gemini candidate generation and static validation;
+- CI with test, lint, type-check and signed security-policy evidence;
+- rootless Docker integration and signed runtime evidence.
 
-### CI and security evidence
+These historical results are tied to their original commit and must not be treated as verification of later changes.
 
-- [CI run 49155234150](https://github.com/ecooorg/Aether_Genesis/actions/runs/49155234150)
-- Result: **273 passed, 12 skipped**.
-- English artifact check, automated security policy review, Ruff, mypy and pytest all passed.
-- The security-review report was signed with GitHub artifact attestations and its provenance verification succeeded.\n- [Security-review artifact 16693203943](https://github.com/ecooorg/Aether_Genesis/actions/runs/49155234150/artifacts/16693203943) — SHA-256: 1a77e838f2bb9f833591d77af6bfcc6be8edac699b4470d3f3cb9bf9c53426b9.
-- The 12 skips are rootless-sandbox tests skipped by the generic CI job because AETHER_ROOTLESS_DOCKER_IMAGE is not configured in that runner. They are not counted as passed tests.
+## 2. Security remediation implemented
 
-### Stage A development matrix
+### F-01 — Candidate execution can forge the harness result
 
-- [Stage A run 49154976431](https://github.com/ecooorg/Aether_Genesis/actions/runs/49154976431)
-- Result: 25 deterministic scenarios (five profiles × five seeds), 50 candidate trials, 25 accepted and 25 rejected; all 25 run ledgers verified.
-- The evidence-manifest job completed and signed the Stage A evidence.
-- [Artifact 16693645463](https://github.com/ecooorg/Aether_Genesis/actions/runs/49154976431/artifacts/16693645463)  
-  SHA-256: 45e22e1672df4cba402531c876530cb543e640c87df52fcaa940485f10932715
+Implemented:
+- candidate code now executes in a separate child process, not in the supervisor process;
+- the child receives only serialized candidate input;
+- the child runs isolated Python with a restricted builtin set;
+- candidate source must contain exactly one undecorated solve(value) function;
+- the evaluator uses a separate worker and a pure-function comparison protocol;
+- candidate-controlled stderr/source fragments are not relayed into trusted logs.
 
-### ACE curriculum and transfer
+### F-02 — Python audit-hook bypass
 
-- [ACE import run 49153794586](https://github.com/ecooorg/Aether_Genesis/actions/runs/49153794586)
-- Imported six verified ACE skill records from the immutable Cognitive_Lab commit 3054c3f06f6e8c12279bfe0967e0002baf537d61.
-- Reproduced the published training examples with the six bounded Genesis declarative operators.
-- Ran 100 deterministic generated Genesis transfer cases per task family: **600 cases total**.
-- Persisted the generated holdout cases, suite digests, transfer metrics, source provenance, evidence ledger and checkpoint.
-- ACE DSL/source was not executed. Generated public Genesis cases are not ACE's hidden holdout.
-- [Artifact 16691913886](https://github.com/ecooorg/Aether_Genesis/actions/runs/49153794586/artifacts/16691913886)  
-  SHA-256: 5fcd312279442f8fbbc35246a01b710fb0c81cb74863513c875aa3ac83dc813f
+Implemented:
+- the Python audit hook is no longer treated as a security boundary;
+- the runtime candidate language is restricted by a positive AST allowlist;
+- imports, attributes, generator expressions, frame access, dynamic execution and arbitrary builtin calls are rejected;
+- process isolation and container resource limits provide additional containment.
 
-### Gemini autonomous research
+Residual limitation: the restricted language reduces the candidate programming surface. It does not prove the host/container boundary is unbreakable.
 
-- [Gemini research run 49154976459](https://github.com/ecooorg/Aether_Genesis/actions/runs/49154976459)
-- Result: **3 proposals**, 3 novel, 0 duplicates; model gemini-3.1-flash-lite, two provider attempts.
-- Proposal content and a persistent event-sourced proposal evidence ledger were included in the artifact.
-- [Artifact 16693800158](https://github.com/ecooorg/Aether_Genesis/actions/runs/49154976459/artifacts/16693800158)  
-  SHA-256: 916e55a6264f185e194c639699740f13f71955eed015614460bc92bcb4a4fe17
+### F-03 — AST validator bypass
 
-## Implemented governance and review paths
+Implemented:
+- the Gemini candidate validator uses a strict allowlist rather than a denylist;
+- static and runtime language policies are aligned;
+- generator-frame, attribute and dynamic-call regression cases were added.
 
-- Gemini proposals receive cycle-scoped references and are recorded in an append-only evidence ledger.
-- The manual proposal-review workflow records approval/rejection, reviewer reference and authenticated GitHub actor.
-- Approved proposals can be linked one-to-one to an experiment already proposed in the same ledger.
-- Outcomes are read from the linked experiment's terminal ledger event; the registry does not accept hand-entered success metrics.
-- Heuristic score-bucket summaries are implemented, but empirical calibration is not established until enough human-reviewed proposals have actual linked experiment outcomes.
-- Gemini candidate-source artifacts remain inert. A separate manual static-review workflow verifies candidate/parent digests and AST policy. A static pass is not human approval, sandbox certification or permission to execute.
-- No candidate code was executed, promoted or merged into trusted source by these workflows.
+### F-04 — SQLite ledger and local checkpoint rewrite
 
-## Manual actions still required
+Implemented:
+- EvidenceLedger supports HMAC-SHA256 signed checkpoints;
+- strict mode rejects missing signatures when AETHER_REQUIRE_SIGNED_CHECKPOINTS=1;
+- signature verification requires the external AETHER_EVIDENCE_HMAC_KEY;
+- research proposal ledgers and source proposal documents are attested by GitHub Actions;
+- the proposal evidence ledger is run-scoped and is no longer restored from the cross-run cache.
 
-1. **Review the current Gemini proposals.** Open Actions → Review Gemini Research Proposal. Use source run ID 49154976459, copy an exact proposal_ref from its proposals.json, select approve/reject and provide a durable review ticket or ADR reference. The workflow downloads the source artifact and uploads a new reviewed-evidence artifact. Review every proposal independently; do not approve them as a batch without reading them.
+Important limitation: the HMAC secret is not currently configured by this repository change. Local checkpoints remain unsigned unless the secret and strict-mode flag are supplied. CI-produced evidence is separately anchored by GitHub artifact attestations.
 
-2. **If you want a model-generated code candidate, start it explicitly.** Open Actions → Gemini Inert Candidate Proposal, choose a parent module under src/aether_genesis/ and provide a bounded objective. Then open Actions → Review Gemini Candidate Artifact with the proposal workflow's run ID. This only performs static screening and preserves an artifact; it does not run the candidate.
+### F-05 — Cache poisoning
 
-3. **To build outcome calibration, run a real experiment for an approved proposal.** The experiment must write its proposed/started/finished lifecycle events into the same proposal evidence ledger. Then use scripts/manage_research_proposals.py to link the approved proposal and record the finished outcome. Do not manually invent metrics or link an unrelated experiment.
+Implemented:
+- only bounded proposal fingerprint history is cached;
+- the evidence SQLite database is not cached or restored;
+- cache keys are exact commit-SHA keys;
+- broad restore-key prefixes were removed.
 
-4. **Exercise the 12 rootless-sandbox tests.** Run the dedicated Rootless Docker Cloud Integration workflow and preserve its artifact. The generic CI run intentionally skips those tests when AETHER_ROOTLESS_DOCKER_IMAGE is absent.
+### F-06 — Mutable GitHub Actions references
 
-5. **Arrange an independent Stage B security review.** The brief is docs/SECURITY_REVIEW_BRIEF.md. Stage B remains NO-GO until an independent reviewer assesses adversarial escape resistance, evaluator separation, host/runtime recovery and the remaining supply-chain controls. The current automated security gate is not a human audit.
+Implemented:
+- external GitHub Actions references were pinned to immutable 40-character commit SHAs in the modified workflows.
 
-6. **Only if ACE import later receives HTTP 403**, add a fine-grained secret COGNITIVE_LAB_READ_TOKEN restricted to read-only access to ecooorg/Cognitive_Lab. The latest ACE import succeeded without it, so it is optional at present.
+### F-07 — Candidate-controlled diagnostics
 
-No manual Gemini API key setup is currently indicated: the latest Gemini research workflow completed successfully using the existing GEMINI_API_KEY secret.
+Implemented:
+- worker failure diagnostics are fixed trusted strings;
+- raw candidate source fragments and exception text are not propagated into the trusted worker error channel.
+
+### F-08 — Automated release write scope
+
+Implemented:
+- release verification is a separate read-only job;
+- Ruff, mypy and pytest must pass before publication;
+- contents:write is scoped to the release job.
+
+### F-09 — Docker repository key trust
+
+Implemented:
+- Docker repository key is checked against the pinned fingerprint before the key is installed and trusted.
+
+### F-10 — Proposal review identity and provenance
+
+Implemented:
+- proposal review is performed by an independent AI model, not a human;
+- the review model cascade excludes the proposal-generation model;
+- review output must have exact schema, confidence >= 0.80 and no risk flags to approve;
+- reviewer identity is recorded as ai-model:<model>;
+- review references are SHA-256 digests of the report;
+- the review report is attested by the review workflow;
+- the review workflow automatically starts after a successful research workflow;
+- source proposal and ledger attestations are verified before review;
+- the workflow passes all configured Gemini key slots for bounded provider failover.
+
+Limitation: reviewer and generator may use the same provider, although they use different models. This is model-level separation, not provider-level independence.
+
+### F-11 — Holdout boundary coverage
+
+Implemented:
+- deterministic differential holdouts now include values adjacent to numeric literals extracted from the frozen parent source;
+- common integer, float, string, list, tuple and dictionary edge values are included.
+
+Limitation: these remain differential regression oracles, not a durable secret benchmark corpus or an independent correctness oracle.
+
+### F-12 — Runtime attestation echoes configuration
+
+Implemented:
+- worker attestation records observed Docker security options;
+- rootless and seccomp presence are checked from the daemon;
+- the configured worker image is inspected and its observed immutable image identity is verified;
+- the attestation explicitly marks configured resource limits as requested, not runtime-verified;
+- the dedicated runtime probe separately checks actual cgroup v2 limits.
+
+### F-13 — Mutable Docker base image
+
+Implemented:
+- sandbox/Dockerfile and the rootless integration workflow use the same immutable Python base-image digest;
+- the workflow verifies the pulled repository digest before building.
+
+## 3. CI and runtime evidence
+
+The following runs completed successfully on code revision 0b430c5192a3b84798a6ac6006a8607bd52db370:
+
+| Validation | Run ID | Result | Artifact |
+|---|---:|---|---|
+| CI: English check, automated policy gate, Ruff, mypy, pytest, signed policy evidence | 49167498295 | SUCCESS | 16697624397 |
+| Rootless Docker runtime integration, cgroup v2 probe, real worker tests, signed provenance | 49167498261 | SUCCESS | 16697878314 |
+| Stage A development evolution matrix and signed evidence | 49167498189 | SUCCESS | 16698463231 |
+
+Artifact SHA-256:
+- CI policy evidence: cc2d2285c61d0bc652026f5dbfa5cd4362dcd879c0588b3a0bcc2c33738187ef
+- Rootless runtime evidence: 9ff6412860b23564e78d4d3e70452872afa8ba34f88e48721b0a3c96f0ddac0b
+- Stage A evidence: 1806c6e9978940a23e2066374fea0940cb419a53b44b3764ebdc35bf85714968
+
+The general CI job skips rootless-only tests when no rootless image is configured. The dedicated Rootless Docker Cloud Integration workflow ran those tests against the real rootless worker and completed successfully.
+
+The latest documentation/workflow-only updates are later than the tested code revision. Re-run CI on the current HEAD before treating the current HEAD as fully verified.
+
+## 4. Outstanding security risks
+
+These items are not represented as fixed:
+
+1. Candidate and evaluator still share the same Docker daemon and host kernel, despite separate containers and UIDs.
+2. No independently validated disposable micro-VM boundary or adversarial host-kernel escape suite has been completed.
+3. Hosted runner does not expose cgroup v2 io.max; read-only root and bounded tmpfs remain compensating controls.
+4. Physical host power-loss, daemon-restart and clean-machine recovery drills remain outstanding.
+5. No durable external secret benchmark corpus exists. Differential holdouts remain regression oracles only.
+6. HMAC-signed local checkpoints are available but not enabled by repository secret configuration; unsigned local checkpoints are not independent trust anchors.
+7. The first automatic AI proposal review attempt failed with HTTP 429 on the single configured reviewer key/model. The workflow now includes all configured Gemini key slots; a fresh successful review run is still required to verify this failover.
+8. The new AI review model uses the same provider as the generator by default. Provider-level independence has not been established.
+9. The remediation has not yet received a fresh adversarial review from a different AI model.
+10. Direct-main development remains enabled by project policy; no branch-protection or mandatory cross-model status gate has been established.
+
+## 5. Current decision
+
+**Stage B: NO-GO.**
+
+The first implementation and regression layer is in place, and CI, Stage A and real rootless integration passed on the stated code revision. This is not sufficient to authorize autonomous execution or promotion of arbitrary candidate code.
+
+Stage B can be reconsidered only after:
+- current-HEAD CI and runtime evidence are successful;
+- the automatic independent AI proposal-review workflow completes successfully;
+- the original audit PoCs are re-run against the new commit;
+- outstanding adversarial and recovery tests are completed;
+- a second, different AI model audits the exact new commit and challenges the findings.
+
+No human reviewer, human signature or external human specialist is required by this process.
