@@ -17,13 +17,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from .research import ResearchOrchestrator
-
 from .artifacts import ArtifactStore
 from .benchmark import TaskSuite
 from .contracts import ResearchEvent
 from .evaluation import EvaluationReport, EvaluationRequest
 from .evidence import EvidenceLedger
+from .research import ResearchOrchestrator
 
 _SHA256_LENGTH = 64
 _HARNESS = r"""
