@@ -59,6 +59,17 @@ jobs:
           echo "SOURCE_ARTIFACT=$SOURCE_ARTIFACT" >> "$GITHUB_ENV"
           echo "PROPOSAL_LEDGER=$LEDGER" >> "$GITHUB_ENV"
 
+      - name: Verify source proposal and ledger attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "$SOURCE_ARTIFACT" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-research.yml"
+          gh attestation verify "$PROPOSAL_LEDGER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-research.yml"
+
       - name: Run independent AI review
         env:
           GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
