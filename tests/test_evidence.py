@@ -167,3 +167,44 @@ def test_disk_full_append_is_atomic_and_preserves_existing_ledger(tmp_path) -> N
         raise AssertionError("SQLite disk-full simulation unexpectedly succeeded")
     assert ledger.verify() == []
     assert ledger.checkpoint() == before
+
+
+def test_signed_checkpoint_detects_forged_local_replacement(tmp_path, monkeypatch) -> None:
+    import json
+
+    monkeypatch.setenv("AETHER_EVIDENCE_HMAC_KEY", "test-key-" + "x" * 40)
+    monkeypatch.setenv("AETHER_REQUIRE_SIGNED_CHECKPOINTS", "1")
+    ledger = EvidenceLedger(tmp_path / "signed.sqlite3")
+    ledger.append(ResearchEvent(event_type="experiment.finished", payload={"status": "rejected"}))
+    checkpoint_path = ledger.export_checkpoint(tmp_path / "signed-checkpoint.json")
+    signed = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+    assert signed["signature_algorithm"] == "hmac-sha256"
+    assert ledger.verify_against_checkpoint(checkpoint_path) == []
+
+    # An attacker can recompute public SHA-256 fields, but cannot forge the HMAC.
+    forged = {
+        "sequence": signed["sequence"],
+        "head_record_sha256": "f" * 64,
+    }
+    forged["checkpoint_sha256"] = __import__("hashlib").sha256(
+        json.dumps(forged, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    forged["signature_algorithm"] = "hmac-sha256"
+    forged["signature_hmac_sha256"] = "0" * 64
+    checkpoint_path.write_text(json.dumps(forged), encoding="utf-8")
+    assert ledger.verify_against_checkpoint(checkpoint_path) == [
+        "checkpoint signature mismatch"
+    ]
+
+
+def test_strict_checkpoint_mode_rejects_unsigned_anchor(tmp_path, monkeypatch) -> None:
+    monkeypatch.delenv("AETHER_EVIDENCE_HMAC_KEY", raising=False)
+    monkeypatch.setenv("AETHER_REQUIRE_SIGNED_CHECKPOINTS", "1")
+    ledger = EvidenceLedger(tmp_path / "strict.sqlite3")
+    ledger.append(ResearchEvent(event_type="observation", payload={"ok": True}))
+    try:
+        ledger.checkpoint()
+    except ValueError as exc:
+        assert "AETHER_EVIDENCE_HMAC_KEY" in str(exc)
+    else:
+        raise AssertionError("strict mode must reject unsigned checkpoints")
