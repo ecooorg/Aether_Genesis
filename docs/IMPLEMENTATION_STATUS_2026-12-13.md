@@ -131,12 +131,14 @@ The following runs completed successfully on code revision b9a33433b4341449bf302
 
 | Validation | Run ID | Result | Artifact |
 |---|---:|---|---|
-| CI: English check, expanded automated policy gate, Ruff, mypy, pytest, signed policy evidence | 49168700944 | SUCCESS | see workflow artifacts |
+| CI: English check, expanded automated policy gate, Ruff, mypy, pytest, signed policy evidence | 49168700944 | SUCCESS | 16699285567 |
 | Rootless Docker runtime integration, cgroup v2 probe, real worker tests, signed provenance | 49168700969 | IN PROGRESS at last check | pending |
-| Stage A development evolution matrix and signed evidence | 49168701093 | SUCCESS | see workflow artifacts |
+| Stage A development evolution matrix and signed evidence | 49168701093 | SUCCESS | 16699415901 |
 
 Artifact SHA-256:
-- The CI and Stage A artifact digests are recorded in their respective GitHub run artifact metadata. The latest rootless run is still in progress.
+- CI policy artifact SHA-256: 5401cf6478968fab4d5fada46d31e31b7757d79154e1584dd70950e935b3923c.
+- Stage A artifact SHA-256: fc3351d6bbd88736dcb8b8b762806bb8109e7e17cf09cbeb4535d04fd5c37c41.
+- Rootless worker integration tests passed; signed provenance generation/verification was still running at the last check.
 
 The general CI job skips rootless-only tests when no rootless image is configured. The dedicated Rootless Docker Cloud Integration workflow ran those tests against the real rootless worker and completed successfully.
 
