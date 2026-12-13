@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.8] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-stage-a-seeded-matrix-08`.
+
+
 ## [0.1.7] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-gemini-ten-key-research-loop-07`.
