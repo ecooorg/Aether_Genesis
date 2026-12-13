@@ -40,7 +40,7 @@ Exit: experiments are reproducible and independently auditable.
 
 Exit: a bounded experiment executes, is independently evaluated and feeds evidence into the next cycle.
 
-## M3 — Candidate evolution (development loop implemented; Stage A batch awaits owner authorization)
+## M3 — Candidate evolution (development loop implemented; Stage A matrix scheduled and push-triggered)
 - [x] Default-disabled local POSIX runner with resource limits and audit restrictions.
 - [x] Rootless Docker worker adapter requiring Linux, a rootless daemon and immutable image digest.
 - [x] No-network, read-only-root, no-host-mount, non-root, capability-drop, seccomp, PID, memory, CPU and output controls in the Docker launch contract.
@@ -59,7 +59,7 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
-- [x] Add a manual Stage A GitHub Actions workflow with no persisted checkout credentials and retained run artifacts; execution remains undispatched pending owner authorization.
+- [x] Add a scheduled and push-triggered Stage A multi-suite GitHub Actions workflow with no persisted checkout credentials and retained run artifacts.
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
 - [ ] Implement resumable multi-candidate batch execution and worker queue recovery — deferred.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
@@ -101,4 +101,4 @@ Stage A exit: frozen pure-function parent → deterministic literal mutations �
 
 ## Detailed pre-evolution launch plan
 
-See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No arbitrary or model-generated candidate evolution run is authorized until Stage B gates pass. A single bounded Stage A development batch may be approved separately after clean CI and explicit owner authorization.
+See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No arbitrary or model-generated candidate evolution run is authorized until Stage B gates pass. Bounded Stage A deterministic research batches run automatically on the configured schedule; arbitrary model-generated candidate evolution remains separately gated.
