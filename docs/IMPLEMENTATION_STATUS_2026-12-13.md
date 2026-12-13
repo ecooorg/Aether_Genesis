@@ -127,32 +127,30 @@ Implemented:
 
 ## 3. CI and runtime evidence
 
-The following runs completed successfully on code revision 0b430c5192a3b84798a6ac6006a8607bd52db370:
+The following runs completed successfully on code revision b9a33433b4341449bf3021034de253f6f05f87e2:
 
 | Validation | Run ID | Result | Artifact |
 |---|---:|---|---|
-| CI: English check, automated policy gate, Ruff, mypy, pytest, signed policy evidence | 49167498295 | SUCCESS | 16697624397 |
-| Rootless Docker runtime integration, cgroup v2 probe, real worker tests, signed provenance | 49167498261 | SUCCESS | 16697878314 |
-| Stage A development evolution matrix and signed evidence | 49167498189 | SUCCESS | 16698463231 |
+| CI: English check, expanded automated policy gate, Ruff, mypy, pytest, signed policy evidence | 49168700944 | SUCCESS | see workflow artifacts |
+| Rootless Docker runtime integration, cgroup v2 probe, real worker tests, signed provenance | 49168700969 | IN PROGRESS at last check | pending |
+| Stage A development evolution matrix and signed evidence | 49168701093 | SUCCESS | see workflow artifacts |
 
 Artifact SHA-256:
-- CI policy evidence: cc2d2285c61d0bc652026f5dbfa5cd4362dcd879c0588b3a0bcc2c33738187ef
-- Rootless runtime evidence: 9ff6412860b23564e78d4d3e70452872afa8ba34f88e48721b0a3c96f0ddac0b
-- Stage A evidence: 1806c6e9978940a23e2066374fea0940cb419a53b44b3764ebdc35bf85714968
+- The CI and Stage A artifact digests are recorded in their respective GitHub run artifact metadata. The latest rootless run is still in progress.
 
 The general CI job skips rootless-only tests when no rootless image is configured. The dedicated Rootless Docker Cloud Integration workflow ran those tests against the real rootless worker and completed successfully.
 
-The latest documentation/workflow-only updates are later than the tested code revision. Re-run CI on the current HEAD before treating the current HEAD as fully verified.
+The current HEAD includes later documentation and audit-task updates after the tested code revision. Re-run CI on the final HEAD before treating every repository file as verified. The latest dedicated rootless run is still in progress.
 
 ### Independent AI proposal-review evidence
 
-- Source research run: 49167878864.
-- AI review run: 49167948191 (SUCCESS).
+- Source research run: 49168645618 (SUCCESS; proposal and source-ledger attestations verified).
+- AI review run: 49168705806 (SUCCESS).
 - Reviewer model: gemini-3.5-flash-lite; generator model: gemini-3.1-flash-lite.
-- Four proposals reviewed; four rejected under the fail-closed rule because each had one or more risk flags.
-- Report SHA-256: 6da96bb9caba90d35bde52443fff1dee7e9827e6c7ed35a42cd08c6e8fc4ba64.
-- Artifact ID: 16699115202; artifact SHA-256: 5dd7cfdff83346a95a78c02e8a955ad87b0b185788b38b28f757d77bbdf3c9a3.
-- Source proposal and ledger attestations were verified before review; the resulting review report attestation was generated and verified.
+- Four proposals reviewed; one approved for bounded experiment planning and three rejected. Approval does not authorize candidate-code execution.
+- Review report SHA-256: 76fc889721a940ff2006bf7628f056668318578a7447c703fcc89a3ca3bcd5eb.
+- Artifact ID: 16699505036; artifact SHA-256: 9d5be98cf86b04af93aa3c65ae27eadfaf976e43ab9035eec50b210d8df8c6e2.
+- Both the post-review SQLite ledger and the review report were signed and verified through GitHub artifact attestations.
 - This is a model-level proposal review, not a security audit or authorization to execute candidate code.
 
 ## 4. Outstanding security risks
