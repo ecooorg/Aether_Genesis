@@ -44,6 +44,11 @@ def _static_source_checks(source: str) -> list[str]:
         or tree.body[0].name != "solve"
         or tree.body[0].decorator_list
         or tree.body[0].returns is not None
+        or len(tree.body[0].args.args) != 1
+        or tree.body[0].args.posonlyargs
+        or tree.body[0].args.kwonlyargs
+        or tree.body[0].args.defaults
+        or any(item is not None for item in tree.body[0].args.kw_defaults)
         or any(arg.annotation is not None for arg in (
             *tree.body[0].args.posonlyargs,
             *tree.body[0].args.args,
