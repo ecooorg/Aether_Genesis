@@ -100,6 +100,9 @@ permissions:
 persist-credentials: false
 """)
     _write(root, ".github/workflows/gemini-research.yml", """
+permissions:
+  contents: read
+persist-credentials: false
 attest-proposal-evidence
 history.json
 actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
