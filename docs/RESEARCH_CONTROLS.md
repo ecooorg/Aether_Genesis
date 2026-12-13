@@ -33,3 +33,19 @@ Provider credentials and raw responses are not written to the ledger by this ada
 ## Evidence and operational limits
 
 All state transitions append to the existing hash-linked ledger. A valid hash chain proves event integrity, not the truth of task labels, independence of an evaluator or safety of generated code. CI and local tests should cover both normal transitions and fail-closed behavior. External human security review and independent infrastructure testing remain mandatory before any Stage B enablement.
+
+## Running the inert Gemini proposal lane
+
+The manual-only workflow `.github/workflows/gemini-code-proposal.yml` accepts a parent module path under `src/aether_genesis`, an objective and optional task context. It stores a JSON artifact under the workflow run's artifacts; it does not commit to the repository, run tests against generated code, invoke the candidate runner or enable Stage B. The equivalent local command is:
+
+```sh
+python scripts/propose_gemini_candidate.py \
+  --parent src/aether_genesis/skill_learning.py \
+  --objective "Propose a bounded generalization improvement"
+```
+
+The output directory is restricted to `artifacts/candidate-proposals`, and the parent path is restricted to the Genesis source tree. Review the artifact as untrusted input. The proposal generator's AST checks are only an early filter.
+
+## Batch-level saturation integration
+
+Pass a stable `direction_id` to `EvolutionEngine.trial_batch()` or `trial_batch_queued()` to record the batch as a saturation window. The same batch ID is the window ID, making queue recovery replay-safe. Once parked, subsequent batches for that direction are rejected before candidate execution. A resumed direction can be reactivated only through the owner-authorized controller API.
