@@ -3,8 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-from contextlib import contextmanager
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 from .contracts import ResearchEvent
@@ -95,7 +95,7 @@ class EvidenceLedger:
         previous = self.GENESIS_HASH
         expected_seq = 1
         try:
-            with self._connect() as connection:
+            with self._connection() as connection:
                 rows = connection.execute(
                     """SELECT seq, event_id, event_json, event_sha256, previous_hash, record_hash
                        FROM evidence_events ORDER BY seq"""
