@@ -99,6 +99,19 @@ jobs:
             --source-run-id "$SOURCE_RUN_ID" \
             --output artifacts/proposal-review/independent-ai-review.json
 
+      - name: Generate signed reviewed-ledger provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ env.PROPOSAL_LEDGER }}
+
+      - name: Verify signed reviewed-ledger provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "$PROPOSAL_LEDGER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-proposal-review.yml"
+
       - name: Generate signed review report provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
