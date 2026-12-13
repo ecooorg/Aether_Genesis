@@ -1,0 +1,390 @@
+"""Bounded candidate execution and evidence-backed evolutionary population management.
+
+The local runner is defense-in-depth, not a security boundary. Use a container/VM
+sandbox with syscall, filesystem and network isolation for hostile candidates.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+from .artifacts import ArtifactStore
+from .benchmark import TaskSuite
+from .contracts import ResearchEvent
+from .evaluation import EvaluationReport, EvaluationRequest
+from .evidence import EvidenceLedger
+
+_SHA256_LENGTH = 64
+_HARNESS = r"""
+import importlib.util, json, os, pathlib, sys
+root = pathlib.Path.cwd().resolve()
+stdlib = pathlib.Path(sys.prefix).resolve()
+def audit(event, args):
+    if event.startswith(("socket.", "subprocess.", "os.system", "os.exec", "ctypes.dlopen")):
+        raise PermissionError("operation denied by candidate runner")
+    if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
+        path = pathlib.Path(args[0])
+        if not path.is_absolute():
+            path = pathlib.Path.cwd() / path
+        try:
+            resolved = path.resolve()
+            inside = resolved == root or root in resolved.parents
+            trusted = resolved == stdlib or stdlib in resolved.parents
+        except (OSError, RuntimeError):
+            raise PermissionError("path resolution denied")
+        mode = args[1] if len(args) > 1 else "r"
+        writing = isinstance(mode, str) and any(flag in mode for flag in "wax+")
+        if not inside and (writing or not trusted):
+            raise PermissionError("filesystem access outside workspace denied")
+sys.addaudithook(audit)
+spec = importlib.util.spec_from_file_location("candidate", root / "candidate.py")
+if spec is None or spec.loader is None:
+    raise RuntimeError("candidate module cannot be loaded")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+payload = json.load(sys.stdin)
+results = []
+for item in payload:
+    try:
+        results.append({"ok": True, "value": module.solve(item)})
+    except BaseException as exc:
+        results.append({"ok": False, "error": type(exc).__name__})
+print("__AETHER_RESULT__" + json.dumps(results, allow_nan=False, separators=(",", ":")))
+"""
+
+
+def _valid_digest(value: str) -> bool:
+    return len(value) == _SHA256_LENGTH and all(c in "0123456789abcdef" for c in value)
+
+
+@dataclass(frozen=True, slots=True)
+class RunnerLimits:
+    wall_seconds: int = 10
+    memory_mb: int = 256
+    cpu_seconds: int = 5
+    max_input_bytes: int = 1_000_000
+    max_output_bytes: int = 1_000_000
+
+    def __post_init__(self) -> None:
+        if min(self.wall_seconds, self.memory_mb, self.cpu_seconds,
+               self.max_input_bytes, self.max_output_bytes) <= 0:
+            raise ValueError("runner limits must be positive")
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateRun:
+    candidate_sha256: str
+    status: str
+    results: tuple[dict[str, Any], ...] = ()
+    error: str | None = None
+
+
+class CandidateRunner:
+    """Explicitly opt-in local runner with resource limits and Python audit restrictions.
+
+    This does not replace OS/container isolation. Never run hostile candidates on
+    a machine containing secrets or valuable writable data.
+    """
+
+    def __init__(
+        self,
+        *,
+        enabled: bool = False,
+        acknowledge_local_runner_risk: bool = False,
+        limits: RunnerLimits | None = None,
+    ) -> None:
+        self.enabled = enabled
+        self.acknowledge_local_runner_risk = acknowledge_local_runner_risk
+        self.limits = limits or RunnerLimits()
+
+    def run(self, source: bytes, inputs: list[Any]) -> CandidateRun:
+        digest = hashlib.sha256(source).hexdigest()
+        if not self.enabled:
+            return CandidateRun(digest, "disabled", error="candidate execution is disabled")
+        if not self.acknowledge_local_runner_risk:
+            return CandidateRun(
+                digest, "blocked",
+                error="explicit acknowledgement of local runner limitations is required",
+            )
+        if len(source) > self.limits.max_input_bytes:
+            return CandidateRun(digest, "rejected", error="candidate source exceeds input limit")
+        try:
+            encoded = json.dumps(inputs, allow_nan=False, separators=(",", ":")).encode()
+        except (TypeError, ValueError):
+            return CandidateRun(digest, "rejected", error="inputs must be finite JSON values")
+        if len(encoded) > self.limits.max_input_bytes:
+            return CandidateRun(digest, "rejected", error="candidate inputs exceed input limit")
+
+        with tempfile.TemporaryDirectory(prefix="aether-candidate-") as directory:
+            workspace = Path(directory)
+            (workspace / "candidate.py").write_bytes(source)
+            (workspace / "runner.py").write_text(_HARNESS, encoding="utf-8")
+            env = {"PATH": os.defpath, "PYTHONIOENCODING": "utf-8"}
+            process = subprocess.Popen(
+                [sys.executable, "-I", "-S", str(workspace / "runner.py")],
+                cwd=workspace,
+                env=env,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=(os.name == "posix"),
+                preexec_fn=self._limits_preexec if os.name == "posix" else None,
+            )
+            try:
+                stdout, _ = process.communicate(encoded, timeout=self.limits.wall_seconds)
+            except subprocess.TimeoutExpired:
+                if os.name == "posix":
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                else:
+                    process.kill()
+                process.communicate()
+                return CandidateRun(digest, "timed_out", error="wall-clock limit exceeded")
+            if len(stdout) > self.limits.max_output_bytes:
+                return CandidateRun(digest, "rejected", error="candidate output exceeds output limit")
+            if process.returncode != 0:
+                return CandidateRun(digest, "failed", error=f"runner exited with code {process.returncode}")
+            marker = b"__AETHER_RESULT__"
+            lines = [line for line in stdout.splitlines() if line.startswith(marker)]
+            if not lines:
+                return CandidateRun(digest, "failed", error="runner produced no valid result envelope")
+            try:
+                values = json.loads(lines[-1][len(marker):])
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                return CandidateRun(digest, "failed", error="runner returned invalid JSON")
+            if not isinstance(values, list) or len(values) != len(inputs):
+                return CandidateRun(digest, "failed", error="runner result count mismatch")
+            return CandidateRun(digest, "completed", tuple(values))
+
+    def evaluate(self, request: EvaluationRequest, suite: TaskSuite) -> EvaluationReport:
+        if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
+            raise ValueError("evaluation request does not pin the supplied task suite")
+        if suite.protected and request.protected_suite_version != suite.version:
+            raise ValueError("evaluation request does not pin the protected suite")
+        source = getattr(self, "_source", None)
+        if source is None:
+            raise ValueError("use evaluate_source() to supply candidate bytes")
+        return self.evaluate_source(request, suite, source)
+
+    def evaluate_source(
+        self, request: EvaluationRequest, suite: TaskSuite, source: bytes
+    ) -> EvaluationReport:
+        digest = hashlib.sha256(source).hexdigest()
+        if request.candidate_sha256 != digest:
+            raise ValueError("evaluation request does not pin candidate source")
+        run = self.run(source, [case.input_value for case in suite.cases])
+        failures: list[str] = []
+        passed = 0
+        if run.status == "completed":
+            for case, result in zip(suite.cases, run.results, strict=True):
+                if result.get("ok") is True and result.get("value") == case.expected_value:
+                    passed += 1
+                else:
+                    failures.append(f"{case.task_id}: candidate error or output mismatch")
+            status = "passed" if not failures else "failed"
+        elif run.status == "timed_out":
+            status = "timed_out"
+            failures.append(run.error or "runner timed out")
+        elif run.status in {"disabled", "blocked", "rejected"}:
+            status = "inconclusive"
+            failures.append(run.error or run.status)
+        else:
+            status = "failed"
+            failures.append(run.error or "candidate execution failed")
+        accuracy = passed / len(suite.cases)
+        return EvaluationReport(
+            evaluator_id="genesis.local-restricted-runner",
+            evaluator_version="0.1",
+            request=request,
+            status=status,
+            metrics={"accuracy": accuracy, "passed": float(passed),
+                     "total": float(len(suite.cases))},
+            failures=tuple(failures),
+        )
+
+    def _limits_preexec(self) -> None:
+        import resource
+
+        memory = self.limits.memory_mb * 1024 * 1024
+        cpu = self.limits.cpu_seconds
+        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu + 1))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (self.limits.max_output_bytes,) * 2)
+        resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
+        if hasattr(resource, "RLIMIT_CORE"):
+            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateRecord:
+    candidate_sha256: str
+    parent_sha256: str | None
+    generation: int
+    quality: float
+    descriptor: tuple[float, ...]
+    artifact_sha256: str
+    experiment_id: str
+
+    def __post_init__(self) -> None:
+        if not _valid_digest(self.candidate_sha256) or not _valid_digest(self.artifact_sha256):
+            raise ValueError("candidate and artifact IDs must be SHA-256 digests")
+        if self.parent_sha256 is not None and not _valid_digest(self.parent_sha256):
+            raise ValueError("parent_sha256 must be a SHA-256 digest")
+        if self.generation < 0 or not self.experiment_id.strip():
+            raise ValueError("generation and experiment identity are invalid")
+        if not math.isfinite(self.quality) or any(not math.isfinite(v) for v in self.descriptor):
+            raise ValueError("quality and descriptor values must be finite")
+        if not self.descriptor:
+            raise ValueError("behavior descriptor must not be empty")
+
+
+class PopulationArchive:
+    """Content-addressed candidate archive with immutable lineage events."""
+
+    def __init__(self, ledger: EvidenceLedger, artifacts: ArtifactStore) -> None:
+        self.ledger = ledger
+        self.artifacts = artifacts
+
+    def records(self) -> list[CandidateRecord]:
+        return [
+            CandidateRecord(
+                candidate_sha256=p["candidate_sha256"],
+                parent_sha256=p["parent_sha256"],
+                generation=p["generation"],
+                quality=p["quality"],
+                descriptor=tuple(p["descriptor"]),
+                artifact_sha256=p["artifact_sha256"],
+                experiment_id=p["experiment_id"],
+            )
+            for event in self.ledger.events()
+            if event.get("event_type") == "evolution.candidate.registered"
+            for p in [event["payload"]]
+        ]
+
+    def register(
+        self, source: bytes, *, parent_sha256: str | None, quality: float,
+        descriptor: tuple[float, ...], experiment_id: str,
+    ) -> CandidateRecord:
+        digest = hashlib.sha256(source).hexdigest()
+        known = {record.candidate_sha256: record for record in self.records()}
+        if digest in known:
+            raise ValueError("candidate is already registered")
+        if parent_sha256 is None:
+            generation = 0
+        else:
+            if parent_sha256 not in known:
+                raise ValueError("parent candidate is not present in the archive")
+            generation = known[parent_sha256].generation + 1
+        artifact = self.artifacts.put(source)
+        record = CandidateRecord(digest, parent_sha256, generation, quality,
+                                  descriptor, artifact.sha256, experiment_id)
+        self.ledger.append(ResearchEvent(
+            event_type="evolution.candidate.registered",
+            payload=asdict(record),
+            provenance={"artifact_sha256": artifact.sha256},
+        ))
+        return record
+
+    def source(self, record: CandidateRecord) -> bytes:
+        data = self.artifacts.get(record.artifact_sha256)
+        if hashlib.sha256(data).hexdigest() != record.candidate_sha256:
+            raise ValueError("candidate artifact digest does not match candidate identity")
+        return data
+
+
+class NoveltySearch:
+    """Deterministic k-nearest-neighbor novelty score over behavior descriptors."""
+
+    def __init__(self, neighbors: int = 5) -> None:
+        if neighbors <= 0:
+            raise ValueError("neighbors must be positive")
+        self.neighbors = neighbors
+
+    def score(self, descriptor: tuple[float, ...],
+              population: list[CandidateRecord]) -> float:
+        distances = []
+        for record in population:
+            if len(record.descriptor) != len(descriptor):
+                continue
+            distances.append(math.sqrt(sum(
+                (left - right) ** 2 for left, right in zip(descriptor, record.descriptor, strict=True)
+            )))
+        if not distances:
+            return 1.0
+        nearest = sorted(distances)[:self.neighbors]
+        return sum(nearest) / len(nearest)
+
+
+class MapElitesArchive:
+    """Small MAP-Elites grid retaining the highest-quality candidate per cell."""
+
+    def __init__(self, bins: int = 10) -> None:
+        if bins <= 0:
+            raise ValueError("bins must be positive")
+        self.bins = bins
+
+    def cell(self, descriptor: tuple[float, ...]) -> tuple[int, ...]:
+        if not descriptor or any(not 0.0 <= value <= 1.0 for value in descriptor):
+            raise ValueError("MAP-Elites descriptors must be normalized to [0, 1]")
+        return tuple(min(self.bins - 1, int(value * self.bins)) for value in descriptor)
+
+    def elites(self, population: list[CandidateRecord]) -> dict[tuple[int, ...], CandidateRecord]:
+        result: dict[tuple[int, ...], CandidateRecord] = {}
+        for record in population:
+            key = self.cell(record.descriptor)
+            incumbent = result.get(key)
+            if incumbent is None or (record.quality, record.candidate_sha256) > (
+                incumbent.quality, incumbent.candidate_sha256
+            ):
+                result[key] = record
+        return result
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateComparison:
+    accepted: bool
+    reasons: tuple[str, ...]
+    quality_delta: float
+
+
+def compare_candidate(
+    baseline: EvaluationReport,
+    candidate: EvaluationReport,
+    *,
+    minimum_quality_delta: float = 0.0,
+) -> CandidateComparison:
+    """Reject incomplete reports, failed protected tests, and quality regressions."""
+    if not math.isfinite(minimum_quality_delta):
+        raise ValueError("minimum_quality_delta must be finite")
+    reasons: list[str] = []
+    if baseline.status != "passed":
+        reasons.append("baseline evaluation is not passing")
+    if candidate.status != "passed":
+        reasons.append("candidate evaluation is not passing")
+    if baseline.request.protected_suite_version != candidate.request.protected_suite_version:
+        reasons.append("protected suite versions differ")
+    if baseline.request.task_set_id != candidate.request.task_set_id:
+        reasons.append("task set identities differ")
+    if baseline.request.task_set_version != candidate.request.task_set_version:
+        reasons.append("task set versions differ")
+    base = baseline.metrics.get("accuracy")
+    current = candidate.metrics.get("accuracy")
+    delta = current - base if base is not None and current is not None else float("-inf")
+    if not math.isfinite(delta):
+        reasons.append("required accuracy metric is missing")
+    elif delta < minimum_quality_delta:
+        reasons.append("candidate does not meet minimum quality improvement")
+    if baseline.failures or candidate.failures:
+        reasons.append("evaluation contains failure records")
+    return CandidateComparison(not reasons, tuple(reasons), delta)
