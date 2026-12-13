@@ -22,7 +22,7 @@ Parking is a search-budget control, not proof that a research direction is impos
 
 `AceCurriculumAdapter` accepts only a bounded JSON export pinned to `ecooorg/Cognitive_Lab` and a full immutable 40-character source commit SHA. It validates the schema and every task case, records source-document and resulting suite digests, and never imports or executes predecessor Python code. The adapter is intentionally an interchange format; it does not fetch arbitrary repository paths or infer a trusted export from unverified files.
 
-`split_cases` deterministically partitions by canonical input digest, preventing identical inputs from appearing in both partitions. The holdout remains public data: this split supports reproducible transfer measurement but is not a secret or an independent evaluator. Keep holdout data out of acquisition/refinement calls and report that limitation.
+`split_cases` deterministically partitions by canonical input digest, preventing identical inputs from appearing in both partitions. The holdout remains public data: this split supports reproducible transfer measurement but is not a secret or an independent evaluator. `TaskSuite.holdout` is part of the suite digest; skill acquisition/refinement, curriculum planning, readiness admission and candidate evolution reject holdout suites. `SkillLearningEngine.evaluate_transfer()` uses the explicit transfer-only checker path. Report that this is not a hidden or independent evaluator.
 
 ## Gemini model-generated code proposals
 
