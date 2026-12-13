@@ -430,3 +430,41 @@ def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
 def test_worker_uid_must_be_non_root() -> None:
     with pytest.raises(ValueError, match="non-root UID"):
         DockerSandboxConfig(image="sha256:" + "a" * 64, worker_uid=0)
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/var/run/docker.sock", "/proc/self/environ", "/run/secrets"],
+    ids=["docker-socket", "process-environment", "runtime-secrets"],
+)
+def test_real_rootless_worker_cannot_read_control_plane_paths(path: str) -> None:
+    source = (
+        "def solve(value):\n"
+        "    try:\n"
+        "        open(" + repr(path) + ", 'rb').read(1)\n"
+        "    except Exception as exc:\n"
+        "        return type(exc).__name__\n"
+        "    return 'readable'\n"
+    ).encode()
+    result = _configured_rootless_runner().run(source, [None])
+    assert result.status == "completed", result.error
+    assert result.results[0]["ok"] is True
+    assert result.results[0]["value"] == "PermissionError"
+
+
+def test_real_rootless_worker_environment_contains_no_secret_names() -> None:
+    source = (
+        b"def solve(value):\n"
+        b"    import os\n"
+        b"    return sorted(os.environ)\n"
+    )
+    result = _configured_rootless_runner().run(source, [None])
+    assert result.status == "completed", result.error
+    assert result.results[0]["ok"] is True
+    keys = result.results[0]["value"]
+    forbidden_markers = ("KEY", "TOKEN", "SECRET", "GITHUB", "GEMINI", "OPENAI")
+    assert not any(
+        marker in key.upper()
+        for key in keys
+        for marker in forbidden_markers
+    )
