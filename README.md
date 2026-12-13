@@ -22,16 +22,16 @@ AI assistant operating rules: [AGENTS.md](AGENTS.md).
 4. Capability retention: candidates must demonstrate non-regression on protected capabilities.
 5. Reproducibility: record code revision, configuration, provider identity, budgets and artifacts.
 6. Reversible change: no candidate can modify the trusted runtime directly.
-7. Human-governed promotion: production deployment remains explicitly gated.
+7. Independent AI-governed promotion: production deployment remains explicitly gated.
 8. Provider independence: models, tools, storage and evaluators are replaceable through interfaces.
 
 ## Initial status
 
 The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented, including content-addressed lineage, deterministic mutation, bounded batches, parent-bound comparison, typed result checks, persisted lane stops and local checkpoint-prefix verification. The first development-stage experiment is limited to deterministic integer-literal mutations of a frozen, reviewed pure-function parent against public fixtures. The local runner is not a security sandbox. The rootless Docker adapter has a dedicated cloud-integration workflow and runtime probes, but these benign checks are not adversarial escape evidence or independent security certification.
 
-An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades, with bounded JSON repair and sanitized failover. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. Stage A now runs five task profiles across five deterministic fixture seeds (50 candidate trials). Gemini's proposal-only research workflow does not apply source patches or promote candidates. A separate inert code-proposal interface now supports bounded, hash-pinned model-generated candidates; it never executes or applies them. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent review.
+An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades, with bounded JSON repair and sanitized failover. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. Stage A now runs five task profiles across five deterministic fixture seeds (50 candidate trials). Gemini's proposal-only research workflow does not apply source patches or promote candidates. A separate inert code-proposal interface now supports bounded, hash-pinned model-generated candidates; it never executes or applies them. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent AI review.
 
-- [Latest implementation status and manual handoff](docs/IMPLEMENTATION_STATUS_2026-12-13.md)
+- [Latest implementation status and security remediation](docs/IMPLEMENTATION_STATUS_2026-12-13.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Safety and governance](docs/SAFETY_AND_GOVERNANCE.md)
@@ -49,15 +49,15 @@ An optional Gemini research-proposal adapter now supports ten API-key slots and 
 - [Deterministic mutation baseline](src/aether_genesis/mutations.py)
 - [Stage A multi-suite development evolution runner](scripts/run_development_evolution.py)
 - [Gemini research runner](scripts/run_gemini_research.py)
-- [Manual inert Gemini code-proposal runner](scripts/propose_gemini_candidate.py)
+- [Inert Gemini code-proposal runner](scripts/propose_gemini_candidate.py)
 - [Pinned read-only ACE curriculum importer](scripts/import_ace_curriculum.py)
 - [Gemini proposal review and outcome registry](src/aether_genesis/proposal_registry.py)
 - [Research proposal review CLI](scripts/manage_research_proposals.py)
-- [Manual Gemini proposal review workflow](.github/workflows/gemini-proposal-review.yml)
+- [Independent AI proposal review workflow](.github/workflows/gemini-proposal-review.yml)
 - [Inert Gemini candidate static validator](scripts/validate_gemini_candidate.py)
-- [Manual candidate review workflow](.github/workflows/gemini-candidate-review.yml)
+- [Candidate static-review workflow](.github/workflows/gemini-candidate-review.yml)
 - [ACE curriculum snapshot workflow](.github/workflows/ace-curriculum-import.yml)
-- [Manual-only Gemini candidate proposal workflow](.github/workflows/gemini-code-proposal.yml)
+- [Gemini candidate proposal workflow](.github/workflows/gemini-code-proposal.yml)
 - [Gemini provider rotation and model cascades](src/aether_genesis/providers/gemini.py)
 - [Gemini scheduled research workflow](.github/workflows/gemini-research.yml)
 - [Scheduled Stage A multi-suite cloud workflow](.github/workflows/development-evolution.yml)
