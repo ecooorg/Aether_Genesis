@@ -19,7 +19,7 @@ from typing import Any
 
 from .benchmark import TaskSuite
 from .config import Settings
-from .evaluation import EvaluationReport, EvaluationRequest
+from .evaluation import EvaluationReport, EvaluationRequest, json_values_equal
 from .evolution import CandidateRun, RunnerLimits
 
 _IMAGE_DIGEST = re.compile(r"^[^@]+@sha256:[0-9a-f]{64}$")
@@ -35,7 +35,9 @@ def audit(event, args):
         "socket.", "subprocess.", "os.system", "os.exec", "os.fork",
         "os.posix_spawn", "os.kill", "os.chdir", "os.chroot",
         "os.setuid", "os.setgid", "os.listdir", "os.scandir",
-        "os.readlink", "ctypes.dlopen"
+        "os.readlink", "os.remove", "os.rename", "os.truncate",
+        "os.mkdir", "os.rmdir", "os.chmod", "os.chown", "os.link",
+        "os.symlink", "os.utime", "ctypes.dlopen"
     )):
         raise PermissionError("operation denied by worker policy")
     if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
@@ -48,7 +50,9 @@ def audit(event, args):
         except (OSError, RuntimeError):
             raise PermissionError("path resolution denied")
         mode = args[1] if len(args) > 1 else "r"
-        writing = isinstance(mode, str) and any(flag in mode for flag in "wax+")
+        flags = args[2] if len(args) > 2 and isinstance(args[2], int) else 0
+        write_flags = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+        writing = (isinstance(mode, str) and any(flag in mode for flag in "wax+")) or bool(flags & write_flags)
         if writing or not trusted:
             raise PermissionError("filesystem access denied by worker policy")
 sys.addaudithook(audit)
@@ -291,7 +295,7 @@ class DockerRootlessRunner:
         passed = 0
         if run.status == "completed":
             for case, result in zip(suite.cases, run.results, strict=True):
-                if result.get("ok") is True and result.get("value") == case.expected_value:
+                if isinstance(result, dict) and result.get("ok") is True and json_values_equal(result.get("value"), case.expected_value):
                     passed += 1
                 else:
                     failures.append(f"{case.task_id}: candidate error or output mismatch")
