@@ -17,3 +17,20 @@ artifacts/
 runs/
 candidate_workspaces/
 .DS_Store
+
+
+# Local experiment state and recovery material
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*-wal
+*-shm
+*.log
+*.pem
+*.key
+id_*
+.aws/
+protected/
+holdout*/
