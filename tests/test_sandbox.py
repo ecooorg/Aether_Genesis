@@ -560,6 +560,10 @@ def test_worker_attestation_distinguishes_requested_limits_from_observed_limits(
         policy_version="aether-rootless-docker-v2",
         limits={},
     )
+    from dataclasses import asdict
+
+    serialized = asdict(attestation)
+    assert serialized["limits_are_requested_not_runtime_verified"] is True
     assert attestation.limits_are_requested_not_runtime_verified is True
     assert attestation.image_id == "sha256:" + "a" * 64
     assert any("rootless" in option for option in attestation.observed_security_options)
