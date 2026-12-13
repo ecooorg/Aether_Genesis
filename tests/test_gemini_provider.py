@@ -177,3 +177,23 @@ def test_proposal_schema_is_bounded_and_requires_falsification() -> None:
             "cycle_summary": "Summary",
             "proposals": [proposal, proposal, proposal],
         })
+
+
+
+def test_proposal_schema_normalizes_optional_empty_prerequisites() -> None:
+    fields = (
+        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
+        "success_metric", "falsification_condition", "risk",
+    )
+    proposal = {field: field for field in fields}
+    result = _validate_proposal_document({
+        "cycle_summary": "A bounded proposal cycle.",
+        "proposals": [
+            {**proposal, "prerequisites": ""},
+            {**proposal, "id": "two", "prerequisites": None},
+            {**proposal, "id": "three"},
+        ],
+    })
+    assert [item["prerequisites"] for item in result["proposals"]] == [
+        "None specified", "None specified", "None specified"
+    ]

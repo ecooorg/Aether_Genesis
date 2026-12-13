@@ -21,7 +21,7 @@ def _prompt(readme: str, roadmap: str) -> str:
         "one valid JSON object with keys cycle_summary and proposals. Produce 3 to 5 "
         "independent, falsifiable research proposals. Each proposal must contain: "
         "id, title, problem, hypothesis, intervention, test_plan, success_metric, "
-        "falsification_condition, risk, and prerequisites. Keep every field concise. "
+        "falsification_condition, risk, and prerequisites. Use 'None specified' when no prerequisite applies. Keep every field concise. "
         "Prioritize offline tests, reproducibility, measurement quality, robustness, "
         "and safe provider-independent architecture. Do not propose secret access, "
         "credential changes, bypassing CI, direct writes to main, executing model-written "
@@ -53,6 +53,11 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
         proposal: dict[str, str] = {}
         for key in required:
             field = item.get(key)
+            if key == "prerequisites" and (
+                field is None or (isinstance(field, str) and not field.strip())
+            ):
+                proposal[key] = "None specified"
+                continue
             if not isinstance(field, str) or not field.strip() or len(field) > 1200:
                 raise ValueError(f"proposal field {key} must be a non-empty bounded string")
             proposal[key] = field.strip()
