@@ -41,7 +41,7 @@ class EvaluationReport:
     def __post_init__(self) -> None:
         if not self.evaluator_id.strip() or not self.evaluator_version.strip():
             raise ValueError("evaluator identity and version are required")
-        if self.status not in {"passed", "failed", "inconclusive", "timed_out"}:
+        if self.status not in {"passed", "completed", "failed", "inconclusive", "timed_out"}:
             raise ValueError("invalid evaluation status")
         invalid_metric = any(
             isinstance(value, bool)
