@@ -40,7 +40,7 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 - [Rootless Docker worker adapter](src/aether_genesis/sandbox.py)
 - [Worker image build recipe](sandbox/Dockerfile)
 - [Worker image provisioning guide](sandbox/README.md)
-- [Candidate generation contract](src/aether_genesis/generation.py)\n- [Deterministic mutation baseline](src/aether_genesis/mutations.py)\n- [Candidate patch validation contract](src/aether_genesis/patches.py)
+- [Candidate generation contract](src/aether_genesis/generation.py)\n- [Deterministic mutation baseline](src/aether_genesis/mutations.py)\n- [Stage A development evolution runner](scripts/run_development_evolution.py)\n- [Manual Stage A cloud workflow](.github/workflows/development-evolution.yml)\n- [Candidate patch validation contract](src/aether_genesis/patches.py)
 - [Replay manifest contract](src/aether_genesis/manifests.py)
 - [Automatic semantic versioning](.github/workflows/version-cycle.yml)
 - [Project profile, locale and versioning rules](docs/PROJECT_PROFILE.md)
