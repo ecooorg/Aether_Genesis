@@ -569,3 +569,29 @@ def test_worker_attestation_distinguishes_requested_limits_from_observed_limits(
     assert any("rootless" in option for option in attestation.observed_security_options)
     assert any("seccomp" in option for option in attestation.observed_security_options)
 
+def test_nonzero_container_output_is_not_relayed_to_reports(monkeypatch) -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="sha256:" + "c" * 64,
+            enabled=True,
+        )
+    )
+    monkeypatch.setattr(runner, "_docker", lambda: "docker")
+    monkeypatch.setattr(runner, "_rootless_daemon", lambda docker: True)
+    monkeypatch.setattr(runner, "_remove_container_and_verify", lambda docker, name: None)
+
+    class FakeProcess:
+        returncode = 1
+
+        def __init__(self, command, **kwargs) -> None:
+            kwargs["stdout"].write(b"candidate-controlled diagnostic payload\\n")
+
+        def communicate(self, input=None, timeout=None):
+            return None, None
+
+    monkeypatch.setattr("aether_genesis.sandbox.subprocess.Popen", FakeProcess)
+    result = runner.run(b"def solve(value): return value\\n", [1])
+    assert result.status == "failed"
+    assert result.error == "container exited with code 1"
+    assert "candidate-controlled" not in (result.error or "")
+
