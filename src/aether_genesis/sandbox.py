@@ -1,0 +1,292 @@
+"""Rootless Docker execution adapter for untrusted candidate experiments.
+
+This backend is fail-closed: it requires Linux, a rootless Docker daemon, and an
+immutable image digest already present locally. It never pulls images at run time.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import uuid
+from dataclasses import asdict, dataclass
+from typing import Any
+
+from .benchmark import TaskSuite
+from .evaluation import EvaluationReport, EvaluationRequest
+from .evolution import CandidateRun, RunnerLimits
+
+_IMAGE_DIGEST = re.compile(r"^[^@]+@sha256:[0-9a-f]{64}$")
+_CONTAINER_HARNESS = r"""
+import base64, json, os, pathlib, sys
+payload = json.load(sys.stdin)
+source = base64.b64decode(payload["source_b64"], validate=True)
+inputs = payload["inputs"]
+stdlib = pathlib.Path(sys.prefix).resolve()
+def audit(event, args):
+    if event.startswith((
+        "socket.", "subprocess.", "os.system", "os.exec", "os.fork",
+        "os.posix_spawn", "os.kill", "os.chdir", "os.chroot",
+        "os.setuid", "os.setgid", "os.listdir", "os.scandir",
+        "os.readlink", "ctypes.dlopen"
+    )):
+        raise PermissionError("operation denied by worker policy")
+    if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
+        path = pathlib.Path(args[0])
+        if not path.is_absolute():
+            path = pathlib.Path.cwd() / path
+        try:
+            resolved = path.resolve()
+            trusted = resolved == stdlib or stdlib in resolved.parents
+        except (OSError, RuntimeError):
+            raise PermissionError("path resolution denied")
+        mode = args[1] if len(args) > 1 else "r"
+        writing = isinstance(mode, str) and any(flag in mode for flag in "wax+")
+        if writing or not trusted:
+            raise PermissionError("filesystem access denied by worker policy")
+sys.addaudithook(audit)
+namespace = {"__name__": "candidate"}
+exec(compile(source, "<candidate>", "exec"), namespace, namespace)
+solve = namespace.get("solve")
+if not callable(solve):
+    raise TypeError("candidate must define callable solve(value)")
+results = []
+for item in inputs:
+    try:
+        results.append({"ok": True, "value": solve(item)})
+    except BaseException as exc:
+        results.append({"ok": False, "error": type(exc).__name__})
+print("__AETHER_RESULT__" + json.dumps(
+    results, allow_nan=False, separators=(",", ":")
+))
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class DockerSandboxConfig:
+    image: str
+    enabled: bool = False
+    limits: RunnerLimits = RunnerLimits()
+    max_processes: int = 32
+    tmpfs_mb: int = 16
+
+    def __post_init__(self) -> None:
+        if not _IMAGE_DIGEST.fullmatch(self.image):
+            raise ValueError("worker image must be pinned by an immutable sha256 digest")
+        if self.max_processes <= 0 or self.tmpfs_mb <= 0:
+            raise ValueError("worker process and tmpfs limits must be positive")
+
+
+@dataclass(frozen=True, slots=True)
+class WorkerAttestation:
+    backend: str
+    image: str
+    daemon_mode: str
+    platform: str
+    policy_version: str
+    limits: dict[str, int]
+
+
+class DockerRootlessRunner:
+    """Execute candidates in disposable, rootless, network-disabled containers."""
+
+    policy_version = "aether-rootless-docker-v1"
+
+    def __init__(self, config: DockerSandboxConfig) -> None:
+        self.config = config
+
+    def _docker(self) -> str | None:
+        return shutil.which("docker")
+
+    def _rootless_daemon(self, docker: str) -> bool:
+        try:
+            result = subprocess.run(
+                [docker, "info", "--format", "{{json .SecurityOptions}}"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=8,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return False
+        try:
+            options = json.loads(result.stdout)
+        except json.JSONDecodeError:
+            return False
+        return isinstance(options, list) and any(
+            "rootless" in str(option).lower() for option in options
+        )
+
+    def attestation(self) -> WorkerAttestation:
+        docker = self._docker()
+        if docker is None or not self._rootless_daemon(docker):
+            raise RuntimeError("a reachable rootless Docker daemon is required")
+        limits = self.config.limits
+        return WorkerAttestation(
+            backend="docker-rootless",
+            image=self.config.image,
+            daemon_mode="rootless",
+            platform="linux",
+            policy_version=self.policy_version,
+            limits={
+                "wall_seconds": limits.wall_seconds,
+                "cpu_seconds": limits.cpu_seconds,
+                "memory_mb": limits.memory_mb,
+                "max_input_bytes": limits.max_input_bytes,
+                "max_output_bytes": limits.max_output_bytes,
+                "max_processes": self.config.max_processes,
+                "tmpfs_mb": self.config.tmpfs_mb,
+            },
+        )
+
+    def command(self, docker: str, name: str) -> list[str]:
+        limits = self.config.limits
+        return [
+            docker, "run", "--rm", "--pull=never", "--interactive",
+            "--name", name, "--network=none", "--read-only",
+            "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
+            "--pids-limit", str(self.config.max_processes),
+            "--memory", f"{limits.memory_mb}m",
+            "--memory-swap", f"{limits.memory_mb}m",
+            "--cpus", "1.0",
+            "--user", "65532:65532",
+            "--workdir", "/tmp",
+            "--tmpfs", f"/tmp:rw,noexec,nosuid,nodev,size={self.config.tmpfs_mb}m",
+            "--ulimit", "nofile=64:64",
+            "--env", "PYTHONIOENCODING=utf-8",
+            "--entrypoint", "python",
+            self.config.image, "-I", "-S", "-B", "-c", _CONTAINER_HARNESS,
+        ]
+
+    def run(self, source: bytes, inputs: list[Any]) -> CandidateRun:
+        digest = hashlib.sha256(source).hexdigest()
+        if not self.config.enabled:
+            return CandidateRun(digest, "disabled", error="container candidate execution is disabled")
+        if not sys_platform_linux():
+            return CandidateRun(digest, "blocked", error="rootless Docker worker requires Linux")
+        if len(source) > self.config.limits.max_input_bytes:
+            return CandidateRun(digest, "rejected", error="candidate source exceeds input limit")
+        try:
+            encoded = json.dumps(
+                {"source_b64": base64.b64encode(source).decode("ascii"), "inputs": inputs},
+                allow_nan=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        except (TypeError, ValueError):
+            return CandidateRun(digest, "rejected", error="worker input must be finite JSON")
+        if len(encoded) > self.config.limits.max_input_bytes:
+            return CandidateRun(digest, "rejected", error="worker input exceeds size limit")
+        docker = self._docker()
+        if docker is None:
+            return CandidateRun(digest, "blocked", error="Docker CLI is unavailable")
+        if not self._rootless_daemon(docker):
+            return CandidateRun(digest, "blocked", error="rootless Docker daemon is unavailable")
+        name = f"aether-worker-{uuid.uuid4().hex}"
+        try:
+            with tempfile.TemporaryFile() as output:
+                process = subprocess.Popen(
+                    self.command(docker, name),
+                    stdin=subprocess.PIPE,
+                    stdout=output,
+                    stderr=subprocess.STDOUT,
+                )
+                try:
+                    process.communicate(encoded, timeout=self.config.limits.wall_seconds)
+                except subprocess.TimeoutExpired:
+                    subprocess.run(
+                        [docker, "kill", name], capture_output=True, timeout=4, check=False
+                    )
+                    process.kill()
+                    process.communicate()
+                    return CandidateRun(digest, "timed_out", error="container wall-clock limit exceeded")
+                output.seek(0)
+                raw = output.read(self.config.limits.max_output_bytes + 1)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return CandidateRun(digest, "failed", error=f"container launch failed: {type(exc).__name__}")
+        finally:
+            subprocess.run(
+                [docker, "rm", "-f", name], capture_output=True, timeout=4, check=False
+            )
+        if len(raw) > self.config.limits.max_output_bytes:
+            return CandidateRun(digest, "rejected", error="container output exceeds size limit")
+        if process.returncode != 0:
+            return CandidateRun(digest, "failed", error=f"container exited with code {process.returncode}")
+        marker = b"__AETHER_RESULT__"
+        lines = [line for line in raw.splitlines() if line.startswith(marker)]
+        if not lines:
+            return CandidateRun(digest, "failed", error="container produced no result envelope")
+        try:
+            results = json.loads(lines[-1][len(marker):])
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return CandidateRun(digest, "failed", error="container returned invalid JSON")
+        if not isinstance(results, list) or len(results) != len(inputs):
+            return CandidateRun(digest, "failed", error="container result count mismatch")
+        return CandidateRun(digest, "completed", tuple(results))
+
+    def evaluate(
+        self, request: EvaluationRequest, suite: TaskSuite, source: bytes
+    ) -> EvaluationReport:
+        if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
+            raise ValueError("evaluation request does not pin the supplied task suite")
+        if suite.protected and request.protected_suite_version != suite.version:
+            raise ValueError("evaluation request does not pin the protected suite")
+        digest = hashlib.sha256(source).hexdigest()
+        if request.candidate_sha256 != digest:
+            raise ValueError("evaluation request does not pin candidate source")
+        if request.budget_seconds < self.config.limits.wall_seconds:
+            bounded = DockerSandboxConfig(
+                image=self.config.image,
+                enabled=self.config.enabled,
+                limits=RunnerLimits(
+                    wall_seconds=request.budget_seconds,
+                    memory_mb=self.config.limits.memory_mb,
+                    cpu_seconds=min(self.config.limits.cpu_seconds, request.budget_seconds),
+                    max_input_bytes=self.config.limits.max_input_bytes,
+                    max_output_bytes=self.config.limits.max_output_bytes,
+                ),
+                max_processes=self.config.max_processes,
+                tmpfs_mb=self.config.tmpfs_mb,
+            )
+            runner = DockerRootlessRunner(bounded)
+        else:
+            runner = self
+        run = runner.run(source, [case.input_value for case in suite.cases])
+        failures: list[str] = []
+        passed = 0
+        if run.status == "completed":
+            for case, result in zip(suite.cases, run.results, strict=True):
+                if result.get("ok") is True and result.get("value") == case.expected_value:
+                    passed += 1
+                else:
+                    failures.append(f"{case.task_id}: candidate error or output mismatch")
+            status = "passed" if not failures else "completed"
+        elif run.status == "timed_out":
+            status = "timed_out"
+            failures.append(run.error or "container timed out")
+        elif run.status in {"disabled", "blocked", "rejected"}:
+            status = "inconclusive"
+            failures.append(run.error or run.status)
+        else:
+            status = "failed"
+            failures.append(run.error or "container execution failed")
+        return EvaluationReport(
+            evaluator_id="genesis.docker-rootless",
+            evaluator_version=f"{self.policy_version}:{self.config.image.rsplit(':', 1)[-1]}",
+            request=request,
+            status=status,
+            metrics={
+                "accuracy": passed / len(suite.cases),
+                "passed": float(passed),
+                "total": float(len(suite.cases)),
+            },
+            failures=tuple(failures),
+        )
+
+
+def sys_platform_linux() -> bool:
+    return os.name == "posix" and os.uname().sysname == "Linux"
