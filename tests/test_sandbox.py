@@ -5,7 +5,7 @@ import pytest
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationRequest
 from aether_genesis.evolution import CandidateRun, RunnerLimits, WorkerCleanupError
-from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
+from aether_genesis.sandbox import (\n    DockerRootlessRunner,\n    DockerSandboxConfig,\n    _EVALUATOR_SOURCE,\n)
 
 
 def test_container_image_must_be_pinned_by_digest() -> None:
@@ -413,7 +413,7 @@ def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
         if candidate == source:
             return CandidateRun(digest, "completed", ({"ok": True, "value": 1},))
         assert candidate == _EVALUATOR_SOURCE
-        return CandidateRun(hashlib.sha256(candidate).hexdigest(), "failed", error="evaluator failed")
+        return CandidateRun(\n            hashlib.sha256(candidate).hexdigest(), "failed", error="evaluator failed"\n        )
 
     monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
     suite = TaskSuite("evaluator-failure", "v1", (TaskCase("one", 1, 1),), protected=True)
