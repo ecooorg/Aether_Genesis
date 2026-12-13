@@ -29,7 +29,7 @@ The evaluator currently measures exact-output accuracy on deterministic fixtures
 5. Allocate a subset under the cycle's total time budget.
 6. Persist a cycle summary for audit and later feedback.
 
-The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. `evolution.py` now provides a default-disabled local runner, a pinned-source evaluator adapter, immutable candidate lineage in the population archive, deterministic parent selection, novelty scoring, a MAP-Elites grid and an `EvolutionEngine` that records every comparison and archives only accepted candidates. The local runner applies POSIX resource limits and Python audit restrictions, but it is not a security sandbox. A hardened container/VM worker and automatic feedback hand-off remain prerequisites. The current code therefore provides candidate-evolution foundations, not a safe autonomous evolutionary system.
+The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. `EvolutionEngine` can now optionally ingest each evaluation report into `ResearchOrchestrator` automatically, preserving experiment and evaluator provenance. `generation.py` defines a bounded provider-neutral candidate-generation contract; no concrete model/provider generator is configured. `sandbox.py` provides a fail-closed rootless Docker adapter, but actual host integration and protected holdouts remain prerequisites. The system therefore has an end-to-end feedback hook and worker adapter, not a fully autonomous or launch-ready evolutionary system.
 
 ## Candidate evolution boundary
 
@@ -38,6 +38,8 @@ The research-planning loop still stops after scheduling unless an evaluation rep
 - Common network, subprocess, process-creation and outside-workspace file operations are denied by a Python audit hook. This is defense-in-depth, not a complete containment mechanism.
 - The runner is disabled by default. Its explicit opt-in is for development experiments only; do not use it for hostile code or on hosts with secrets.
 - `PopulationArchive` stores source artifacts content-addressably and records parent/child lineage in the evidence ledger. `ParentSelector`, `NoveltySearch` and `MapElitesArchive` provide a simple reproducible search baseline.
-- `EvolutionEngine` compares a child report with a pinned baseline, records acceptance/rejection reasons and archives only accepted candidates.
+- `EvolutionEngine` compares a child report with a pinned baseline, records acceptance/rejection reasons and archives only accepted candidates. An optional archive-write kill switch allows comparison evidence without population mutation.
+- `DockerRootlessRunner` requires an immutable image digest and rootless Docker; it does not pull images or expose host mounts. Its policy contract still requires real target-host verification.
+- `RunManifest` records code/configuration, worker, evaluator, suites, seeds, budgets and candidate digests for replay.
 
 The detailed mandatory tasks and launch gates are in `PRE_EVOLUTION_PLAN.md`.
