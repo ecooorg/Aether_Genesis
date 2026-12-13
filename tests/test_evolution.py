@@ -121,3 +121,83 @@ def test_comparison_rejects_regression_and_accepts_improvement() -> None:
     baseline = report(source_a, 0.8)
     assert not compare_candidate(baseline, report(source_b, 0.7)).accepted
     assert compare_candidate(baseline, report(source_b, 0.9)).accepted
+
+ 
+def test_parent_selector_is_deterministic_and_prefers_quality_novelty(tmp_path) -> None:
+    from aether_genesis.evolution import ParentSelector
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    first = archive.register(b"first", parent_sha256=None, quality=0.5,
+                             descriptor=(0.1, 0.1), experiment_id="p1")
+    second = archive.register(b"second", parent_sha256=None, quality=0.9,
+                              descriptor=(0.9, 0.9), experiment_id="p2")
+    selector = ParentSelector()
+    assert selector.select([first, second]) == second
+    assert selector.select([second, first]) == second
+
+
+def test_evolution_engine_archives_only_passing_improvement(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return value\n"
+    parent = archive.register(parent_source, parent_sha256=None, quality=0.5,
+                              descriptor=(0.1, 0.1), experiment_id="parent")
+    candidate_source = b"def solve(value): return value + 1\n"
+    suite = TaskSuite(
+        "increment", "1",
+        (TaskCase("one", 1, 2), TaskCase("two", 2, 3)),
+        protected=True,
+    )
+    candidate_request = EvaluationRequest(
+        hashlib.sha256(candidate_source).hexdigest(), "increment", "1", 3, "1", 5
+    )
+    baseline_request = EvaluationRequest(
+        parent.candidate_sha256, "increment", "1", 3, "1", 5
+    )
+    baseline = EvaluationReport(
+        "baseline-evaluator", "1", baseline_request, "passed",
+        {"accuracy": 0.5}, (),
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    engine = EvolutionEngine(ledger, archive, runner)
+    trial = engine.trial(
+        candidate_source, parent=parent, request=candidate_request, suite=suite,
+        baseline=baseline, experiment_id="child-1", descriptor=(0.8, 0.8),
+    )
+    assert trial.comparison.accepted
+    assert trial.archived_candidate is not None
+    assert trial.archived_candidate.parent_sha256 == parent.candidate_sha256
+    assert trial.event_sequence > 0
+
+
+def test_evolution_engine_records_rejected_candidate_without_archiving(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent = archive.register(b"parent", parent_sha256=None, quality=0.9,
+                              descriptor=(0.1,), experiment_id="p")
+    source = b"def solve(value): return value\n"
+    suite = TaskSuite("s", "1", (TaskCase("x", 1, 2),), protected=True)
+    request = EvaluationRequest(hashlib.sha256(source).hexdigest(), "s", "1", 1, "1", 5)
+    baseline = EvaluationReport(
+        "baseline", "1",
+        EvaluationRequest(parent.candidate_sha256, "s", "1", 1, "1", 5),
+        "passed", {"accuracy": 1.0}, (),
+    )
+    runner = CandidateRunner(enabled=False)
+    trial = EvolutionEngine(ledger, archive, runner).trial(
+        source, parent=parent, request=request, suite=suite, baseline=baseline,
+        experiment_id="rejected", descriptor=(0.5,),
+    )
+    assert not trial.comparison.accepted
+    assert trial.archived_candidate is None
+    assert any(event["event_type"] == "evolution.candidate.compared"
+               for event in ledger.events())
