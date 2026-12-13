@@ -29,4 +29,4 @@ The evaluator currently measures exact-output accuracy on deterministic fixtures
 5. Allocate a subset under the cycle's total time budget.
 6. Persist a cycle summary for audit and later feedback.
 
-The current loop stops after scheduling. A separate trusted offline worker, candidate representation and isolated execution adapter are still required to run proposals and feed evaluation results back into observation. Therefore this milestone demonstrates autonomous research planning and bounded allocation, not autonomous code evolution.
+The current loop stops after scheduling. Evaluation reports can be ingested explicitly through the orchestrator, but a trusted offline worker, candidate representation and isolated execution adapter are still required to execute proposals and automate the feedback hand-off. Therefore this milestone demonstrates autonomous research planning, bounded allocation and evidence ingestion, not autonomous code evolution.
