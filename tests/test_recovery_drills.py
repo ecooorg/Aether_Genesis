@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -8,6 +10,7 @@ from pathlib import Path
 
 from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
+from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.evolution import (
@@ -169,3 +172,32 @@ os._exit(87)
         if event["event_type"] == "evolution.candidate.compared"
         and event["payload"]["experiment_id"] == spec.experiment_id
     ]) == 1
+
+
+
+def test_clean_copy_restore_preserves_ledger_and_content_addressed_artifacts(
+    tmp_path: Path,
+) -> None:
+    source_root = tmp_path / "source"
+    source_root.mkdir()
+    database = source_root / "evidence.sqlite3"
+    artifact_store = ArtifactStore(source_root / "artifacts")
+    payload = b"checkpointed candidate evidence"
+    reference = artifact_store.put(payload)
+    ledger = EvidenceLedger(database)
+    ledger.append(ResearchEvent(
+        event_type="artifact.registered",
+        payload={"artifact_sha256": reference.sha256},
+    ))
+    with sqlite3.connect(database) as connection:
+        checkpoint = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+    assert checkpoint is not None and checkpoint[0] == 0
+
+    restored_root = tmp_path / "restored"
+    shutil.copytree(source_root, restored_root)
+    restored_ledger = EvidenceLedger(restored_root / "evidence.sqlite3")
+    restored_artifacts = ArtifactStore(restored_root / "artifacts")
+
+    assert restored_ledger.verify() == []
+    assert restored_ledger.events()[-1]["payload"]["artifact_sha256"] == reference.sha256
+    assert restored_artifacts.get(reference.sha256) == payload

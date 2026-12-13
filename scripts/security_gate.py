@@ -102,7 +102,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     ))
     require("durable-crash-recovery", evidence + artifacts + recovery_tests + evidence_tests, (
         "PRAGMA synchronous = FULL", "_fsync_directory(target.parent)",
-        "os._exit(86)", "max_page_count",
+        "os._exit(86)", "max_page_count", "wal_checkpoint(TRUNCATE)", "shutil.copytree",
     ))
     require("protected-feedback-redaction", evolution, (
         "protected suite case-level failures withheld", "stop_lane(",
