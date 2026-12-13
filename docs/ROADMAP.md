@@ -5,17 +5,17 @@ A feature is complete only when tests, operational limits, failure behavior and 
 ## M0 — Repository foundation
 - [x] Establish project identity and trust boundaries.
 - [x] Define initial architecture and governance principles.
-- [ ] Add package, configuration and typed event contracts.
-- [ ] Add CI, linting, typing and unit-test gates.
-- [ ] Add architecture decision record process.
+- [x] Add package, configuration and typed event contracts.
+- [x] Add CI, linting, typing and unit-test gates.
+- [x] Add architecture decision record process.
 
 Exit: clean install and deterministic offline tests.
 
 ## M1 — Evidence and evaluation foundation
-- [ ] Versioned event and experiment schemas.
-- [ ] Append-only evidence ledger with hash-linked records.
-- [ ] Content-addressed artifact manifest.
-- [ ] Evaluator interface and baseline task suite.
+- [x] Versioned event and experiment schemas (initial ResearchEvent contract).
+- [x] Append-only SQLite evidence ledger with SHA-256 hash-linked records.
+- [x] Content-addressed artifact store and artifact references.
+- [x] Provider-neutral independent evaluator interface; baseline task suite remains open.
 - [ ] Held-out evaluation and regression reports.
 
 Exit: experiments are reproducible and independently auditable.
