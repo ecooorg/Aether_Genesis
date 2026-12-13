@@ -1,6 +1,7 @@
 """Provider-neutral contracts for independent candidate evaluation."""
 from __future__ import annotations
 from dataclasses import dataclass, field
+import math
 from typing import Protocol
 
 @dataclass(frozen=True, slots=True)
@@ -15,6 +16,9 @@ class EvaluationRequest:
         for name in ("candidate_sha256", "task_set_id", "task_set_version", "protected_suite_version"):
             if not getattr(self, name).strip():
                 raise ValueError(f"{name} must not be empty")
+        digest = self.candidate_sha256
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            raise ValueError("candidate_sha256 must be a lowercase SHA-256 hex digest")
         if self.budget_seconds <= 0:
             raise ValueError("budget_seconds must be positive")
 
@@ -31,8 +35,9 @@ class EvaluationReport:
             raise ValueError("evaluator identity and version are required")
         if self.status not in {"passed", "failed", "inconclusive", "timed_out"}:
             raise ValueError("invalid evaluation status")
-        if any(not isinstance(value, (int, float)) for value in self.metrics.values()):
-            raise ValueError("evaluation metrics must be numeric")
+        if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+               for value in self.metrics.values()):
+            raise ValueError("evaluation metrics must be finite numbers")
         if self.status == "passed" and self.failures:
             raise ValueError("a passed evaluation cannot contain failures")
 
