@@ -60,6 +60,7 @@ jobs:
           PROPOSAL_REF: ${{ inputs.proposal_ref }}
           REVIEW_DECISION: ${{ inputs.decision }}
           REVIEWER_REFERENCE: ${{ inputs.reviewer_reference }}
+          REVIEWER_ACTOR: ${{ github.actor }}
         run: |
           LEDGER="artifacts/proposal-review/source/proposal-evidence.sqlite3"
           test -f "$LEDGER"
@@ -67,7 +68,8 @@ jobs:
             --ledger "$LEDGER" review \
             --proposal-ref "$PROPOSAL_REF" \
             --decision "$REVIEW_DECISION" \
-            --reviewer-reference "$REVIEWER_REFERENCE"
+            --reviewer-reference "$REVIEWER_REFERENCE" \
+            --reviewer-actor "$REVIEWER_ACTOR"
           PYTHONPATH=src python scripts/manage_research_proposals.py \
             --ledger "$LEDGER" summary
 
