@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import pytest
+
 from aether_genesis.artifacts import ArtifactStore
 
 def test_artifacts_are_content_addressed_and_deduplicated(tmp_path) -> None:
