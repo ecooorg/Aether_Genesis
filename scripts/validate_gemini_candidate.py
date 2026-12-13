@@ -149,7 +149,7 @@ def validate(
     }
     return {
         "schema_version": 1,
-        "status": "ready_for_human_review" if all(
+        "status": "ready_for_independent_ai_review" if all(
             checks[key] for key in (
                 "candidate_digest_matches",
                 "parent_digest_matches_current_source",
@@ -162,7 +162,8 @@ def validate(
         "current_parent_sha256": current_parent_digest,
         "static_failures": static_failures,
         "checks": checks,
-        "human_review_required": True,
+        "independent_ai_review_required": True,
+        "human_review_required": False,
         "candidate_code_executed": False,
         "candidate_promoted": False,
     }
@@ -191,7 +192,7 @@ def run(
         print(f"Candidate static review failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
-    return 0 if report["status"] == "ready_for_human_review" else 2
+    return 0 if report["status"] == "ready_for_independent_ai_review" else 2
 
 
 def main() -> int:
