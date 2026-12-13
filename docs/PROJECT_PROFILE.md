@@ -36,4 +36,6 @@ The version workflow is intentionally triggered only by a change to `VERSION_CYC
 - Use English filenames and ASCII-safe identifiers.
 - Use UTF-8 for text files.
 - Keep docs concise and link detailed specifications rather than duplicating them.
-- Do not translate or rewrite binary artifacts in-place without extracting and validating their contents first. Binary archive translation is tracked separately if the toolchain cannot safely inspect it.
+- Canonical documentation is English. The legacy Russian Word brief was extracted,
+  condensed into `archive/Aether_Genesis.md` and removed from the repository. The CI
+  language gate inspects text files and DOCX XML if a Word file is reintroduced.
