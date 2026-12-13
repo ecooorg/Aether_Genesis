@@ -19,6 +19,7 @@ def _remove_container_and_verify(): pass
 def evaluate(): pass
 _EVALUATOR_SOURCE = b"trusted"
 worker_uid=65533
+worker_uid != 65532
 def evaluator_runner_run(): evaluator_runner.run(
 candidate_runner.run(\n    source, [case.input_value], seed=request.seed\n)
 "--pull=never" "--network=none" "--read-only"
