@@ -1,7 +1,7 @@
 # Implementation status — 2026-12-13
 
 **Repository:** ecooorg/Aether_Genesis  
-**Latest main revision:** 89b12580f1cd230aeba85ec4ff705f04b9e194b5
+**Implementation code revision:** de4316f952d0bc30474ef2467088fab6beb2492e. Later commits in this handoff update documentation only.
 
 This note records the implementation and the latest verified workflow evidence. Artifacts are retained by GitHub Actions; they are not committed into the trusted source tree.
 
