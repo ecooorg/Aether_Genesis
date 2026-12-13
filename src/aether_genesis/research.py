@@ -138,7 +138,7 @@ class ResearchOrchestrator:
                             "experiment_id": experiment_id,
                             "goal_id": goal.goal_id,
                             "hypothesis_id": hypothesis.hypothesis_id,
-                            "budget_seconds": budget_seconds,
+                            "budget_seconds": max(1, budget_seconds // max_hypotheses_per_gap),
                             "execution_mode": "offline_only",
                             "requires_candidate_execution": False,
                         },
@@ -149,7 +149,7 @@ class ResearchOrchestrator:
                     ScheduledExperiment(
                         experiment_id=experiment_id,
                         priority=1.0 / (1.0 + gap.failure_rate),
-                        budget_seconds=budget_seconds,
+                        budget_seconds=max(1, budget_seconds // max_hypotheses_per_gap),
                     )
                 )
                 experiments_count += 1
