@@ -68,6 +68,8 @@ class TaskReadinessGate:
         reasons: list[str] = []
         if suite.protected:
             reasons.append("protected suites cannot be used as task-acquisition inputs")
+        if suite.holdout:
+            reasons.append("holdout suites are reserved for transfer evaluation")
         if len(suite.cases) < self.minimum_cases:
             reasons.append("task suite has too few cases")
         input_digests = {_digest(case.input_value) for case in suite.cases}
@@ -558,6 +560,7 @@ class AceCurriculumAdapter:
             version=version,
             cases=tuple(cases),
             protected=False,
+            holdout=partition == "holdout",
         )
         self.ledger.append(ResearchEvent(
             event_type="integration.ace.curriculum.imported",
@@ -600,7 +603,7 @@ class AceCurriculumAdapter:
                         for case in items)
         return (
             TaskSuite(f"{suite.suite_id}.train", suite.version, train),
-            TaskSuite(f"{suite.suite_id}.holdout", suite.version, holdout),
+            TaskSuite(f"{suite.suite_id}.holdout", suite.version, holdout, holdout=True),
         )
 
 
