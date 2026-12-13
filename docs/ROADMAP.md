@@ -59,6 +59,7 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
+- [x] Add a manual Stage A GitHub Actions workflow with no persisted checkout credentials and retained run artifacts; execution remains undispatched pending owner authorization.
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
 - [ ] Implement resumable multi-candidate batch execution and worker queue recovery — deferred.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
