@@ -170,3 +170,19 @@ def test_import_manifest_rejects_targets_outside_reviewed_namespace() -> None:
             review_status="approved",
             review_reference="ADR-0009",
         )
+
+
+
+def test_read_only_adapter_sends_optional_scoped_token() -> None:
+    content = b"{}"
+    seen: list[object] = []
+
+    def opener(request: object, timeout: float) -> FakeResponse:
+        seen.append(request)
+        return FakeResponse(_github_file_response(content))
+
+    adapter = GitHubReadOnlyAdapter(opener, token="read-only-token")
+    adapter.fetch_file(REPOSITORY, SOURCE_PATH, COMMIT)
+    assert seen[0].get_header("Authorization") == "Bearer read-only-token"
+    with pytest.raises(ValueError, match="malformed"):
+        GitHubReadOnlyAdapter(opener, token="token with spaces")
