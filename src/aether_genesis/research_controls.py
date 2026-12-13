@@ -535,10 +535,15 @@ class AceCurriculumAdapter:
             raise ValueError("ACE source must be pinned to a full immutable commit SHA")
         if partition not in {"train", "holdout"}:
             raise ValueError("Genesis import partition must be train or holdout")
-        if not (
-            source_path.startswith("state/examples/ledger/skills/")
-            and source_path.endswith(".json")
-        ) and source_path != "state/examples/skill.json":
+        path_parts = source_path.split("/")
+        if (
+            not source_path or "\\" in source_path
+            or any(part in {"", ".", ".."} for part in path_parts)
+            or not (
+                source_path.startswith("state/examples/ledger/skills/")
+                and source_path.endswith(".json")
+            ) and source_path != "state/examples/skill.json"
+        ):
             raise ValueError("ACE skill source path is outside the reviewed example namespace")
         if isinstance(document, bytes):
             raw = document
@@ -575,9 +580,9 @@ class AceCurriculumAdapter:
         holdout_size = holdout_evidence.get("size")
         if (
             isinstance(accuracy, bool) or not isinstance(accuracy, (int, float))
-            or not math.isfinite(accuracy) or accuracy < 1.0
+            or not math.isfinite(accuracy) or not 1.0 <= accuracy <= 1.0
             or isinstance(holdout_size, bool) or not isinstance(holdout_size, int)
-            or holdout_size < 1
+            or not 1 <= holdout_size <= 100_000
         ):
             raise ValueError("ACE skill holdout evidence is insufficient for import")
         if not isinstance(examples, list) or not 1 <= len(examples) <= self.max_cases:
@@ -587,8 +592,10 @@ class AceCurriculumAdapter:
         version = value.get("version")
         program = value.get("program")
         if (
-            not isinstance(skill_id, str) or not skill_id.strip() or len(skill_id) > 64
-            or not isinstance(task_name, str) or not task_name.strip() or len(task_name) > 128
+            not isinstance(skill_id, str)
+            or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", skill_id)
+            or not isinstance(task_name, str)
+            or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", task_name)
             or isinstance(version, bool) or not isinstance(version, int) or version < 1
             or not isinstance(program, str) or not program.strip() or len(program) > 20_000
         ):
