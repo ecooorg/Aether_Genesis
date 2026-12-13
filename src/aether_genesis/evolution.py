@@ -30,6 +30,7 @@ from .evaluation import (
 from .evidence import EvidenceLedger
 from .experiment_queue import ExperimentQueue
 from .research import ResearchOrchestrator
+from .research_controls import CandidateAttemptRegistry
 
 _SHA256_LENGTH = 64
 _HARNESS = r"""
@@ -562,6 +563,7 @@ class EvolutionEngine:
         self.ledger = ledger
         self.archive = archive
         self.runner = runner
+        self.candidate_attempts = CandidateAttemptRegistry(ledger)
         self.research_orchestrator = research_orchestrator
         self.capability = capability
         self.archive_writes_enabled = archive_writes_enabled
@@ -782,6 +784,13 @@ class EvolutionEngine:
             )
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
+        self.candidate_attempts.begin(
+            source,
+            experiment_id=experiment_id,
+            parent_sha256=parent.candidate_sha256,
+            suite_sha256=suite.digest,
+            seed=request.seed,
+        )
         artifact = self.archive.artifacts.put(source)
         try:
             report = self.runner.evaluate(request, suite, source)
@@ -827,6 +836,15 @@ class EvolutionEngine:
                 ),
             },
         ))
+        self.candidate_attempts.finish(
+            candidate_digest,
+            experiment_id=experiment_id,
+            status=report.status,
+            accepted=comparison.accepted,
+            quality_delta=(
+                comparison.quality_delta if math.isfinite(comparison.quality_delta) else None
+            ),
+        )
         archived = None
         if comparison.accepted and self.archive_writes_enabled:
             archived = self.archive.register(
