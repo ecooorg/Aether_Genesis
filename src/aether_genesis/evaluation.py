@@ -91,6 +91,82 @@ class EvaluationPolicy:
         return tuple(reasons)
 
 
+
+
+@dataclass(frozen=True, slots=True)
+class RepeatedEvaluationSummary:
+    candidate_sha256: str
+    task_set_id: str
+    task_set_version: str
+    evaluator_id: str
+    evaluator_version: str
+    seeds: tuple[int, ...]
+    sample_count: int
+    mean_accuracy: float
+    sample_stddev: float
+    confidence_95: tuple[float, float]
+
+
+def aggregate_repeated_evaluations(
+    reports: Sequence[EvaluationReport], *, minimum_samples: int = 3
+) -> RepeatedEvaluationSummary:
+    """Aggregate paired-seed reports with an approximate normal 95% interval."""
+    if minimum_samples < 2:
+        raise ValueError("minimum_samples must be at least two")
+    if len(reports) < minimum_samples:
+        raise ValueError("insufficient repeated evaluation samples")
+    first = reports[0]
+    identities = (
+        first.request.candidate_sha256,
+        first.request.task_set_id,
+        first.request.task_set_version,
+        first.request.protected_suite_version,
+        first.request.budget_seconds,
+        first.evaluator_id,
+        first.evaluator_version,
+    )
+    seeds: list[int] = []
+    accuracies: list[float] = []
+    for report in reports:
+        current = (
+            report.request.candidate_sha256,
+            report.request.task_set_id,
+            report.request.task_set_version,
+            report.request.protected_suite_version,
+            report.request.budget_seconds,
+            report.evaluator_id,
+            report.evaluator_version,
+        )
+        if current != identities:
+            raise ValueError("repeated evaluations must share candidate, suite and evaluator")
+        if report.status not in {"passed", "completed"}:
+            raise ValueError("repeated evaluation contains an incomplete or failed report")
+        if "accuracy" not in report.metrics:
+            raise ValueError("repeated evaluation report is missing accuracy")
+        accuracy = report.metrics["accuracy"]
+        if not 0.0 <= accuracy <= 1.0:
+            raise ValueError("accuracy must be normalized to [0, 1]")
+        seeds.append(report.request.seed)
+        accuracies.append(accuracy)
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("repeated evaluations require unique seeds")
+    average = fmean(accuracies)
+    deviation = stdev(accuracies)
+    margin = 1.96 * deviation / math.sqrt(len(accuracies))
+    return RepeatedEvaluationSummary(
+        candidate_sha256=first.request.candidate_sha256,
+        task_set_id=first.request.task_set_id,
+        task_set_version=first.request.task_set_version,
+        evaluator_id=first.evaluator_id,
+        evaluator_version=first.evaluator_version,
+        seeds=tuple(seeds),
+        sample_count=len(accuracies),
+        mean_accuracy=average,
+        sample_stddev=deviation,
+        confidence_95=(max(0.0, average - margin), min(1.0, average + margin)),
+    )
+
+
 class IndependentEvaluator(Protocol):
     """Evaluator implementation maintained outside the candidate trust domain."""
     evaluator_id: str
