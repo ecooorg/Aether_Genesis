@@ -33,7 +33,7 @@ class GoalGenerator:
         if budget_seconds <= 0:
             raise ValueError("budget_seconds must be positive")
         goal_id = hashlib.sha256(
-            f"{gap.capability}:{gap.sample_count}:{gap.failure_rate:.6f}".encode()
+            f"{gap.capability}:{gap.evidence_fingerprint}".encode()
         ).hexdigest()[:16]
         return ResearchGoal(
             goal_id=goal_id,
