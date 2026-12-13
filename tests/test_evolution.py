@@ -687,3 +687,39 @@ def test_evolution_lane_stop_persists_and_requires_owner_authorized_resume(tmp_p
     engine.resume_lane(owner_authorized=True, reason="owner reviewed the stop condition")
     assert not engine.lane_stopped
     assert ledger.verify() == []
+
+
+def test_evolution_engine_checks_checkpoint_anchor_before_running(tmp_path) -> None:
+    import sqlite3
+
+    from aether_genesis.evolution import EvolutionEngine
+
+    database = tmp_path / "events.db"
+    ledger = EvidenceLedger(database)
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent = archive.register(
+        b"parent", parent_sha256=None, quality=1.0,
+        descriptor=(0.1,), experiment_id="parent",
+    )
+    checkpoint = ledger.export_checkpoint(tmp_path / "checkpoint.json")
+    with sqlite3.connect(database) as connection:
+        connection.execute("DROP TRIGGER evidence_events_no_delete")
+        connection.execute("DELETE FROM evidence_events WHERE seq = 1")
+    engine = EvolutionEngine(
+        ledger, archive, CandidateRunner(), checkpoint_path=checkpoint,
+    )
+    source = b"candidate"
+    suite = TaskSuite("suite", "1", (TaskCase("case", 1, 1),))
+    request = EvaluationRequest(
+        hashlib.sha256(source).hexdigest(), "suite", "1", 1, "1", 5,
+    )
+    baseline = EvaluationReport(
+        "evaluator", "1",
+        EvaluationRequest(parent.candidate_sha256, "suite", "1", 1, "1", 5),
+        "passed", {"accuracy": 1.0}, (),
+    )
+    with pytest.raises(ValueError, match="shorter than the checkpoint"):
+        engine.trial(
+            source, parent=parent, request=request, suite=suite,
+            baseline=baseline, experiment_id="child", descriptor=(0.2,),
+        )
