@@ -29,6 +29,11 @@ def test_rootless_container_command_is_fail_closed() -> None:
         "--memory-swap",
         "--user",
         "65532:65532",
+        "--security-opt=seccomp=default",
+        "--ipc=private",
+        "--cgroupns=private",
+        "--tmpfs",
+        "--ulimit",
     ]
     for option in required:
         assert option in command
@@ -98,3 +103,64 @@ def test_runner_factory_requires_explicit_backend_and_pinned_image() -> None:
         worker_image="registry.example/python@sha256:" + "e" * 64,
     )
     assert runner.config.enabled is True
+
+
+def test_container_policy_has_no_privileged_mount_or_secret_injection() -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/research/python@sha256:" + "c" * 64,
+            enabled=True,
+        )
+    )
+    command = runner.command("docker", "worker")
+    forbidden = {
+        "--privileged",
+        "--mount",
+        "--volume",
+        "-v",
+        "--env-file",
+        "--network=host",
+    }
+    assert forbidden.isdisjoint(command)
+    assert command.count("--env") == 1
+    assert "PYTHONIOENCODING=utf-8" in command
+    assert "HOME=" not in " ".join(command)
+    tmpfs = command[command.index("--tmpfs") + 1]
+    assert "noexec" in tmpfs
+    assert "nosuid" in tmpfs
+    assert "nodev" in tmpfs
+
+
+def test_rootless_daemon_detection_fails_closed(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/research/python@sha256:" + "f" * 64,
+            enabled=True,
+        )
+    )
+    monkeypatch.setattr(
+        "aether_genesis.sandbox.subprocess.run",
+        lambda *args, **kwargs: SimpleNamespace(stdout='["name=rootless"]'),
+    )
+    assert runner._rootless_daemon("docker")
+    monkeypatch.setattr(
+        "aether_genesis.sandbox.subprocess.run",
+        lambda *args, **kwargs: SimpleNamespace(stdout='["name=seccomp"]'),
+    )
+    assert not runner._rootless_daemon("docker")
+
+
+def test_non_linux_host_is_rejected_before_docker_access(monkeypatch) -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/research/python@sha256:" + "9" * 64,
+            enabled=True,
+        )
+    )
+    monkeypatch.setattr("aether_genesis.sandbox.sys_platform_linux", lambda: False)
+    monkeypatch.setattr(runner, "_docker", lambda: None)
+    result = runner.run(b"def solve(value): return value\\n", [1])
+    assert result.status == "blocked"
+    assert "requires Linux" in (result.error or "")
