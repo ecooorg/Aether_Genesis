@@ -49,3 +49,7 @@ The output directory is restricted to `artifacts/candidate-proposals`, and the p
 ## Batch-level saturation integration
 
 Pass a stable `direction_id` to `EvolutionEngine.trial_batch()` or `trial_batch_queued()` to record the batch as a saturation window. The same batch ID is the window ID, making queue recovery replay-safe. Once parked, subsequent batches for that direction are rejected before candidate execution. A resumed direction can be reactivated only through the owner-authorized controller API.
+
+## Progress metrics
+
+`ResearchProgressCollector.collect()` derives candidate novelty, duplicate attempts, accepted/rejected unique source artifacts, negative quality deltas, allocated experiment seconds, transfer accuracy/gap/retention and Gemini proposal token usage from ledger events. It refuses an invalid ledger. A unique source digest is not the same as a semantically unique solution; the current collector reports content uniqueness and does not claim semantic equivalence. The Gemini proposal runner writes token/model metadata to a local evidence database alongside the JSON proposal artifact; the manual workflow uploads both without committing either to the trusted tree.
