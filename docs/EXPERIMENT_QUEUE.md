@@ -45,3 +45,8 @@ The current implementation is generic queue infrastructure. It is not yet connec
 `EvolutionEngine.trial_batch_queued()` stores candidate source as verified content-addressed artifacts and queues only digests plus bounded task metadata. Queue claims can be scoped to the deterministic task IDs for one batch. Each trial's comparison event is an idempotency record: after a coordinator crash between evaluation/archive and queue acknowledgement, a restarted coordinator reconstructs the report and comparison from the verified ledger event, completes any interrupted archive/observation step, and then acknowledges the recovered lease. Candidate execution is therefore at-least-once; the recorded trial decision is recovered idempotently per experiment identity.
 
 The caller must re-submit the same batch specification and protected suite after a restart. The queue never stores secrets or protected-suite contents.
+
+
+## Readiness and novelty controls
+
+Before enqueueing a new public training direction, call `TaskReadinessGate.require_ready()` with a pinned baseline and a trusted reference solver. The gate rejects protected suites, insufficient case/input diversity, incorrect reference answers, weak baselines and suites without measurable headroom. `EvolutionEngine` also maintains a global source-digest attempt registry, including historical `evolution.candidate.compared` records, so rejected candidates cannot be recycled under a new experiment ID, parent or seed. Duplicate submissions are recorded as evidence rather than silently discarded. See [Research Controls](RESEARCH_CONTROLS.md) for thresholds and recovery behavior.
