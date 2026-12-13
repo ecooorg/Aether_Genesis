@@ -367,3 +367,96 @@ def test_local_runner_denies_host_file_reads_and_subprocesses() -> None:
     blocked = runner.run(process_source, [1])
     assert blocked.results[0]["ok"] is False
     assert blocked.results[0]["error"] in {"PermissionError", "ModuleNotFoundError"}
+
+
+
+def test_bounded_trial_batch_runs_children_and_reports_population_statistics(
+    tmp_path,
+) -> None:
+    from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return 0\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.0,
+        descriptor=(0.0,), experiment_id="parent",
+    )
+    suite = TaskSuite("increment", "1", (TaskCase("one", 1, 2),), protected=True)
+    baseline_request = EvaluationRequest(
+        parent.candidate_sha256, "increment", "1", 42, "1", 5
+    )
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        baseline_request, "completed", {"accuracy": 0.0},
+        ("one: output mismatch",),
+    )
+    source_a = b"def solve(value): return value + 1\n"
+    source_b = b"def solve(value):\n    result = value + 1\n    return result\n"
+    specs = tuple(
+        CandidateTrialSpec(
+            source=source,
+            request=EvaluationRequest(
+                hashlib.sha256(source).hexdigest(), "increment", "1", 42, "1", 5
+            ),
+            experiment_id=f"batch-child-{index}",
+            descriptor=(0.8 + index * 0.1,),
+        )
+        for index, source in enumerate((source_a, source_b))
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    engine = EvolutionEngine(ledger, archive, runner)
+    results = engine.trial_batch(
+        specs, parent=parent, suite=suite, baseline=baseline,
+        batch_id="batch-001", max_candidates=3, max_total_budget_seconds=10,
+    )
+    assert len(results) == 2
+    assert all(item.comparison.accepted for item in results)
+    assert all(item.archived_candidate is not None for item in results)
+    summary = archive.statistics()
+    assert summary["candidate_count"] == 3
+    assert summary["generation_count"] == 2
+    assert summary["elite_cell_count"] >= 1
+    event_types = [item["event_type"] for item in ledger.events()]
+    assert "evolution.batch.started" in event_types
+    assert "evolution.batch.completed" in event_types
+
+
+def test_bounded_trial_batch_rejects_excess_budget_before_execution(tmp_path) -> None:
+    from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return value\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=1.0,
+        descriptor=(0.1,), experiment_id="parent",
+    )
+    source = b"def solve(value): return value + 1\n"
+    spec = CandidateTrialSpec(
+        source=source,
+        request=EvaluationRequest(
+            hashlib.sha256(source).hexdigest(), "suite", "1", 1, "1", 8
+        ),
+        experiment_id="over-budget",
+        descriptor=(0.2,),
+    )
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "suite", "1", 1, "1", 8),
+        "passed", {"accuracy": 1.0}, (),
+    )
+    engine = EvolutionEngine(ledger, archive, CandidateRunner(enabled=False))
+    with pytest.raises(ValueError, match="total time budget"):
+        engine.trial_batch(
+            [spec], parent=parent,
+            suite=TaskSuite("suite", "1", (TaskCase("x", 1, 1),)),
+            baseline=baseline, batch_id="too-long", max_total_budget_seconds=5,
+        )
+    assert not any(
+        event["event_type"] == "evolution.batch.started" for event in ledger.events()
+    )
