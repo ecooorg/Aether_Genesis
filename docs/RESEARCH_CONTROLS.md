@@ -1,0 +1,35 @@
+# Research Controls: Readiness, Novelty, Saturation and Model Proposals
+
+## Task readiness gate
+
+`TaskReadinessGate` is an explicit pre-scheduling gate for public training suites. It checks suite identity against a pinned baseline report, a configurable minimum case count, distinct input diversity, a trusted reference solver against every expected answer, a minimum baseline score and measurable headroom. It can append the full decision and rejection reasons to the evidence ledger. Call `require_ready(...)` before enqueueing a research direction. Protected suites are rejected as acquisition inputs.
+
+The reference solver is trusted code supplied by the experiment owner. The gate does not execute untrusted candidate source and does not claim that public fixtures are an independent hidden evaluator.
+
+## Global candidate-attempt registry
+
+`EvolutionEngine` now records every source digest before candidate evaluation. The registry covers rejected candidates as well as accepted candidates, and it reconstructs historical attempts from earlier `evolution.candidate.compared` events. A second submission of the same source bytes is rejected across experiments, parents and seeds. Duplicate submissions are themselves recorded so their rate is measurable.
+
+A started attempt with no terminal event remains reserved after a crash. This is deliberate fail-closed recovery: do not silently rerun it. Investigate the ledger and use a separately reviewed retry procedure. The registry is content-based, so whitespace or other source changes produce a new digest; semantic equivalence is not inferred.
+
+## Search saturation and parking
+
+`SearchSaturationController` records bounded windows of candidate digests, unique count, accepted count and best quality delta. Consecutive windows with no accepted improvement automatically park the direction. Parked directions reject further windows. Resumption requires explicit owner authorization and a non-empty reason, which is recorded in the ledger. The thresholds are constructor-configurable and should be preregistered per study.
+
+Parking is a search-budget control, not proof that a research direction is impossible. A new task family, stronger baseline or changed hypothesis should receive a new direction identity or an explicitly authorized resume.
+
+## ACE curriculum import and transfer splits
+
+`AceCurriculumAdapter` accepts only a bounded JSON export pinned to `ecooorg/Cognitive_Lab` and a full immutable 40-character source commit SHA. It validates the schema and every task case, records source-document and resulting suite digests, and never imports or executes predecessor Python code. The adapter is intentionally an interchange format; it does not fetch arbitrary repository paths or infer a trusted export from unverified files.
+
+`split_cases` deterministically partitions by canonical input digest, preventing identical inputs from appearing in both partitions. The holdout remains public data: this split supports reproducible transfer measurement but is not a secret or an independent evaluator. Keep holdout data out of acquisition/refinement calls and report that limitation.
+
+## Gemini model-generated code proposals
+
+`GeminiCodeProposalGenerator` requests a JSON response containing source and rationale, validates strict response shape, Python syntax, a single `solve(value)` function and a denylist of obvious dangerous constructs, then returns a SHA-256-pinned inert proposal. It never executes, writes, archives as trusted code, or applies the proposal. AST screening is not a security boundary and cannot establish that a Python program is safe. Execution remains disabled unless separately approved and performed in the approved isolated worker after independent review.
+
+Provider credentials and raw responses are not written to the ledger by this adapter. The returned model/key-slot/token metadata may be recorded by a caller as bounded provenance.
+
+## Evidence and operational limits
+
+All state transitions append to the existing hash-linked ledger. A valid hash chain proves event integrity, not the truth of task labels, independence of an evaluator or safety of generated code. CI and local tests should cover both normal transitions and fail-closed behavior. External human security review and independent infrastructure testing remain mandatory before any Stage B enablement.
