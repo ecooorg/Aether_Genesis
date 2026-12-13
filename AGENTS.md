@@ -104,5 +104,6 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Strategy comparison, meta-learning and adaptive-budget limits: `docs/META_LEARNING.md`
 - Read-only predecessor integration and reviewed component staging: `docs/INTEGRATIONS.md`
 - Event-sourced experiment queue and at-least-once execution limits: `docs/EXPERIMENT_QUEUE.md`
+- Gemini ten-key rotation, model cascades and API budgets: `docs/MODEL_PROVIDERS.md`
 - Locale and repository conventions: `docs/PROJECT_PROFILE.md`
 - Version automation: `docs/RELEASE_PROCESS.md`

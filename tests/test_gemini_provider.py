@@ -95,6 +95,59 @@ def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     assert seen[-2:] == [("private-9", "model-a"), ("private-9", "model-b")]
 
 
+
+def test_research_cycle_call_budget_persists_across_generate_calls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = GeminiClient.from_environment({
+        "GEMINI_API_KEY": "cycle-key",
+        "MODEL_CASCADE_LIGHT": "model-a",
+        "GEMINI_MAX_CALLS_PER_CYCLE": "1",
+        "GEMINI_MAX_TOKENS_PER_CYCLE": "100",
+    })
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda request, timeout: _Response(_success("one")),
+    )
+    first = client.generate("first prompt")
+    assert first.text == "one"
+    assert client.calls_this_cycle == 1
+    assert client.tokens_this_cycle == 17
+    with pytest.raises(GeminiRequestError, match="cycle API call budget"):
+        client.generate("second prompt")
+    client.reset_cycle_budget()
+    assert client.generate("third prompt").text == "one"
+    assert client.calls_this_cycle == 1
+
+
+def test_research_cycle_token_budget_caps_requested_output_tokens(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = GeminiClient.from_environment({
+        "GEMINI_API_KEY": "token-key",
+        "MODEL_CASCADE_LIGHT": "model-a",
+        "GEMINI_MAX_TOKENS_PER_CYCLE": "23",
+    })
+    requested: list[int] = []
+
+    def fake_urlopen(request: Any, timeout: float) -> _Response:
+        requested.append(json.loads(request.data)["generationConfig"]["maxOutputTokens"])
+        return _Response(_success("bounded"))
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    client.generate("bounded prompt")
+    assert requested == [23]
+    assert client.tokens_this_cycle == 17
+
+
+def test_invalid_research_cycle_budgets_fail_closed() -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        GeminiClient.from_environment({
+            "GEMINI_API_KEY": "key",
+            "GEMINI_MAX_CALLS_PER_CYCLE": "0",
+        })
+
+
 def test_auth_failure_skips_remaining_models_for_that_key(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

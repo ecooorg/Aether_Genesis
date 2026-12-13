@@ -37,7 +37,7 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Explicit evaluation-report ingestion.
 - [x] Optional automatic report-to-observation feedback from an evolution trial.
 - [ ] Fully managed worker queue, retries and coordinator restart recovery — deferred; current Stage A uses bounded sequential batches.
-- [x] Optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, bounded retries and sanitized errors.
+- [x] Optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, per-request and cumulative research-cycle call/token budgets, bounded retries and sanitized errors.
 - [x] Scheduled proposal-only research workflow with retained artifacts; model output is not executed or applied.
 - [x] Bound malformed JSON repair to one additional request with a four-attempt cap and schema revalidation.
 - [x] Deterministic proposal quality triage and cross-cycle near-duplicate detection with a bounded history cache; scores are heuristic, not evidence of correctness.

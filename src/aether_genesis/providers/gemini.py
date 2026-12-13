@@ -50,6 +50,18 @@ def _model_names(value: str | None) -> tuple[str, ...]:
     return names
 
 
+def _positive_budget(value: str | None, default: int, name: str) -> int:
+    if value is None or not value.strip():
+        return default
+    try:
+        budget = int(value)
+    except ValueError:
+        raise ValueError(f"{name} must be a positive integer") from None
+    if budget <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return budget
+
+
 def _api_keys(environ: Mapping[str, str]) -> tuple[_ApiKey, ...]:
     result: list[_ApiKey] = []
     seen: set[str] = set()
@@ -73,13 +85,21 @@ class GeminiClient:
         max_attempts: int = 20,
         timeout_seconds: float = 25.0,
         max_output_tokens: int = 2048,
+        max_calls_per_cycle: int = 40,
+        max_tokens_per_cycle: int = 20_000,
     ) -> None:
         if not api_keys:
             raise GeminiRequestError(
                 "Gemini is not configured: add GEMINI_API_KEY or GEMINI_API_KEY_1 through "
                 "GEMINI_API_KEY_9 to GitHub Actions secrets"
             )
-        if max_attempts <= 0 or timeout_seconds <= 0 or max_output_tokens <= 0:
+        if (
+            max_attempts <= 0
+            or timeout_seconds <= 0
+            or max_output_tokens <= 0
+            or max_calls_per_cycle <= 0
+            or max_tokens_per_cycle <= 0
+        ):
             raise ValueError("Gemini request budgets must be positive")
         if not light_models or not strong_models:
             raise ValueError("both Gemini model cascades must be non-empty")
@@ -89,6 +109,10 @@ class GeminiClient:
         self._max_attempts = max_attempts
         self._timeout_seconds = timeout_seconds
         self._max_output_tokens = max_output_tokens
+        self._max_calls_per_cycle = max_calls_per_cycle
+        self._max_tokens_per_cycle = max_tokens_per_cycle
+        self._calls_this_cycle = 0
+        self._tokens_this_cycle = 0
 
     @classmethod
     def from_environment(
@@ -99,7 +123,27 @@ class GeminiClient:
             _api_keys(values),
             _model_names(values.get("MODEL_CASCADE_LIGHT")),
             _model_names(values.get("MODEL_CASCADE_STRONG")),
+            max_calls_per_cycle=_positive_budget(
+                values.get("GEMINI_MAX_CALLS_PER_CYCLE"), 40, "GEMINI_MAX_CALLS_PER_CYCLE"
+            ),
+            max_tokens_per_cycle=_positive_budget(
+                values.get("GEMINI_MAX_TOKENS_PER_CYCLE"), 20_000,
+                "GEMINI_MAX_TOKENS_PER_CYCLE",
+            ),
         )
+
+    @property
+    def calls_this_cycle(self) -> int:
+        return self._calls_this_cycle
+
+    @property
+    def tokens_this_cycle(self) -> int:
+        return self._tokens_this_cycle
+
+    def reset_cycle_budget(self) -> None:
+        """Reset cumulative request/token accounting at an explicit research-cycle boundary."""
+        self._calls_this_cycle = 0
+        self._tokens_this_cycle = 0
 
     @property
     def configured_key_slots(self) -> tuple[str, ...]:
@@ -121,25 +165,41 @@ class GeminiClient:
         )
         if budget <= 0:
             raise ValueError("attempt_budget must be positive")
+        if self._calls_this_cycle >= self._max_calls_per_cycle:
+            raise GeminiRequestError("Gemini research-cycle API call budget exhausted")
+        remaining_tokens = self._max_tokens_per_cycle - self._tokens_this_cycle
+        if remaining_tokens <= 0:
+            raise GeminiRequestError("Gemini research-cycle token budget exhausted")
+        output_token_budget = min(self._max_output_tokens, remaining_tokens)
         models = self._strong_models if strong else self._light_models
         failures: list[str] = []
         attempts = 0
 
         for key in self._api_keys:
             for model in models:
-                if attempts >= budget:
+                if attempts >= budget or self._calls_this_cycle >= self._max_calls_per_cycle:
                     failures.append("budget:EXHAUSTED")
                     break
                 attempts += 1
+                self._calls_this_cycle += 1
                 try:
                     payload = self._request(
-                        key.value, model, prompt, response_mime_type=response_mime_type
+                        key.value,
+                        model,
+                        prompt,
+                        response_mime_type=response_mime_type,
+                        max_output_tokens=output_token_budget,
                     )
                     text = _extract_text(payload)
                     usage = payload.get("usageMetadata", {})
                     token_count = usage.get("totalTokenCount", 0)
                     if not isinstance(token_count, int) or token_count < 0:
                         token_count = 0
+                    self._tokens_this_cycle += token_count
+                    if token_count > remaining_tokens:
+                        raise GeminiRequestError(
+                            "Gemini research-cycle token budget exceeded; response discarded"
+                        )
                     return GeminiResult(
                         text=text,
                         model=model,
@@ -172,6 +232,7 @@ class GeminiClient:
         prompt: str,
         *,
         response_mime_type: str,
+        max_output_tokens: int,
     ) -> dict[str, Any]:
         model_path = urllib.parse.quote(model, safe="-_.")
         url = f"{GEMINI_API_ROOT}/{model_path}:generateContent"
@@ -179,7 +240,7 @@ class GeminiClient:
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
                 "responseMimeType": response_mime_type,
-                "maxOutputTokens": self._max_output_tokens,
+                "maxOutputTokens": max_output_tokens,
                 "temperature": 0.2,
             },
         }
