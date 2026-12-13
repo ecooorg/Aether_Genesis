@@ -139,6 +139,14 @@ uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         root, "sandbox/Dockerfile",
         "ARG PYTHON_BASE_IMAGE=docker.io/library/python@sha256:" + "a" * 64,
     )
+    _write(root, "scripts/evaluate_stage_b_gate.py", """
+REQUIRED_ADVERSARIAL_TESTS
+REQUIRED_RECOVERY_DRILLS
+secret_benchmark_corpus
+candidate_and_evaluator_share_kernel
+human_approval_required
+stage_b_authorized
+""")
     _write(root, "scripts/run_independent_ai_security_audit.py", """
 INDEPENDENT_SECURITY_AUDITOR_MODEL
 second_model_critique_completed
