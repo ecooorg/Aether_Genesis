@@ -34,3 +34,57 @@ def test_evaluation_rejects_non_finite_metrics() -> None:
     with pytest.raises(ValueError, match="finite"):
         EvaluationReport(evaluator_id="baseline", evaluator_version="1",
             request=make_request(), status="passed", metrics={"accuracy": float("nan")})
+
+
+
+def test_repeated_evaluation_aggregation_requires_paired_unique_seeds() -> None:
+    from aether_genesis.evaluation import aggregate_repeated_evaluations
+
+    digest = "a" * 64
+    reports = [
+        EvaluationReport(
+            "independent-evaluator",
+            "2",
+            EvaluationRequest(digest, "suite", "1", seed, "protected-1", 10),
+            "passed",
+            {"accuracy": score},
+            (),
+        )
+        for seed, score in ((11, 0.6), (12, 0.8), (13, 0.7))
+    ]
+    summary = aggregate_repeated_evaluations(reports, minimum_samples=3)
+    assert summary.sample_count == 3
+    assert summary.mean_accuracy == pytest.approx(0.7)
+    assert summary.confidence_95[0] <= 0.7 <= summary.confidence_95[1]
+
+    duplicate_seed = [reports[0], reports[1], reports[1]]
+    with pytest.raises(ValueError, match="unique seeds"):
+        aggregate_repeated_evaluations(duplicate_seed)
+
+
+def test_repeated_evaluation_rejects_mixed_candidate_or_failed_report() -> None:
+    from aether_genesis.evaluation import aggregate_repeated_evaluations
+
+    reports = [
+        EvaluationReport(
+            "evaluator", "1",
+            EvaluationRequest("a" * 64, "suite", "1", seed, "p1", 10),
+            "passed", {"accuracy": 0.8}, (),
+        )
+        for seed in (1, 2)
+    ]
+    other = EvaluationReport(
+        "evaluator", "1",
+        EvaluationRequest("b" * 64, "suite", "1", 3, "p1", 10),
+        "passed", {"accuracy": 0.8}, (),
+    )
+    with pytest.raises(ValueError, match="share candidate"):
+        aggregate_repeated_evaluations([*reports, other])
+
+    failed = EvaluationReport(
+        "evaluator", "1",
+        EvaluationRequest("a" * 64, "suite", "1", 3, "p1", 10),
+        "failed", {}, ("runner failure",),
+    )
+    with pytest.raises(ValueError, match="incomplete or failed"):
+        aggregate_repeated_evaluations([*reports, failed])
