@@ -58,10 +58,8 @@ class ArtifactStore:
                     stream.write(data)
                     stream.flush()
                     os.fsync(stream.fileno())
-                created = False
                 try:
                     os.link(temporary_name, target)
-                    created = True
                 except FileExistsError:
                     pass
                 if self._digest(target.read_bytes()) != digest:
