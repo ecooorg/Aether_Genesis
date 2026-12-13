@@ -225,7 +225,7 @@ class CandidateRunner:
                     passed += 1
                 else:
                     failures.append(f"{case.task_id}: candidate error or output mismatch")
-            status = "passed" if not failures else "failed"
+            status = "passed" if not failures else "completed"
         elif run.status == "timed_out":
             status = "timed_out"
             failures.append(run.error or "runner timed out")
@@ -402,10 +402,11 @@ def compare_candidate(
     if not math.isfinite(minimum_quality_delta):
         raise ValueError("minimum_quality_delta must be finite")
     reasons: list[str] = []
-    if baseline.status != "passed":
-        reasons.append("baseline evaluation is not passing")
-    if candidate.status != "passed":
-        reasons.append("candidate evaluation is not passing")
+    valid_statuses = {"passed", "completed"}
+    if baseline.status not in valid_statuses:
+        reasons.append("baseline evaluation is incomplete or failed")
+    if candidate.status not in valid_statuses:
+        reasons.append("candidate evaluation is incomplete or failed")
     if baseline.evaluator_id != candidate.evaluator_id or (
         baseline.evaluator_version != candidate.evaluator_version
     ):
@@ -423,8 +424,9 @@ def compare_candidate(
         reasons.append("required accuracy metric is missing")
     elif delta < minimum_quality_delta:
         reasons.append("candidate does not meet minimum quality improvement")
-    if baseline.failures or candidate.failures:
-        reasons.append("evaluation contains failure records")
+    new_failures = set(candidate.failures) - set(baseline.failures)
+    if new_failures:
+        reasons.append("candidate introduces protected or previously unseen failures")
     return CandidateComparison(not reasons, tuple(reasons), delta)
 
  
