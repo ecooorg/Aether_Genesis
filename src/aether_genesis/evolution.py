@@ -22,7 +22,10 @@ from .artifacts import ArtifactStore
 from .benchmark import TaskSuite
 from .contracts import ResearchEvent
 from .evaluation import (
-    EvaluationPolicy, EvaluationReport, EvaluationRequest, json_values_equal,
+    EvaluationPolicy,
+    EvaluationReport,
+    EvaluationRequest,
+    json_values_equal,
 )
 from .evidence import EvidenceLedger
 from .research import ResearchOrchestrator
