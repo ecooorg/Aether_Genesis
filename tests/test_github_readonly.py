@@ -14,7 +14,6 @@ from aether_genesis.integrations.github_readonly import (
     GitHubReadOnlyAdapter,
 )
 
-
 COMMIT = "a" * 40
 REPOSITORY = "ecooorg/Aether_Reverse"
 SOURCE_PATH = "aether/llm/client.py"
@@ -60,8 +59,8 @@ def test_read_only_adapter_fetches_a_commit_pinned_file() -> None:
     assert source.content == content
     assert source.sha256 == hashlib.sha256(content).hexdigest()
     assert source.commit_sha == COMMIT
-    assert f"ref={COMMIT}" in getattr(seen[0], "full_url")
-    assert getattr(seen[0], "get_header")("Authorization") is None
+    assert f"ref={COMMIT}" in seen[0].full_url
+    assert seen[0].get_header("Authorization") is None
 
 
 def test_read_only_adapter_rejects_unapproved_repositories_refs_and_paths() -> None:

@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any
 
-from .artifacts import ArtifactRef, ArtifactStore
-from .contracts import ResearchEvent
-from .evidence import EvidenceLedger
+from ..artifacts import ArtifactRef, ArtifactStore
+from ..contracts import ResearchEvent
+from ..evidence import EvidenceLedger
 
 PREDECESSOR_REPOSITORIES = frozenset({
     "ecooorg/Aether_Reverse",
