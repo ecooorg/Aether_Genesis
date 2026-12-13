@@ -94,7 +94,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
         "def evaluate(", "candidate_runner.run(", "[case.input_value]",
     ))
     require("isolated-evaluator-container", sandbox, (
-        "_EVALUATOR_SOURCE", "worker_uid=65533", "evaluator_runner.run(",
+        "_EVALUATOR_SOURCE", "worker_uid=65533", "worker_uid != 65532", "evaluator_runner.run(",
     ))
     require("ephemeral-differential-holdout", holdout, (
         "secrets.randbits(128)", "parent_runner.config.enabled",

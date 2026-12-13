@@ -349,6 +349,8 @@ class DockerRootlessRunner:
     def evaluate(
         self, request: EvaluationRequest, suite: TaskSuite, source: bytes
     ) -> EvaluationReport:
+        if self.config.worker_uid != 65532:
+            raise ValueError("candidate worker UID must remain distinct from evaluator UID 65533")
         if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
             raise ValueError("evaluation request does not pin the supplied task suite")
         if suite.protected and request.protected_suite_version != suite.version:
@@ -380,7 +382,7 @@ class DockerRootlessRunner:
                 limits=case_limits,
                 max_processes=self.config.max_processes,
                 tmpfs_mb=self.config.tmpfs_mb,
-                worker_uid=65532,
+                worker_uid=self.config.worker_uid,
             ))
             # The candidate sees exactly one input and never receives the expected value.
             candidate_run = candidate_runner.run(

@@ -500,3 +500,22 @@ def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
     report = runner.evaluate(request, holdout.suite, parent_source)
     assert report.status == "passed"
     assert report.metrics["accuracy"] == 1.0
+
+
+
+def test_evaluation_rejects_candidate_uid_shared_with_evaluator() -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="sha256:" + "d" * 64, enabled=True, worker_uid=65533
+        )
+    )
+    source = b"def solve(value): return value\n"
+    import hashlib
+
+    suite = TaskSuite("uid-separation", "v1", (TaskCase("one", 1, 1),), protected=True)
+    request = EvaluationRequest(
+        hashlib.sha256(source).hexdigest(), suite.suite_id, suite.version,
+        1, suite.version, 5,
+    )
+    with pytest.raises(ValueError, match="distinct from evaluator UID"):
+        runner.evaluate(request, suite, source)
