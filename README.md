@@ -25,7 +25,7 @@ AI assistant operating rules: [AGENTS.md](AGENTS.md).\n\n## Foundational princip
 
 ## Initial status
 
-The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented: content-addressed lineage, bounded generator contracts, parent selection, novelty/MAP-Elites, fail-closed comparison, automatic optional observation feedback, replay manifests, evidence checkpoints and a default-disabled rootless Docker adapter. The local runner is not a security sandbox; the Docker adapter has not yet been validated on a provisioned target rootless host. Protected holdouts, real container integration, recovery drills and independent launch review remain mandatory before untrusted evolution. Autonomous production self-modification remains out of scope.
+The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented, including content-addressed lineage, deterministic mutation, bounded batches, parent-bound comparison, typed result checks, persisted lane stops and local checkpoint-prefix verification. The first development-stage experiment is limited to deterministic integer-literal mutations of a frozen, reviewed pure-function parent against public fixtures. The local runner is not a security sandbox, and the rootless Docker adapter has not been validated on a real runtime. Arbitrary model-generated code, protected holdouts, separately deployed evaluation and production self-modification remain deferred until the later hardening stage.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
