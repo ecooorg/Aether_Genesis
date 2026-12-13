@@ -376,7 +376,9 @@ class MetaLearningEngine:
                     or row.score is None
                     or row.seed in scores
                 ):
-                    raise ValueError("ablation outcomes must be complete, unique and consistently paired")
+                    raise ValueError(
+                        "ablation outcomes must be complete, unique and consistently paired"
+                    )
                 scores[row.seed] = row.score
             return scores
 
