@@ -28,8 +28,8 @@ from .evaluation import (
     json_values_equal,
 )
 from .evidence import EvidenceLedger
-from .experiment_queue import ExperimentQueue
 from .research import ResearchOrchestrator
+from .experiment_queue import ExperimentQueue
 
 _SHA256_LENGTH = 64
 _HARNESS = r"""
@@ -688,6 +688,7 @@ class EvolutionEngine:
                 "task_set_version": request.task_set_version,
                 "protected_suite_version": request.protected_suite_version,
                 "seed": request.seed,
+                "budget_seconds": request.budget_seconds,
             }
             if any(payload.get(key) != value for key, value in expected_identity.items()):
                 raise ValueError("existing experiment record does not match the resumed task")
@@ -715,7 +716,11 @@ class EvolutionEngine:
                  if record.candidate_sha256 == candidate_digest),
                 None,
             )
-            if payload.get("accepted") and payload.get("archive_writes_enabled"):
+            if (
+                payload.get("accepted")
+                and payload.get("archive_writes_enabled")
+                and self.archive_writes_enabled
+            ):
                 if archived is None:
                     archived = self.archive.register(
                         source,
@@ -752,7 +757,8 @@ class EvolutionEngine:
             integrity_problems = self._verify_ledger()
             if integrity_problems:
                 raise ValueError(
-                    f"evidence ledger integrity check failed after recovery: {integrity_problems[0]}"
+                    "evidence ledger integrity check failed after recovery: "
+                    f"{integrity_problems[0]}"
                 )
             return EvolutionTrial(
                 report, comparison, archived, int(existing["seq"]), observation_sequence
@@ -854,7 +860,8 @@ class EvolutionEngine:
         integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
-                f"evidence ledger integrity check failed before queued batch: {integrity_problems[0]}"
+                "evidence ledger integrity check failed before queued batch: "
+                f"{integrity_problems[0]}"
             )
         digests = [hashlib.sha256(spec.source).hexdigest() for spec in specs]
         if len(set(digests)) != len(digests):
@@ -1065,7 +1072,8 @@ class EvolutionEngine:
         integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
-                f"evidence ledger integrity check failed after queued batch: {integrity_problems[0]}"
+                "evidence ledger integrity check failed after queued batch: "
+                f"{integrity_problems[0]}"
             )
         return results
 

@@ -8,7 +8,6 @@ from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
-from aether_genesis.experiment_queue import ExperimentQueue
 from aether_genesis.evolution import (
     CandidateRunner,
     MapElitesArchive,
@@ -17,6 +16,7 @@ from aether_genesis.evolution import (
     RunnerLimits,
     compare_candidate,
 )
+from aether_genesis.experiment_queue import ExperimentQueue
 
 
 def test_runner_is_disabled_by_default_and_requires_acknowledgement() -> None:
@@ -831,7 +831,7 @@ def test_queued_evolution_batch_completes_and_persists_task_results(tmp_path) ->
     )
 
 
-def test_queued_evolution_batch_recovers_crash_after_trial_before_ack(tmp_path, monkeypatch) -> None:
+def test_queued_batch_recovers_crash_before_ack(tmp_path, monkeypatch) -> None:
     from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine
 
     ledger = EvidenceLedger(tmp_path / "events.db")
