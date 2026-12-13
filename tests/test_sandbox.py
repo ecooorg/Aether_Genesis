@@ -199,7 +199,7 @@ def test_rootless_daemon_detection_fails_closed(monkeypatch) -> None:
     )
     monkeypatch.setattr(
         "aether_genesis.sandbox.subprocess.run",
-        lambda *args, **kwargs: SimpleNamespace(stdout='["name=rootless"]'),
+        lambda *args, **kwargs: SimpleNamespace(stdout='["name=rootless","name=seccomp,profile=builtin"]'),
     )
     assert runner._rootless_daemon("docker")
     monkeypatch.setattr(
@@ -510,3 +510,29 @@ def test_evaluation_rejects_candidate_uid_shared_with_evaluator() -> None:
     )
     with pytest.raises(ValueError, match="distinct from evaluator UID"):
         runner.evaluate(request, suite, source)
+
+
+def test_attestation_rejects_unobserved_or_mismatched_image(monkeypatch) -> None:
+    import json
+    from subprocess import CompletedProcess
+
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True)
+    )
+    responses = iter([
+        CompletedProcess(
+            ["docker", "info"], 0,
+            json.dumps(["name=rootless", "name=seccomp,profile=builtin"]), "",
+        ),
+        CompletedProcess(
+            ["docker", "image", "inspect"], 0,
+            json.dumps([{"Id": "sha256:" + "b" * 64, "RepoDigests": []}]), "",
+        ),
+    ])
+    monkeypatch.setattr(
+        "aether_genesis.sandbox.subprocess.run",
+        lambda *args, **kwargs: next(responses),
+    )
+    monkeypatch.setattr(runner, "_docker", lambda: "docker")
+    with pytest.raises(RuntimeError, match="does not match configured digest"):
+        runner.attestation()
