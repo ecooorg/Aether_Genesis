@@ -29,8 +29,10 @@ def _parse_review_response(text: str) -> dict[str, Any]:
         value = json.loads(text)
     except json.JSONDecodeError:
         raise ValueError("independent reviewer returned invalid JSON") from None
-    if not isinstance(value, dict):
-        raise ValueError("independent review response must be a JSON object")
+    if not isinstance(value, dict) or set(value) != {
+        "decision", "rationale", "confidence", "risk_flags"
+    }:
+        raise ValueError("independent review response must contain exactly the required fields")
     decision = value.get("decision")
     rationale = value.get("rationale")
     confidence = value.get("confidence")
