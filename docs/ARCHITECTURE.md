@@ -83,7 +83,8 @@ Every durable claim links to provenance, timestamps, schema version and evidence
 
 The initial evidence implementation is local and provider-neutral:
 - ResearchEvent is a versioned JSON event envelope with a canonical SHA-256 digest.
-- EvidenceLedger appends events to SQLite in serialized transactions and verifies the record hash chain.
+- EvidenceLedger appends events to SQLite in serialized transactions, supports optimistic head checks and verifies the record hash chain.
+- ExperimentRegistry derives lifecycle state from ledger events; it does not maintain a mutable status table.
 - ArtifactStore keeps byte artifacts under content-derived paths and verifies every read.
 - EvaluationRequest pins candidate, task-suite and protected-suite versions plus a seed and budget.
 - IndependentEvaluator is an interface only; evaluator implementations and hidden benchmark suites remain separate from candidate code.
