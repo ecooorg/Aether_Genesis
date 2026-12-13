@@ -122,7 +122,11 @@ def evaluate(
             and entry.get("attestation_verified") is True
             and entry.get("sha256") == digest
             and isinstance(entry.get("signer_workflow"), str)
-            and ".github/workflows/" in entry["signer_workflow"]
+            and (
+                entry["signer_workflow"].endswith(expected_signers[role])
+                if role in expected_signers
+                else ".github/workflows/" in entry["signer_workflow"]
+            )
         )
     check(
         "verified_input_attestations",
@@ -261,6 +265,7 @@ def run(
     recovery_path: Path | None = None,
     holdout_path: Path | None = None,
     evaluator_path: Path | None = None,
+    verified_evidence_path: Path,
 ) -> int:
     try:
         paths = {
