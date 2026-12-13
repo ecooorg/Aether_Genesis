@@ -18,7 +18,7 @@ ArtifactStore stores immutable byte sequences under SHA-256-derived paths. Ident
 
 ## Independent evaluation contracts
 
-EvaluationRequest pins a candidate digest, task-set identity and version, seed, protected-suite version and time budget. IndependentEvaluator is a provider-neutral protocol. The report records evaluator identity/version and distinguishes passed, failed, timed-out and inconclusive outcomes.
+EvaluationRequest pins a candidate digest, task-set identity and version, seed, protected-suite version and time budget. IndependentEvaluator is a provider-neutral protocol. The report records evaluator identity/version and distinguishes passed (complete with no case failures), completed (all cases ran, but one or more cases failed), failed (runner/evaluator execution failure), timed-out and inconclusive outcomes. Completed reports require an accuracy metric and retain per-case failure identifiers so candidate comparisons can permit measurable improvement while rejecting newly introduced regressions.
 
 The protocol is only a boundary: evaluator implementations and hidden task suites must remain outside candidate write access. A self-reported score or report without a trusted evaluator implementation is not sufficient for promotion.
 
@@ -28,4 +28,5 @@ The protocol is only a boundary: evaluator implementations and hidden task suite
 - Artifact identity is content-addressed and verified on read.
 - Evaluation requests are reproducible by explicit version and seed.
 - Incomplete or failed evaluations never become passing evidence.
-- No candidate execution, network access, repository writes or deployment is enabled by this milestone.
+- The local candidate runner added in M3 is disabled by default and is not a security sandbox. Its opt-in mode is for controlled development only; no untrusted evolution run is allowed before OS/container isolation, protected holdouts and launch gates pass.
+- Network access, repository writes and deployment remain disabled.
