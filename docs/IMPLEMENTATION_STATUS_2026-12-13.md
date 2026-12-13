@@ -191,7 +191,24 @@ Limitations:
 - The first run of this workflow is pending completion of matching CI and rootless runtime evidence for the exact audited commit.
 
 
-## 6. Current decision
+
+## 6. Deterministic Stage B launch gate
+
+Implemented in scripts/evaluate_stage_b_gate.py and integrated into the independent AI security audit workflow.
+
+The gate binds audit, CI and runtime evidence to one exact commit and worker image. It requires:
+- a completed primary AI audit and distinct second-model critique;
+- no unresolved Critical or High findings;
+- no unresolved Medium findings without an automated compensating control;
+- 21 required adversarial containment test IDs;
+- six recovery drills, including daemon restart, clean-machine restore, power loss and corruption;
+- a durable, externally attested secret correctness benchmark;
+- an evaluator boundary that does not share the candidate's host kernel.
+
+The gate emits a signed GO/NO-GO artifact with blockers and input digests. It does not require human approval. It currently returns NO-GO because the full adversarial suite, recovery evidence, secret benchmark and independent evaluator boundary are not yet available. This is the intended fail-closed state.
+
+
+## 7. Current decision
 
 **Stage B: NO-GO.**
 
