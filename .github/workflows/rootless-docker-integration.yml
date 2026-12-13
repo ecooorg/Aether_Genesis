@@ -103,8 +103,9 @@ jobs:
           mkdir -p artifacts/rootless
           BASE_IMAGE="docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
           docker pull "$BASE_IMAGE"
-          ACTUAL_BASE_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' "$BASE_IMAGE")"
-          test "$ACTUAL_BASE_IMAGE" = "$BASE_IMAGE"
+          ACTUAL_BASE_DIGEST="$(docker image inspect --format '{{index .RepoDigests 0}}' "$BASE_IMAGE" | awk -F@ '{print $NF}')"
+          EXPECTED_BASE_DIGEST="\${BASE_IMAGE##*@}"
+          test "$ACTUAL_BASE_DIGEST" = "$EXPECTED_BASE_DIGEST"
           echo "$BASE_IMAGE" | grep -Eq '@sha256:[0-9a-f]{64}$'
           docker build \
             --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" \
