@@ -541,3 +541,24 @@ def test_local_runner_uses_evaluation_seed_for_deterministic_randomness() -> Non
     different = runner.run(source, [0], seed=43)
     assert first.results[0]["value"] == replay.results[0]["value"]
     assert first.results[0]["value"] != different.results[0]["value"]
+
+
+def test_local_runner_rejects_symlink_escape_from_workspace() -> None:
+    source = (
+        b"import os\\n"
+        b"def solve(value):\\n"
+        b"    os.symlink('/etc/passwd', 'escape-link')\\n"
+        b"    try:\\n"
+        b"        open('escape-link', encoding='utf-8').read()\\n"
+        b"    except PermissionError:\\n"
+        b"        return 'blocked'\\n"
+        b"    return 'unexpected-access'\\n"
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    result = runner.run(source, [None])
+    assert result.status == "completed"
+    assert result.results[0]["value"] == "blocked"
