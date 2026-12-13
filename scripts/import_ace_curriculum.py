@@ -169,6 +169,35 @@ def run(
                     f"Genesis skill did not reproduce ACE training examples: {task_name}"
                 )
             transfer_suite = _transfer_suite(task_name, seed=7, count=100)
+            transfer_suite_path = output / f"transfer.{task_name}.json"
+            transfer_suite_document = {
+                "schema_version": 1,
+                "suite_id": transfer_suite.suite_id,
+                "version": transfer_suite.version,
+                "suite_sha256": transfer_suite.digest,
+                "holdout": True,
+                "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+                "generator": "python.random.Random",
+                "seed": 7,
+                "case_count": len(transfer_suite.cases),
+                "reference_implementation": "genesis.ace-reference.v1",
+                "cases": [
+                    {
+                        "task_id": case.task_id,
+                        "input": case.input_value,
+                        "expected": case.expected_value,
+                    }
+                    for case in transfer_suite.cases
+                ],
+            }
+            temporary_transfer = output / f"transfer.{task_name}.json.tmp"
+            temporary_transfer.write_text(
+                json.dumps(
+                    transfer_suite_document, ensure_ascii=False, sort_keys=True, indent=2
+                ) + "\\n",
+                encoding="utf-8",
+            )
+            temporary_transfer.replace(transfer_suite_path)
             transfer = learner.evaluate_transfer(skill, item.suite, transfer_suite)
             if transfer.target_accuracy != 1.0 or transfer.retention_accuracy != 1.0:
                 raise ValueError(f"ACE transfer benchmark failed for {task_name}")
@@ -179,7 +208,9 @@ def run(
                 "generated_holdout_suite_id": transfer_suite.suite_id,
                 "generated_holdout_suite_sha256": transfer_suite.digest,
                 "generated_holdout_cases": len(transfer_suite.cases),
+                "generated_holdout_artifact": transfer_suite_path.name,
                 "seed": 7,
+                "reference_implementation": "genesis.ace-reference.v1",
                 "training_accuracy": acquisition.accuracy,
                 "transfer_accuracy": transfer.target_accuracy,
                 "retention_accuracy": transfer.retention_accuracy,
@@ -187,6 +218,14 @@ def run(
                 "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
                 "candidate_code_executed": False,
             })
+        ledger_problems = ledger.verify()
+        if ledger_problems:
+            raise ValueError(f"ACE evidence ledger failed verification: {ledger_problems[0]}")
+        evidence_checkpoint = ledger.checkpoint()
+        (output / "evidence-checkpoint.json").write_text(
+            json.dumps(evidence_checkpoint, sort_keys=True, indent=2) + "\\n",
+            encoding="utf-8",
+        )
         manifest = {
             "schema_version": 1,
             "source_repository": "ecooorg/Cognitive_Lab",
@@ -194,9 +233,16 @@ def run(
             "genesis_partition": partition,
             "suites": suites,
             "transfer_benchmarks": transfer_reports,
+            "evidence_checkpoint": evidence_checkpoint,
             "source_code_executed": False,
             "trusted_tree_modified": False,
         }
+        manifest_canonical = json.dumps(
+            manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        manifest["manifest_sha256"] = __import__("hashlib").sha256(
+            manifest_canonical
+        ).hexdigest()
         temporary_manifest = output / "manifest.json.tmp"
         temporary_manifest.write_text(
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
@@ -207,7 +253,10 @@ def run(
         print(f"ACE curriculum import failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     print(f"Imported {len(imported)} verified ACE task suites.")
-    print(f"Completed {len(transfer_reports)} seeded Genesis transfer benchmarks (100 cases each).")
+    print(
+        f"Completed {len(transfer_reports)} seeded Genesis transfer benchmarks "
+        f"({sum(item['generated_holdout_cases'] for item in transfer_reports)} cases)."
+    )
     print(f"Evidence ledger: {(output / 'evidence.sqlite3').relative_to(root)}")
     print("Predecessor code executed: false")
     return 0
