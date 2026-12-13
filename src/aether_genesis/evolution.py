@@ -417,6 +417,10 @@ def compare_candidate(
         reasons.append("task set identities differ")
     if baseline.request.task_set_version != candidate.request.task_set_version:
         reasons.append("task set versions differ")
+    if baseline.request.seed != candidate.request.seed:
+        reasons.append("evaluation seeds differ")
+    if baseline.request.budget_seconds != candidate.request.budget_seconds:
+        reasons.append("evaluation budgets differ")
     base = baseline.metrics.get("accuracy")
     current = candidate.metrics.get("accuracy")
     delta = current - base if base is not None and current is not None else float("-inf")
