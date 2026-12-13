@@ -1,0 +1,25 @@
+# Evidence and Evaluation Foundation
+
+## Evidence ledger
+
+EvidenceLedger is a local SQLite append-only event store. Each row contains canonical event JSON, its content digest, the preceding record hash and a hash over the chain envelope. Writers use an immediate transaction; duplicate event IDs are rejected. Database triggers reject ordinary updates and deletes. verify() recomputes event and chain hashes and reports corruption rather than attempting repair.
+
+A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. Stronger tamper evidence requires signed checkpoints exported to an independently controlled destination.
+
+## Artifact store
+
+ArtifactStore stores immutable byte sequences under SHA-256-derived paths. Identical bytes deduplicate naturally. Reads re-hash content and fail closed on corruption. Store references and metadata in evidence events; do not embed large artifacts in the ledger.
+
+## Independent evaluation contracts
+
+EvaluationRequest pins a candidate digest, task-set identity and version, seed, protected-suite version and time budget. IndependentEvaluator is a provider-neutral protocol. The report records evaluator identity/version and distinguishes passed, failed, timed-out and inconclusive outcomes.
+
+The protocol is only a boundary: evaluator implementations and hidden task suites must remain outside candidate write access. A self-reported score or report without a trusted evaluator implementation is not sufficient for promotion.
+
+## Trust model
+
+- Evidence records are append-only through the supported API.
+- Artifact identity is content-addressed and verified on read.
+- Evaluation requests are reproducible by explicit version and seed.
+- Incomplete or failed evaluations never become passing evidence.
+- No candidate execution, network access, repository writes or deployment is enabled by this milestone.
