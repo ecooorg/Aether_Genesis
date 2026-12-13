@@ -129,19 +129,20 @@ class CandidateRunner:
             (workspace / "candidate.py").write_bytes(source)
             (workspace / "runner.py").write_text(_HARNESS, encoding="utf-8")
             env = {"PATH": os.defpath, "PYTHONIOENCODING": "utf-8"}
-            process = subprocess.Popen(
-                [sys.executable, "-I", "-S", str(workspace / "runner.py")],
-                cwd=workspace,
-                env=env,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                start_new_session=(os.name == "posix"),
-                preexec_fn=self._limits_preexec if os.name == "posix" else None,
-            )
-            try:
-                stdout, _ = process.communicate(encoded, timeout=self.limits.wall_seconds)
-            except subprocess.TimeoutExpired:
+            with tempfile.TemporaryFile() as output:
+                process = subprocess.Popen(
+                    [sys.executable, "-I", "-S", str(workspace / "runner.py")],
+                    cwd=workspace,
+                    env=env,
+                    stdin=subprocess.PIPE,
+                    stdout=output,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=(os.name == "posix"),
+                    preexec_fn=self._limits_preexec if os.name == "posix" else None,
+                )
+                try:
+                    process.communicate(encoded, timeout=self.limits.wall_seconds)
+                except subprocess.TimeoutExpired:
                 if os.name == "posix":
                     try:
                         os.killpg(process.pid, signal.SIGKILL)
@@ -149,8 +150,10 @@ class CandidateRunner:
                         pass
                 else:
                     process.kill()
-                process.communicate()
-                return CandidateRun(digest, "timed_out", error="wall-clock limit exceeded")
+                    process.communicate()
+                    return CandidateRun(digest, "timed_out", error="wall-clock limit exceeded")
+                output.seek(0)
+                stdout = output.read(self.limits.max_output_bytes + 1)
             if len(stdout) > self.limits.max_output_bytes:
                 return CandidateRun(digest, "rejected", error="candidate output exceeds output limit")
             if process.returncode != 0:
@@ -167,14 +170,9 @@ class CandidateRunner:
                 return CandidateRun(digest, "failed", error="runner result count mismatch")
             return CandidateRun(digest, "completed", tuple(values))
 
-    def evaluate(self, request: EvaluationRequest, suite: TaskSuite) -> EvaluationReport:
-        if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
-            raise ValueError("evaluation request does not pin the supplied task suite")
-        if suite.protected and request.protected_suite_version != suite.version:
-            raise ValueError("evaluation request does not pin the protected suite")
-        source = getattr(self, "_source", None)
-        if source is None:
-            raise ValueError("use evaluate_source() to supply candidate bytes")
+    def evaluate(
+        self, request: EvaluationRequest, suite: TaskSuite, source: bytes
+    ) -> EvaluationReport:
         return self.evaluate_source(request, suite, source)
 
     def evaluate_source(
