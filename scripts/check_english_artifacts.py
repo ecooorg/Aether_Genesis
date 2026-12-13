@@ -55,7 +55,7 @@ def check_repository(root: Path) -> list[tuple[str, list[str]]]:
             continue
         snippets = cyrillic_snippets(content)
         if snippets:
-            problems.append((path.relative_to(root).as_posix(), snippets[:20]))
+            problems.append((path.relative_to(root).as_posix(), snippets[:500]))
     return problems
 
 
