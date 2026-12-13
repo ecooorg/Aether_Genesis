@@ -39,7 +39,7 @@ class GoalGenerator:
             goal_id=goal_id,
             capability=gap.capability,
             objective=f"Improve {gap.capability} while preserving existing protected capabilities",
-            target_score=max(0.0, min(1.0, gap.mean_score + 0.15)),
+            target_score=max(0.70, min(1.0, gap.mean_score + 0.15)),
             minimum_samples=max(3, gap.sample_count),
             budget_seconds=budget_seconds,
         )
