@@ -51,8 +51,16 @@ class HypothesisGenerator:
     def generate(self, goal: ResearchGoal) -> tuple[Hypothesis, ...]:
         candidates = (
             ("examples", "More representative examples improve performance", "augment_examples"),
-            ("strategy", "A different deterministic strategy improves performance", "change_strategy"),
-            ("complexity", "The current task representation is too coarse", "refine_representation"),
+            (
+                "strategy",
+                "A different deterministic strategy improves performance",
+                "change_strategy",
+            ),
+            (
+                "complexity",
+                "The current task representation is too coarse",
+                "refine_representation",
+            ),
         )
         results = []
         for label, statement, intervention in candidates:
@@ -65,7 +73,9 @@ class HypothesisGenerator:
                     intervention=intervention,
                     expected_metric="accuracy",
                     expected_direction="increase",
-                    falsification_condition="held-out accuracy does not improve over the paired baseline",
+                    falsification_condition=(
+                        "held-out accuracy does not improve over the paired baseline"
+                    ),
                 )
             )
         return tuple(results)
