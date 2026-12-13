@@ -67,7 +67,10 @@ jobs:
           PYTHONPATH=src python scripts/run_gemini_research.py \
             --repository-root . \
             --history-file .cache/gemini-research/history.json \
+            --ledger-file .cache/gemini-research/proposal-evidence.sqlite3 \
             --output "artifacts/gemini-research/${GITHUB_RUN_ID}/proposals.json"
+          cp .cache/gemini-research/proposal-evidence.sqlite3 \
+            "artifacts/gemini-research/${GITHUB_RUN_ID}/proposal-evidence.sqlite3"
 
       - name: Save updated proposal history
         if: success()
