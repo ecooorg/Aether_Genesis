@@ -97,6 +97,7 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Architecture and trust zones: `docs/ARCHITECTURE.md`
 - Threats and residual risks: `docs/THREAT_MODEL.md`
 - Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
+- Human-free Stage B launch gate: `docs/STAGE_B_AUTOMATED_GATE.md`
 - Actual capability/status ledger: `docs/ROADMAP.md`
 - Evidence and evaluation contracts: `docs/EVIDENCE_AND_EVALUATION.md`
 - Offline research loop and its limitations: `docs/OFFLINE_RESEARCH_LOOP.md`
