@@ -36,6 +36,11 @@ def _contains(text: str, fragments: Sequence[str]) -> list[str]:
 def evaluate_repository(root: Path) -> dict[str, object]:
     sandbox = _read(root, "src/aether_genesis/sandbox.py")
     evolution = _read(root, "src/aether_genesis/evolution.py")
+    holdout = _read(root, "src/aether_genesis/holdout.py")
+    evidence = _read(root, "src/aether_genesis/evidence.py")
+    artifacts = _read(root, "src/aether_genesis/artifacts.py")
+    recovery_tests = _read(root, "tests/test_recovery_drills.py")
+    evidence_tests = _read(root, "tests/test_evidence.py")
     ci = _read(root, ".github/workflows/ci.yml")
     rootless = _read(root, ".github/workflows/rootless-docker-integration.yml")
     gemini = _read(root, ".github/workflows/gemini-research.yml")
@@ -77,6 +82,17 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     require("cleanup-fail-closed", sandbox, (
         "def _remove_container_and_verify", "WorkerCleanupError",
         "def evaluate(", "candidate_runner.run(", "[case.input_value]",
+    ))
+    require("isolated-evaluator-container", sandbox, (
+        "_EVALUATOR_SOURCE", "worker_uid=65533", "evaluator_runner.run(",
+    ))
+    require("ephemeral-differential-holdout", holdout, (
+        "secrets.randbits(128)", "parent_runner.config.enabled",
+        "protected=True", "self.artifacts.put(",
+    ))
+    require("durable-crash-recovery", evidence + artifacts + recovery_tests + evidence_tests, (
+        "PRAGMA synchronous = FULL", "_fsync_directory(target.parent)",
+        "os._exit(86)", "max_page_count",
     ))
     require("protected-feedback-redaction", evolution, (
         "protected suite case-level failures withheld", "stop_lane(",

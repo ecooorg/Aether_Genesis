@@ -15,8 +15,12 @@ def _minimal_repository(root: Path) -> None:
     _write(root, "src/aether_genesis/sandbox.py", """
 enabled: bool = False
 class WorkerCleanupError(RuntimeError): pass
+class WorkerCleanupError(RuntimeError): pass
 def _remove_container_and_verify(): pass
 def evaluate(): pass
+_EVALUATOR_SOURCE = b"trusted"
+worker_uid=65533
+def evaluator_runner_run(): evaluator_runner.run(
 candidate_runner.run(\n    source, [case.input_value], seed=request.seed\n)
 "--pull=never" "--network=none" "--read-only"
 "--cap-drop=ALL" "--security-opt=no-new-privileges:true"
@@ -26,6 +30,11 @@ candidate_runner.run(\n    source, [case.input_value], seed=request.seed\n)
 protected suite case-level failures withheld
 stop_lane(
 """)
+    _write(root, "src/aether_genesis/holdout.py", """\nsecrets.randbits(128)\nparent_runner.config.enabled\nprotected=True\nself.artifacts.put(\n""")
+    _write(root, "src/aether_genesis/evidence.py", "PRAGMA synchronous = FULL")
+    _write(root, "src/aether_genesis/artifacts.py", "_fsync_directory(target.parent)")
+    _write(root, "tests/test_recovery_drills.py", "os._exit(86)")
+    _write(root, "tests/test_evidence.py", "max_page_count")
     _write(root, ".github/workflows/ci.yml", """
 permissions:
   contents: read
