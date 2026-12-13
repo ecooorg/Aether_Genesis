@@ -670,15 +670,17 @@ class EvolutionEngine:
             not math.isfinite(value) for value in descriptor
         ):
             raise ValueError("experiment identity and finite behavior descriptor are required")
+        ledger_events = self.ledger.events()
         existing_events = [
-            event for event in self.ledger.events()
+            (sequence, event)
+            for sequence, event in enumerate(ledger_events, start=1)
             if event.get("event_type") == "evolution.candidate.compared"
             and event.get("payload", {}).get("experiment_id") == experiment_id
         ]
         if existing_events:
             if len(existing_events) != 1:
                 raise ValueError("experiment_id has multiple comparison records")
-            existing = existing_events[0]
+            existing_sequence, existing = existing_events[0]
             payload = existing["payload"]
             expected_identity = {
                 "candidate_sha256": candidate_digest,
@@ -736,24 +738,25 @@ class EvolutionEngine:
                     raise ValueError("resumed archive record has conflicting lineage")
             observation_sequence = None
             if self.research_orchestrator is not None and self.capability is not None:
-                observation_event = next(
-                    (
-                        event for event in self.ledger.events()
-                        if event.get("event_type") == "self_observation.recorded"
-                        and event.get("payload", {}).get("source_experiment_id") == experiment_id
-                        and event.get("payload", {}).get("context", {}).get(
-                            "candidate_sha256"
-                        ) == candidate_digest
-                    ),
-                    None,
-                )
+                observation_events = [
+                    (sequence, event)
+                    for sequence, event in enumerate(self.ledger.events(), start=1)
+                    if event.get("event_type") == "self_observation.recorded"
+                    and event.get("payload", {}).get("source_experiment_id") == experiment_id
+                    and event.get("payload", {}).get("context", {}).get(
+                        "candidate_sha256"
+                    ) == candidate_digest
+                ]
+                observation_event = observation_events[0] if observation_events else None
+                if len(observation_events) > 1:
+                    raise ValueError("experiment has multiple research observations")
                 if observation_event is None:
                     observation = self.research_orchestrator.ingest_evaluation(
                         self.capability, experiment_id, report
                     )
                     observation_sequence = int(observation["seq"])
                 else:
-                    observation_sequence = int(observation_event["seq"])
+                    observation_sequence = observation_event[0]
             integrity_problems = self._verify_ledger()
             if integrity_problems:
                 raise ValueError(
@@ -761,7 +764,7 @@ class EvolutionEngine:
                     f"{integrity_problems[0]}"
                 )
             return EvolutionTrial(
-                report, comparison, archived, int(existing["seq"]), observation_sequence
+                report, comparison, archived, existing_sequence, observation_sequence
             )
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
@@ -817,8 +820,18 @@ class EvolutionEngine:
             )
         observation_sequence = None
         if self.research_orchestrator is not None and self.capability is not None:
+            feedback_report = report
+            if suite.protected and report.failures:
+                feedback_report = EvaluationReport(
+                    evaluator_id=report.evaluator_id,
+                    evaluator_version=report.evaluator_version,
+                    request=report.request,
+                    status=report.status,
+                    metrics=dict(report.metrics),
+                    failures=("protected suite case-level failures withheld",),
+                )
             observation = self.research_orchestrator.ingest_evaluation(
-                self.capability, experiment_id, report
+                self.capability, experiment_id, feedback_report
             )
             observation_sequence = int(observation["seq"])
         integrity_problems = self._verify_ledger()

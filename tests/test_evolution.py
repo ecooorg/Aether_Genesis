@@ -267,20 +267,22 @@ def test_evolution_trial_automatically_ingests_research_observation(tmp_path) ->
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
-    parent_source = b"def solve(value): return 0\n"
+    parent_source = b"def solve(value): return -1\n"
     parent = archive.register(
         parent_source, parent_sha256=None, quality=0.0,
         descriptor=(0.1,), experiment_id="parent",
     )
-    candidate_source = b"def solve(value): return value\n"
-    suite = TaskSuite("identity", "1", (TaskCase("one", 1, 1),), protected=True)
+    candidate_source = b"def solve(value): return 0\n"
+    suite = TaskSuite(
+        "identity", "1", (TaskCase("hidden-case", 1, 1),), protected=True
+    )
     request = EvaluationRequest(
         hashlib.sha256(candidate_source).hexdigest(), "identity", "1", 9, "1", 5
     )
     baseline = EvaluationReport(
         "genesis.local-restricted-runner", "0.1",
         EvaluationRequest(parent.candidate_sha256, "identity", "1", 9, "1", 5),
-        "completed", {"accuracy": 0.0}, ("one: candidate error or output mismatch",),
+        "completed", {"accuracy": 0.0}, ("hidden-case: candidate error or output mismatch",),
     )
     runner = CandidateRunner(
         enabled=True,
@@ -299,7 +301,15 @@ def test_evolution_trial_automatically_ingests_research_observation(tmp_path) ->
     assert trial.observation_sequence is not None
     summary = research.observations.summary("identity")
     assert summary["observations"] == 1
-    assert summary["successes"] == 1
+    assert summary["failures"] == 1
+    observation_event = next(
+        event for event in ledger.events()
+        if event["event_type"] == "self_observation.recorded"
+    )
+    context = observation_event["payload"]["context"]
+    assert context["failures"] == ["protected suite case-level failures withheld"]
+    assert "hidden-case" not in repr(context)
+    assert "hidden-case" in repr(trial.report.failures)
 
 
 def test_archive_write_kill_switch_preserves_comparison_evidence(tmp_path) -> None:
