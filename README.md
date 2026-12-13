@@ -32,6 +32,9 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades, with bounded JSON repair and sanitized failover. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. Stage A now runs five task profiles across five deterministic fixture seeds (50 candidate trials). Gemini's proposal-only research workflow does not apply source patches or promote candidates. A separate inert code-proposal interface now supports bounded, hash-pinned model-generated candidates; it never executes or applies them. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent AI review.
 
 - [Latest implementation status and security remediation](docs/IMPLEMENTATION_STATUS_2026-12-13.md)
+- [Independent AI security re-audit brief](docs/SECURITY_REVIEW_BRIEF.md)
+- [Independent AI security audit task](docs/INDEPENDENT_AI_SECURITY_AUDIT_TASK.md)
+- [Automated independent AI security auditor](scripts/run_independent_ai_security_audit.py)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Safety and governance](docs/SAFETY_AND_GOVERNANCE.md)
