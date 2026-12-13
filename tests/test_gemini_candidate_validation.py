@@ -82,3 +82,22 @@ def test_candidate_artifact_rejects_paths_outside_the_proposal_namespace(
         validate_gemini_candidate.validate(
             Path("README.md"), repository_root=tmp_path
         )
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def solve(value):\\n    return (x for x in [1])\\n",
+        "def solve(value):\\n    return value.gi_frame.f_builtins['__import__']\\n",
+        "def solve(value):\\n    return getattr(value, 'x')\\n",
+        "import os\\ndef solve(value):\\n    return value\\n",
+        "def solve(value):\\n    return (lambda: value)()\\n",
+    ],
+)
+def test_candidate_static_policy_rejects_non_allowlisted_ast(
+    tmp_path: Path, source: str
+) -> None:
+    path = _write_fixture(tmp_path, source)
+    report = validate_gemini_candidate.validate(path, repository_root=tmp_path)
+    assert report["status"] == "rejected_static_review"
+    assert report["static_failures"]
