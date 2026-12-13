@@ -1,6 +1,6 @@
 """Deterministic repository security policy gate.
 
-This is an automated policy check, not an independent human security audit.
+This is an automated policy check, not an independent AI model security audit.
 It intentionally checks only repository-visible controls and never executes
 candidate code.
 """
@@ -142,7 +142,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     return {
         "schema_version": 1,
         "review_type": "automated_repository_security_policy",
-        "is_independent_human_review": False,
+        "is_independent_ai_model_review": False,
         "candidate_code_executed": False,
         "commit": commit,
         "passed": passed,
