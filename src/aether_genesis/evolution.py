@@ -495,6 +495,7 @@ class EvolutionEngine:
         candidate_digest = hashlib.sha256(source).hexdigest()
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
+        artifact = self.archive.artifacts.put(source)
         report = self.runner.evaluate(request, suite, source)
         comparison = compare_candidate(
             baseline, report, minimum_quality_delta=minimum_quality_delta
@@ -505,13 +506,20 @@ class EvolutionEngine:
                 "candidate_sha256": report.request.candidate_sha256,
                 "parent_sha256": parent.candidate_sha256,
                 "experiment_id": experiment_id,
+                "artifact_sha256": artifact.sha256,
                 "accepted": comparison.accepted,
                 "reasons": list(comparison.reasons),
                 "quality_delta": comparison.quality_delta
                 if math.isfinite(comparison.quality_delta) else None,
                 "candidate_status": report.status,
                 "candidate_metrics": report.metrics,
+                "candidate_failures": list(report.failures),
                 "baseline_metrics": baseline.metrics,
+                "evaluator_id": report.evaluator_id,
+                "evaluator_version": report.evaluator_version,
+                "task_set_id": request.task_set_id,
+                "task_set_version": request.task_set_version,
+                "seed": request.seed,
                 "protected_suite_version": request.protected_suite_version,
             },
         ))
