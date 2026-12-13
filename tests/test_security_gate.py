@@ -163,7 +163,10 @@ uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
 uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
 uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
 """)
-    _write(root, "AGENTS.md", "independent AI security audit second-model critique automated launch gate")
+    _write(
+        root, "AGENTS.md",
+        "independent AI security audit second-model critique automated launch gate",
+    )
     _write(root, "docs/SAFETY_AND_GOVERNANCE.md", "Candidate execution is disabled by default")
 
 
