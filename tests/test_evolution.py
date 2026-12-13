@@ -157,15 +157,13 @@ def test_evolution_engine_archives_only_passing_improvement(tmp_path) -> None:
     baseline_request = EvaluationRequest(
         parent.candidate_sha256, "increment", "1", 3, "1", 5
     )
-    baseline = EvaluationReport(
-        "baseline-evaluator", "1", baseline_request, "passed",
-        {"accuracy": 0.5}, (),
-    )
     runner = CandidateRunner(
         enabled=True,
         acknowledge_local_runner_risk=True,
         limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
     )
+    baseline = runner.evaluate(baseline_request, suite, parent_source)
+    assert baseline.metrics["accuracy"] == 0.5
     engine = EvolutionEngine(ledger, archive, runner)
     trial = engine.trial(
         candidate_source, parent=parent, request=candidate_request, suite=suite,
@@ -188,7 +186,7 @@ def test_evolution_engine_records_rejected_candidate_without_archiving(tmp_path)
     suite = TaskSuite("s", "1", (TaskCase("x", 1, 2),), protected=True)
     request = EvaluationRequest(hashlib.sha256(source).hexdigest(), "s", "1", 1, "1", 5)
     baseline = EvaluationReport(
-        "baseline", "1",
+        "genesis.local-restricted-runner", "0.1",
         EvaluationRequest(parent.candidate_sha256, "s", "1", 1, "1", 5),
         "passed", {"accuracy": 1.0}, (),
     )
