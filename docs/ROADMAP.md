@@ -18,6 +18,7 @@ Exit: clean install and deterministic offline tests.
 - [x] Content-addressed artifact store and verified artifact references.
 - [x] Provider-neutral evaluator interface and deterministic offline fixture evaluator.
 - [x] Local evidence checkpoint export with tamper refusal.
+- [x] Schema-versioned replay manifests and configurable per-capability evaluation hard floors.
 - [ ] Signed checkpoints in independently controlled storage.
 - [ ] Protected hidden evaluation suites and statistical evaluation.
 
@@ -42,7 +43,7 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Content-addressed candidate artifacts and parent/child lineage.
 - [x] Provider-neutral bounded candidate-generation contract and proposal validation.
 - [x] Deterministic quality/novelty parent selection, novelty scoring and MAP-Elites archive.
-- [x] Candidate-vs-baseline comparison with fail-closed rejection reasons.
+- [x] Candidate-vs-baseline comparison with fail-closed rejection reasons and optional versioned capability floors.
 - [x] Bounded sequential candidate batches with ledger integrity checks and batch events.
 - [x] Population statistics and MAP-Elites occupancy reporting.
 - [x] Automatic optional report feedback into SelfObservation.
