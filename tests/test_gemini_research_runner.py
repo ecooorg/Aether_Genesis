@@ -15,10 +15,16 @@ def _proposal(proposal_id: str, title: str, hypothesis: str, intervention: str) 
         "problem": f"The {title.lower()} baseline has not been measured across task families",
         "hypothesis": hypothesis,
         "intervention": intervention,
-        "test_plan": "Run 20 independent seeds, measure accuracy, compare variance and record latency",
+        "test_plan": (
+            "Run 20 independent seeds, measure accuracy, compare variance "
+            "and record latency"
+        ),
         "success_metric": "Accuracy improves by 5 percent and latency does not regress",
         "falsification_condition": "Reject if accuracy does not improve or latency increases",
-        "risk": "Additional measurements consume runtime and may overfit the public fixture distribution",
+        "risk": (
+            "Additional measurements consume runtime and may overfit "
+            "the public fixture distribution"
+        ),
         "prerequisites": "A pinned suite, seed schedule, evaluator version and baseline report",
     }
 
