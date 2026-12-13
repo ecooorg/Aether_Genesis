@@ -155,3 +155,32 @@ jobs:
             ${{ runner.temp }}/docker-version.txt
           if-no-files-found: warn
           retention-days: 30
+
+  attest-rootless-evidence:
+    needs: rootless-worker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download rootless runtime evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: artifacts/rootless
+      - name: Generate signed rootless evidence provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/rootless/*.json
+      - name: Verify signed rootless evidence provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for evidence in artifacts/rootless/*.json; do
+            gh attestation verify "$evidence" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
+          done

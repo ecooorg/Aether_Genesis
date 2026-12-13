@@ -40,3 +40,29 @@ jobs:
           path: artifacts/security-review/report.json
           if-no-files-found: warn
           retention-days: 30
+
+  attest-security-review:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download security review report
+        uses: actions/download-artifact@v4
+        with:
+          name: automated-security-review-${{ github.run_id }}
+      - name: Generate signed security evidence provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: report.json
+      - name: Verify signed security evidence provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify report.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml"
