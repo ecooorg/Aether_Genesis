@@ -63,6 +63,9 @@ class ResearchOrchestrator:
                 source_experiment_id=experiment_id,
                 context={
                     "measurement": "independent_evaluation",
+                    "evaluation_status": report.status,
+                    "metrics": report.metrics,
+                    "failures": list(report.failures),
                     "evaluator_id": report.evaluator_id,
                     "evaluator_version": report.evaluator_version,
                     "candidate_sha256": report.request.candidate_sha256,
