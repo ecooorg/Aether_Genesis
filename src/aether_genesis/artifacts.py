@@ -67,6 +67,32 @@ class ArtifactStore:
             raise ValueError(f"artifact {digest} failed SHA-256 verification")
         return data
 
+    def restore(
+        self, digest: str, destination: str | Path, *, overwrite: bool = False
+    ) -> Path:
+        """Restore a verified artifact atomically into a trusted recovery workspace."""
+        data = self.get(digest)
+        target = Path(destination)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=".artifact-restore-", dir=target.parent
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if overwrite:
+                os.replace(temporary_name, target)
+            else:
+                try:
+                    os.link(temporary_name, target)
+                except FileExistsError as exc:
+                    raise FileExistsError(f"restore target already exists: {target}") from exc
+        finally:
+            Path(temporary_name).unlink(missing_ok=True)
+        return target
+
     def verify(self, digest: str) -> bool:
         try:
             self.get(digest)
