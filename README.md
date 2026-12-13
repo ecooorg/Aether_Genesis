@@ -25,7 +25,7 @@ These repositories remain independent. Aether Genesis does not require them at r
 
 ## Initial status
 
-The evidence, evaluation, offline research-planning and first candidate-evolution foundations are implemented: a default-disabled local runner, content-addressed candidate lineage, parent selection, novelty/MAP-Elites interfaces and fail-closed candidate comparison. The local runner is not a security sandbox. A hardened container/VM worker, protected holdouts, automatic end-to-end feedback and operational launch review remain mandatory before the first untrusted evolution run. Autonomous production self-modification remains out of scope.
+The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented: content-addressed lineage, bounded generator contracts, parent selection, novelty/MAP-Elites, fail-closed comparison, automatic optional observation feedback, replay manifests, evidence checkpoints and a default-disabled rootless Docker adapter. The local runner is not a security sandbox; the Docker adapter has not yet been validated on a provisioned target rootless host. Protected holdouts, real container integration, recovery drills and independent launch review remain mandatory before untrusted evolution. Autonomous production self-modification remains out of scope.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -35,6 +35,7 @@ The evidence, evaluation, offline research-planning and first candidate-evolutio
 - [Experiment registry](src/aether_genesis/experiments.py)
 - [Offline research loop](docs/OFFLINE_RESEARCH_LOOP.md)
 - [Detailed plan and gates before first evolution run](docs/PRE_EVOLUTION_PLAN.md)
+- [Condensed English archive of the original project brief](archive/Aether_Genesis.md)
 - [Candidate evolution engine](src/aether_genesis/evolution.py)
 - [Rootless Docker worker adapter](src/aether_genesis/sandbox.py)
 - [Candidate generation contract](src/aether_genesis/generation.py)
