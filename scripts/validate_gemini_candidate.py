@@ -16,7 +16,7 @@ SOURCE_ROOT = REPOSITORY_ROOT / "src" / "aether_genesis"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _ALLOWED_NODES = (
     ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return,
-    ast.Assign, ast.AnnAssign, ast.AugAssign, ast.If, ast.For, ast.While,
+    ast.Assign, ast.AugAssign, ast.If, ast.For, ast.While,
     ast.Break, ast.Continue, ast.Pass, ast.Expr, ast.Name, ast.Load, ast.Store,
     ast.Constant, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
