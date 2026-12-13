@@ -191,8 +191,8 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     ))
 
     require("explicit-stage-b-boundary", agents + safety, (
-        "independent launch review", "explicitly authorizes",
-        "Candidate execution is disabled by default",
+        "independent AI security audit", "second-model critique",
+        "automated launch gate", "Candidate execution is disabled by default",
     ))
 
     try:
