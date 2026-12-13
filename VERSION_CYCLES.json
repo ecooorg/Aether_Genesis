@@ -118,5 +118,11 @@
     "version": "0.1.20",
     "date": "2026-12-13",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-13-m3-event-sourced-recovery-queue-21",
+    "version": "0.1.21",
+    "date": "2026-12-13",
+    "bump": "patch"
   }
 ]
