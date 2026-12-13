@@ -149,6 +149,8 @@ class DeterministicSkillChecker:
     ) -> SkillEvaluationReport:
         if suite.protected:
             raise ValueError("skill acquisition only accepts public task suites")
+        if suite.holdout:
+            raise ValueError("holdout task suites are reserved for transfer evaluation")
         counterexamples: list[SkillCounterexample] = []
         passed = 0
         for case in suite.cases:
@@ -473,7 +475,7 @@ class CurriculumPlanner:
             by_suite[(report.suite_id, report.suite_version)].append(report.accuracy)
         proposals: list[CurriculumProposal] = []
         for suite in suites:
-            if suite.protected:
+            if suite.protected or suite.holdout:
                 continue
             scores = by_suite.get((suite.suite_id, suite.version), [])
             average = sum(scores) / len(scores) if scores else None
