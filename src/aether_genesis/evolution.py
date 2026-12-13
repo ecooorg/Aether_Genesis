@@ -187,10 +187,30 @@ class CandidateRunner:
     def evaluate_source(
         self, request: EvaluationRequest, suite: TaskSuite, source: bytes
     ) -> EvaluationReport:
+        if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
+            raise ValueError("evaluation request does not pin the supplied task suite")
+        if suite.protected and request.protected_suite_version != suite.version:
+            raise ValueError("evaluation request does not pin the protected suite")
         digest = hashlib.sha256(source).hexdigest()
         if request.candidate_sha256 != digest:
             raise ValueError("evaluation request does not pin candidate source")
-        run = self.run(source, [case.input_value for case in suite.cases])
+        limits = self.limits
+        if request.budget_seconds < limits.wall_seconds:
+            limits = RunnerLimits(
+                wall_seconds=request.budget_seconds,
+                memory_mb=limits.memory_mb,
+                cpu_seconds=min(limits.cpu_seconds, request.budget_seconds),
+                max_input_bytes=limits.max_input_bytes,
+                max_output_bytes=limits.max_output_bytes,
+            )
+            runner = CandidateRunner(
+                enabled=self.enabled,
+                acknowledge_local_runner_risk=self.acknowledge_local_runner_risk,
+                limits=limits,
+            )
+            run = runner.run(source, [case.input_value for case in suite.cases])
+        else:
+            run = self.run(source, [case.input_value for case in suite.cases])
         failures: list[str] = []
         passed = 0
         if run.status == "completed":
@@ -379,10 +399,6 @@ def compare_candidate(
         reasons.append("baseline evaluation is not passing")
     if candidate.status != "passed":
         reasons.append("candidate evaluation is not passing")
-    if baseline.evaluator_id != candidate.evaluator_id or (
-        baseline.evaluator_version != candidate.evaluator_version
-    ):
-        reasons.append("evaluator identity or version differs")
     if baseline.evaluator_id != candidate.evaluator_id or (
         baseline.evaluator_version != candidate.evaluator_version
     ):
