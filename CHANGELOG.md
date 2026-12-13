@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.20] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-m6-rootless-worker-policy-negative-tests-20`.
+
+
 ## [0.1.19] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-m6-rootless-cloud-integration-verified-19`.
