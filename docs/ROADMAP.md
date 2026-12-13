@@ -67,7 +67,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
 - [x] Dispatch one evaluation case per fresh worker container; never send expected outputs or the remaining suite cases to a candidate worker.
 - [ ] Adversarial container-escape tests and independent launch review — deferred to Stage B; policy checks and benign integrations are not hostile-code containment evidence.
-- [ ] Implement a concrete model/provider candidate generator — Gemini text proposals are not candidate source and do not satisfy this item.
+- [x] Implement a concrete Gemini candidate-source generator with AST allowlisting, digest-pinned inert artifacts and explicit human-review provenance; generated source is not executed or applied.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
@@ -88,13 +88,13 @@ Exit: offline research planning remains deterministic; optional model proposals 
 Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. The additional rootless controls provide per-case isolated evaluation and ephemeral differential regression holdouts, but Stage B remains NO-GO until adversarial escape testing and the remaining independent assurance gates are complete.
 
 ## M4 — Learning and transfer (bounded declarative baseline implemented)
-- [x] Verifiable skill representation — immutable digest-pinned declarative skills with a six-operation allowlist; no source execution.
+- [x] Verifiable skill representation — immutable digest-pinned declarative skills with a finite allowlist of core and six ACE list operators; no source execution.
 - [x] Checker/oracle-backed skill acquisition — public deterministic suites, exact typed output comparison and append-only evidence.
 - [x] Counterexample-guided refinement — bounded constant-offset CEGIS with a five-iteration maximum and explicit stalled/unresolved outcomes.
 - [x] Autonomous curriculum proposal — deterministic evidence-ranked proposals for weak or unmeasured public task families.
 - [x] Cross-task transfer and retention benchmarks — verified source skill, distinct target suite and source re-evaluation after transfer.
 
-The M4 baseline is intentionally a small trusted DSL, not general program learning or model-generated executable skills.
+The M4 baseline is intentionally a small trusted DSL, not general program learning or model-generated executable skills. The ACE interchange imports six verified predecessor task records at an immutable commit, checks training-example reproduction and runs 600 seeded generated Genesis transfer cases (100 per task family); generated public cases are not ACE's hidden holdout. The workflow preserves full suites, provenance, transfer reports and evidence checkpoints as an artifact.
 
 ## M5 — Meta-learning and meta-evolution (bounded strategy-parameter baseline implemented)
 - [x] Competing learning-strategy experiments — versioned outcomes with evaluator, seed, task-family and cost provenance.
