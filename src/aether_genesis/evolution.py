@@ -579,7 +579,7 @@ class EvolutionEngine:
             if event.get("event_type") in {
                 "evolution.lane.stopped", "evolution.lane.resumed",
             }:
-                return event
+                return {str(key): value for key, value in event.items()}
         return None
 
     @property
