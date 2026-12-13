@@ -36,7 +36,14 @@ The evidence, evaluation, offline research-planning and first candidate-evolutio
 - [Offline research loop](docs/OFFLINE_RESEARCH_LOOP.md)
 - [Detailed plan and gates before first evolution run](docs/PRE_EVOLUTION_PLAN.md)
 - [Candidate evolution engine](src/aether_genesis/evolution.py)
+- [Rootless Docker worker adapter](src/aether_genesis/sandbox.py)
+- [Candidate generation contract](src/aether_genesis/generation.py)
+- [Replay manifest contract](src/aether_genesis/manifests.py)
+- [Automatic semantic versioning](.github/workflows/version-cycle.yml)
+- [Project profile, locale and versioning rules](docs/PROJECT_PROFILE.md)
+- [Threat model and security boundaries](docs/THREAT_MODEL.md)
 - [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
+- [Architecture decision 0002: rootless worker](docs/decisions/0002-rootless-worker.md)
 
 ## Planned core
 
