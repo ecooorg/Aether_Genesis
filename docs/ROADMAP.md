@@ -79,8 +79,9 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add ephemeral differential holdouts and a separate per-case evaluator container; expected outputs remain outside candidate containers.
 - [ ] Add a separately operated evaluator service and externally controlled secret benchmark corpus — residual Stage B limitation.
 - [x] Add abrupt coordinator-process termination recovery, SQLite FULL synchronous mode, artifact-directory fsync and disk-full fault-injection tests.
+- [x] Verify cold-copy restoration of the checkpointed ledger and content-addressed artifacts into a clean directory.
 - [x] Sign CI security and rootless-runtime evidence with GitHub artifact attestations.
-- [ ] Physical host power-loss/daemon-loss drills and an independently controlled checkpoint store remain unverified.
+- [ ] Physical host power-loss/daemon-loss drills, restoration onto a separate clean machine and an independently controlled checkpoint store remain unverified.
 - [x] Add an automated repository security policy review gate with retained, signed CI evidence; this is not a human audit.
 - [ ] Independent human security review — handoff brief prepared in docs/SECURITY_REVIEW_BRIEF.md; remains an external prerequisite for unrestricted Stage B.
 

@@ -46,6 +46,7 @@ The local durability baseline now includes:
 - Digest verification after racing artifact creation and before restore.
 - A subprocess test that terminates the coordinator with `os._exit` after the comparison event commits but before queue acknowledgement; a new coordinator recovers the expired lease and completes without rerunning the evaluation.
 - A SQLite `max_page_count` disk-full fault injection that verifies the previous ledger checkpoint and hash chain remain unchanged.
+- A cold-copy restore test checkpoints the SQLite WAL, copies the database and content-addressed artifacts into a clean directory, then verifies the restored hash chain and artifact digest.
 - Existing tests for checkpoint truncation, corrupted artifacts, stale leases, and cleanup uncertainty.
 
 These tests validate process crash and storage error paths on the test host. They do not emulate power loss at the hardware/cache layer, Docker daemon termination, filesystem corruption, or clean-machine restoration.
@@ -75,3 +76,10 @@ Stage B remains NO-GO for unrestricted arbitrary/model-generated candidate code 
 - Rootless Docker run: 49138106738, source commit `366b2ca1cf4be714e55257c3809a93a990724e34`; 30 real rootless integration tests passed, including per-case evaluator separation, differential holdout generation/evaluation, control-plane path probes, cgroup enforcement and cleanup behavior.
 - Both the CI security-report attestation and rootless evidence-manifest attestation jobs succeeded; each ran `gh attestation verify` against the expected workflow identity.
 - The rootless runtime evidence is from the exact code-bearing commit; the subsequent main commit changed only the automated policy-test fixture.
+
+
+## Current verification snapshot
+
+- CI run 49139242383 on commit `cfb9e1d4ddfd169aa60c3475e29f88ab2fdd3589`: 216 passed, 12 cloud-only tests skipped, 83.79% coverage; all 16 automated security policy checks passed.
+- Rootless run 49138106738 on commit `366b2ca1cf4be714e55257c3809a93a990724e34`: 30 passed, including end-to-end differential holdout generation and isolated evaluation.
+- Both evidence attestation jobs completed and successfully verified the GitHub workflow identity.
