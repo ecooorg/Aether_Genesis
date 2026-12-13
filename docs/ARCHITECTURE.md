@@ -91,6 +91,18 @@ The initial evidence implementation is local and provider-neutral:
 
 The hash chain detects accidental or partial tampering, but a party able to rewrite the entire database can recompute it. Later milestones should export signed checkpoints to an independently controlled destination. The ledger does not establish truth; it establishes provenance and integrity.
 
-## 10. Initial non-goals
+## 10. Offline research loop implementation
+
+The current offline loop is implemented as separate modules:
+- `observation.py`: evidence-backed outcome ingestion and summaries.
+- `capability.py`: repeated-sample gap detection with explicit thresholds.
+- `goals.py`: measurable goals and competing falsifiable hypotheses.
+- `scheduler.py`: deterministic selection under total time and experiment-count budgets.
+- `research.py`: orchestration and immutable event recording.
+- `benchmark.py` / `fixtures.py`: deterministic fixture evaluation.
+
+This is autonomous research planning and budget allocation only. It does not execute generated code. The fixture evaluator accepts trusted in-process test callables and is not a security sandbox. A trusted offline worker, process isolation, actual experiment execution and feedback ingestion are still required to close the execution loop.
+
+## 11. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.
