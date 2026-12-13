@@ -225,6 +225,8 @@ class ProposalRegistry:
     def review(
         self, proposal_ref: str, *, decision: str, reviewer_reference: str
     ) -> dict[str, Any]:
+        if not isinstance(proposal_ref, str) or not 1 <= len(proposal_ref) <= 240:
+            raise ValueError("proposal reference is malformed")
         if not isinstance(decision, str) or decision not in {"approved", "rejected"}:
             raise ValueError("proposal decision must be approved or rejected")
         if (
@@ -252,6 +254,8 @@ class ProposalRegistry:
         )
 
     def link_experiment(self, proposal_ref: str, experiment_id: str) -> dict[str, Any]:
+        if not isinstance(proposal_ref, str) or not 1 <= len(proposal_ref) <= 240:
+            raise ValueError("proposal reference is malformed")
         if not isinstance(experiment_id, str) or not _IDENTIFIER.fullmatch(experiment_id):
             raise ValueError("experiment_id is malformed")
         states, events, head_seq = self._snapshot()
@@ -279,6 +283,8 @@ class ProposalRegistry:
         )
 
     def record_experiment_outcome(self, proposal_ref: str) -> dict[str, Any]:
+        if not isinstance(proposal_ref, str) or not 1 <= len(proposal_ref) <= 240:
+            raise ValueError("proposal reference is malformed")
         states, events, head_seq = self._snapshot()
         state = states.get(proposal_ref)
         if state is None or state["decision"] != "approved" or (
@@ -328,7 +334,11 @@ class ProposalRegistry:
         )
 
     def calibration_summary(self, *, minimum_samples: int = 5) -> dict[str, Any]:
-        if not 1 <= minimum_samples <= 1000:
+        if (
+            isinstance(minimum_samples, bool)
+            or not isinstance(minimum_samples, int)
+            or not 1 <= minimum_samples <= 1000
+        ):
             raise ValueError("minimum_samples must be between one and one thousand")
         states, _, _ = self._snapshot()
         outcomes = [
