@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-p4-batch-worker-02`.
+
+
 ## [0.1.1] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-p0-p6-foundation-01`.
