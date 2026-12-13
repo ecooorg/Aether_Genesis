@@ -561,4 +561,7 @@ def test_worker_attestation_distinguishes_requested_limits_from_observed_limits(
         limits={},
     )
     assert attestation.limits_are_requested_not_runtime_verified is True
+    assert attestation.image_id == "sha256:" + "a" * 64
+    assert any("rootless" in option for option in attestation.observed_security_options)
+    assert any("seccomp" in option for option in attestation.observed_security_options)
 
