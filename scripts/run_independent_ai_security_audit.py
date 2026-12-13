@@ -234,6 +234,32 @@ def run(
             raise ValueError("runtime worker manifest commit does not match audited source")
         if runtime_manifest.get("source_commit") != source_commit:
             raise ValueError("runtime evidence manifest commit does not match audited source")
+        if runtime_manifest.get("worker_image_id") != worker_manifest.get("worker_image_id"):
+            raise ValueError("runtime evidence manifest worker image identity mismatch")
+        if worker_attestation.get("image_id") != worker_manifest.get("worker_image_id"):
+            raise ValueError("worker attestation image identity mismatch")
+        observed_options = worker_attestation.get("observed_security_options")
+        if (
+            not isinstance(observed_options, list)
+            or not any("rootless" in str(item).lower() for item in observed_options)
+            or not any("seccomp" in str(item).lower() for item in observed_options)
+        ):
+            raise ValueError("runtime attestation lacks observed rootless/seccomp evidence")
+        evidence_files = runtime_manifest.get("evidence")
+        if not isinstance(evidence_files, dict):
+            raise ValueError("runtime evidence manifest lacks its file digest map")
+        for name, metadata in evidence_files.items():
+            if not isinstance(name, str) or Path(name).name != name or not isinstance(
+                metadata, dict
+            ):
+                raise ValueError("runtime evidence manifest contains an unsafe file entry")
+            evidence_path = runtime_evidence_dir / name
+            raw = evidence_path.read_bytes()
+            if (
+                _sha256(raw) != metadata.get("sha256")
+                or len(raw) != metadata.get("size_bytes")
+            ):
+                raise ValueError(f"runtime evidence digest mismatch: {name}")
         if ci_report.get("commit_sha") not in {None, source_commit}:
             raise ValueError("CI security report commit does not match audited source")
 
