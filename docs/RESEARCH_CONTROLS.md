@@ -53,3 +53,17 @@ Pass a stable `direction_id` to `EvolutionEngine.trial_batch()` or `trial_batch_
 ## Progress metrics
 
 `ResearchProgressCollector.collect()` derives candidate novelty, duplicate attempts, accepted/rejected unique source artifacts, negative quality deltas, allocated experiment seconds, transfer accuracy/gap/retention and Gemini proposal token usage from ledger events. It refuses an invalid ledger. A unique source digest is not the same as a semantically unique solution; the current collector reports content uniqueness and does not claim semantic equivalence. The Gemini proposal runner writes token/model metadata to a local evidence database alongside the JSON proposal artifact; the manual workflow uploads both without committing either to the trusted tree.
+
+### Importing the actual ACE skill examples
+
+The adapter also reads the predecessor's native verified skill-record format through the existing read-only GitHub adapter. It fetches only reviewed JSON paths at a full commit SHA, verifies the Git blob and SHA-256, requires ACE status `verified`, converged learning evidence and a reported perfect holdout score, then imports only `training_examples`. The ACE DSL program is hashed for provenance but never parsed or executed.
+
+A reproducible snapshot inspected during implementation is pinned at Cognitive_Lab commit `3054c3f06f6e8c12279bfe0967e0002baf537d61`. Example local import:
+
+```sh
+python scripts/import_ace_curriculum.py \
+  --commit 3054c3f06f6e8c12279bfe0967e0002baf537d61 \
+  --partition train
+```
+
+The default selection imports `count_above_2`, `sorted_unique`, `sum_even`, `sum_top3_unique`, `top3_desc` and `value_span` from `state/examples/ledger/skills/`. The script writes task-suite JSON, a manifest and an evidence SQLite database under `artifacts/ace-curriculum`. Selecting `--partition holdout` marks those ACE training examples as transfer-only for Genesis; it does **not** mean they are ACE's original hidden holdout examples. ACE's native JSON records contain holdout summary metrics, not the hidden input/output samples, and those samples are not imported.
