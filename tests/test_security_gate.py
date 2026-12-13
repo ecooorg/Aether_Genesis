@@ -143,7 +143,7 @@ uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
 def test_security_gate_passes_minimal_hardened_fixture(tmp_path: Path) -> None:
     _minimal_repository(tmp_path)
     report = evaluate_repository(tmp_path)
-    assert report["failed"] == 0
+    assert report["failed"] == 0, [item for item in report["checks"] if not item["passed"]]
     assert report["is_independent_ai_model_review"] is False
     assert report["candidate_code_executed"] is False
 
