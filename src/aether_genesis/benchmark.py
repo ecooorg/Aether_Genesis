@@ -28,10 +28,13 @@ class TaskSuite:
     version: str
     cases: tuple[TaskCase, ...]
     protected: bool = False
+    holdout: bool = False
 
     def __post_init__(self) -> None:
         if not self.suite_id.strip() or not self.version.strip() or not self.cases:
             raise ValueError("suite identity and at least one task case are required")
+        if self.protected and self.holdout:
+            raise ValueError("a task suite cannot be both protected and holdout")
         ids = [case.task_id for case in self.cases]
         if len(ids) != len(set(ids)):
             raise ValueError("task IDs must be unique")
@@ -42,6 +45,7 @@ class TaskSuite:
             "suite_id": self.suite_id,
             "version": self.version,
             "protected": self.protected,
+            "holdout": self.holdout,
             "cases": [
                 {"task_id": c.task_id, "input": c.input_value, "expected": c.expected_value}
                 for c in self.cases
