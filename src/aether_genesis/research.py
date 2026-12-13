@@ -7,8 +7,8 @@ from typing import Any
 
 from .capability import CapabilityGapDetector
 from .contracts import ResearchEvent
-from .evidence import EvidenceLedger
 from .evaluation import EvaluationReport
+from .evidence import EvidenceLedger
 from .goals import GoalGenerator, HypothesisGenerator
 from .observation import Observation, SelfObservation
 from .scheduler import BudgetScheduler, ScheduledExperiment
