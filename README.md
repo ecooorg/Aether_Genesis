@@ -49,6 +49,7 @@ An optional Gemini research-proposal adapter now supports ten API-key slots and 
 - [Stage A multi-suite development evolution runner](scripts/run_development_evolution.py)
 - [Gemini research runner](scripts/run_gemini_research.py)
 - [Manual inert Gemini code-proposal runner](scripts/propose_gemini_candidate.py)
+- [Pinned read-only ACE curriculum importer](scripts/import_ace_curriculum.py)
 - [Manual-only Gemini candidate proposal workflow](.github/workflows/gemini-code-proposal.yml)
 - [Gemini provider rotation and model cascades](src/aether_genesis/providers/gemini.py)
 - [Gemini scheduled research workflow](.github/workflows/gemini-research.yml)
