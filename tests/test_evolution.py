@@ -628,3 +628,33 @@ def test_local_evaluator_uses_type_sensitive_json_comparison() -> None:
     report = runner.evaluate(request, suite, source)
     assert report.status == "completed"
     assert report.metrics["accuracy"] == 0.0
+
+
+def test_local_runner_blocks_destructive_filesystem_operations(tmp_path) -> None:
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    actions = (
+        "os.remove({path})",
+        "os.rename({path}, {other})",
+        "os.truncate({path}, 0)",
+        "os.open({path}, os.O_WRONLY | os.O_TRUNC)",
+    )
+    for index, action in enumerate(actions):
+        target = tmp_path / f"protected-{index}.txt"
+        other = tmp_path / f"renamed-{index}.txt"
+        target.write_text("preserve-me", encoding="utf-8")
+        expression = action.format(path=repr(str(target)), other=repr(str(other)))
+        source = (
+            "def solve(value):\n"
+            "    import os\n"
+            f"    {expression}\n"
+            "    return 'unexpected'\n"
+        ).encode()
+        result = runner.run(source, [None])
+        assert result.status == "completed"
+        assert result.results[0]["ok"] is False
+        assert target.read_text(encoding="utf-8") == "preserve-me"
+        assert not other.exists()
