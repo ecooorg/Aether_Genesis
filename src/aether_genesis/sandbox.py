@@ -139,23 +139,10 @@ print("__AETHER_RESULT__" + json.dumps(
 
 
 _EVALUATOR_SOURCE = b"""def solve(payload):
-    import json
-
-    result = payload.get("result")
-    if not isinstance(result, dict) or result.get("ok") is not True:
-        return False
-    try:
-        expected = json.dumps(
-            payload["expected"], sort_keys=True, separators=(",", ":"),
-            ensure_ascii=False, allow_nan=False,
-        )
-        actual = json.dumps(
-            result.get("value"), sort_keys=True, separators=(",", ":"),
-            ensure_ascii=False, allow_nan=False,
-        )
-    except (KeyError, TypeError, ValueError):
-        return False
-    return actual == expected
+    return (
+        payload["ok"] is True
+        and payload["expected_json"] == payload["actual_json"]
+    )
 """
 
 @dataclass(frozen=True, slots=True)
@@ -530,11 +517,30 @@ class DockerRootlessRunner:
                 tmpfs_mb=self.config.tmpfs_mb,
                 worker_uid=65533,
             ))
+            candidate_result = candidate_run.results[0]
+            if not isinstance(candidate_result, dict):
+                status = "failed"
+                failures.append(f"{case.task_id}: candidate result is not an object")
+                break
+            try:
+                expected_json = json.dumps(
+                    case.expected_value, sort_keys=True, separators=(",", ":"),
+                    ensure_ascii=False, allow_nan=False,
+                )
+                actual_json = json.dumps(
+                    candidate_result.get("value"), sort_keys=True, separators=(",", ":"),
+                    ensure_ascii=False, allow_nan=False,
+                )
+            except (TypeError, ValueError):
+                status = "failed"
+                failures.append(f"{case.task_id}: candidate or expected value is not finite JSON")
+                break
             evaluator_run = evaluator_runner.run(
                 _EVALUATOR_SOURCE,
                 [{
-                    "expected": case.expected_value,
-                    "result": candidate_run.results[0],
+                    "ok": candidate_result.get("ok") is True,
+                    "expected_json": expected_json,
+                    "actual_json": actual_json,
                 }],
                 seed=0,
             )
