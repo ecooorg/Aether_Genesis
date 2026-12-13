@@ -143,13 +143,13 @@ class CandidateRunner:
                 try:
                     process.communicate(encoded, timeout=self.limits.wall_seconds)
                 except subprocess.TimeoutExpired:
-                if os.name == "posix":
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                else:
-                    process.kill()
+                    if os.name == "posix":
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    else:
+                        process.kill()
                     process.communicate()
                     return CandidateRun(digest, "timed_out", error="wall-clock limit exceeded")
                 output.seek(0)
