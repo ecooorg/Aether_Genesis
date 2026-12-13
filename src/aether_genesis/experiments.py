@@ -1,6 +1,7 @@
 """Event-sourced experiment registry built on the append-only evidence ledger."""
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -37,50 +38,60 @@ class ExperimentSpec:
 class ExperimentRegistry:
     """Reconstruct experiment state from immutable ledger events.
 
-    Registry state is derived, never updated in place. This makes lifecycle
-    transitions auditable and lets the registry be rebuilt from the evidence log.
+    Registry state is derived, never updated in place. Optimistic ledger-head
+    checks prevent concurrent callers from applying stale lifecycle transitions.
     """
 
     def __init__(self, ledger: EvidenceLedger) -> None:
         self.ledger = ledger
 
-    def _history(self, experiment_id: str) -> list[dict[str, Any]]:
-        return [
+    def _snapshot(self, experiment_id: str) -> tuple[list[dict[str, Any]], int]:
+        events, head_seq = self.ledger.snapshot()
+        history = [
             event
-            for event in self.ledger.events()
+            for event in events
             if event.get("payload", {}).get("experiment_id") == experiment_id
             and str(event.get("event_type", "")).startswith("experiment.")
         ]
+        return history, head_seq
 
-    def status(self, experiment_id: str) -> str | None:
-        history = self._history(experiment_id)
+    @staticmethod
+    def _status(history: list[dict[str, Any]]) -> str | None:
         if not history:
             return None
-        last_type = history[-1]["event_type"]
-        return {
-            "experiment.proposed": "proposed",
-            "experiment.started": "running",
-            "experiment.finished": history[-1]["payload"]["status"],
-        }.get(last_type)
+        last = history[-1]
+        event_type = last["event_type"]
+        if event_type == "experiment.proposed":
+            return "proposed"
+        if event_type == "experiment.started":
+            return "running"
+        if event_type == "experiment.finished":
+            return str(last["payload"]["status"])
+        return None
+
+    def status(self, experiment_id: str) -> str | None:
+        history, _ = self._snapshot(experiment_id)
+        return self._status(history)
 
     def create(self, spec: ExperimentSpec) -> dict[str, Any]:
-        if self.status(spec.experiment_id) is not None:
+        history, head_seq = self._snapshot(spec.experiment_id)
+        if self._status(history) is not None:
             raise ValueError(f"experiment {spec.experiment_id} already exists")
         event = ResearchEvent(
             event_type="experiment.proposed",
             payload={"experiment_id": spec.experiment_id, "spec": asdict(spec)},
         )
-        return self.ledger.append(event)
+        return self.ledger.append(event, expected_head_seq=head_seq)
 
     def start(self, experiment_id: str) -> dict[str, Any]:
-        if self.status(experiment_id) != "proposed":
+        history, head_seq = self._snapshot(experiment_id)
+        if self._status(history) != "proposed":
             raise ValueError("only a proposed experiment can be started")
-        return self.ledger.append(
-            ResearchEvent(
-                event_type="experiment.started",
-                payload={"experiment_id": experiment_id},
-            )
+        event = ResearchEvent(
+            event_type="experiment.started",
+            payload={"experiment_id": experiment_id},
         )
+        return self.ledger.append(event, expected_head_seq=head_seq)
 
     def finish(
         self,
@@ -91,7 +102,8 @@ class ExperimentRegistry:
         metrics: dict[str, float],
         artifact_sha256: str | None = None,
     ) -> dict[str, Any]:
-        if self.status(experiment_id) != "running":
+        history, head_seq = self._snapshot(experiment_id)
+        if self._status(history) != "running":
             raise ValueError("only a running experiment can be finished")
         if status not in _TERMINAL:
             raise ValueError(f"status must be one of {sorted(_TERMINAL)}")
@@ -99,15 +111,21 @@ class ExperimentRegistry:
             raise ValueError("a passed experiment requires an evaluator version")
         if artifact_sha256 is not None and not _SHA256.fullmatch(artifact_sha256):
             raise ValueError("artifact_sha256 must be a lowercase SHA-256 digest")
-        return self.ledger.append(
-            ResearchEvent(
-                event_type="experiment.finished",
-                payload={
-                    "experiment_id": experiment_id,
-                    "status": status,
-                    "evaluator_version": evaluator_version,
-                    "metrics": metrics,
-                    "artifact_sha256": artifact_sha256,
-                },
-            )
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            for value in metrics.values()
+        ):
+            raise ValueError("experiment metrics must be finite numbers")
+        event = ResearchEvent(
+            event_type="experiment.finished",
+            payload={
+                "experiment_id": experiment_id,
+                "status": status,
+                "evaluator_version": evaluator_version,
+                "metrics": metrics,
+                "artifact_sha256": artifact_sha256,
+            },
         )
+        return self.ledger.append(event, expected_head_seq=head_seq)
