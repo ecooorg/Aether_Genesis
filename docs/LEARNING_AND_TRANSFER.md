@@ -34,3 +34,8 @@ The refiner is trusted orchestration code. This baseline does not ask Gemini to 
 - A hash-linked ledger provides provenance and integrity, not independent truth.
 - No skill is automatically promoted into the cognitive runtime or trusted repository code.
 - Model-generated executable skills, protected-suite evaluation and autonomous deployment remain out of scope.
+
+
+## ACE curriculum interchange
+
+`AceCurriculumAdapter` imports only a bounded JSON curriculum export pinned to `ecooorg/Cognitive_Lab` and an immutable source commit. It records source and suite digests without importing predecessor code. `split_cases()` creates deterministic input-disjoint train and holdout partitions. The holdout is public, not secret: do not use it for acquisition or refinement, and do not describe it as an independent hidden evaluator. See [Research Controls](RESEARCH_CONTROLS.md).
