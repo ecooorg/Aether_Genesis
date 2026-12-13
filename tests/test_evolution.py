@@ -523,3 +523,21 @@ def test_local_runner_denies_symlink_escape_and_fork() -> None:
     fork_result = runner.run(fork_source, [1])
     assert fork_result.results[0]["ok"] is False
     assert fork_result.results[0]["error"] == "PermissionError"
+
+
+
+def test_local_runner_uses_evaluation_seed_for_deterministic_randomness() -> None:
+    source = (
+        b"import random\n"
+        b"def solve(value): return random.randint(0, 1000000)\n"
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    first = runner.run(source, [0], seed=42)
+    replay = runner.run(source, [0], seed=42)
+    different = runner.run(source, [0], seed=43)
+    assert first.results[0]["value"] == replay.results[0]["value"]
+    assert first.results[0]["value"] != different.results[0]["value"]
