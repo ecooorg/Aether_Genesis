@@ -30,7 +30,7 @@ from .evaluation import (
 from .evidence import EvidenceLedger
 from .experiment_queue import ExperimentQueue
 from .research import ResearchOrchestrator
-from .research_controls import CandidateAttemptRegistry
+from .research_controls import CandidateAttemptRegistry, SearchSaturationController
 
 _SHA256_LENGTH = 64
 _HARNESS = r"""
@@ -557,6 +557,7 @@ class EvolutionEngine:
         evaluation_policy: EvaluationPolicy | None = None,
         stop_file: str | Path | None = None,
         checkpoint_path: str | Path | None = None,
+        saturation_controller: SearchSaturationController | None = None,
     ) -> None:
         if (research_orchestrator is None) != (capability is None):
             raise ValueError("research_orchestrator and capability must be configured together")
@@ -564,6 +565,7 @@ class EvolutionEngine:
         self.archive = archive
         self.runner = runner
         self.candidate_attempts = CandidateAttemptRegistry(ledger)
+        self.saturation_controller = saturation_controller or SearchSaturationController(ledger)
         self.research_orchestrator = research_orchestrator
         self.capability = capability
         self.archive_writes_enabled = archive_writes_enabled
@@ -900,6 +902,7 @@ class EvolutionEngine:
         max_candidates: int = 3,
         max_total_budget_seconds: int = 30,
         max_attempts: int = 3,
+        direction_id: str | None = None,
     ) -> tuple[EvolutionTrial, ...]:
         """Run a resumable batch through the evidence-backed lease queue."""
         self._assert_lane_running()
@@ -1127,6 +1130,18 @@ class EvolutionEngine:
                     ],
                 },
             ))
+        if direction_id is not None:
+            self.saturation_controller.observe_window(
+                direction_id,
+                batch_id,
+                [item.report.request.candidate_sha256 for item in results],
+                sum(item.comparison.accepted for item in results),
+                [
+                    item.comparison.quality_delta
+                    for item in results
+                    if math.isfinite(item.comparison.quality_delta)
+                ],
+            )
         integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
@@ -1145,6 +1160,7 @@ class EvolutionEngine:
         batch_id: str,
         max_candidates: int = 3,
         max_total_budget_seconds: int = 30,
+        direction_id: str | None = None,
     ) -> tuple[EvolutionTrial, ...]:
         """Execute a bounded sequential batch with a fresh runner workspace per child."""
         self._assert_lane_running()
@@ -1214,6 +1230,18 @@ class EvolutionEngine:
                 ],
             },
         ))
+        if direction_id is not None:
+            self.saturation_controller.observe_window(
+                direction_id,
+                batch_id,
+                [item.report.request.candidate_sha256 for item in results],
+                sum(item.comparison.accepted for item in results),
+                [
+                    item.comparison.quality_delta
+                    for item in results
+                    if math.isfinite(item.comparison.quality_delta)
+                ],
+            )
         integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
