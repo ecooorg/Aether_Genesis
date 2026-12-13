@@ -143,6 +143,9 @@ jobs:
           PY
           PYTHONPATH=src pytest -q tests/test_sandbox.py
 
+      - name: Build digest manifest for runtime evidence
+        run: python scripts/build_runtime_evidence_manifest.py --directory artifacts/rootless --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+
       - name: Preserve rootless runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -174,12 +177,12 @@ jobs:
       - name: Generate signed rootless evidence provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
-          subject-path: artifacts/rootless/*.json
+          subject-path: artifacts/rootless/evidence-manifest.json
       - name: Verify signed rootless evidence provenance
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for evidence in artifacts/rootless/*.json; do
+          for evidence in artifacts/rootless/evidence-manifest.json; do
             gh attestation verify "$evidence" \
               --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
