@@ -109,3 +109,48 @@ def test_repeated_evaluation_rejects_unnormalized_accuracy() -> None:
     ]
     with pytest.raises(ValueError, match="normalized"):
         aggregate_repeated_evaluations(reports)
+
+
+def test_evaluation_policy_enforces_repeated_sample_and_confidence_gates() -> None:
+    from aether_genesis.evaluation import (
+        EvaluationPolicy,
+        aggregate_repeated_evaluations,
+    )
+
+    reports = [
+        EvaluationReport(
+            "independent-evaluator",
+            "2",
+            EvaluationRequest("a" * 64, "suite", "1", seed, "protected-1", 10),
+            "passed",
+            {"accuracy": score, "capability": 0.9},
+            (),
+        )
+        for seed, score in ((21, 0.55), (22, 0.65), (23, 0.6))
+    ]
+    summary = aggregate_repeated_evaluations(reports, minimum_samples=3)
+    policy = EvaluationPolicy(
+        policy_id="promotion",
+        version="2",
+        metric_floors={"capability": 0.8},
+        minimum_samples=5,
+        minimum_accuracy_lower_bound=0.7,
+    )
+    reasons = policy.repeated_rejection_reasons(summary)
+    assert "repeated evaluation sample count is below policy minimum" in reasons
+    assert "accuracy confidence lower bound is below policy minimum" in reasons
+    assert policy.rejection_reasons(reports[0]) == ()
+
+
+def test_evaluation_policy_rejects_invalid_statistical_thresholds() -> None:
+    from aether_genesis.evaluation import EvaluationPolicy
+
+    with pytest.raises(ValueError, match="at least two"):
+        EvaluationPolicy("policy", "1", {"accuracy": 0.5}, minimum_samples=1)
+    with pytest.raises(ValueError, match="normalized"):
+        EvaluationPolicy(
+            "policy",
+            "1",
+            {"accuracy": 0.5},
+            minimum_accuracy_lower_bound=1.1,
+        )
