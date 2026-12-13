@@ -31,7 +31,7 @@ def _set_child_output_file_limit(limit: int) -> None:
 
 
 _CONTAINER_HARNESS = r"""
-import base64, json, os, pathlib, random, sys
+import base64, json, os, pathlib, random, socket, subprocess, sys
 payload = json.load(sys.stdin)
 source = base64.b64decode(payload["source_b64"], validate=True)
 inputs = payload["inputs"]
