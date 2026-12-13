@@ -118,7 +118,7 @@ def test_refinement_stops_when_counterexamples_are_inconsistent(tmp_path) -> Non
         suite_id="genesis.inconsistent",
         version="1",
         cases=(
-            TaskCase("first", 0, 1),
+            TaskCase("first", 0, 2),
             TaskCase("second", 2, 9),
         ),
     )
@@ -133,7 +133,7 @@ def test_refinement_stops_when_counterexamples_are_inconsistent(tmp_path) -> Non
     result = learner.refine(initial, suite, max_iterations=3)
     assert result.status == "stalled"
     assert result.iterations == 0
-    assert result.report.accuracy == 0.5
+    assert result.report.accuracy == 0.0
 
 
 def test_cross_task_transfer_and_retention_require_verified_source_skill(tmp_path) -> None:
