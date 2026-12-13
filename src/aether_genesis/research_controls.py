@@ -617,11 +617,15 @@ class ModelCodeProposal:
 class GeminiCodeProposalGenerator:
     """Ask Gemini for inert candidate text; validate shape and obvious hazards, never run it."""
 
-    def __init__(self, client: Any, *, max_source_chars: int = 20_000) -> None:
+    def __init__(
+        self, client: Any, *, max_source_chars: int = 20_000,
+        ledger: EvidenceLedger | None = None,
+    ) -> None:
         if not 128 <= max_source_chars <= 100_000:
             raise ValueError("source size limit is invalid")
         self.client = client
         self.max_source_chars = max_source_chars
+        self.ledger = ledger
 
     def generate(self, *, objective: str, parent_source: str,
                  task_context: str = "") -> ModelCodeProposal:
@@ -676,11 +680,129 @@ class GeminiCodeProposalGenerator:
             if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
                 raise ValueError("candidate source references a dunder attribute")
         encoded = source.encode("utf-8")
+        candidate_digest = hashlib.sha256(encoded).hexdigest()
+        parent_digest = hashlib.sha256(parent_source.encode("utf-8")).hexdigest()
+        if self.ledger is not None:
+            self.ledger.append(ResearchEvent(
+                event_type="generation.model_candidate.proposed",
+                payload={
+                    "candidate_sha256": candidate_digest,
+                    "parent_sha256": parent_digest,
+                    "objective_sha256": hashlib.sha256(
+                        objective.encode("utf-8")
+                    ).hexdigest(),
+                    "model": str(result.model),
+                    "key_slot": str(result.key_slot),
+                    "total_tokens": int(result.total_tokens),
+                    "execution_performed": False,
+                    "trusted_tree_modified": False,
+                },
+                provenance={
+                    "provider": "google-gemini",
+                    "model": str(result.model),
+                    "candidate_sha256": candidate_digest,
+                },
+            ))
         return ModelCodeProposal(
             candidate_source=source,
-            candidate_sha256=hashlib.sha256(encoded).hexdigest(),
+            candidate_sha256=candidate_digest,
             rationale=rationale.strip(),
             model=str(result.model),
             key_slot=str(result.key_slot),
             total_tokens=int(result.total_tokens),
+        )
+
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchProgressMetrics:
+    total_attempts: int
+    unique_candidates: int
+    duplicate_attempts: int
+    accepted_unique_candidates: int
+    rejected_unique_candidates: int
+    regressions: int
+    allocated_budget_seconds: int
+    transfer_evaluations: int
+    mean_transfer_accuracy: float | None
+    mean_transfer_gap: float | None
+    mean_retention_accuracy: float | None
+    gemini_proposal_tokens: int
+
+
+class ResearchProgressCollector:
+    """Compute auditable progress metrics from candidate and transfer evidence."""
+
+    def __init__(self, ledger: EvidenceLedger) -> None:
+        self.ledger = ledger
+
+    def collect(self) -> ResearchProgressMetrics:
+        if self.ledger.verify():
+            raise ValueError("progress metrics refuse an invalid evidence ledger")
+        events = self.ledger.events()
+        attempts = CandidateAttemptRegistry(self.ledger).summary()
+        comparisons = [
+            event.get("payload", {})
+            for event in events
+            if event.get("event_type") == "evolution.candidate.compared"
+        ]
+        accepted = {
+            str(item.get("candidate_sha256"))
+            for item in comparisons
+            if item.get("accepted") is True
+        }
+        rejected = {
+            str(item.get("candidate_sha256"))
+            for item in comparisons
+            if item.get("accepted") is False
+        }
+        regressions = sum(
+            isinstance(item.get("quality_delta"), (int, float))
+            and not isinstance(item.get("quality_delta"), bool)
+            and float(item["quality_delta"]) < 0
+            for item in comparisons
+        )
+        budgets: dict[str, int] = {}
+        for item in comparisons:
+            experiment_id = str(item.get("experiment_id", ""))
+            budget = item.get("budget_seconds", 0)
+            if experiment_id and isinstance(budget, int) and not isinstance(budget, bool):
+                budgets[experiment_id] = max(budgets.get(experiment_id, 0), budget)
+        transfers = [
+            event.get("payload", {})
+            for event in events
+            if event.get("event_type") == "learning.skill.transfer_evaluated"
+        ]
+
+        def mean(key: str) -> float | None:
+            values = [
+                float(item[key]) for item in transfers
+                if isinstance(item.get(key), (int, float))
+                and not isinstance(item.get(key), bool)
+                and math.isfinite(float(item[key]))
+            ]
+            return sum(values) / len(values) if values else None
+
+        tokens = sum(
+            int(item.get("total_tokens", 0))
+            for event in events
+            if event.get("event_type") == "generation.model_candidate.proposed"
+            for item in [event.get("payload", {})]
+            if isinstance(item.get("total_tokens", 0), int)
+            and not isinstance(item.get("total_tokens", 0), bool)
+            and item.get("total_tokens", 0) >= 0
+        )
+        return ResearchProgressMetrics(
+            total_attempts=attempts.total_attempts,
+            unique_candidates=attempts.unique_candidates,
+            duplicate_attempts=attempts.duplicate_attempts,
+            accepted_unique_candidates=len(accepted),
+            rejected_unique_candidates=len(rejected - accepted),
+            regressions=regressions,
+            allocated_budget_seconds=sum(budgets.values()),
+            transfer_evaluations=len(transfers),
+            mean_transfer_accuracy=mean("target_accuracy"),
+            mean_transfer_gap=mean("transfer_gap"),
+            mean_retention_accuracy=mean("retention_accuracy"),
+            gemini_proposal_tokens=tokens,
         )
