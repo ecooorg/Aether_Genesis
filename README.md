@@ -33,6 +33,7 @@ Architecture and foundation phase. The first milestone is a safe, testable resea
 - [Predecessor reuse map](docs/REUSE_MAP.md)
 - [Evidence and evaluation foundation](docs/EVIDENCE_AND_EVALUATION.md)
 - [Experiment registry](src/aether_genesis/experiments.py)
+- [Offline research loop](docs/OFFLINE_RESEARCH_LOOP.md)
 - [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
 
 ## Planned core
