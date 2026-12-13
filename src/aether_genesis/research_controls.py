@@ -505,8 +505,8 @@ class AceCurriculumAdapter:
     ) -> None:
         if not 1 <= max_cases <= 20_000:
             raise ValueError("max_cases must be between one and twenty thousand")
-        if not 1_024 <= max_document_bytes <= 10_000_000:
-            raise ValueError("max_document_bytes must be between 1 KB and 10 MB")
+        if not 1_024 <= max_document_bytes <= 2_000_000:
+            raise ValueError("max_document_bytes must be between 1 KB and 2 MB")
         self.ledger = ledger
         self.max_cases = max_cases
         self.max_document_bytes = max_document_bytes
