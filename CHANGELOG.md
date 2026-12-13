@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.19] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-m6-rootless-cloud-integration-verified-19`.
+
+
 ## [0.1.18] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-m6-rootless-diagnostic-and-review-provenance-17`.
