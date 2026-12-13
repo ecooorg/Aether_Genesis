@@ -45,7 +45,10 @@ def test_proposal_registry_links_human_approval_to_measured_experiment_outcome(
     assert proposals.calibration_summary()["registered_count"] == 1
 
     proposals.review(
-        proposal_ref, decision="approved", reviewer_reference="human-review-ADR-001"
+        proposal_ref,
+        decision="approved",
+        reviewer_reference="human-review-ADR-001",
+        reviewer_actor="github-reviewer",
     )
     experiments = ExperimentRegistry(ledger)
     experiments.create(ExperimentSpec(
@@ -72,6 +75,11 @@ def test_proposal_registry_links_human_approval_to_measured_experiment_outcome(
     assert summary["linked_count"] == 1
     assert summary["outcome_count"] == 1
     assert summary["calibration_ready"] is True
+    review_event = next(
+        event for event in ledger.events()
+        if event["event_type"] == "research.model_proposal.reviewed"
+    )
+    assert review_event["payload"]["reviewer_actor"] == "github-reviewer"
     high_bucket = summary["buckets"][2]
     assert high_bucket["sample_count"] == 1
     assert high_bucket["success_rate"] == 1.0
