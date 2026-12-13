@@ -26,17 +26,23 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Measurable goal and competing-hypothesis generators.
 - [x] Deterministic budgeted proposal scheduler.
 - [x] Synthetic deterministic task fixtures and offline evaluator.
+- [ ] Trusted isolated worker with automatic experiment execution and report feedback.
 
-Exit: detect a seeded limitation, execute a bounded offline experiment, evaluate it and feed the result back into the next cycle. Proposal generation, scheduling and report ingestion are implemented; trusted isolated execution and automatic end-to-end worker integration remain open.
+Exit: detect a seeded limitation, execute a bounded offline experiment, evaluate it and feed the result back into the next cycle. Planning, scheduling and explicit report ingestion are implemented; the complete worker hand-off remains open.
 
-## M3 — Candidate evolution
-- [ ] Isolated candidate workspace and execution adapter.
-- [ ] Candidate lineage and population archive.
-- [ ] Parent-selection baseline.
-- [ ] Novelty / quality-diversity interface.
-- [ ] Candidate comparison and rejection evidence.
+## M3 — Candidate evolution foundations (implemented, launch-gated)
+- [x] Default-disabled local candidate runner with per-run temporary workspace, POSIX resource limits, bounded output, minimal environment and Python audit restrictions.
+- [x] Content-addressed candidate artifacts and append-only parent/child lineage.
+- [x] Deterministic quality/novelty parent-selection baseline.
+- [x] Novelty scoring and MAP-Elites quality-diversity archive interface.
+- [x] Candidate-vs-baseline comparison with fail-closed rejection reasons.
+- [x] Evidence record for every candidate comparison; accepted candidates only are archived.
+- [ ] Production-grade OS/container/VM isolation with independently tested network, filesystem, credential and syscall denial.
+- [ ] Protected hidden holdouts, repeated-seed statistical evaluation and signed evaluator/suite manifests.
+- [ ] End-to-end candidate generation, worker execution, evaluation and automatic observation feedback.
+- [ ] Adversarial isolation tests, recovery drills and human launch review.
 
-Exit: explore multiple lineages without touching trusted source or runtime.
+Exit: a controlled disposable-worker batch completes parent → child → isolated execution → independent protected evaluation → comparison → archive/reject → evidence feedback. The local runner is not a security sandbox and does not satisfy this exit condition.
 
 ## M4 — Learning and transfer
 - [ ] Verifiable skill representation.
@@ -70,3 +76,7 @@ Exit: candidate promotion and rollback demonstrated outside production.
 - No secret required for offline development or CI.
 - Every external integration is optional and least-privilege.
 - Performance claims require repeatable benchmark evidence.
+
+## Detailed pre-evolution launch plan
+
+See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for the complete P0–P6 task breakdown, acceptance criteria, first-run envelope and launch stop conditions. No untrusted candidate evolution run is authorized until all mandatory gates pass and a human explicitly approves the first isolated batch.
