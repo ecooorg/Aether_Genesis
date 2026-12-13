@@ -4,7 +4,7 @@
 
 EvidenceLedger is a local SQLite append-only event store. Each row contains canonical event JSON, its content digest, the preceding record hash and a hash over the chain envelope. Writers use an immediate transaction; duplicate event IDs are rejected. Database triggers reject ordinary updates and deletes. verify() recomputes event and chain hashes and reports corruption rather than attempting repair.
 
-A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. Stronger tamper evidence requires signed checkpoints exported to an independently controlled destination.
+A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. `EvidenceLedger.checkpoint()` and `export_checkpoint()` now produce a tamper-checked local checkpoint and refuse to overwrite an earlier file. This is not a signature or independent anchor; a separate trusted storage/signing destination remains required.
 
 ## Experiment registry
 
@@ -27,6 +27,8 @@ The protocol is only a boundary: evaluator implementations and hidden task suite
 - Evidence records are append-only through the supported API.
 - Artifact identity is content-addressed and verified on read.
 - Evaluation requests are reproducible by explicit version and seed.
+- `RunManifest` binds source revision, configuration, worker image/policy, evaluator, task-suite versions, parent/candidate digests, seeds and budgets.
+- Candidate generation proposals are bounded, parent-pinned and content-digest validated.
 - Incomplete or failed evaluations never become passing evidence.
 - The local candidate runner added in M3 is disabled by default and is not a security sandbox. Its opt-in mode is for controlled development only; no untrusted evolution run is allowed before OS/container isolation, protected holdouts and launch gates pass.
 - Network access, repository writes and deployment remain disabled.
