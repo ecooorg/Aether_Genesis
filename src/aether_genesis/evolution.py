@@ -37,7 +37,9 @@ def audit(event, args):
         "socket.", "subprocess.", "os.system", "os.exec", "os.fork",
         "os.posix_spawn", "os.kill", "os.chdir", "os.chroot",
         "os.setuid", "os.setgid", "os.listdir", "os.scandir",
-        "os.readlink", "ctypes.dlopen"
+        "os.readlink", "os.remove", "os.rename", "os.truncate",
+        "os.mkdir", "os.rmdir", "os.chmod", "os.chown", "os.link",
+        "os.symlink", "os.utime", "ctypes.dlopen"
     )):
         raise PermissionError("operation denied by candidate runner")
     if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
@@ -51,7 +53,9 @@ def audit(event, args):
         except (OSError, RuntimeError):
             raise PermissionError("path resolution denied")
         mode = args[1] if len(args) > 1 else "r"
-        writing = isinstance(mode, str) and any(flag in mode for flag in "wax+")
+        flags = args[2] if len(args) > 2 and isinstance(args[2], int) else 0
+        write_flags = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+        writing = (isinstance(mode, str) and any(flag in mode for flag in "wax+")) or bool(flags & write_flags)
         if not inside and (writing or not trusted):
             raise PermissionError("filesystem access outside workspace denied")
 sys.addaudithook(audit)
