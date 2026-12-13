@@ -170,7 +170,28 @@ These items are not represented as fixed:
 9. The remediation has not yet received a fresh adversarial review from a different AI model.
 10. Direct-main development remains enabled by project policy; no branch-protection or mandatory cross-model status gate has been established.
 
-## 5. Current decision
+
+## 5. Automated independent AI security audit
+
+Implemented:
+- The audit workflow triggers after a successful Rootless Docker Cloud Integration run on main.
+- It resolves a successful CI run for the same source commit.
+- It downloads and verifies the signed rootless runtime manifest and CI security-policy report.
+- It checks the runtime evidence file digests, worker image identity, observed rootless/seccomp options and CI policy results before sending evidence to a model.
+- A primary Gemini 3.5 Flash Lite model reviews source groups and runtime/CI evidence.
+- A second, different Gemini 3.1 Flash Lite model critiques the primary findings and decision.
+- Both model identities, source hashes, evidence hashes, findings and critique are recorded.
+- The report and machine-readable evidence are attested and verified.
+- The workflow is read-only: it cannot modify source, execute candidate code or authorize Stage B.
+
+Limitations:
+- The two audit models use the same Google Gemini provider; provider-level independence is not established.
+- This is source-level review plus supplied CI/runtime evidence. It does not independently reproduce every PoC from the original audit archive.
+- The audit report is a first-pass model assessment. A further model from a different provider should critique the resulting report.
+- The first run of this workflow is pending completion of matching CI and rootless runtime evidence for the exact audited commit.
+
+
+## 6. Current decision
 
 **Stage B: NO-GO.**
 
