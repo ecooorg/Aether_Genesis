@@ -176,7 +176,8 @@ independent evaluation → compare → archive/reject → automatic observation 
   write permissions at the infrastructure layer.
 - [ ] Test crash, host restart, timeout, disk-full, corrupted artifact and partial
   archive-write recovery.
-- [ ] Restore the known-good baseline from immutable artifacts in a clean environment.
+- [x] Add digest-verified, atomic artifact restoration into a clean recovery workspace; overwrite is refused by default.
+- [ ] Run full host/coordinator recovery drills and restore a complete known-good runtime baseline in a clean environment.
 - [ ] Require explicit human authorization for the first live isolated batch and
   any later expansion of trust scope or resource limits.
 
