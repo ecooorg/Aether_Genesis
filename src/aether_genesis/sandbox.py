@@ -120,8 +120,8 @@ except subprocess.TimeoutExpired:
     print("candidate child exceeded its execution deadline", file=sys.stderr)
     raise SystemExit(124)
 if child.returncode != 0:
-    diagnostic = child.stderr.splitlines()[-1][:160] if child.stderr else "candidate child failed"
-    print(diagnostic, file=sys.stderr)
+    # Never relay candidate-controlled source fragments or exception text to logs/LLM feedback.
+    print("candidate child rejected or failed", file=sys.stderr)
     raise SystemExit(child.returncode or 1)
 try:
     results = json.loads(child.stdout)
