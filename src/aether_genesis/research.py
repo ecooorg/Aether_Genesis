@@ -182,21 +182,3 @@ class ResearchOrchestrator:
             tuple(sequences),
         )
 
-
-def record_evaluation_observation(
-    observations: SelfObservation,
-    *,
-    capability: str,
-    experiment_id: str,
-    accuracy: float,
-) -> dict[str, Any]:
-    outcome = "success" if accuracy >= 1.0 else "failure"
-    return observations.record(
-        Observation(
-            capability=capability,
-            outcome=outcome,
-            score=accuracy,
-            source_experiment_id=experiment_id,
-            context={"measurement": "deterministic_benchmark"},
-        )
-    )
