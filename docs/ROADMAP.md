@@ -12,10 +12,10 @@ A feature is complete only when tests, operational limits, failure behavior and 
 Exit: clean install and deterministic offline tests.
 
 ## M1 — Evidence and evaluation foundation
-- [x] Versioned event and experiment schemas (initial ResearchEvent contract).
-- [x] Append-only SQLite evidence ledger with SHA-256 hash-linked records.
-- [x] Content-addressed artifact store and artifact references.
-- [x] Provider-neutral independent evaluator interface; baseline task suite remains open.
+- [x] Versioned event envelope and experiment lifecycle contracts.
+- [x] Append-only SQLite evidence ledger with SHA-256 hash-linked records and optimistic transition checks.
+- [x] Content-addressed artifact store and verified artifact references.
+- [x] Provider-neutral evaluator interface and deterministic offline fixture evaluator.
 - [ ] Held-out evaluation and regression reports.
 
 Exit: experiments are reproducible and independently auditable.
@@ -27,7 +27,7 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Deterministic budgeted proposal scheduler.
 - [x] Synthetic deterministic task fixtures and offline evaluator.
 
-Exit: detect a seeded limitation, execute a bounded offline experiment, evaluate it and feed the result back into the next cycle. Proposal scheduling is implemented; trusted offline execution and feedback remain open.
+Exit: detect a seeded limitation, execute a bounded offline experiment, evaluate it and feed the result back into the next cycle. Proposal generation, scheduling and report ingestion are implemented; trusted isolated execution and automatic end-to-end worker integration remain open.
 
 ## M3 — Candidate evolution
 - [ ] Isolated candidate workspace and execution adapter.
