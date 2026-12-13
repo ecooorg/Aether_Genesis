@@ -57,3 +57,23 @@ def test_enabled_runner_fails_closed_without_docker(monkeypatch) -> None:
     result = runner.run(b"def solve(value): return value\n", [1])
     assert result.status == "blocked"
     assert "Docker CLI" in (result.error or "")
+
+
+
+def test_real_rootless_docker_worker_when_configured() -> None:
+    import os
+
+    image = os.environ.get("AETHER_ROOTLESS_DOCKER_IMAGE")
+    if not image:
+        pytest.skip("AETHER_ROOTLESS_DOCKER_IMAGE is not configured for this runner")
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image=image,
+            enabled=True,
+        )
+    )
+    attestation = runner.attestation()
+    assert attestation.daemon_mode == "rootless"
+    result = runner.run(b"def solve(value): return value + 1\n", [1])
+    assert result.status == "completed"
+    assert result.results[0]["value"] == 2
