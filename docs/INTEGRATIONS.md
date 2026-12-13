@@ -11,7 +11,7 @@ Every read requires a full 40-character commit SHA. Branch names and tags are re
 
 ## Review-gated staging
 
-A `ComponentImportManifest` pins the source repository, commit, path, SHA-256 and intended target path. The target must be under `src/aether_genesis/integrations/reviewed/`. A manifest with `review_status != approved` cannot be staged; an approved manifest must include a review reference.
+A `ComponentImportManifest` pins the source repository, commit, path, SHA-256 and intended target path. The target must be under `src/aether_genesis/integrations/reviewed/`. A manifest with `review_status != approved` cannot be staged; an approved manifest must include a review reference. The status and reference are operator-supplied governance fields, not cryptographic proof of review; only trusted orchestration should construct an approved manifest.
 
 `ComponentImportStager` fetches the pinned source, verifies its SHA-256 against the reviewed manifest, stores it in the content-addressed artifact store, reads it back to verify integrity and appends a provenance event to the evidence ledger.
 

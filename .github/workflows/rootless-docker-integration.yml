@@ -87,6 +87,7 @@ jobs:
           docker info --format '{{json .SecurityOptions}}' \
             | tee "$RUNNER_TEMP/rootless-security-options.json"
           grep -qi rootless "$RUNNER_TEMP/rootless-security-options.json"
+          grep -qi seccomp "$RUNNER_TEMP/rootless-security-options.json"
           echo "$HOME/bin" >> "$GITHUB_PATH"
           echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
           echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
@@ -133,7 +134,7 @@ jobs:
               raise SystemExit("Docker CLI is unavailable")
           payload = json.dumps({
               "source_b64": base64.b64encode(
-                  b"def solve(value): return value + 1\\n"
+                  b"def solve(value): return value + 1" + bytes([10])
               ).decode("ascii"),
               "inputs": [1],
               "seed": 0,
