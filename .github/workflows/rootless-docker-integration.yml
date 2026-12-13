@@ -105,7 +105,8 @@ jobs:
           docker pull "$BASE_IMAGE"
           ACTUAL_BASE_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' "$BASE_IMAGE")"
           test "$ACTUAL_BASE_IMAGE" = "$BASE_IMAGE"
-          echo "$BASE_IMAGE" | grep -Eq '@sha256:[0-9a-f]{64}          docker build \
+          echo "$BASE_IMAGE" | grep -Eq '@sha256:[0-9a-f]{64}$'
+          docker build \
             --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" \
             --file sandbox/Dockerfile \
             --tag aether-genesis-worker:ci .
