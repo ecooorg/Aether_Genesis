@@ -666,11 +666,21 @@ def test_evolution_lane_stop_persists_and_requires_owner_authorized_resume(tmp_p
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
     engine = EvolutionEngine(ledger, archive, CandidateRunner())
+    parent = archive.register(
+        b"parent", parent_sha256=None, quality=1.0,
+        descriptor=(0.1,), experiment_id="parent",
+    )
+    suite = TaskSuite("suite", "1", (TaskCase("case", 1, 1),))
+    baseline = EvaluationReport(
+        "evaluator", "1",
+        EvaluationRequest(parent.candidate_sha256, "suite", "1", 1, "1", 5),
+        "passed", {"accuracy": 1.0}, (),
+    )
     engine.stop_lane("test stop condition")
     assert engine.lane_stopped
     with pytest.raises(RuntimeError, match="lane is stopped"):
         engine.trial_batch(
-            (), parent=None, suite=None, baseline=None, batch_id="blocked",
+            (), parent=parent, suite=suite, baseline=baseline, batch_id="blocked",
         )
     with pytest.raises(PermissionError, match="owner authorization"):
         engine.resume_lane(reason="reviewed")
