@@ -142,5 +142,11 @@
     "version": "0.1.24",
     "date": "2026-12-13",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-13-autonomous-stage-a-evidence-attestation-25",
+    "version": "0.1.25",
+    "date": "2026-12-13",
+    "bump": "patch"
   }
 ]

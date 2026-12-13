@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.25] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-autonomous-stage-a-evidence-attestation-25`.
+
+
 ## [0.1.24] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-autonomous-security-evaluator-holdout-recovery-24`.
