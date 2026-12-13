@@ -184,11 +184,14 @@ class CandidateAttemptRegistry:
     def __init__(self, ledger: EvidenceLedger) -> None:
         self.ledger = ledger
 
-    def _attempts(self) -> dict[str, dict[str, Any]]:
+    def _attempts(
+        self, events: list[dict[str, Any]] | None = None
+    ) -> dict[str, dict[str, Any]]:
         if self.ledger.verify():
             raise ValueError("candidate registry refuses an invalid evidence ledger")
+        source_events = self.ledger.events() if events is None else events
         attempts: dict[str, dict[str, Any]] = {}
-        for event in self.ledger.events():
+        for event in source_events:
             payload = event.get("payload", {})
             if event.get("event_type") == "evolution.candidate.attempt.started":
                 digest = str(payload.get("candidate_sha256", ""))
@@ -219,7 +222,10 @@ class CandidateAttemptRegistry:
         ):
             raise ValueError("candidate attempt provenance is invalid")
         digest = hashlib.sha256(source).hexdigest()
-        attempts = self._attempts()
+        if self.ledger.verify():
+            raise ValueError("candidate registry refuses an invalid evidence ledger")
+        events, head_seq = self.ledger.snapshot()
+        attempts = self._attempts(events)
         if digest in attempts:
             previous = attempts[digest]
             self.ledger.append(ResearchEvent(
@@ -230,7 +236,7 @@ class CandidateAttemptRegistry:
                     "previous_experiment_id": previous.get("experiment_id"),
                     "previous_status": previous.get("status", "running"),
                 },
-            ))
+            ), expected_head_seq=head_seq)
             raise ValueError(
                 "candidate source was already attempted globally "
                 f"(status={previous.get('status', 'running')}); use a new candidate or "
@@ -246,7 +252,7 @@ class CandidateAttemptRegistry:
                 "seed": seed,
                 "status": "running",
             },
-        ))
+        ), expected_head_seq=head_seq)
         return digest
 
     def finish(self, digest: str, *, experiment_id: str, status: str,
@@ -255,7 +261,10 @@ class CandidateAttemptRegistry:
             "passed", "failed", "completed", "inconclusive", "timed_out"
         }:
             raise ValueError("candidate attempt result is invalid")
-        attempts = self._attempts()
+        if self.ledger.verify():
+            raise ValueError("candidate registry refuses an invalid evidence ledger")
+        events, head_seq = self.ledger.snapshot()
+        attempts = self._attempts(events)
         if digest not in attempts or attempts[digest].get("status") != "running":
             raise ValueError("candidate attempt is not running")
         if attempts[digest].get("experiment_id") != experiment_id:
@@ -271,7 +280,7 @@ class CandidateAttemptRegistry:
                 "accepted": accepted,
                 "quality_delta": quality_delta,
             },
-        ))
+        ), expected_head_seq=head_seq)
 
     def summary(self) -> CandidateAttemptSummary:
         attempts = self._attempts()
