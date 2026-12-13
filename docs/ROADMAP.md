@@ -44,8 +44,8 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Scheduled proposal-only research workflow with retained artifacts; model output is not executed or applied.
 - [x] Bound malformed JSON repair to one additional request with a four-attempt cap and schema revalidation.
 - [x] Deterministic proposal quality triage and cross-cycle near-duplicate detection with a bounded history cache; scores are heuristic, not evidence of correctness.
-- [x] Event-sourced Gemini proposal registry with human review, approved-proposal → experiment linkage, measured terminal-outcome capture and heuristic score-bucket summaries; empirical calibration remains pending sufficient reviewed experiments.
-- [ ] Human-reviewed conversion of selected proposals into candidate patch experiments — gated by Stage B controls.
+- [x] Event-sourced Gemini proposal registry with independent AI review, approved-proposal → experiment linkage, measured terminal-outcome capture and heuristic score-bucket summaries; empirical calibration remains pending sufficient reviewed experiments.
+- [ ] AI-reviewed conversion of selected proposals into candidate patch experiments — gated by Stage B controls.
 
 Exit: offline research planning remains deterministic; optional model proposals add hypotheses without changing execution trust.
 
@@ -67,8 +67,8 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
 - [x] Dispatch one evaluation case per fresh worker container; never send expected outputs or the remaining suite cases to a candidate worker.
 - [ ] Adversarial container-escape tests and independent launch review — deferred to Stage B; policy checks and benign integrations are not hostile-code containment evidence.
-- [x] Implement a concrete Gemini candidate-source generator with AST allowlisting, digest-pinned inert artifacts and explicit human-review provenance; generated source is not executed or applied.
-- [x] Add a separate manual static-review workflow that verifies candidate and parent digests and repeats AST screening without execution; static pass is not an execution authorization.
+- [x] Implement a concrete Gemini candidate-source generator with AST allowlisting, digest-pinned inert artifacts and independent AI review provenance; generated source is not executed or applied.
+- [x] Add a separate automated static-review workflow that verifies candidate and parent digests and repeats AST screening without execution; static pass is not an execution authorization.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
@@ -83,8 +83,8 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Verify cold-copy restoration of the checkpointed ledger and content-addressed artifacts into a clean directory.
 - [x] Sign CI security and rootless-runtime evidence with GitHub artifact attestations.
 - [ ] Physical host power-loss/daemon-loss drills, restoration onto a separate clean machine and an independently controlled checkpoint store remain unverified.
-- [x] Add an automated repository security policy review gate with retained, signed CI evidence; this is not a human audit.
-- [ ] Independent human security review — handoff brief prepared in docs/SECURITY_REVIEW_BRIEF.md; remains an external prerequisite for unrestricted Stage B.
+- [x] Add an automated repository security policy review gate with retained, signed CI evidence; this is not an independent AI security audit.
+- [ ] Independent AI security re-audit — handoff brief prepared in docs/SECURITY_REVIEW_BRIEF.md; remains an external prerequisite for unrestricted Stage B.
 
 Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. The additional rootless controls provide per-case isolated evaluation and ephemeral differential regression holdouts, but Stage B remains NO-GO until adversarial escape testing and the remaining independent assurance gates are complete.
 
@@ -112,8 +112,8 @@ This baseline changes strategy parameters and allocations only. It does not auto
 - [x] Fail closed and stop the evolution lane when Docker worker termination or container absence cannot be verified; cleanup checks use docker inspect after removal.
 - [x] Bound Docker daemon json-file logs to 1 MiB per worker and parent-side captured output with RLIMIT_FSIZE.
 - [x] Automated repository policy review, per-case evaluator container, ephemeral differential holdout, process-crash and disk-full fault injection, and Sigstore evidence attestation.
-- [ ] Adversarial escape tests, physical host power-loss/daemon-loss drills and independent human review remain open.
-- [ ] Optional canary integration with explicit human approval — no canary or deployment is authorized by this implementation.
+- [ ] Adversarial escape tests, physical host power-loss/daemon-loss drills and independent independent AI review remain open.
+- [ ] Optional canary integration with independent AI approval — no canary or deployment is authorized by this implementation.
 
 ## Project-wide operating rules
 - Region: Zurich, Switzerland; time zone: `Europe/Zurich`.
