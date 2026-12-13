@@ -36,7 +36,6 @@ def test_rootless_container_command_is_fail_closed() -> None:
         "--memory-swap",
         "--user",
         "65532:65532",
-        "--security-opt=seccomp=default",
         "--ipc=private",
         "--cgroupns=private",
         "--tmpfs",
@@ -46,6 +45,7 @@ def test_rootless_container_command_is_fail_closed() -> None:
         assert option in command
     assert "aether-test-worker" in command
     assert runner.config.image in command
+    assert not any(item.startswith("--security-opt=seccomp=") for item in command)
     assert not any(item.startswith("--volume") or item == "-v" for item in command)
 
 

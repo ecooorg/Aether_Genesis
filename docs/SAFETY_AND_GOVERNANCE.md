@@ -12,7 +12,7 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 - Candidate processes receive no GitHub write, model-provider or deployment credentials.
 - Enforce CPU, memory, wall-clock, disk, output and process-count limits at the OS/container/VM layer. Python audit hooks are defense-in-depth only and do not establish isolation.
 - The current POSIX local runner is suitable only for controlled development mutations of a frozen, reviewed, pure-function parent in a disposable environment without secrets. It is not suitable for arbitrary model-generated or hostile code and is not a substitute for a rootless container or disposable VM with syscall, filesystem and network policy.
-- The Docker adapter requests `--network=none`, `--read-only`, no host mounts, non-root UID/GID, dropped capabilities, no-new-privileges, default seccomp, private IPC/cgroup namespaces, bounded PIDs, memory, CPU, tmpfs and output. It never pulls an image at runtime.
+- The Docker adapter requests `--network=none`, `--read-only`, no host mounts, non-root UID/GID, dropped capabilities, no-new-privileges, Docker's default seccomp profile (no custom profile override), private IPC/cgroup namespaces, bounded PIDs, memory, CPU, tmpfs and output. It never pulls an image at runtime.
 - Rootless Docker still shares the host kernel. Use a disposable micro-VM if kernel isolation is required. Real target-host tests are mandatory before enabling untrusted candidates.
 - Terminate and record timed-out or resource-exhausting runs.
 

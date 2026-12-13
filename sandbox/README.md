@@ -27,7 +27,7 @@ docker build \
 
 ## Target-host checks
 
-- Use a dedicated unprivileged account and rootless Docker daemon.
+- Use a dedicated unprivileged account and rootless Docker daemon. Keep Docker's default seccomp profile enabled; do not pass a literal `seccomp=default` profile path.
 - Verify `docker info --format '{{json .SecurityOptions}}'` reports rootless mode.
 - Verify no host mounts, credentials, network access or sensitive environment
   variables are exposed to the container.
