@@ -29,7 +29,7 @@ AI assistant operating rules: [AGENTS.md](AGENTS.md).
 
 The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented, including content-addressed lineage, deterministic mutation, bounded batches, parent-bound comparison, typed result checks, persisted lane stops and local checkpoint-prefix verification. The first development-stage experiment is limited to deterministic integer-literal mutations of a frozen, reviewed pure-function parent against public fixtures. The local runner is not a security sandbox, and the rootless Docker adapter has not been validated on a real runtime.
 
-An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. It does not generate or apply source patches, execute model-written code or promote candidates. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent review.
+An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades, with bounded JSON repair and sanitized failover. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. Stage A now runs five task profiles across five deterministic fixture seeds (50 candidate trials). Gemini does not generate or apply source patches, execute model-written code or promote candidates. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent review.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)

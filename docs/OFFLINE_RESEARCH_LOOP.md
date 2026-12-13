@@ -15,7 +15,7 @@ An optional Gemini adapter can generate additional research hypotheses in a sepa
 - `BudgetScheduler` deterministically selects proposals under total time and count limits and records its allocation.
 - `ResearchOrchestrator` links these stages and persists every goal, hypothesis, proposal and cycle summary. Re-running on unchanged evidence is idempotent; new evidence creates a new goal identity.
 - Evaluation reports can be ingested back into SelfObservation with evaluator identity, candidate digest, task-suite version and seed provenance.
-- `providers/gemini.py` implements a direct Google Gemini REST adapter. It reads `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, deduplicates repeated values, and tries each key's complete configured model cascade before moving to the next key. Authentication failures skip the remaining models for that key. The default attempt budget is twenty requests (ten keys × two models). Error messages include only key-slot names, model identifiers and generic status categories; key values and provider response bodies are never logged.
+- `providers/gemini.py` implements a direct Google Gemini REST adapter. It reads `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, deduplicates repeated values, and tries each key's complete configured model cascade before moving to the next key. Authentication failures skip the remaining models for that key. The primary request is capped at twenty attempts (ten keys × two models). If the returned text is malformed or fails schema validation, one JSON-only repair request is allowed with at most four additional attempts. Thus a cycle is capped at twenty-four provider attempts. Error messages include only key-slot names, model identifiers and generic status categories; key values and provider response bodies are never logged.
 - `scripts/run_gemini_research.py` requests three to five falsifiable research proposals, validates their bounded JSON shape and writes a provenance-bearing artifact. It never creates patches, executes code or writes repository refs.
 
 ## Gemini automation and trust boundary
@@ -28,7 +28,7 @@ The provider API key is sent in the `x-goog-api-key` HTTP header to Google's off
 
 `TaskSuite` and `DeterministicEvaluator` provide reproducible offline fixtures. The evaluator accepts an in-process callable supplied by trusted test code. It is not a sandbox and must never load or execute candidate-generated Python. Protected fixture suites are versioned and digestible, but are not secret benchmark data.
 
-The evaluator currently measures exact-output accuracy on deterministic fixtures. It does not yet provide statistical confidence intervals, hidden holdouts, process isolation, hard wall-clock interruption, cross-platform reproducibility or evaluator signing. Those are required before accepting arbitrary generated candidates.
+The evaluator currently measures exact-output accuracy on deterministic fixtures. It provides repeated-seed summaries with sample standard deviation and an approximate normal 95% confidence interval. Small-sample calibration and paired candidate-versus-baseline uncertainty remain open. It does not provide hidden holdouts, process isolation, hard wall-clock interruption, cross-platform reproducibility or evaluator signing; those controls remain required before accepting arbitrary generated candidates.
 
 ## Current autonomous cycle
 
@@ -38,7 +38,8 @@ The evaluator currently measures exact-output accuracy on deterministic fixtures
 4. Persist candidate experiments as offline-only proposals.
 5. Allocate a subset under the cycle's total time budget.
 6. Persist a cycle summary for audit and later feedback.
-7. On a separate schedule, ask Gemini for three to five additional falsifiable research proposals and retain the validated response as an untrusted artifact.
+7. On a separate schedule, ask Gemini for three to five additional falsifiable research proposals, allow one bounded JSON repair if needed, and retain the validated response as an untrusted artifact.
+8. Run the Stage A matrix across five data-domain profiles and five deterministic random seeds, adding eight generated integer fixtures per scenario for fifty candidate trials.
 
 The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. Gemini proposals do not close that gap: they are not executed, evaluated or automatically fed into the evidence ledger. A later increment should compare model proposals with prior evidence, deduplicate them, and route selected ideas into deterministic offline experiments before any model-generated source is considered.
 

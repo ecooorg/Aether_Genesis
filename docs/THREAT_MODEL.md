@@ -67,10 +67,10 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 
 - The proposal workflow receives the ten named Gemini secrets only in its model-call step. It grants `contents: read`, checks out without persisted credentials and never runs model-produced source.
 - API keys are sent in the HTTPS request header, not a URL, prompt, generated artifact or log. Failure reporting is restricted to key-slot labels, model identifiers and generic HTTP/network categories.
-- The adapter deduplicates identical key values, uses a bounded key × model attempt budget and stops trying alternate models for a key after an authentication failure.
+- The adapter deduplicates identical key values, allows at most twenty attempts for the primary key × model cascade, and stops trying alternate models for a key after an authentication failure. One malformed-response repair call is capped at four more attempts.
 - Output is constrained to three to five bounded JSON proposals with falsifiable fields. Invalid output fails the job and is not treated as evidence.
 - Proposal artifacts are untrusted; they cannot authorize experiments, change CI, write refs or alter evaluation policy.
-- GitHub Actions secrets are available to the workflow step by configuration; the repository connector cannot inspect whether each secret is populated or valid. The first live run is the operational credential check.
+- GitHub Actions logs confirmed that all ten secret environment slots were populated (values remain masked). Live calls have succeeded using the primary slot with both configured model IDs; the nine secondary credentials have not yet each been independently authenticated against Google's API.
 
 ## Stage B controls required before arbitrary untrusted code
 

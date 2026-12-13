@@ -39,6 +39,7 @@ Exit: experiments are reproducible and independently auditable.
 - [ ] Fully managed worker queue, retries and coordinator restart recovery — deferred; current Stage A uses bounded sequential batches.
 - [x] Optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, bounded retries and sanitized errors.
 - [x] Scheduled proposal-only research workflow with retained artifacts; model output is not executed or applied.
+- [x] Bound malformed JSON repair to one additional request with a four-attempt cap and schema revalidation.
 - [ ] Evidence-calibrated model critique and proposal deduplication across historical cycles — next research increment.
 - [ ] Human-reviewed conversion of selected proposals into candidate patch experiments — gated by Stage B controls.
 
@@ -64,7 +65,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
 - [x] Add a scheduled and push-triggered Stage A multi-suite GitHub Actions workflow with no persisted checkout credentials and retained run artifacts.
-- [x] Expand Stage A to five data profiles × five deterministic fixture seeds, adding eight seeded inputs per scenario for 50 candidate trials per matrix run.
+- [x] Expand Stage A to five data profiles × five deterministic fixture seeds, adding eight seeded inputs per scenario for 50 candidate trials per matrix run; latest verified result: 25 accepted, 25 rejected, all 25 ledgers verified.
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
 - [ ] Implement resumable multi-candidate batch execution and worker queue recovery — deferred.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
