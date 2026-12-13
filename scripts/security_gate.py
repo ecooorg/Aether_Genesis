@@ -161,7 +161,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     ))
     require("independent-ai-security-audit", independent_audit + independent_audit_workflow, (
         "workflow_run:", "INDEPENDENT_SECURITY_AUDITOR_MODEL",
-        "second_model_critique_required", "stage_b_authorized",
+        "second_model_critique_completed", "provider_independence", "stage_b_authorized",
         "gh attestation verify",
     ))
     require("immutable-worker-image-and-docker-key", rootless + dockerfile, (
