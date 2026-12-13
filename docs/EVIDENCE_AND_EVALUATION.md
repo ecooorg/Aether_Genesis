@@ -29,6 +29,7 @@ The protocol is only a boundary: evaluator implementations and hidden task suite
 - Evaluation requests are reproducible by explicit version and seed.
 - `RunManifest` binds source revision, configuration, worker image/policy, evaluator, evaluation-policy identity/version, task-suite versions, parent/candidate digests, seeds and budgets. The manifest itself has a schema version.
 - `EvaluationPolicy` can impose versioned hard floors on normalized capability metrics; missing metrics and values below a floor reject the candidate.
+- The candidate runtime is seeded from `EvaluationRequest.seed`. `aggregate_repeated_evaluations()` validates paired candidate/suite/evaluator identities and unique seeds, then reports mean accuracy, sample standard deviation and an approximate 95% normal confidence interval. It does not schedule repeated runs automatically.
 - Candidate generation proposals are bounded, parent-pinned and content-digest validated.
 - Incomplete or failed evaluations never become passing evidence.
 - The local candidate runner added in M3 is disabled by default and is not a security sandbox. Its opt-in mode is for controlled development only; no untrusted evolution run is allowed before OS/container isolation, protected holdouts and launch gates pass.
