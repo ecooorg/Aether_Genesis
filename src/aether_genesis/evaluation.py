@@ -51,10 +51,10 @@ class EvaluationReport:
         )
         if invalid_metric:
             raise ValueError("evaluation metrics must be finite numbers")
-        if self.status in {"passed", "completed"} and "accuracy" not in self.metrics:
-            raise ValueError("a completed evaluation requires an accuracy metric")
         if self.status == "passed" and self.failures:
             raise ValueError("a passed evaluation cannot contain failures")
+        if self.status == "completed" and "accuracy" not in self.metrics:
+            raise ValueError("a completed evaluation requires an accuracy metric")
 
 class IndependentEvaluator(Protocol):
     """Evaluator implementation maintained outside the candidate trust domain."""
