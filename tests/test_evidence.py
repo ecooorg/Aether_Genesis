@@ -82,3 +82,20 @@ def test_newer_database_schema_is_rejected_without_mutation(tmp_path) -> None:
             "SELECT name FROM sqlite_master WHERE type = 'table'"
         ).fetchall()
         assert tables == []
+
+
+def test_ledger_reopens_after_coordinator_restart_and_continues_chain(tmp_path) -> None:
+    path = tmp_path / "restart.sqlite3"
+    first = EvidenceLedger(path)
+    first.append(ResearchEvent(event_type="before-restart", payload={"step": 1}))
+    del first
+
+    resumed = EvidenceLedger(path)
+    assert resumed.verify() == []
+    assert len(resumed) == 1
+    resumed.append(ResearchEvent(event_type="after-restart", payload={"step": 2}))
+    assert resumed.verify() == []
+    assert [event["event_type"] for event in resumed.events()] == [
+        "before-restart",
+        "after-restart",
+    ]
