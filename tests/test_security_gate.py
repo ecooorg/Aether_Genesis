@@ -89,7 +89,7 @@ def test_security_gate_passes_minimal_hardened_fixture(tmp_path: Path) -> None:
     _minimal_repository(tmp_path)
     report = evaluate_repository(tmp_path)
     assert report["failed"] == 0
-    assert report["is_independent_human_review"] is False
+    assert report["is_independent_ai_model_review"] is False
     assert report["candidate_code_executed"] is False
 
 
