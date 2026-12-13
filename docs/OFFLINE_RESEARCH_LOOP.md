@@ -7,11 +7,12 @@ The first research loop is deliberately proposal-autonomous, not self-modifying.
 ## Components
 
 - `SelfObservation` records outcomes tied to experiment identifiers in the append-only ledger. Inconclusive observations are retained but excluded from the completed-sample denominator.
-- `CapabilityGapDetector` requires repeated evidence and configurable failure-rate / score thresholds. A single failure cannot trigger an evolution goal.
+- `CapabilityGapDetector` requires repeated evidence and configurable failure-rate / score thresholds. A single failure cannot trigger an evolution goal. It fingerprints the underlying observation set so identical evidence yields a stable goal identity.
 - `GoalGenerator` produces a measurable target and bounded budget.
 - `HypothesisGenerator` proposes three competing intervention families. They are proposals, not asserted causal explanations.
 - `BudgetScheduler` deterministically selects proposals under total time and count limits and records its allocation.
-- `ResearchOrchestrator` links these stages and persists every goal, hypothesis, proposal and cycle summary.
+- `ResearchOrchestrator` links these stages and persists every goal, hypothesis, proposal and cycle summary. Re-running on unchanged evidence is idempotent; new evidence creates a new goal identity.
+- Evaluation reports can be ingested back into SelfObservation with evaluator identity, candidate digest, task-suite version and seed provenance.
 
 ## Benchmark boundary
 
