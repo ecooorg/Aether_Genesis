@@ -723,3 +723,60 @@ def test_evolution_engine_checks_checkpoint_anchor_before_running(tmp_path) -> N
             source, parent=parent, request=request, suite=suite,
             baseline=baseline, experiment_id="child", descriptor=(0.2,),
         )
+
+
+def test_deterministic_mutator_completes_bounded_evolution_cycle(tmp_path) -> None:
+    from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine
+    from aether_genesis.mutations import DeterministicPythonMutator
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return value + 2\n"
+    parent_digest = hashlib.sha256(parent_source).hexdigest()
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.0,
+        descriptor=(0.1,), experiment_id="frozen-parent",
+    )
+    suite = TaskSuite(
+        "increment-one", "1",
+        tuple(TaskCase(f"case-{value}", value, value + 1) for value in range(4)),
+        protected=True,
+    )
+    runner = CandidateRunner(
+        enabled=True, acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    baseline_request = EvaluationRequest(
+        parent_digest, suite.suite_id, suite.version, 7, suite.version, 5,
+    )
+    baseline = runner.evaluate(baseline_request, suite, parent_source)
+    assert baseline.metrics["accuracy"] == 0.0
+
+    proposals = DeterministicPythonMutator(max_candidates=2).generate(
+        parent_source, parent_sha256=parent_digest, max_candidates=2, seed=7,
+    )
+    assert len(proposals) == 2
+    specs = tuple(
+        CandidateTrialSpec(
+            source=proposal.source,
+            request=EvaluationRequest(
+                proposal.candidate_sha256, suite.suite_id, suite.version,
+                proposal.seed, suite.version, 5,
+            ),
+            experiment_id=proposal.mutation_id,
+            descriptor=(0.8,),
+        )
+        for proposal in proposals
+    )
+    results = EvolutionEngine(ledger, archive, runner).trial_batch(
+        specs, parent=parent, suite=suite, baseline=baseline,
+        batch_id="deterministic-first-batch", max_candidates=3,
+        max_total_budget_seconds=10,
+    )
+    accepted = [result for result in results if result.comparison.accepted]
+    assert len(accepted) == 1
+    assert accepted[0].report.metrics["accuracy"] == 1.0
+    assert accepted[0].archived_candidate is not None
+    assert accepted[0].archived_candidate.parent_sha256 == parent_digest
+    assert len(archive.records()) == 2
+    assert ledger.verify() == []
