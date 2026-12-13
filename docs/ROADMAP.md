@@ -22,8 +22,9 @@ Exit: clean install and deterministic offline tests.
 - [x] Schema-versioned replay manifests and configurable per-capability evaluation hard floors.
 - [x] SQLite evidence-ledger schema migration policy with legacy preservation and forward-version refusal.
 - [x] Statistical promotion policy with configurable minimum samples and confidence lower-bound requirements.
-- [ ] Signed checkpoints in independently controlled storage.
-- [ ] Protected hidden evaluation suites and independent statistical evaluation.
+- [x] Local checkpoint prefix verification detects ledger-tail truncation.
+- [ ] Signed checkpoints in independently controlled storage — deferred to Stage B.
+- [ ] Protected hidden evaluation suites and separately deployed evaluation — deferred to Stage B.
 
 Exit: experiments are reproducible and independently auditable.
 
@@ -35,11 +36,11 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Synthetic deterministic task fixtures.
 - [x] Explicit evaluation-report ingestion.
 - [x] Optional automatic report-to-observation feedback from an evolution trial.
-- [ ] Fully managed worker queue, retries and coordinator restart recovery.
+- [ ] Fully managed worker queue, retries and coordinator restart recovery — deferred; current Stage A uses bounded sequential batches.
 
 Exit: a bounded experiment executes, is independently evaluated and feeds evidence into the next cycle.
 
-## M3 — Candidate evolution (foundations implemented; launch blocked)
+## M3 — Candidate evolution (development loop implemented; Stage A batch awaits owner authorization)
 - [x] Default-disabled local POSIX runner with resource limits and audit restrictions.
 - [x] Rootless Docker worker adapter requiring Linux, a rootless daemon and immutable image digest.
 - [x] No-network, read-only-root, no-host-mount, non-root, capability-drop, seccomp, PID, memory, CPU and output controls in the Docker launch contract.
@@ -52,16 +53,18 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Automatic optional report feedback into SelfObservation.
 - [x] Archive-write kill switch.
 - [x] Add a minimal non-root worker image build recipe and provisioning guide.
-- [ ] Provision and verify a trusted immutable worker image on the actual target rootless Docker host.
-- [ ] Run real container integration and adversarial escape tests on that host; policy unit tests are not containment evidence.
-- [ ] Implement a concrete model/provider candidate generator.
+- [ ] Provision and verify a trusted immutable worker image on a cloud rootless runtime — deferred to Stage B.
+- [ ] Run real container integration and adversarial escape tests — deferred to Stage B; policy unit tests are not containment evidence.
+- [ ] Implement a concrete model/provider candidate generator — Gemini integration is deferred until provider credentials and current model IDs are configured.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
-- [ ] Implement resumable multi-candidate batch execution and worker queue recovery.
-- [ ] Add protected hidden holdouts, repeated-seed statistics and independently signed evaluator manifests.
-- [ ] Complete host/coordinator crash recovery drills, external checkpoint signing and independent launch review.
+- [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
+- [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
+- [ ] Implement resumable multi-candidate batch execution and worker queue recovery — deferred.
+- [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
+- [ ] Complete host recovery drills, external checkpoint signing and independent security review — deferred to Stage B.
 
-Exit: parent → generated children → isolated execution → independent protected evaluation → comparison → archive/reject → automatic evidence feedback, with recovery and audit evidence.
+Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. Stage B adds hostile-code isolation and independent protected evaluation.
 
 ## M4 — Learning and transfer
 - [ ] Verifiable skill representation.
@@ -92,9 +95,9 @@ Exit: parent → generated children → isolated execution → independent prote
 - No secrets in candidate workers; offline CI requires no API keys.
 - Every external integration is optional and least-privilege.
 - Performance claims require repeatable benchmark evidence.
-- Candidate execution remains disabled by default.
+- Candidate execution remains disabled by default. Stage A execution is limited to an explicitly authorized deterministic mutation batch; arbitrary model-generated code remains blocked.
 - Completed code-and-documentation cycles are versioned through `VERSION_CYCLE`; the release workflow updates semantic versions and creates annotated tags.
 
 ## Detailed pre-evolution launch plan
 
-See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No untrusted candidate evolution run is authorized until all mandatory launch gates pass.
+See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No arbitrary or model-generated candidate evolution run is authorized until Stage B gates pass. A single bounded Stage A development batch may be approved separately after clean CI and explicit owner authorization.
