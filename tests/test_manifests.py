@@ -31,6 +31,8 @@ def test_run_manifest_is_content_addressed_and_replay_complete(tmp_path) -> None
     payload = json.loads(output.read_text(encoding="utf-8"))
     assert payload["manifest_sha256"] == manifest.to_dict()["manifest_sha256"]
     assert payload["worker_policy_version"] == "rootless-v1"
+    assert payload["schema_version"] == 1
+    assert payload["evaluation_policy_id"] == "unspecified"
     assert payload["seeds"] == [42]
     assert payload["budgets_seconds"] == [10]
 
