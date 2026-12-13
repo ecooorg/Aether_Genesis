@@ -52,6 +52,7 @@ def test_readiness_gate_requires_ground_truth_and_improvement_headroom(tmp_path)
     report = gate.assess(_suite(), _baseline(_suite()), _Identity())
     assert report.ready
     assert report.reference_accuracy == 1.0
+    assert report.distinct_outputs == 4
     assert report.headroom == 0.5
     assert ledger.events()[-1]["event_type"] == "research.task.readiness_assessed"
     assert ledger.verify() == []
