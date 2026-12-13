@@ -17,6 +17,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from .research import ResearchOrchestrator
+
 from .artifacts import ArtifactStore
 from .benchmark import TaskSuite
 from .contracts import ResearchEvent
@@ -469,6 +471,7 @@ class EvolutionTrial:
     comparison: CandidateComparison
     archived_candidate: CandidateRecord | None
     event_sequence: int
+    observation_sequence: int | None = None
 
 
 class EvolutionEngine:
@@ -478,11 +481,20 @@ class EvolutionEngine:
         self,
         ledger: EvidenceLedger,
         archive: PopulationArchive,
-        runner: CandidateRunner,
+        runner: Any,
+        *,
+        research_orchestrator: ResearchOrchestrator | None = None,
+        capability: str | None = None,
+        archive_writes_enabled: bool = True,
     ) -> None:
+        if (research_orchestrator is None) != (capability is None):
+            raise ValueError("research_orchestrator and capability must be configured together")
         self.ledger = ledger
         self.archive = archive
         self.runner = runner
+        self.research_orchestrator = research_orchestrator
+        self.capability = capability
+        self.archive_writes_enabled = archive_writes_enabled
 
     def trial(
         self,
@@ -535,10 +547,11 @@ class EvolutionEngine:
                 "task_set_version": request.task_set_version,
                 "seed": request.seed,
                 "protected_suite_version": request.protected_suite_version,
+                "archive_writes_enabled": self.archive_writes_enabled,
             },
         ))
         archived = None
-        if comparison.accepted:
+        if comparison.accepted and self.archive_writes_enabled:
             archived = self.archive.register(
                 source,
                 parent_sha256=parent.candidate_sha256,
@@ -546,4 +559,12 @@ class EvolutionEngine:
                 descriptor=descriptor,
                 experiment_id=experiment_id,
             )
-        return EvolutionTrial(report, comparison, archived, event["seq"])
+        observation_sequence = None
+        if self.research_orchestrator is not None and self.capability is not None:
+            observation = self.research_orchestrator.ingest_evaluation(
+                self.capability, experiment_id, report
+            )
+            observation_sequence = int(observation["seq"])
+        return EvolutionTrial(
+            report, comparison, archived, event["seq"], observation_sequence
+        )
