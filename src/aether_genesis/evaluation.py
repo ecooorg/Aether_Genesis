@@ -29,6 +29,8 @@ class EvaluationRequest:
             raise ValueError("candidate_sha256 must be a lowercase SHA-256 hex digest")
         if self.budget_seconds <= 0:
             raise ValueError("budget_seconds must be positive")
+        if self.seed < 0:
+            raise ValueError("seed must be non-negative")
 
 @dataclass(frozen=True, slots=True)
 class EvaluationReport:
