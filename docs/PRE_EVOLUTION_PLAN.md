@@ -135,14 +135,14 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 - [x] Test candidate provenance, baseline binding, evaluation report binding and normalized metrics.
 - [x] Test persisted lane stop and owner-authorized resume.
 - [x] Test evidence checkpoint anchors and deterministic bounded end-to-end evolution.
-- [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow has not been dispatched; owner authorization is still required.
+- [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow is configured for owner-triggered, push-triggered and scheduled runs every six hours. It executes five deterministic public-fixture profiles; artifacts are retained for 30 days.
 - [ ] Real Docker adversarial suite and independent launch review — deferred to Stage B.
 
 **Stage A exit:** exact commit passes CI, the development batch is fixed and reproducible, run artifacts are retained, and the owner explicitly authorizes execution.
 
 ## First development batch envelope
 
-- One frozen, reviewed parent implementing a pure arithmetic function.
+- One frozen, reviewed parent implementing a pure arithmetic function, evaluated against five separate input-domain profiles (small positive, negative/zero, wide range, sparse extremes, mixed regression).
 - No more than three children; deterministic integer-literal ±1 mutation only.
 - Public, deterministic known-answer fixtures.
 - No external model or secrets are intentionally passed to the candidate process; network denial is best-effort, not OS-enforced; no repository writes or deployment permissions are granted.
@@ -152,6 +152,6 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 
 ## Launch decision boundary
 
-**Potentially approvable:** one Stage A deterministic development batch within the envelope above, after a clean CI result and explicit owner authorization.
+**Approved operating envelope:** recurring Stage A deterministic research batches within the envelope above. These runs test public fixtures only and do not authorize arbitrary model-generated code or trusted-runtime changes.
 
 **Not approved:** arbitrary model-generated Python, arbitrary patches, native extensions, network-enabled agents, self-modification of Genesis, production promotion or unrestricted recursive evolution. Those require Stage B controls and a separate launch decision.
