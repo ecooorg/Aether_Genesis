@@ -1,0 +1,138 @@
+"""Bounded offline research cycle connecting observation, gaps, goals and experiments."""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from .capability import CapabilityGapDetector
+from .contracts import ResearchEvent
+from .evidence import EvidenceLedger
+from .goals import GoalGenerator, HypothesisGenerator
+from .observation import Observation, SelfObservation
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchCycleResult:
+    gaps_detected: int
+    goals_created: int
+    hypotheses_created: int
+    experiments_proposed: int
+    event_sequences: tuple[int, ...]
+
+
+class ResearchOrchestrator:
+    """Autonomous proposal loop. Execution is delegated to explicitly registered offline workers."""
+
+    def __init__(
+        self,
+        ledger: EvidenceLedger,
+        *,
+        detector: CapabilityGapDetector | None = None,
+    ) -> None:
+        self.ledger = ledger
+        self.observations = SelfObservation(ledger)
+        self.detector = detector or CapabilityGapDetector(self.observations)
+        self.goal_generator = GoalGenerator()
+        self.hypothesis_generator = HypothesisGenerator()
+
+    def run_cycle(
+        self,
+        capabilities: list[str],
+        *,
+        budget_seconds: int = 30,
+        max_hypotheses_per_gap: int = 3,
+    ) -> ResearchCycleResult:
+        if budget_seconds <= 0 or max_hypotheses_per_gap <= 0:
+            raise ValueError("cycle budget and hypothesis limit must be positive")
+        gaps = self.detector.detect(capabilities)
+        sequences: list[int] = []
+        goals_count = hypotheses_count = experiments_count = 0
+        for gap in gaps:
+            goal = self.goal_generator.generate(gap, budget_seconds=budget_seconds)
+            goal_event = self.ledger.append(
+                ResearchEvent(
+                    event_type="research.goal.proposed",
+                    payload={
+                        "goal_id": goal.goal_id,
+                        "capability": goal.capability,
+                        "objective": goal.objective,
+                        "target_score": goal.target_score,
+                        "minimum_samples": goal.minimum_samples,
+                        "budget_seconds": goal.budget_seconds,
+                        "evidence_sample_count": gap.sample_count,
+                        "evidence_failure_rate": gap.failure_rate,
+                    },
+                )
+            )
+            sequences.append(goal_event["seq"])
+            goals_count += 1
+            for hypothesis in self.hypothesis_generator.generate(goal)[:max_hypotheses_per_gap]:
+                hypothesis_event = self.ledger.append(
+                    ResearchEvent(
+                        event_type="research.hypothesis.proposed",
+                        payload={
+                            "hypothesis_id": hypothesis.hypothesis_id,
+                            "goal_id": hypothesis.goal_id,
+                            "statement": hypothesis.statement,
+                            "intervention": hypothesis.intervention,
+                            "expected_metric": hypothesis.expected_metric,
+                            "expected_direction": hypothesis.expected_direction,
+                            "falsification_condition": hypothesis.falsification_condition,
+                        },
+                    )
+                )
+                sequences.append(hypothesis_event["seq"])
+                hypotheses_count += 1
+                experiment_id = hashlib.sha256(
+                    f"{hypothesis.hypothesis_id}:baseline".encode()
+                ).hexdigest()[:20]
+                experiment_event = self.ledger.append(
+                    ResearchEvent(
+                        event_type="research.experiment.proposed",
+                        payload={
+                            "experiment_id": experiment_id,
+                            "goal_id": goal.goal_id,
+                            "hypothesis_id": hypothesis.hypothesis_id,
+                            "budget_seconds": budget_seconds,
+                            "execution_mode": "offline_only",
+                            "requires_candidate_execution": False,
+                        },
+                    )
+                )
+                sequences.append(experiment_event["seq"])
+                experiments_count += 1
+        self.ledger.append(
+            ResearchEvent(
+                event_type="research.cycle.completed",
+                payload={
+                    "gaps_detected": len(gaps),
+                    "goals_created": goals_count,
+                    "hypotheses_created": hypotheses_count,
+                    "experiments_proposed": experiments_count,
+                },
+            )
+        )
+        return ResearchCycleResult(
+            len(gaps), goals_count, hypotheses_count, experiments_count, tuple(sequences)
+        )
+
+
+def record_evaluation_observation(
+    observations: SelfObservation,
+    *,
+    capability: str,
+    experiment_id: str,
+    accuracy: float,
+) -> dict[str, Any]:
+    outcome = "success" if accuracy >= 1.0 else "failure"
+    return observations.record(
+        Observation(
+            capability=capability,
+            outcome=outcome,
+            score=accuracy,
+            source_experiment_id=experiment_id,
+            context={"measurement": "deterministic_benchmark"},
+        )
+    )
