@@ -11,6 +11,7 @@ from typing import Any
 
 from .contracts import ResearchEvent
 
+
 def _canonical(value: Any) -> str:
     return json.dumps(
         value,
@@ -154,6 +155,6 @@ class EvidenceLedger:
         return [json.loads(str(row["event_json"])) for row in rows]
 
     def __len__(self) -> int:
-        with self._connect() as connection:
+        with self._connection() as connection:
             row = connection.execute("SELECT COUNT(*) AS count FROM evidence_events").fetchone()
         return int(row["count"])
