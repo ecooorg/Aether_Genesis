@@ -74,6 +74,8 @@ def _sha256(data: bytes) -> str:
 
 
 def _read_json(path: Path) -> dict[str, Any]:
+    if path.stat().st_size > 1_000_000:
+        raise ValueError(f"evidence JSON exceeds size limit: {path.name}")
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
         raise ValueError(f"{path} must contain a JSON object")
@@ -135,7 +137,8 @@ def _parse_group_response(text: str, allowed_files: set[str], sources: dict[str,
             raise ValueError("AI auditor finding has invalid line numbers or confidence")
         source_lines = sources[file].splitlines()
         line_range_valid = end <= len(source_lines)
-        quote_verified = quote in sources[file]
+        line_fragment = "\\n".join(source_lines[start - 1:end]) if line_range_valid else ""
+        quote_verified = quote in line_fragment
         normalized.append({
             **finding,
             "confidence": float(confidence),
@@ -223,7 +226,7 @@ def run(
         }
         if worker_manifest.get("commit") != source_commit:
             raise ValueError("runtime worker manifest commit does not match audited source")
-        if runtime_manifest.get("commit") != source_commit:
+        if runtime_manifest.get("source_commit") != source_commit:
             raise ValueError("runtime evidence manifest commit does not match audited source")
         if ci_report.get("commit_sha") not in {None, source_commit}:
             raise ValueError("CI security report commit does not match audited source")
