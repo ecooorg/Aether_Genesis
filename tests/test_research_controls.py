@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from aether_genesis.benchmark import TaskCase, TaskSuite
+from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.experiment_queue import ExperimentQueue
@@ -240,3 +241,32 @@ def test_readiness_gate_is_required_to_enqueue_and_binds_proof(tmp_path) -> None
             baseline=_baseline(suite),
             reference=_Identity(),
         )
+
+
+
+def test_saturation_window_replay_is_idempotent_even_after_parking(tmp_path) -> None:
+    controller = SearchSaturationController(
+        EvidenceLedger(tmp_path / "evidence.db"), stale_window_limit=1
+    )
+    original = controller.observe_window("direction", "batch-1", ["a" * 64], 0, [0.0])
+    replay = controller.observe_window("direction", "batch-1", ["a" * 64], 0, [0.0])
+    assert original == replay
+    assert replay.parked
+
+
+def test_candidate_registry_backfills_repeated_legacy_comparisons(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "evidence.db")
+    digest = hashlib.sha256(b"legacy").hexdigest()
+    for index in range(2):
+        ledger.append(ResearchEvent(
+            event_type="evolution.candidate.compared",
+            payload={
+                "candidate_sha256": digest,
+                "experiment_id": f"legacy-{index}",
+                "candidate_status": "failed",
+            },
+        ))
+    summary = CandidateAttemptRegistry(ledger).summary()
+    assert summary.unique_candidates == 1
+    assert summary.total_attempts == 2
+    assert summary.duplicate_attempts == 1
