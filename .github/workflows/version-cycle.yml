@@ -1,0 +1,42 @@
+name: Automatic project versioning
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION_CYCLE
+
+permissions:
+  contents: write
+
+concurrency:
+  group: automatic-versioning-main
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Apply completed change cycle
+        id: release
+        run: python scripts/release_version.py
+      - name: Commit version and create annotated tag
+        run: |
+          if git diff --quiet; then
+            echo "No version changes required."
+            exit 0
+          fi
+          VERSION="$(python -c 'import re; print(re.search(r\'^version = "([^"]+)"$\', open("pyproject.toml").read(), re.M).group(1))')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json CHANGELOG.md
+          git commit -m "chore(release): v${VERSION}"
+          git tag -a "v${VERSION}" -m "Aether Genesis v${VERSION}"
+          git push origin HEAD:main --follow-tags
