@@ -43,6 +43,7 @@ class ReadinessReport:
     suite_sha256: str
     case_count: int
     distinct_inputs: int
+    distinct_outputs: int
     reference_accuracy: float
     baseline_accuracy: float
     headroom: float
@@ -74,12 +75,19 @@ class TaskReadinessGate:
         if len(suite.cases) < self.minimum_cases:
             reasons.append("task suite has too few cases")
         input_digests = {_digest(case.input_value) for case in suite.cases}
+        output_digests = {_digest(case.expected_value) for case in suite.cases}
         if len(input_digests) < 2:
             reasons.append("task suite lacks input diversity")
+        if len(output_digests) < 2:
+            reasons.append("task suite lacks expected-output diversity")
         if (baseline.request.task_set_id, baseline.request.task_set_version) != (
             suite.suite_id, suite.version
         ):
             reasons.append("baseline does not pin the supplied task suite")
+        if baseline.status not in {"passed", "completed"}:
+            reasons.append("baseline evaluation did not complete")
+        if not baseline.evaluator_id.strip() or not baseline.evaluator_version.strip():
+            reasons.append("baseline evaluator identity is missing")
         baseline_accuracy = baseline.metrics.get("accuracy", float("nan"))
         if not isinstance(baseline_accuracy, (int, float)) or isinstance(
             baseline_accuracy, bool
@@ -107,6 +115,7 @@ class TaskReadinessGate:
             suite_sha256=suite.digest,
             case_count=len(suite.cases),
             distinct_inputs=len(input_digests),
+            distinct_outputs=len(output_digests),
             reference_accuracy=reference_accuracy,
             baseline_accuracy=float(baseline_accuracy),
             headroom=headroom,
@@ -123,6 +132,7 @@ class TaskReadinessGate:
                     "ready": report.ready,
                     "case_count": report.case_count,
                     "distinct_inputs": report.distinct_inputs,
+                    "distinct_outputs": report.distinct_outputs,
                     "reference_accuracy": report.reference_accuracy,
                     "baseline_accuracy": report.baseline_accuracy,
                     "headroom": report.headroom,
@@ -147,6 +157,7 @@ class TaskReadinessGate:
             "suite_sha256": report.suite_sha256,
             "baseline_accuracy": report.baseline_accuracy,
             "reference_accuracy": report.reference_accuracy,
+            "distinct_outputs": report.distinct_outputs,
             "headroom": report.headroom,
         }
         queued = queue.enqueue(
