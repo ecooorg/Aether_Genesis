@@ -71,7 +71,7 @@ def test_proposal_registry_links_human_approval_to_measured_experiment_outcome(
     assert summary["linked_count"] == 1
     assert summary["outcome_count"] == 1
     assert summary["calibration_ready"] is True
-    high_bucket = summary["buckets"][-1]
+    high_bucket = summary["buckets"][2]
     assert high_bucket["sample_count"] == 1
     assert high_bucket["success_rate"] == 1.0
     assert ledger.verify() == []
