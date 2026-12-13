@@ -179,10 +179,14 @@ class DockerSandboxConfig:
 class WorkerAttestation:
     backend: str
     image: str
+    image_id: str
+    image_repo_digests: tuple[str, ...]
+    observed_security_options: tuple[str, ...]
     daemon_mode: str
     platform: str
     policy_version: str
     limits: dict[str, int]
+    limits_are_requested_not_runtime_verified: bool = True
 
 
 class DockerRootlessRunner:
@@ -196,7 +200,7 @@ class DockerRootlessRunner:
     def _docker(self) -> str | None:
         return shutil.which("docker")
 
-    def _rootless_daemon(self, docker: str) -> bool:
+    def _daemon_security_options(self, docker: str) -> tuple[str, ...] | None:
         try:
             result = subprocess.run(
                 [docker, "info", "--format", "{{json .SecurityOptions}}"],
@@ -205,24 +209,73 @@ class DockerRootlessRunner:
                 text=True,
                 timeout=8,
             )
-        except (OSError, subprocess.SubprocessError):
-            return False
-        try:
             options = json.loads(result.stdout)
-        except json.JSONDecodeError:
-            return False
-        return isinstance(options, list) and any(
-            "rootless" in str(option).lower() for option in options
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+            return None
+        if not isinstance(options, list) or not all(
+            isinstance(option, str) for option in options
+        ):
+            return None
+        return tuple(options)
+
+    def _rootless_daemon(self, docker: str) -> bool:
+        options = self._daemon_security_options(docker)
+        lowered = tuple(option.lower() for option in options or ())
+        return any("rootless" in option for option in lowered) and any(
+            "seccomp" in option for option in lowered
         )
+
+    def _inspect_pinned_image(self, docker: str) -> tuple[str, tuple[str, ...]]:
+        try:
+            result = subprocess.run(
+                [docker, "image", "inspect", self.config.image],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=8,
+            )
+            documents = json.loads(result.stdout)
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+            raise RuntimeError("pinned worker image could not be inspected") from exc
+        if not isinstance(documents, list) or len(documents) != 1 or not isinstance(
+            documents[0], dict
+        ):
+            raise RuntimeError("pinned worker image inspection returned an invalid response")
+        image_id = documents[0].get("Id")
+        repo_digests = documents[0].get("RepoDigests") or []
+        if not isinstance(image_id, str) or not _IMAGE_DIGEST.fullmatch(image_id):
+            raise RuntimeError("Docker did not report an immutable worker image ID")
+        if not isinstance(repo_digests, list) or not all(
+            isinstance(item, str) for item in repo_digests
+        ):
+            raise RuntimeError("Docker returned malformed worker image repository digests")
+        observed = tuple(repo_digests)
+        if self.config.image.startswith("sha256:"):
+            matches = image_id == self.config.image
+        else:
+            matches = self.config.image in observed
+        if not matches:
+            raise RuntimeError("observed worker image does not match configured digest")
+        return image_id, observed
 
     def attestation(self) -> WorkerAttestation:
         docker = self._docker()
-        if docker is None or not self._rootless_daemon(docker):
-            raise RuntimeError("a reachable rootless Docker daemon is required")
+        if docker is None:
+            raise RuntimeError("Docker CLI is unavailable")
+        security_options = self._daemon_security_options(docker)
+        lowered = tuple(option.lower() for option in security_options or ())
+        if not any("rootless" in option for option in lowered) or not any(
+            "seccomp" in option for option in lowered
+        ):
+            raise RuntimeError("observed Docker daemon is not rootless with seccomp enabled")
+        image_id, repo_digests = self._inspect_pinned_image(docker)
         limits = self.config.limits
         return WorkerAttestation(
             backend="docker-rootless",
             image=self.config.image,
+            image_id=image_id,
+            image_repo_digests=repo_digests,
+            observed_security_options=security_options or (),
             daemon_mode="rootless",
             platform="linux",
             policy_version=self.policy_version,
