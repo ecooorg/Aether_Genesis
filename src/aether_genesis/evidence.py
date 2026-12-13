@@ -188,6 +188,48 @@ class EvidenceLedger:
         checkpoint_hash = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
         return {**body, "checkpoint_sha256": checkpoint_hash}
 
+    def verify_against_checkpoint(self, path: str | Path) -> list[str]:
+        """Verify the ledger still contains the prefix captured by a local checkpoint."""
+        problems = self.verify()
+        if problems:
+            return problems
+        try:
+            checkpoint = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            return [f"checkpoint cannot be read: {exc}"]
+        if not isinstance(checkpoint, dict):
+            return ["checkpoint must be a JSON object"]
+        sequence = checkpoint.get("sequence")
+        head_hash = checkpoint.get("head_record_sha256")
+        checkpoint_hash = checkpoint.get("checkpoint_sha256")
+        if (
+            isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 0
+            or not isinstance(head_hash, str) or len(head_hash) != 64
+            or not isinstance(checkpoint_hash, str) or len(checkpoint_hash) != 64
+        ):
+            return ["checkpoint fields are malformed"]
+        body = {"sequence": sequence, "head_record_sha256": head_hash}
+        expected_hash = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
+        if checkpoint_hash != expected_hash:
+            return ["checkpoint digest mismatch"]
+        if sequence == 0:
+            if head_hash != self.GENESIS_HASH:
+                return ["checkpoint genesis hash mismatch"]
+            return []
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT record_hash FROM evidence_events WHERE seq = ?", (sequence,)
+            ).fetchone()
+            head = connection.execute(
+                "SELECT COALESCE(MAX(seq), 0) AS head_seq FROM evidence_events"
+            ).fetchone()
+        current_sequence = int(head["head_seq"])
+        if current_sequence < sequence:
+            return ["ledger is shorter than the checkpoint; event history was truncated"]
+        if row is None or str(row["record_hash"]) != head_hash:
+            return ["ledger prefix does not match the checkpoint anchor"]
+        return []
+
     def export_checkpoint(self, path: str | Path) -> Path:
         """Atomically export a checkpoint without overwriting an earlier anchor."""
         target = Path(path)
