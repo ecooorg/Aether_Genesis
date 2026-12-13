@@ -796,6 +796,7 @@ class EvolutionEngine:
                 "task_set_version": request.task_set_version,
                 "seed": request.seed,
                 "protected_suite_version": request.protected_suite_version,
+                "budget_seconds": request.budget_seconds,
                 "archive_writes_enabled": self.archive_writes_enabled,
                 "evaluation_policy_id": (
                     self.evaluation_policy.policy_id if self.evaluation_policy else None
