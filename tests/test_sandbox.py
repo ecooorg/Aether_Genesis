@@ -225,6 +225,13 @@ def test_non_linux_host_is_rejected_before_docker_access(monkeypatch) -> None:
     assert "requires Linux" in (result.error or "")
 
 
+def test_evaluator_program_is_inside_the_candidate_allowlisted_language() -> None:
+    from scripts.validate_gemini_candidate import _static_source_checks
+    from aether_genesis.sandbox import _EVALUATOR_SOURCE
+
+    assert _static_source_checks(_EVALUATOR_SOURCE.decode("utf-8")) == []
+
+
 def test_container_harness_uses_child_process_and_no_candidate_audit_hook() -> None:
     from aether_genesis.sandbox import _CONTAINER_HARNESS
 
