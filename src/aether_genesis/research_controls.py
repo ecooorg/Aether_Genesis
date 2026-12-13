@@ -535,6 +535,8 @@ class AceCurriculumAdapter:
             raise ValueError("ACE source must be pinned to a full immutable commit SHA")
         if partition not in {"train", "holdout"}:
             raise ValueError("Genesis import partition must be train or holdout")
+        if not isinstance(source_path, str):
+            raise ValueError("ACE skill source path must be a string")
         path_parts = source_path.split("/")
         if (
             not source_path or "\\" in source_path
@@ -591,6 +593,11 @@ class AceCurriculumAdapter:
         task_name = value.get("task_name")
         version = value.get("version")
         program = value.get("program")
+        task_family = value.get("task_family")
+        if task_family is not None and (
+            not isinstance(task_family, str) or len(task_family) > 64
+        ):
+            raise ValueError("ACE task family metadata is invalid")
         if (
             not isinstance(skill_id, str)
             or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", skill_id)
@@ -625,7 +632,7 @@ class AceCurriculumAdapter:
                 "source_document_sha256": document_sha,
                 "skill_id": skill_id,
                 "task_name": task_name,
-                "task_family": value.get("task_family"),
+                "task_family": task_family,
                 "skill_version": version,
                 "program_sha256": program_digest,
                 "suite_id": suite.suite_id,
