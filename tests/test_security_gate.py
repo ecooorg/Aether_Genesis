@@ -29,7 +29,12 @@ candidate_runner.run(\n    source, [case.input_value], seed=request.seed\n)
 protected suite case-level failures withheld
 stop_lane(
 """)
-    _write(root, "src/aether_genesis/holdout.py", """\nsecrets.randbits(128)\nparent_runner.config.enabled\nprotected=True\nself.artifacts.put(\n""")
+    _write(root, "src/aether_genesis/holdout.py", """
+secrets.randbits(128)
+parent_runner.config.enabled
+protected=True
+self.artifacts.put(
+""")
     _write(root, "src/aether_genesis/evidence.py", "PRAGMA synchronous = FULL")
     _write(root, "src/aether_genesis/artifacts.py", "_fsync_directory(target.parent)")
     _write(root, "tests/test_recovery_drills.py", "os._exit(86)")
