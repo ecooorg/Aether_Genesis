@@ -1,9 +1,6 @@
-# Plan to First Controlled Evolution Run
+# Plan for Development-Stage Evolution and Later Untrusted Execution
 
-**Status:** active P0–P6 implementation plan. Repository foundations are in place,
-but the first untrusted-candidate run remains blocked by external runtime provisioning,
-protected evaluation assets and operational verification. Checkboxes describe work
-committed to this repository; they are not independent security certification.
+**Status:** development-stage P0–P6 work is active. The project is not yet approved for arbitrary model-generated candidate code or production self-modification. This plan separates the inexpensive development experiment from the substantially stronger controls needed later.
 
 ## Project operating profile
 
@@ -11,217 +8,150 @@ committed to this repository; they are not independent security certification.
 - Canonical time zone: `Europe/Zurich`.
 - Application, source, documentation, comments, logs and generated artifacts: English.
 - Chat communication: Russian or English.
-- Version each completed code-and-documentation cycle by updating root
-  `VERSION_CYCLE`; the release workflow updates package versions, changelog and tag.
+- Version completed code-and-documentation cycles through root `VERSION_CYCLE`.
 
-## Definition of the first evolution run
+## Two distinct operating stages
 
-One frozen parent candidate produces at most three child candidates. Each child runs
-in a fresh disposable worker, is evaluated against identical versioned suites and
-budgets, and is compared with the parent and protected baseline. Only candidates
-passing all hard gates may enter the research population archive.
+### Stage A — bounded development evolution (current scope)
 
-This is a research experiment, not self-modification of the trusted Aether Genesis
-runtime, predecessor repositories, production deployment or unrestricted recursive
-agent execution.
+The first experiment is deliberately narrow:
 
-## Current implementation
+- Start from one frozen, reviewed, pure-function Python parent.
+- Generate no more than three children using only `DeterministicPythonMutator` integer-literal ±1 mutations.
+- Do not accept model-written source, arbitrary patches, native extensions, plugins or dynamically downloaded code.
+- Use only public deterministic fixtures. There is no claim of hidden-test secrecy or independent evaluator deployment.
+- No network access, API keys, GitHub write credentials, cloud credentials or other secrets are available to the candidate process.
+- Run only in a disposable cloud CI job with no secrets and no write permissions, after explicit owner authorization. The local POSIX runner remains a development convenience, not a security sandbox.
+- Record parent/candidate digests, generator configuration, seed, suite digest, evaluator identity, budgets, results, artifacts and a local evidence checkpoint.
+- Archive accepted research candidates only. Never patch the trusted Genesis runtime, predecessor repositories or deployment.
 
-- Local POSIX runner: default-disabled, resource-limited, Python audit restrictions;
-  development-only and not a security boundary.
-- Rootless Docker adapter: Linux-only, requires a rootless daemon and digest-pinned
-  image; no network, read-only root, no host mounts, non-root UID, dropped
-  capabilities, seccomp, private IPC/cgroup namespaces, bounded CPU/memory/PIDs,
-  tmpfs, file descriptors, input/output and wall-clock time.
-- Population archive: content-addressed candidate artifacts, immutable lineage,
-  deterministic parent selection, novelty scoring and MAP-Elites.
-- Candidate contracts: provider-neutral bounded proposal interface, parent/source
-  digest validation and duplicate/size limits; deterministic integer-literal mutation
-  and path-allowlisted multi-file patch validation with protected critical paths.
-- Evaluation: pinned candidate/suite/seed/budget, fail-closed comparison, regression
-  reasons, capability floors, minimum repeated samples and confidence lower-bound gates;
-  preserve rejected candidate artifacts.
-- Feedback: optional automatic report ingestion into SelfObservation.
-- Governance: archive-write kill switch, immutable run manifest, versioned SQLite
-  ledger schema and local evidence checkpoints; digest-verified atomic artifact restore.
-- Versioning: semantic version update and annotated tag workflow, triggered only by
-  the completed-cycle marker.
+This stage tests whether the core observe → generate → execute → evaluate → compare → retain/reject → feedback loop works. It does not establish containment for hostile code.
 
-The repository editing environment cannot provision a trusted image, configure a
-real rootless daemon, create private protected evaluation storage or perform an
-independent security review. These tasks are explicitly skipped here and remain
-launch blockers; they are not simulated with weaker substitutes.
+### Stage B — model-generated or otherwise untrusted candidate execution (deferred)
+
+Before switching to Gemini-generated source, arbitrary patch application, native code, network-enabled agents or a wider trust scope, revisit the threat model and complete the applicable controls: verified cloud isolation (rootless container or disposable micro-VM), evaluator/holdout separation, stronger result-channel integrity, output and cleanup enforcement, independent human security review, recovery drills and externally anchored checkpoints. These are later-stage controls, not prerequisites for Stage A.
+
+Gemini integration is intentionally not a prerequisite for the deterministic first experiment. Provider model identifiers and API credentials will be configured only when the provider adapter is ready; credentials must be stored in GitHub Secrets and never enter candidate execution.
+
+## Current implementation summary
+
+- Provider-neutral candidate proposal contract and deterministic integer-literal mutator.
+- Content-addressed parent/child archive, novelty scoring, MAP-Elites and bounded sequential batches.
+- Candidate evaluation requests bind candidate, suite, seed, protected-suite version and budget.
+- Candidate comparison now binds the baseline to the selected parent and the evaluator report to the submitted request; accuracy is constrained to [0, 1].
+- JSON output comparison preserves types: booleans, integers and floating-point values are not interchangeable.
+- Local and container harnesses deny additional destructive filesystem audit events and inspect write flags for `open`. These checks are defense-in-depth, not a sandbox boundary.
+- Evolution lane stop/resume events are persisted in the evidence ledger; resuming requires an explicit owner-authorization argument.
+- Local evidence checkpoints can be verified against the ledger prefix to detect truncation; they are not signed or independently protected.
+- CI runs Ruff, mypy, pytest and coverage. The deterministic end-to-end batch has an integration test.
+- The Docker adapter remains default-disabled and has not been validated against a real rootless daemon.
 
 ## P0 — Scope, threat model and trust boundaries
 
-- [x] Document arbitrary code execution, resource exhaustion, process abuse,
-  network exfiltration, filesystem reads, evaluator tampering and artifact forgery.
-- [x] Classify candidate inputs, public fixtures, protected suites, evaluator code,
-  secrets, host files, evidence store, baseline and release credentials.
-- [x] Define control-plane, candidate-worker, evaluator, evidence and release zones.
-- [x] Define no-network/no-secrets/no-production-write/no-self-granted-permissions
-  non-goals.
-- [x] Define immediate stop conditions and evidence preservation procedure.
-- [x] Record ADR 0002 selecting rootless Docker initially and micro-VM as the
-  stronger-kernel-isolation alternative.
-- [ ] Obtain independent security review of the threat model and trust boundaries.
+- [x] Document candidate execution, resource exhaustion, process abuse, network and filesystem risks, evaluator tampering and evidence forgery.
+- [x] Classify candidate inputs, public fixtures, evaluator code, secrets, host files, evidence store, baseline and release credentials.
+- [x] Document control-plane, candidate-execution, evidence and release responsibilities.
+- [x] Define no-network, no-secrets, no-production-write and no-self-granted-permissions principles.
+- [x] Define stop conditions and evidence-preservation expectations.
+- [x] Record ADR 0002 for the future rootless-worker boundary.
+- [x] Archive the preliminary AI-assisted static review at `archive/Aether_Genesis_Security_Audit_2026-12-13.md`.
+- [ ] Independent human security review — deferred until Stage B, before arbitrary model-generated or otherwise untrusted code is enabled.
 
-**Exit:** threat model, asset inventory, trust zones, stop conditions and architecture
-decision are version-controlled. Independent review remains pending.
+**Stage A exit:** threat model and limitations are explicit; the preliminary audit findings relevant to the development loop are tracked. This is not an independent security certification.
 
-## P1 — Harden the execution worker
+## P1 — Execution worker
 
-- [x] Implement a rootless Docker adapter; fail closed on non-Linux hosts, missing
-  Docker CLI, non-rootless daemon or mutable image references.
-- [x] Require immutable SHA-256 image pinning and disable image pulls at runtime.
-- [x] Request no network, read-only root, no host mounts, non-root UID/GID,
-  capability drop, no-new-privileges and default seccomp.
-- [x] Request private IPC/cgroup namespaces and enforce PID, memory, CPU-time,
-  tmpfs, file-descriptor, input, output and wall-clock limits.
-- [x] Kill the named container on timeout and attempt cleanup after every run.
-- [x] Keep the worker environment allowlisted and provide no candidate credentials.
-- [x] Add a minimal non-root worker Dockerfile requiring a digest-pinned Python base image, plus a provisioning and target-host verification guide.
-- [x] Emit a worker attestation containing image digest, policy version, platform
-  and resource limits when rootless daemon verification succeeds.
-- [x] Keep local and container candidate execution disabled by default.
-- [ ] Provision and pin a trusted Python worker image on the target rootless host.
-- [ ] Run real integration tests on that host, including network, host filesystem,
-  credential, process escape, resource exhaustion and cleanup tests.
-- [ ] Verify container runtime version, seccomp profile and host kernel posture.
-- [ ] Use a disposable micro-VM if the accepted threat model requires a stronger
-  isolation boundary than a shared host kernel.
+- [x] Keep candidate execution disabled by default.
+- [x] Keep the local POSIX runner explicitly development-only and require acknowledgement of its limitations.
+- [x] Add a fail-closed rootless Docker adapter with digest-pinned image, no-network, read-only-root, non-root and resource-limit launch policy.
+- [x] Add worker harness negative checks for destructive filesystem operations and `os.open` write flags.
+- [ ] Real rootless Docker host/image integration and adversarial escape tests — deferred to Stage B.
+- [ ] Runtime/kernel/seccomp/cgroup posture verification — deferred to Stage B.
+- [ ] Disposable micro-VM decision — revisit if Stage B threat model requires a stronger kernel boundary.
 
-**Exit:** real target-host evidence demonstrates normal execution, denied operations,
-resource enforcement and complete cleanup. Adapter unit tests alone do not satisfy
-this exit.
+**Stage A exit:** only the frozen pure-function parent and deterministic literal mutations are eligible; the local runner is never represented as hostile-code containment.
 
 ## P2 — Candidate and experiment contracts
 
-- [x] Define a provider-neutral candidate-generation protocol and bounded proposal
-  schema.
-- [x] Pin parent and candidate source with SHA-256; validate generator identity,
-  configuration digest, seed, mutation identity, size and duplicate candidates.
-- [x] Pin evaluation request to candidate digest, task suite identity/version,
-  protected-suite version, seed and time budget.
-- [x] Reject non-finite JSON and malformed/oversized worker result envelopes.
-- [x] Add schema-versioned immutable replay manifests binding code revision, configuration digest,
-  parent/candidate digests, worker image/policy, evaluator, suites, seeds and budgets.
-- [x] Define and test SQLite evidence-ledger schema versioning: migrate legacy version 0 without data loss and reject newer unsupported schemas before mutation.
-- [ ] Split candidate generation, worker execution and evaluation into separately
-  deployed identities and trust domains.
+- [x] Define a provider-neutral bounded candidate-generation protocol.
+- [x] Pin parent and candidate source by SHA-256 and validate proposal size, count, seed, generator configuration and mutation identity.
+- [x] Pin evaluation requests to candidate, suite, seed, protected-suite version and budget.
+- [x] Reject malformed, non-finite and oversized worker envelopes.
+- [x] Add replay-oriented run manifests and schema-versioned evidence storage.
+- [x] Bind the baseline report to the selected parent and the candidate report to the exact submitted request.
+- [ ] Separately deployed generator, worker and evaluator identities — deferred to Stage B.
 
-**Exit:** manifests and immutable artifacts reconstruct experiment inputs; digest
-mismatch and malformed result tests fail closed.
+**Stage A exit:** provenance and comparison identities are checked by the coordinator and covered by negative tests.
 
-## P3 — Independent evaluation gates
+## P3 — Evaluation gates
 
 - [x] Maintain public deterministic development fixtures and known-answer tests.
-- [x] Require candidate identity, suite identity/version, non-negative seed, budget and
-  evaluator identity/version to match before comparison.
-- [x] Seed Python candidate randomness from the pinned evaluation seed and aggregate
-  repeated-seed reports with sample variance and an approximate 95% confidence interval; promotion policy can require minimum samples and a minimum confidence lower bound.
-- [x] Reject incomplete execution, missing accuracy metrics and newly introduced
-  failure cases; preserve failure identifiers.
-- [ ] Store protected regression and held-out suites outside this public repository
-  and outside candidate-readable paths.
-- [ ] Add separately versioned task families that are not used in candidate
-  generation or parent selection.
-- [ ] Freeze and verify baseline candidate artifact digests.
-- [x] Define versioned per-capability hard metric floors and fail-closed missing-metric handling.
-- [x] Add configurable minimum repeated-sample counts and an optional minimum 95% confidence lower-bound promotion threshold to the versioned evaluation policy.
-- [ ] Automate repeated-seed scheduling, confidence-based promotion thresholds and
-  resource-efficiency aggregation across full candidate batches.
-- [ ] Sign evaluator binaries and suite manifests or anchor their digests in
-  independently controlled storage.
-- [ ] Validate evaluator independence and benchmark secrecy through an operational
-  review.
+- [x] Validate evaluator, candidate, suite, seed, budget and protected-suite identities.
+- [x] Reject incomplete outcomes, missing metrics and new regression failures.
+- [x] Enforce normalized accuracy and type-sensitive JSON output equality.
+- [x] Provide repeated-seed aggregation and versioned capability floors.
+- [ ] Protected hidden suites and operational benchmark secrecy — deferred to Stage B.
+- [ ] Independently deployed evaluator and independent evaluator review — deferred to Stage B.
+- [ ] Fully automated repeated-seed scheduling and resource-efficiency aggregation — later enhancement; not required for the first deterministic smoke batch.
 
-**Exit:** baseline passes public and protected gates; regression, timeout, malformed
-and incomplete candidates are rejected; candidate workers cannot read holdouts.
+**Stage A exit:** the public baseline and deterministic child candidates are compared against the same versioned fixture suite; no claim of hidden-test independence is made.
 
-## P4 — Complete the population loop
+## P4 — Bounded population loop
 
-- [x] Define provider-neutral bounded candidate-generation interface.
-- [x] Validate proposals against pinned parent, generator configuration, seed,
-  mutation identity, SHA-256 and byte/count limits.
-- [x] Preserve candidate lineage and rejected candidate artifacts.
-- [x] Implement deterministic quality/novelty parent selection, novelty scoring and
-  MAP-Elites archive primitives.
-- [x] Compare candidate reports with pinned baseline and record acceptance reasons.
-- [x] Optionally feed every completed evaluation report into SelfObservation
-  automatically through EvolutionEngine.
-- [x] Add bounded sequential candidate batches with per-child trial isolation,
-  total-budget checks, batch events and population/elite occupancy statistics.
-- [ ] Connect a concrete model/provider generator; no generator credentials or
-  provider integration are configured in this repository-only environment.
-- [x] Add a deterministic bounded Python integer-literal mutator with pinned parent/configuration digests, reproducible seeds, candidate-count and byte limits; preserve source comments and reject invalid proposals.
-- [x] Add a path-allowlisted, digest-verified multi-file candidate patch contract with file/count/byte limits and protected evaluator, governance, evidence and worker-policy paths; validation only, no trusted-checkout patch application.
-- [ ] Add bounded batch execution, one fresh worker per candidate and coordinator
-  queue orchestration.
-- [ ] Add population/archive retention, occupancy/diversity reports and ablations
-  against quality-only and random parent-selection baselines.
-- [ ] Make batch execution resumable after coordinator or worker restart.
+- [x] Define and validate bounded candidate proposals.
+- [x] Preserve candidate artifacts, parent lineage and rejected candidates.
+- [x] Implement deterministic parent selection, novelty and MAP-Elites statistics.
+- [x] Implement bounded sequential candidate batches and per-trial fresh workspaces.
+- [x] Add optional evaluation-to-observation feedback.
+- [x] Add deterministic integer-literal mutation.
+- [x] Add an end-to-end test for parent → mutation batch → evaluation → comparison → archive/reject → ledger verification.
+- [ ] Gemini provider adapter — deferred until the provider contract, current model IDs and API credential handling are ready.
+- [ ] Durable queue, automatic retries and restart-resumable batches — deferred; Stage A uses a small sequential batch.
+- [ ] Selection ablations against quality-only and random baselines — follow-up research task, not a launch blocker for the smoke batch.
 
-**Exit:** offline integration test completes parent → child batch → isolated worker →
-independent evaluation → compare → archive/reject → automatic observation feedback.
+**Stage A exit:** the bounded deterministic loop completes in CI tests and retains evidence for accepted and rejected candidates.
 
-## P5 — Governance, recovery and reproducibility
+## P5 — Governance, evidence and recovery
 
-- [x] Verify evidence ledger hash chain and content-addressed artifact digests before
-  and after each evolution trial and batch.
-- [x] Export immutable local evidence checkpoints; refuse invalid ledger and
-  overwrite of an existing checkpoint.
-- [x] Add default-off execution controls and an archive-write kill switch.
-- [x] Add replay-complete immutable run manifests.
-- [ ] Sign checkpoints and export them to an independently controlled destination.
-- [ ] Enforce worker identities with no Git, release, deployment or predecessor-repo
-  write permissions at the infrastructure layer.
-- [x] Test evidence-ledger reopen and hash-chain continuation after a coordinator restart; corrupted artifact refusal and digest-verified artifact restore have unit coverage.
-- [ ] Test worker/host crash, timeout, disk-full and partial archive-write recovery.
-- [x] Add digest-verified, atomic artifact restoration into a clean recovery workspace; overwrite is refused by default.
-- [ ] Run full host/coordinator recovery drills and restore a complete known-good runtime baseline in a clean environment.
-- [ ] Require explicit human authorization for the first live isolated batch and
-  any later expansion of trust scope or resource limits.
+- [x] Verify the evidence ledger hash chain and content-addressed artifact digests.
+- [x] Export local immutable checkpoints and refuse overwrites.
+- [x] Verify the ledger against a previously exported checkpoint to detect prefix truncation.
+- [x] Keep execution default-off and retain the archive-write kill switch.
+- [x] Persist evolution lane stop/resume events and block subsequent trials while stopped.
+- [x] Require an explicit owner-authorization argument to resume a stopped lane.
+- [x] Test ledger reopen, chain continuation, checkpoint verification and digest-verified artifact restore.
+- [ ] External checkpoint signing/storage — deferred to Stage B; no signing infrastructure is required for current development.
+- [ ] Full host-level crash, disk-full and clean-machine recovery drills — deferred until a persistent cloud worker or external runtime exists.
+- [ ] Infrastructure-enforced worker identities — deferred until separate workers and credentials exist.
 
-**Exit:** recovery drills pass, decisions replay from manifests and artifacts, and
-workers cannot promote or deploy candidates.
+**Stage A exit:** local evidence and stop-state checks pass; the limitations of local anchors and runtime state are documented.
 
-## P6 — CI, adversarial testing and launch review
+## P6 — CI, adversarial tests and launch decision
 
-- [x] Run Ruff, mypy, pytest and coverage in CI with a 75% minimum coverage gate.
-- [x] Test local runner timeout, network denial, host-file read denial and subprocess
-  denial.
-- [x] Test Docker policy construction, immutable image requirement and fail-closed
-  behavior when Docker is unavailable.
-- [x] Test run manifest, candidate proposal validation, automatic feedback and
-  archive kill switch.
-- [ ] Run integration tests against a real rootless Docker daemon and pinned image.
-- [x] Add unit checks for rootless-daemon detection, non-Linux fail-closed behavior, no privileged/host-mounted/host-network worker flags, minimal environment, noexec tmpfs and local-runner symlink escape denial.
-- [ ] Add real worker adversarial tests for path traversal, process-tree escape, privilege escalation, output flooding, disk exhaustion and kernel/runtime faults.
-- [ ] Run a synthetic end-to-end dry run and preserve all evidence artifacts.
-- [ ] Review worker image digest, policy digest, protected suite versions, budgets,
-  stop thresholds and rollback evidence.
-- [ ] Obtain independent launch review and authorize the first controlled batch.
+- [x] Run Ruff, mypy, pytest and coverage in GitHub Actions.
+- [x] Test local-runner timeout, network denial, host-file read denial, subprocess denial and symlink escape.
+- [x] Test destructive filesystem operation denial and typed result comparison.
+- [x] Test Docker launch policy construction and fail-closed behavior without Docker.
+- [x] Test candidate provenance, baseline binding, evaluation report binding and normalized metrics.
+- [x] Test persisted lane stop and owner-authorized resume.
+- [x] Test evidence checkpoint anchors and deterministic bounded end-to-end evolution.
+- [ ] Manual cloud CI dispatch for the first development batch and retention of its run artifacts — prepare and review before owner authorization.
+- [ ] Real Docker adversarial suite and independent launch review — deferred to Stage B.
 
-**Exit:** automated checks and target-host dry run pass; all mandatory gates have
-linked evidence; a human explicitly authorizes the first batch.
+**Stage A exit:** exact commit passes CI, the development batch is fixed and reproducible, run artifacts are retained, and the owner explicitly authorizes execution.
 
-## First-run envelope and stop conditions
+## First development batch envelope
 
-- One frozen parent and no more than three children.
-- One fresh disposable worker per child; no shared writable state.
-- No network, credentials, host mounts, repository writes or deployment permissions.
-- Strict CPU, memory, PID, wall-clock, disk/tmpfs, input and output limits.
-- Public tests during development; protected and held-out evaluation only in the
-  independent evaluator.
-- Stop immediately on escape signal, secret exposure, evaluator tampering, digest
-  mismatch, unexpected write, worker cleanup failure or unexplained regression.
-- Preserve the run manifest, bounded logs, worker attestation, source artifacts,
-  evaluator report and evidence checkpoint.
+- One frozen, reviewed parent implementing a pure arithmetic function.
+- No more than three children; deterministic integer-literal ±1 mutation only.
+- Public, deterministic known-answer fixtures.
+- No external model, network, secrets, repository writes or deployment permissions.
+- One fresh local runner workspace per candidate in a disposable cloud CI job.
+- Stop on digest mismatch, malformed result, evaluation exception, ledger/checkpoint failure, unexpected filesystem operation or explicit stop signal.
+- Preserve the manifest, candidate artifacts, baseline and child reports, evidence ledger and checkpoint.
 
-## Definition of ready to start evolution
+## Launch decision boundary
 
-P0–P6 exit criteria must all be met. The rootless adapter and unit tests are
-implementation foundations, not proof of safe containment. Until P1, P3, P5 and P6
-external gates are completed and reviewed, candidate execution remains disabled
-and no untrusted evolutionary batch may start.
+**Potentially approvable:** one Stage A deterministic development batch within the envelope above, after a clean CI result and explicit owner authorization.
+
+**Not approved:** arbitrary model-generated Python, arbitrary patches, native extensions, network-enabled agents, self-modification of Genesis, production promotion or unrestricted recursive evolution. Those require Stage B controls and a separate launch decision.
