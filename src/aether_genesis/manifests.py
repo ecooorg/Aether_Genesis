@@ -41,6 +41,9 @@ class RunManifest:
     budgets_seconds: tuple[int, ...]
     run_id: str = field(default_factory=lambda: str(uuid4()))
     started_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    schema_version: int = 1
+    evaluation_policy_id: str = "unspecified"
+    evaluation_policy_version: str = "1"
 
     def __post_init__(self) -> None:
         digests = (
