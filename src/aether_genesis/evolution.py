@@ -480,21 +480,19 @@ class EvolutionEngine:
         descriptor: tuple[float, ...],
         minimum_quality_delta: float = 0.0,
     ) -> EvolutionTrial:
+        archive_records = self.archive.records()
         if not any(
             record.candidate_sha256 == parent.candidate_sha256
-            for record in self.archive.records()
+            for record in archive_records
         ):
-            raise ValueError("parent candidate is not present in the archive")
-        candidate_digest = hashlib.sha256(source).hexdigest()
-        if any(record.candidate_sha256 == candidate_digest for record in self.archive.records()):
-            raise ValueError("candidate is already registered")
-        archive_records = self.archive.records()
-        if not any(record.candidate_sha256 == parent.candidate_sha256
-                   for record in archive_records):
             raise ValueError("parent candidate is not present in the archive")
         candidate_digest = hashlib.sha256(source).hexdigest()
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
+        if not experiment_id.strip() or not descriptor or any(
+            not math.isfinite(value) for value in descriptor
+        ):
+            raise ValueError("experiment identity and finite behavior descriptor are required")
         artifact = self.archive.artifacts.put(source)
         report = self.runner.evaluate(request, suite, source)
         comparison = compare_candidate(
