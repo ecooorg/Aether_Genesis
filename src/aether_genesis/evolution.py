@@ -974,8 +974,8 @@ class EvolutionEngine:
                     "queued batch has pending or leased work unavailable to this worker"
                 )
             task_id = lease.state.task_id
-            spec = specs_by_task.get(task_id)
-            if spec is None:
+            claimed_spec = specs_by_task.get(task_id)
+            if claimed_spec is None:
                 raise ValueError("queue returned a task outside the requested batch")
             payload = lease.state.payload
             source = self.archive.artifacts.get(str(payload["artifact_sha256"]))
@@ -989,12 +989,12 @@ class EvolutionEngine:
                 trial = self.trial(
                     source,
                     parent=parent,
-                    request=spec.request,
+                    request=claimed_spec.request,
                     suite=suite,
                     baseline=baseline,
-                    experiment_id=spec.experiment_id,
-                    descriptor=spec.descriptor,
-                    minimum_quality_delta=spec.minimum_quality_delta,
+                    experiment_id=claimed_spec.experiment_id,
+                    descriptor=claimed_spec.descriptor,
+                    minimum_quality_delta=claimed_spec.minimum_quality_delta,
                 )
                 queue.complete(
                     task_id,
