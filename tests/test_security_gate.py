@@ -17,7 +17,7 @@ enabled: bool = False
 class WorkerCleanupError(RuntimeError): pass
 def _remove_container_and_verify(): pass
 def evaluate(): pass
-case_runner.run(source, [case.input_value], seed=request.seed)
+candidate_runner.run(source, [case.input_value], seed=request.seed)
 "--pull=never" "--network=none" "--read-only"
 "--cap-drop=ALL" "--security-opt=no-new-privileges:true"
 "--pids-limit" "--memory" "--memory-swap" "--tmpfs" "--log-opt" "--user"
