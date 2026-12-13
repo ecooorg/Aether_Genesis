@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: independent-ai-security-audit-${{ github.event.workflow_run.head_sha }}
+  group: independent-ai-security-audit-\${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
       - name: Checkout exact audited commit without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: \${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -39,10 +39,10 @@ jobs:
 
       - name: Resolve matching successful CI run
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
-          SOURCE_SHA="${{ github.event.workflow_run.head_sha }}"
-          ROOTLESS_RUN_ID="${{ github.event.workflow_run.id }}"
+          SOURCE_SHA="\${{ github.event.workflow_run.head_sha }}"
+          ROOTLESS_RUN_ID="\${{ github.event.workflow_run.id }}"
           CI_RUN_ID=""
           for attempt in $(seq 1 20); do
             CI_RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE_SHA&per_page=100" \
@@ -61,24 +61,24 @@ jobs:
       - name: Download signed rootless runtime evidence
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: rootless-docker-evidence-${{ github.event.workflow_run.id }}
-          run-id: ${{ github.event.workflow_run.id }}
-          repository: ${{ github.repository }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: rootless-docker-evidence-\${{ github.event.workflow_run.id }}
+          run-id: \${{ github.event.workflow_run.id }}
+          repository: \${{ github.repository }}
+          github-token: \${{ secrets.GITHUB_TOKEN }}
           path: artifacts/security-audit/runtime
 
       - name: Download matching CI security-policy report
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: automated-security-review-${{ env.CI_RUN_ID }}
-          run-id: ${{ env.CI_RUN_ID }}
-          repository: ${{ github.repository }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: automated-security-review-\${{ env.CI_RUN_ID }}
+          run-id: \${{ env.CI_RUN_ID }}
+          repository: \${{ github.repository }}
+          github-token: \${{ secrets.GITHUB_TOKEN }}
           path: artifacts/security-audit/ci
 
       - name: Locate and verify signed source evidence
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           RUNTIME_MANIFEST="$(find artifacts/security-audit/runtime -type f -name evidence-manifest.json -print -quit)"
           CI_REPORT="$(find artifacts/security-audit/ci -type f -name report.json -print -quit)"
@@ -95,19 +95,19 @@ jobs:
 
       - name: Run independent AI source and evidence audit
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
-          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
-          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
-          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
-          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
-          AETHER_GENERATOR_MODEL: ${{ vars.AETHER_GENERATOR_MODEL || 'gemini-3.1-flash-lite' }}
-          INDEPENDENT_SECURITY_AUDITOR_MODEL: ${{ vars.INDEPENDENT_SECURITY_AUDITOR_MODEL || 'gemini-3.5-flash-lite' }}
-          INDEPENDENT_SECURITY_CRITIC_MODEL: ${{ vars.INDEPENDENT_SECURITY_CRITIC_MODEL || 'gemini-3.1-flash-lite' }}
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: \${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: \${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: \${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: \${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: \${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: \${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: \${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: \${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: \${{ secrets.GEMINI_API_KEY_9 }}
+          AETHER_GENERATOR_MODEL: \${{ vars.AETHER_GENERATOR_MODEL || 'gemini-3.1-flash-lite' }}
+          INDEPENDENT_SECURITY_AUDITOR_MODEL: \${{ vars.INDEPENDENT_SECURITY_AUDITOR_MODEL || 'gemini-3.5-flash-lite' }}
+          INDEPENDENT_SECURITY_CRITIC_MODEL: \${{ vars.INDEPENDENT_SECURITY_CRITIC_MODEL || 'gemini-3.1-flash-lite' }}
           PYTHONPATH: src
         run: |
           python -m pip install -e .
@@ -119,14 +119,6 @@ jobs:
             --ci-run-id "$CI_RUN_ID" \
             --output-dir artifacts/security-audit/output
 
-      - name: Evaluate the automated Stage B launch gate
-        run: |
-          python scripts/evaluate_stage_b_gate.py \
-            --audit-report artifacts/security-audit/output/report.json \
-            --ci-report "$CI_REPORT" \
-            --runtime-manifest "$RUNTIME_MANIFEST" \
-            --output artifacts/security-audit/output/stage-b-gate.json
-
       - name: Attest independent AI security report
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
@@ -137,14 +129,9 @@ jobs:
         with:
           subject-path: artifacts/security-audit/output/evidence.json
 
-      - name: Attest automated Stage B gate decision
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
-        with:
-          subject-path: artifacts/security-audit/output/stage-b-gate.json
-
       - name: Verify signed AI audit report and evidence
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           gh attestation verify artifacts/security-audit/output/report.json \
             --repo "$GITHUB_REPOSITORY" \
@@ -152,6 +139,92 @@ jobs:
           gh attestation verify artifacts/security-audit/output/evidence.json \
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+
+      - name: Build verified evidence manifest
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          def entry(role: str, path: str, signer: str) -> dict[str, object]:
+              data = Path(path).read_bytes()
+              return {
+                  "role": role,
+                  "path": path,
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "attestation_verified": True,
+                  "signer_workflow": signer,
+              }
+
+          manifest = {
+              "schema_version": 1,
+              "source_commit": os.environ["SOURCE_SHA"],
+              "verification_status": "verified",
+              "verified_at": datetime.now(UTC).isoformat(),
+              "artifacts": [
+                  entry(
+                      "ci_policy_report",
+                      os.environ["CI_REPORT"],
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/ci.yml',
+                  ),
+                  entry(
+                      "rootless_runtime_manifest",
+                      os.environ["RUNTIME_MANIFEST"],
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/rootless-docker-integration.yml',
+                  ),
+                  entry(
+                      "independent_ai_audit_report",
+                      "artifacts/security-audit/output/report.json",
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/independent-ai-security-audit.yml',
+                  ),
+                  entry(
+                      "independent_ai_audit_evidence",
+                      "artifacts/security-audit/output/evidence.json",
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/independent-ai-security-audit.yml',
+                  ),
+              ],
+          }
+          path = Path("artifacts/security-audit/output/verified-evidence-manifest.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Attest verified evidence manifest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/verified-evidence-manifest.json
+
+      - name: Verify verified evidence manifest
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh attestation verify artifacts/security-audit/output/verified-evidence-manifest.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+
+      - name: Evaluate the automated Stage B launch gate
+        run: |
+          python scripts/evaluate_stage_b_gate.py \
+            --audit-report artifacts/security-audit/output/report.json \
+            --ci-report "$CI_REPORT" \
+            --runtime-manifest "$RUNTIME_MANIFEST" \
+            --verified-evidence-manifest artifacts/security-audit/output/verified-evidence-manifest.json \
+            --output artifacts/security-audit/output/stage-b-gate.json
+
+      - name: Attest automated Stage B gate decision
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/stage-b-gate.json
+
+      - name: Verify signed Stage B gate decision
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
           gh attestation verify artifacts/security-audit/output/stage-b-gate.json \
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
@@ -160,7 +233,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: independent-ai-security-audit-${{ github.event.workflow_run.head_sha }}
+          name: independent-ai-security-audit-\${{ github.event.workflow_run.head_sha }}
           path: artifacts/security-audit/output/
           if-no-files-found: warn
           retention-days: 90
