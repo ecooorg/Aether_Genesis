@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.proposal_registry import ProposalRegistry
 from aether_genesis.providers import GeminiClient, GeminiRequestError, GeminiResult
 from aether_genesis.research_quality import assess_proposals, load_history, save_history
 
@@ -96,6 +99,7 @@ def run(
     output_path: Path,
     repository_root: Path,
     history_file: Path | None = None,
+    ledger_file: Path | None = None,
 ) -> int:
     timestamp = datetime.now(UTC).isoformat()
     try:
@@ -110,6 +114,22 @@ def run(
         proposals, updated_history = assess_proposals(
             document["proposals"], history, cycle_id=cycle_id, created_at=timestamp
         )
+        source_document = json.dumps(
+            document, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+        source_document_sha256 = hashlib.sha256(source_document).hexdigest()
+        evidence_path = ledger_file or output_path.parent / "proposal-evidence.sqlite3"
+        proposal_ledger = EvidenceLedger(evidence_path)
+        registry = ProposalRegistry(proposal_ledger)
+        proposal_refs = registry.register(
+            proposals,
+            cycle_id=cycle_id,
+            source_document_sha256=source_document_sha256,
+        )
+        for proposal, proposal_ref in zip(proposals, proposal_refs, strict=True):
+            proposal["proposal_ref"] = proposal_ref
+        registry_summary = registry.calibration_summary()
+        evidence_checkpoint = proposal_ledger.checkpoint()
         duplicate_count = sum(item["disposition"] == "duplicate" for item in proposals)
         novel_count = len(proposals) - duplicate_count
         artifact = {
@@ -124,6 +144,14 @@ def run(
             "total_tokens": result.total_tokens,
             "cycle_summary": document["cycle_summary"],
             "proposals": proposals,
+            "proposal_registry": {
+                "ledger_path": evidence_path.name,
+                "source_document_sha256": source_document_sha256,
+                "summary": registry_summary,
+                "evidence_checkpoint": evidence_checkpoint,
+                "human_review_required": True,
+                "outcome_calibration_is_heuristic": True,
+            },
             "triage": {
                 "history_entries_before": len(history),
                 "history_entries_after": len(updated_history),
@@ -182,8 +210,9 @@ def main() -> int:
     )
     parser.add_argument("--repository-root", type=Path, default=Path("."))
     parser.add_argument("--history-file", type=Path, default=None)
+    parser.add_argument("--ledger-file", type=Path, default=None)
     args = parser.parse_args()
-    return run(args.output, args.repository_root, args.history_file)
+    return run(args.output, args.repository_root, args.history_file, args.ledger_file)
 
 
 if __name__ == "__main__":
