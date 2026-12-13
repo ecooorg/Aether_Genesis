@@ -18,6 +18,7 @@ def main() -> int:
     review.add_argument("--proposal-ref", required=True)
     review.add_argument("--decision", choices=("approved", "rejected"), required=True)
     review.add_argument("--reviewer-reference", required=True)
+    review.add_argument("--reviewer-actor", default=None)
 
     link = commands.add_parser("link", help="Link an approved proposal to a proposed experiment")
     link.add_argument("--proposal-ref", required=True)
@@ -35,6 +36,7 @@ def main() -> int:
             args.proposal_ref,
             decision=args.decision,
             reviewer_reference=args.reviewer_reference,
+            reviewer_actor=args.reviewer_actor,
         )
     elif args.command == "link":
         result = registry.link_experiment(args.proposal_ref, args.experiment_id)
