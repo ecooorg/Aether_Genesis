@@ -239,14 +239,21 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
             limits=RunnerLimits(wall_seconds=10, cpu_seconds=5),
         )
     )
-    calls: list[list[object]] = []
+    from aether_genesis.sandbox import _EVALUATOR_SOURCE
+
+    calls: list[tuple[int, bytes, list[object]]] = []
 
     def fake_run(self, candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
-        assert candidate == source
-        calls.append(inputs)
+        calls.append((self.config.worker_uid, candidate, inputs))
+        if candidate == source:
+            return CandidateRun(
+                digest, "completed",
+                ({"ok": True, "value": inputs[0] + 1},),
+            )
+        assert candidate == _EVALUATOR_SOURCE
         return CandidateRun(
-            digest, "completed",
-            ({"ok": True, "value": inputs[0] + 1},),
+            hashlib.sha256(candidate).hexdigest(), "completed",
+            ({"ok": True, "value": True},),
         )
 
     monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
@@ -260,7 +267,11 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
 
     assert report.status == "passed"
     assert report.metrics["accuracy"] == 1.0
-    assert calls == [[1], [2]]
+    assert [call[0] for call in calls] == [65532, 65533, 65532, 65533]
+    assert calls[0][2] == [1]
+    assert calls[1][2] == [{"expected": 2, "result": {"ok": True, "value": 2}}]
+    assert calls[2][2] == [2]
+    assert calls[3][2] == [{"expected": 3, "result": {"ok": True, "value": 3}}]
 
 
 def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
