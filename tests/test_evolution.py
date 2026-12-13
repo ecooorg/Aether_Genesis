@@ -38,7 +38,7 @@ def test_runner_executes_candidate_in_bounded_workspace() -> None:
 
 
 def test_runner_blocks_network_and_outside_workspace_file_access() -> None:
-    network = b"import socket\ndef solve(value): return socket.socket()\n"
+    network = b"def solve(value):\n    import socket\n    return socket.socket()\n"
     runner = CandidateRunner(
         enabled=True,
         acknowledge_local_runner_risk=True,
@@ -163,6 +163,7 @@ def test_evolution_engine_archives_only_passing_improvement(tmp_path) -> None:
         limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
     )
     baseline = runner.evaluate(baseline_request, suite, parent_source)
+    assert baseline.status == "completed"
     assert baseline.metrics["accuracy"] == 0.5
     engine = EvolutionEngine(ledger, archive, runner)
     trial = engine.trial(
@@ -236,3 +237,23 @@ def test_rejected_candidate_artifact_is_preserved(tmp_path) -> None:
     event = next(item for item in ledger.events()
                  if item["event_type"] == "evolution.candidate.compared")
     assert artifacts.get(event["payload"]["artifact_sha256"]) == source
+
+ 
+def test_comparison_allows_improvement_but_rejects_new_failures() -> None:
+    request_a = EvaluationRequest("a" * 64, "suite", "1", 1, "1", 5)
+    request_b = EvaluationRequest("b" * 64, "suite", "1", 1, "1", 5)
+    baseline = EvaluationReport(
+        "evaluator", "1", request_a, "completed",
+        {"accuracy": 0.5}, ("case-b: output mismatch",),
+    )
+    improved = EvaluationReport(
+        "evaluator", "1", request_b, "passed", {"accuracy": 1.0}, (),
+    )
+    assert compare_candidate(baseline, improved).accepted
+    regressed = EvaluationReport(
+        "evaluator", "1", request_b, "completed",
+        {"accuracy": 0.75}, ("case-a: output mismatch",),
+    )
+    comparison = compare_candidate(baseline, regressed)
+    assert not comparison.accepted
+    assert any("new failures" in reason for reason in comparison.reasons)
