@@ -292,7 +292,7 @@ def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
 def test_real_rootless_evaluator_runs_suite_in_isolated_workers() -> None:
     import hashlib
 
-    source = b"def solve(value): return value + 1\\n"
+    source = b"def solve(value): return value + 1\n"
     digest = hashlib.sha256(source).hexdigest()
     suite = TaskSuite(
         "worker-isolation", "v1",

@@ -790,7 +790,7 @@ def test_queued_evolution_batch_completes_and_persists_task_results(tmp_path) ->
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
-    parent_source = b"def solve(value): return 0\\n"
+    parent_source = b"def solve(value): return 0\n"
     parent = archive.register(
         parent_source, parent_sha256=None, quality=0.0,
         descriptor=(0.0,), experiment_id="queued-parent",
@@ -801,7 +801,7 @@ def test_queued_evolution_batch_completes_and_persists_task_results(tmp_path) ->
         EvaluationRequest(parent.candidate_sha256, "queued-suite", "1", 5, "1", 5),
         "completed", {"accuracy": 0.0}, ("one: output mismatch",),
     )
-    source = b"def solve(value): return value + 1\\n"
+    source = b"def solve(value): return value + 1\n"
     spec = CandidateTrialSpec(
         source,
         EvaluationRequest(hashlib.sha256(source).hexdigest(), "queued-suite", "1", 5, "1", 5),
@@ -836,7 +836,7 @@ def test_queued_batch_recovers_crash_before_ack(tmp_path, monkeypatch) -> None:
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
-    parent_source = b"def solve(value): return 0\\n"
+    parent_source = b"def solve(value): return 0\n"
     parent = archive.register(
         parent_source, parent_sha256=None, quality=0.0,
         descriptor=(0.0,), experiment_id="restart-parent",
@@ -847,7 +847,7 @@ def test_queued_batch_recovers_crash_before_ack(tmp_path, monkeypatch) -> None:
         EvaluationRequest(parent.candidate_sha256, "restart-suite", "1", 5, "1", 5),
         "completed", {"accuracy": 0.0}, ("one: output mismatch",),
     )
-    source = b"def solve(value): return value + 1\\n"
+    source = b"def solve(value): return value + 1\n"
     spec = CandidateTrialSpec(
         source,
         EvaluationRequest(hashlib.sha256(source).hexdigest(), "restart-suite", "1", 5, "1", 5),
