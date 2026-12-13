@@ -40,18 +40,18 @@ def _write_json(path: Path, value: object) -> None:
     )
 
 
-def run(output_dir: Path) -> dict[str, object]:
+def run(output_dir: Path, profile_id: str = "core", values: tuple[int, ...] = (0, 1, 2, 3)) -> dict[str, object]:
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=False)
     run_id = os.environ.get("GITHUB_RUN_ID", str(uuid4()))
     code_revision = os.environ.get("GITHUB_SHA", "local-uncommitted")
     parent_digest = hashlib.sha256(PARENT_SOURCE).hexdigest()
     suite = TaskSuite(
-        "stage-a-increment-one",
+        f"stage-a-{profile_id}",
         "1",
         tuple(
             TaskCase(f"integer-{value}", value, value + 1)
-            for value in range(4)
+            for value in values
         ),
         protected=False,
     )
@@ -138,7 +138,7 @@ def run(output_dir: Path) -> dict[str, object]:
         parent=parent,
         suite=suite,
         baseline=baseline,
-        batch_id=f"stage-a-{run_id}",
+        batch_id=f"stage-a-{profile_id}-{run_id}",
         max_candidates=MAX_CANDIDATES,
         max_total_budget_seconds=MAX_CANDIDATES * BUDGET_SECONDS,
     )
@@ -160,6 +160,8 @@ def run(output_dir: Path) -> dict[str, object]:
         "schema_version": 1,
         "run_id": run_id,
         "stage": "A-development-only",
+        "profile_id": profile_id,
+        "input_values": list(values),
         "started_at": datetime.now(UTC).isoformat(),
         "code_revision": code_revision,
         "parent_sha256": parent_digest,
@@ -210,6 +212,7 @@ def run(output_dir: Path) -> dict[str, object]:
         "run_id": run_id,
         "parent_sha256": parent_digest,
         "suite_sha256": suite.digest,
+        "profile_id": profile_id,
         "candidate_count": len(results),
         "accepted_count": len(accepted),
         "archive_candidate_count": len(archive.records()),
@@ -228,8 +231,36 @@ def main() -> int:
         type=Path,
         default=Path("artifacts/development-evolution"),
     )
+    parser.add_argument(
+        "--matrix",
+        action="store_true",
+        help="Run the full deterministic multi-suite Stage A matrix.",
+    )
     args = parser.parse_args()
-    result = run(args.output_dir)
+    if args.matrix:
+        profiles = {
+            "small-positive": (0, 1, 2, 3),
+            "negative-zero": (-5, -1, 0, 1, 5),
+            "wide-range": (-1000, -17, 17, 1000),
+            "sparse-extremes": (-9999, -100, 100, 9999),
+            "mixed-regression": (-42, -7, 7, 42, 2026),
+        }
+        args.output_dir.mkdir(parents=True, exist_ok=False)
+        runs = [
+            run(args.output_dir / profile_id, profile_id, values)
+            for profile_id, values in profiles.items()
+        ]
+        matrix = {
+            "profile_count": len(runs),
+            "candidate_trials": sum(int(item["candidate_count"]) for item in runs),
+            "accepted_count": sum(int(item["accepted_count"]) for item in runs),
+            "all_ledgers_verified": all(bool(item["ledger_verified"]) for item in runs),
+            "profiles": runs,
+        }
+        _write_json(args.output_dir / "matrix-summary.json", matrix)
+        result = matrix
+    else:
+        result = run(args.output_dir)
     print(json.dumps(result, sort_keys=True, indent=2))
     return 0
 
