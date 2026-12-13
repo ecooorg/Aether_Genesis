@@ -42,6 +42,5 @@ def test_runtime_manifest_rejects_commit_mismatch(tmp_path) -> None:
 
 
 def test_runtime_manifest_requires_all_bounded_json_evidence(tmp_path) -> None:
-    tmp_path.mkdir()
     with pytest.raises(FileNotFoundError):
         build_manifest(tmp_path, commit="a" * 40, run_id=123)
