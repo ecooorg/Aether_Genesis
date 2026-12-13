@@ -8,9 +8,13 @@ from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evolution import CandidateRun
 from aether_genesis.holdout import EphemeralHoldoutStore
+from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
 
 
-class IntegerParent:
+class IntegerParent(DockerRootlessRunner):
+    def __init__(self) -> None:
+        super().__init__(DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True))
+
     def run(self, source: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
         assert source == b"frozen-parent"
         return CandidateRun(
@@ -49,7 +53,10 @@ def test_ephemeral_holdout_is_randomized_parent_bound_and_reloadable(tmp_path) -
 
 
 def test_ephemeral_holdout_never_accepts_parent_execution_errors(tmp_path) -> None:
-    class BrokenParent:
+    class BrokenParent(DockerRootlessRunner):
+        def __init__(self) -> None:
+            super().__init__(DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True))
+
         def run(self, source: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
             return CandidateRun(hashlib.sha256(source).hexdigest(), "failed", error="crash")
 
@@ -74,3 +81,12 @@ def test_ephemeral_holdout_rejects_tampered_artifact(tmp_path) -> None:
     target.write_bytes(b"tampered")
     with pytest.raises(ValueError, match="SHA-256"):
         store.load(holdout.artifact_sha256)
+
+
+
+def test_ephemeral_holdout_rejects_default_disabled_parent_runner(tmp_path) -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(image="sha256:" + "c" * 64)
+    )
+    with pytest.raises(ValueError, match="must be enabled"):
+        EphemeralHoldoutStore(ArtifactStore(tmp_path / "artifacts"), runner)

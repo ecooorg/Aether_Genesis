@@ -12,17 +12,11 @@ import random
 import secrets
 import string
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any
 
 from .artifacts import ArtifactStore
 from .benchmark import TaskCase, TaskSuite
-from .evolution import CandidateRun
-
-
-class ParentRunner(Protocol):
-    def run(
-        self, source: bytes, inputs: list[Any], *, seed: int = 0
-    ) -> CandidateRun: ...
+from .sandbox import DockerRootlessRunner
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +76,13 @@ def _canonical(value: Any) -> str:
 class EphemeralHoldoutStore:
     """Create and reload bounded, per-run differential holdout suites."""
 
-    def __init__(self, artifacts: ArtifactStore, parent_runner: ParentRunner) -> None:
+    def __init__(
+        self, artifacts: ArtifactStore, parent_runner: DockerRootlessRunner
+    ) -> None:
+        if not isinstance(parent_runner, DockerRootlessRunner):
+            raise TypeError("differential holdouts require a DockerRootlessRunner")
+        if not parent_runner.config.enabled:
+            raise ValueError("differential holdout parent runner must be enabled")
         self.artifacts = artifacts
         self.parent_runner = parent_runner
 
