@@ -4,6 +4,7 @@ import pytest
 
 from aether_genesis.artifacts import ArtifactStore
 
+
 def test_artifacts_are_content_addressed_and_deduplicated(tmp_path) -> None:
     store = ArtifactStore(tmp_path / "artifacts")
     first = store.put(b"candidate source")
