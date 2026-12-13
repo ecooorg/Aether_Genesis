@@ -545,3 +545,20 @@ def test_attestation_rejects_unobserved_or_mismatched_image(monkeypatch) -> None
     monkeypatch.setattr(runner, "_docker", lambda: "docker")
     with pytest.raises(RuntimeError, match="does not match configured digest"):
         runner.attestation()
+
+def test_worker_attestation_distinguishes_requested_limits_from_observed_limits() -> None:
+    from aether_genesis.sandbox import WorkerAttestation
+
+    attestation = WorkerAttestation(
+        backend="docker-rootless",
+        image="sha256:" + "a" * 64,
+        image_id="sha256:" + "a" * 64,
+        image_repo_digests=(),
+        observed_security_options=("name=rootless", "name=seccomp,profile=builtin"),
+        daemon_mode="rootless",
+        platform="linux",
+        policy_version="aether-rootless-docker-v2",
+        limits={},
+    )
+    assert attestation.limits_are_requested_not_runtime_verified is True
+
