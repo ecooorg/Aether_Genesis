@@ -114,7 +114,7 @@ def test_checkpoint_anchor_detects_ledger_tail_truncation(tmp_path) -> None:
 
     with sqlite3.connect(path) as connection:
         connection.execute("DROP TRIGGER evidence_events_no_delete")
-        connection.execute("DELETE FROM evidence_events WHERE seq = 2")
+        connection.execute("DELETE FROM evidence_events WHERE seq >= 2")
     issues = ledger.verify_against_checkpoint(checkpoint)
     assert any("shorter than the checkpoint" in issue for issue in issues)
 
