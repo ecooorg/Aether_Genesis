@@ -128,6 +128,36 @@ class TaskReadinessGate:
             ))
         return report
 
+    def enqueue_if_ready(
+        self, queue: Any, task_id: str, task_payload: dict[str, Any], *,
+        suite: TaskSuite, baseline: EvaluationReport, reference: ReferenceSolver,
+        priority: int = 0, max_attempts: int = 3,
+    ) -> tuple[ReadinessReport, Any]:
+        """Gate a queue write and bind the readiness proof into its durable payload."""
+        if self.ledger is None or getattr(queue, "ledger", None) is not self.ledger:
+            raise ValueError("readiness gate and experiment queue must share one evidence ledger")
+        if not isinstance(task_payload, dict) or "_aether_readiness" in task_payload:
+            raise ValueError("task payload must be an object without reserved readiness metadata")
+        report = self.require_ready(suite, baseline, reference)
+        payload = dict(task_payload)
+        payload["_aether_readiness"] = {
+            "suite_sha256": report.suite_sha256,
+            "baseline_accuracy": report.baseline_accuracy,
+            "reference_accuracy": report.reference_accuracy,
+            "headroom": report.headroom,
+        }
+        queued = queue.enqueue(
+            task_id, payload, priority=priority, max_attempts=max_attempts
+        )
+        self.ledger.append(ResearchEvent(
+            event_type="research.task.enqueued_after_readiness",
+            payload={
+                "task_id": task_id, "suite_sha256": report.suite_sha256,
+                "readiness_ready": True, "queue_payload_sha256": queued.payload_sha256,
+            },
+        ))
+        return report, queued
+
     def require_ready(self, *args: Any, **kwargs: Any) -> ReadinessReport:
         report = self.assess(*args, **kwargs)
         if not report.ready:
@@ -321,8 +351,31 @@ class SearchSaturationController:
             event for event in direction_events
             if event["event_type"] == "evolution.search.window"
         ]
-        if any(event.get("payload", {}).get("window_id") == window_id for event in history):
-            raise ValueError("search window_id is already recorded")
+        existing = next(
+            (event for event in history
+             if event.get("payload", {}).get("window_id") == window_id),
+            None,
+        )
+        if existing is not None:
+            payload = existing["payload"]
+            expected_unique = len(set(candidate_sha256))
+            expected_best = max(quality_deltas, default=0.0)
+            if (
+                payload.get("candidate_sha256") != list(candidate_sha256)
+                or payload.get("accepted") != accepted
+                or payload.get("best_quality_delta") != expected_best
+            ):
+                raise ValueError("search window_id was replayed with different evidence")
+            return SearchWindowReport(
+                direction_id, window_id, int(payload["unique_candidates"]),
+                int(payload["attempts"]), int(payload["accepted"]),
+                float(payload["best_quality_delta"]), int(payload["stale_windows"]),
+                any(
+                    event["event_type"] == "evolution.search.parked"
+                    and event.get("payload", {}).get("last_window_id") == window_id
+                    for event in direction_events
+                ),
+            )
         previous_stale = 0
         for event in reversed(direction_events):
             if event["event_type"] == "evolution.search.resumed":
