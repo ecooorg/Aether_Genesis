@@ -449,12 +449,11 @@ def compare_candidate(
     elif delta < minimum_quality_delta:
         reasons.append("candidate does not meet minimum quality improvement")
     new_failures = set(candidate.failures) - set(baseline.failures)
-    if new_failures:
+    allowed_new_failures = policy.max_new_failures if policy is not None else 0
+    if len(new_failures) > allowed_new_failures:
         reasons.append("candidate introduces new failures in protected or previously unseen cases")
     if policy is not None:
         reasons.extend(policy.rejection_reasons(candidate))
-        if len(new_failures) > policy.max_new_failures:
-            reasons.append("candidate exceeds evaluation policy new-failure allowance")
     return CandidateComparison(not reasons, tuple(reasons), delta)
 
  
