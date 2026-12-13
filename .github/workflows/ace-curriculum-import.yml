@@ -8,14 +8,14 @@ on:
         required: true
         default: 3054c3f06f6e8c12279bfe0967e0002baf537d61
         type: string
-      partition:
-        description: Genesis partition for the imported examples
-        required: true
-        default: train
-        type: choice
-        options:
-          - train
-          - holdout
+  push:
+    branches: [main]
+    paths:
+      - "scripts/import_ace_curriculum.py"
+      - "src/aether_genesis/skill_learning.py"
+      - "src/aether_genesis/research_controls.py"
+      - "tests/test_ace_import_runner.py"
+      - ".github/workflows/ace-curriculum-import.yml"
 
 permissions:
   contents: read
@@ -36,11 +36,11 @@ jobs:
       - name: Import pinned ACE skill examples
         env:
           ACE_COMMIT_SHA: ${{ inputs.commit_sha }}
-          GENESIS_PARTITION: ${{ inputs.partition }}
+          GENESIS_PARTITION: train
         run: |
           python scripts/import_ace_curriculum.py \
             --commit "$ACE_COMMIT_SHA" \
-            --partition "$GENESIS_PARTITION"
+            --partition train
       - name: Preserve imported suites and provenance
         uses: actions/upload-artifact@v4
         with:
