@@ -6,16 +6,17 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 
 ## Default-deny execution
 
-- Candidate execution is disabled unless an explicit sandbox backend is configured.
+- Candidate execution is disabled by default. The local development runner requires explicit opt-in and explicit acknowledgement of its limitations.
 - No host filesystem access beyond a per-run workspace.
 - No network access by default.
 - Candidate processes receive no GitHub write, model-provider or deployment credentials.
-- Enforce CPU, memory, wall-clock, disk and process-count limits.
+- Enforce CPU, memory, wall-clock, disk, output and process-count limits at the OS/container/VM layer. Python audit hooks are defense-in-depth only and do not establish isolation.
+- The current POSIX local runner is not suitable for hostile code or hosts containing secrets. It is not a substitute for a rootless container or disposable VM with syscall, filesystem and network policy.
 - Terminate and record timed-out or resource-exhausting runs.
 
 ## Evaluation integrity
 
-- Evaluator code and hidden test data are outside candidate write access.
+- Evaluator code and hidden test data must be outside candidate read and write access; the current fixture suite is not a hidden holdout.
 - Candidate generation and evaluation are separate.
 - Record evaluator version, task-set version, seed, provider metadata and artifact hashes.
 - Missing metrics, evaluator errors and partial runs are inconclusive, never passing.
