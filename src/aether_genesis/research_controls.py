@@ -544,8 +544,8 @@ class AceCurriculumAdapter:
         """Convert verified ACE skill examples into Genesis tasks without executing ACE DSL."""
         if not _COMMIT.fullmatch(source_commit_sha):
             raise ValueError("ACE source must be pinned to a full immutable commit SHA")
-        if partition not in {"train", "holdout"}:
-            raise ValueError("Genesis import partition must be train or holdout")
+        if partition != "train":
+            raise ValueError("native ACE skill records expose training examples only")
         if not isinstance(source_path, str):
             raise ValueError("ACE skill source path must be a string")
         path_parts = source_path.split("/")
@@ -631,7 +631,7 @@ class AceCurriculumAdapter:
             suite_id=f"ace.{partition}.{task_name}",
             version=str(version),
             cases=tuple(cases),
-            holdout=partition == "holdout",
+            holdout=False,
         )
         program_digest = hashlib.sha256(program.encode("utf-8")).hexdigest()
         self.ledger.append(ResearchEvent(
