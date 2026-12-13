@@ -393,3 +393,64 @@ def test_ace_skill_file_import_uses_immutable_source_and_verified_examples(
         for event in events
         if event["event_type"] == "integration.ace.skill_imported"
     )
+
+
+
+def test_readiness_gate_accepts_an_imperfect_but_completed_baseline(tmp_path) -> None:
+    suite = _suite()
+    baseline = _baseline(suite)
+    imperfect = EvaluationReport(
+        baseline.evaluator_id,
+        baseline.evaluator_version,
+        baseline.request,
+        "failed",
+        {"accuracy": 0.5},
+        ("baseline mismatch",),
+    )
+    report = TaskReadinessGate().assess(suite, imperfect, _Identity())
+    assert report.ready
+
+
+def test_readiness_gate_rejects_constant_expected_outputs(tmp_path) -> None:
+    suite = TaskSuite(
+        "constant-output",
+        "1",
+        (
+            TaskCase("one", 1, 0),
+            TaskCase("two", 2, 0),
+            TaskCase("three", 3, 0),
+        ),
+    )
+    report = TaskReadinessGate().assess(
+        suite, _baseline(suite), SimpleNamespace(solve=lambda _: 0)
+    )
+    assert not report.ready
+    assert "task suite lacks expected-output diversity" in report.reasons
+
+
+def test_candidate_registry_rejects_stale_head_race(tmp_path, monkeypatch) -> None:
+    ledger = EvidenceLedger(tmp_path / "race.db")
+    registry = CandidateAttemptRegistry(ledger)
+    original_snapshot = ledger.snapshot
+
+    def racing_snapshot():
+        events, head_seq = original_snapshot()
+        ledger.append(ResearchEvent(
+            event_type="test.concurrent_writer",
+            payload={"writer": "racing"},
+        ))
+        return events, head_seq
+
+    monkeypatch.setattr(ledger, "snapshot", racing_snapshot)
+    with pytest.raises(ValueError, match="head changed"):
+        registry.begin(
+            b"def solve(value): return value\n",
+            experiment_id="race",
+            parent_sha256="a" * 64,
+            suite_sha256="b" * 64,
+            seed=1,
+        )
+    assert not any(
+        event["event_type"] == "evolution.candidate.attempt.started"
+        for event in ledger.events()
+    )
