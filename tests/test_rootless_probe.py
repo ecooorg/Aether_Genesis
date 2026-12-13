@@ -100,8 +100,15 @@ def test_runtime_probe_rejects_unbounded_or_non_tmpfs_writable_mounts(
         parse_cgroup_limits(document)
 
 
-def test_runtime_probe_reports_io_max_availability_without_claiming_throttling() -> None:
+def test_runtime_probe_distinguishes_io_controller_from_throttling() -> None:
     document = _valid_runtime_document()
-    document["io.max"] = ""
+    document["cgroup.controllers"] = "cpu io memory pids"
+    document["io.max"] = "8:0 rbps=max wbps=max riops=max wiops=max"
     evidence = parse_cgroup_limits(document)
+    assert evidence["io_max_file_present"] is True
     assert evidence["io_max_available"] is True
+    assert evidence["io_max_throttling_configured"] is False
+
+    document["io.max"] = "8:0 rbps=1048576 wbps=max riops=max wiops=max"
+    evidence = parse_cgroup_limits(document)
+    assert evidence["io_max_throttling_configured"] is True
