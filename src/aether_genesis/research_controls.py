@@ -513,6 +513,7 @@ class AceCurriculumAdapter:
     def __init__(
         self, ledger: EvidenceLedger, *, max_cases: int = 5000,
         max_document_bytes: int = 2_000_000,
+        github_token: str | None = None,
     ) -> None:
         if not 1 <= max_cases <= 20_000:
             raise ValueError("max_cases must be between one and twenty thousand")
@@ -521,7 +522,9 @@ class AceCurriculumAdapter:
         self.ledger = ledger
         self.max_cases = max_cases
         self.max_document_bytes = max_document_bytes
-        self.github = GitHubReadOnlyAdapter(max_bytes=max_document_bytes)
+        self.github = GitHubReadOnlyAdapter(
+            max_bytes=max_document_bytes, token=github_token
+        )
 
     def import_skill_file(
         self, path: str, commit_sha: str, *, partition: str = "train"
