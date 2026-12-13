@@ -2,7 +2,7 @@
 
 ## Scope
 
-The first learning engine is a bounded, provider-neutral research baseline. A skill is a versioned declarative operation, not arbitrary Python, a prompt, a generated patch or a claim of general intelligence. The trusted interpreter accepts only six operations: identity, increment, constant addition, lowercase, reverse and numeric sorting.
+The first learning engine is a bounded, provider-neutral research baseline. A skill is a versioned declarative operation, not arbitrary Python, a prompt, a generated patch or a claim of general intelligence. The trusted interpreter accepts a finite allowlist of deterministic operations: identity, increment, constant addition, lowercase, reverse, numeric sorting, and six bounded ACE list operators (`count_above_2`, `sorted_unique`, `sum_even`, `sum_top3_unique`, `top3_desc`, `value_span`). ACE operators accept only non-empty-or-operation-valid lists of at most twelve integers in [-9, 9]; no ACE DSL or candidate source is evaluated.
 
 ## Acquisition and verification
 
@@ -39,3 +39,10 @@ The refiner is trusted orchestration code. This baseline does not ask Gemini to 
 ## ACE curriculum interchange
 
 `AceCurriculumAdapter` imports only a bounded JSON curriculum export pinned to `ecooorg/Cognitive_Lab` and an immutable source commit. It records source and suite digests without importing predecessor code. `split_cases()` creates deterministic input-disjoint train and holdout partitions. The holdout is public, not secret: do not use it for acquisition or refinement, and do not describe it as an independent hidden evaluator. See [Research Controls](RESEARCH_CONTROLS.md).
+
+
+## Executed ACE transfer harness
+
+`scripts/import_ace_curriculum.py` imports the six verified ACE task records at a pinned commit, verifies the source digests, acquires each mapped Genesis declarative skill against ACE's published training examples, and then evaluates transfer on 100 deterministic, seed-7 generated Genesis cases per task. The reference outputs are computed by a separate task-name allowlist in the harness; candidate code is not involved. The resulting transfer metrics and suite digests are included in the manifest and evidence ledger.
+
+These are reproducible generated public transfer cases, not ACE's hidden holdout set and not an independent evaluator. The native ACE JSON's holdout accuracy/size are provenance metadata only; its hidden examples are not available in the imported files. The workflow is read-only and uploads artifacts rather than committing benchmark outputs.
