@@ -85,7 +85,9 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def _parse_group_response(text: str, allowed_files: set[str], sources: dict[str, str]) -> dict[str, Any]:
+def _parse_group_response(
+    text: str, allowed_files: set[str], sources: dict[str, str]
+) -> dict[str, Any]:
     try:
         value = json.loads(text)
     except json.JSONDecodeError:
@@ -423,7 +425,10 @@ def run(
             "stage_b_authorized": False,
         }, sort_keys=True))
         return 0
-    except (OSError, ValueError, GeminiRequestError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+    except (
+        OSError, ValueError, GeminiRequestError,
+        subprocess.SubprocessError, json.JSONDecodeError,
+    ) as exc:
         print(
             f"Independent AI security audit failed closed: {type(exc).__name__}: {str(exc)[:500]}",
             file=sys.stderr,
