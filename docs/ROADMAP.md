@@ -84,7 +84,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add an automated repository security policy review gate with retained, signed CI evidence; this is not a human audit.
 - [ ] Independent human security review — handoff brief prepared in docs/SECURITY_REVIEW_BRIEF.md; remains an external prerequisite for unrestricted Stage B.
 
-Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. Stage B adds hostile-code isolation and independent protected evaluation.
+Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. The additional rootless controls provide per-case isolated evaluation and ephemeral differential regression holdouts, but Stage B remains NO-GO until adversarial escape testing and the remaining independent assurance gates are complete.
 
 ## M4 — Learning and transfer (bounded declarative baseline implemented)
 - [x] Verifiable skill representation — immutable digest-pinned declarative skills with a six-operation allowlist; no source execution.

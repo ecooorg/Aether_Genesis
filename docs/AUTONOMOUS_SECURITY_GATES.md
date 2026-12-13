@@ -67,3 +67,11 @@ For this public repository, GitHub artifact attestations provide an externally v
 - The hosted runner does not expose cgroup v2 `io.max`; persistent candidate block writes are prevented by read-only root and bounded tmpfs, but I/O throughput throttling is not available.
 
 Stage B remains NO-GO for unrestricted arbitrary/model-generated candidate code until the remaining security and governance conditions are objectively satisfied. None of the controls in this document grants execution or production-promotion authorization.
+
+
+## Latest verified CI evidence (2026-12-13)
+
+- Main CI run: 49138144327, source commit `3a0abc128796a8427efac82f410b7d69ff82c367`; Ruff and mypy passed; 215 tests passed, 12 cloud-only tests skipped in the general job; coverage 83.78%.
+- Rootless Docker run: 49138106738, source commit `366b2ca1cf4be714e55257c3809a93a990724e34`; 30 real rootless integration tests passed, including per-case evaluator separation, differential holdout generation/evaluation, control-plane path probes, cgroup enforcement and cleanup behavior.
+- Both the CI security-report attestation and rootless evidence-manifest attestation jobs succeeded; each ran `gh attestation verify` against the expected workflow identity.
+- The rootless runtime evidence is from the exact code-bearing commit; the subsequent main commit changed only the automated policy-test fixture.
