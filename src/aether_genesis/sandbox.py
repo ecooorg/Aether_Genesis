@@ -21,7 +21,7 @@ from typing import Any
 
 from .benchmark import TaskSuite
 from .config import Settings
-from .evaluation import EvaluationReport, EvaluationRequest, json_values_equal
+from .evaluation import EvaluationReport, EvaluationRequest
 from .evolution import CandidateRun, RunnerLimits, WorkerCleanupError
 
 _IMAGE_DIGEST = re.compile(r"^(?:[^@]+@sha256:[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
@@ -86,6 +86,26 @@ print("__AETHER_RESULT__" + json.dumps(
 """
 
 
+_EVALUATOR_SOURCE = b"""def solve(payload):
+    import json
+
+    result = payload.get("result")
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        return False
+    try:
+        expected = json.dumps(
+            payload["expected"], sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        )
+        actual = json.dumps(
+            result.get("value"), sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        )
+    except (KeyError, TypeError, ValueError):
+        return False
+    return actual == expected
+"""
+
 @dataclass(frozen=True, slots=True)
 class DockerSandboxConfig:
     image: str
@@ -93,12 +113,15 @@ class DockerSandboxConfig:
     limits: RunnerLimits = RunnerLimits()
     max_processes: int = 32
     tmpfs_mb: int = 16
+    worker_uid: int = 65532
 
     def __post_init__(self) -> None:
         if not _IMAGE_DIGEST.fullmatch(self.image):
             raise ValueError("worker image must be pinned by an immutable sha256 digest")
         if self.max_processes <= 0 or self.tmpfs_mb <= 0:
             raise ValueError("worker process and tmpfs limits must be positive")
+        if isinstance(self.worker_uid, bool) or not 1 <= self.worker_uid <= 65535:
+            raise ValueError("worker_uid must be a non-root UID in the unprivileged range")
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +183,7 @@ class DockerRootlessRunner:
                 "max_output_bytes": limits.max_output_bytes,
                 "max_processes": self.config.max_processes,
                 "tmpfs_mb": self.config.tmpfs_mb,
+                "worker_uid": self.config.worker_uid,
             },
         )
 
@@ -176,7 +200,7 @@ class DockerRootlessRunner:
             "--memory", f"{limits.memory_mb}m",
             "--memory-swap", f"{limits.memory_mb}m",
             "--cpus", "1.0",
-            "--user", "65532:65532",
+            "--user", f"{self.config.worker_uid}:{self.config.worker_uid}",
             "--workdir", "/tmp",
             "--tmpfs", f"/tmp:rw,noexec,nosuid,nodev,size={self.config.tmpfs_mb}m",
             "--ulimit", "nofile=64:64",
@@ -350,44 +374,88 @@ class DockerRootlessRunner:
                 max_input_bytes=self.config.limits.max_input_bytes,
                 max_output_bytes=self.config.limits.max_output_bytes,
             )
-            case_runner = DockerRootlessRunner(DockerSandboxConfig(
+            candidate_runner = DockerRootlessRunner(DockerSandboxConfig(
                 image=self.config.image,
                 enabled=self.config.enabled,
                 limits=case_limits,
                 max_processes=self.config.max_processes,
                 tmpfs_mb=self.config.tmpfs_mb,
+                worker_uid=65532,
             ))
-            # A fresh container receives exactly one case input. The evaluator keeps
-            # expected values and all other cases in the coordinator process.
-            run = case_runner.run(source, [case.input_value], seed=request.seed)
-            if run.status != "completed":
-                failures.append(f"{case.task_id}: {run.error or run.status}")
-                if run.status == "timed_out":
+            # The candidate sees exactly one input and never receives the expected value.
+            candidate_run = candidate_runner.run(
+                source, [case.input_value], seed=request.seed
+            )
+            if candidate_run.status != "completed":
+                failures.append(f"{case.task_id}: {candidate_run.error or candidate_run.status}")
+                if candidate_run.status == "timed_out":
                     status = "timed_out"
-                elif run.status in {"disabled", "blocked", "rejected"}:
+                elif candidate_run.status in {"disabled", "blocked", "rejected"}:
                     status = "inconclusive"
                 else:
                     status = "failed"
                 break
-            if len(run.results) != 1:
+            if len(candidate_run.results) != 1:
                 status = "failed"
                 failures.append(f"{case.task_id}: worker result count mismatch")
                 break
-            result = run.results[0]
+
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                status = "timed_out"
+                failures.append(f"{case.task_id}: evaluator wall-clock budget exceeded")
+                break
+            evaluator_limits = RunnerLimits(
+                wall_seconds=min(wall_budget, max(1, math.ceil(remaining))),
+                memory_mb=self.config.limits.memory_mb,
+                cpu_seconds=min(self.config.limits.cpu_seconds, request.budget_seconds),
+                max_input_bytes=self.config.limits.max_input_bytes,
+                max_output_bytes=self.config.limits.max_output_bytes,
+            )
+            # A second fresh container with a distinct non-root UID performs only
+            # typed comparison. It receives no candidate source or other suite cases.
+            evaluator_runner = DockerRootlessRunner(DockerSandboxConfig(
+                image=self.config.image,
+                enabled=self.config.enabled,
+                limits=evaluator_limits,
+                max_processes=self.config.max_processes,
+                tmpfs_mb=self.config.tmpfs_mb,
+                worker_uid=65533,
+            ))
+            evaluator_run = evaluator_runner.run(
+                _EVALUATOR_SOURCE,
+                [{
+                    "expected": case.expected_value,
+                    "result": candidate_run.results[0],
+                }],
+                seed=0,
+            )
+            if evaluator_run.status != "completed":
+                failures.append(f"{case.task_id}: isolated evaluator {evaluator_run.status}")
+                if evaluator_run.status == "timed_out":
+                    status = "timed_out"
+                elif evaluator_run.status in {"disabled", "blocked", "rejected"}:
+                    status = "inconclusive"
+                else:
+                    status = "failed"
+                break
             if (
-                isinstance(result, dict)
-                and result.get("ok") is True
-                and json_values_equal(result.get("value"), case.expected_value)
+                len(evaluator_run.results) != 1
+                or not isinstance(evaluator_run.results[0], dict)
+                or evaluator_run.results[0].get("ok") is not True
+                or evaluator_run.results[0].get("value") is not True
             ):
-                passed += 1
-            else:
-                failures.append(f"{case.task_id}: candidate error or output mismatch")
-                status = "completed"
+                failures.append(f"{case.task_id}: isolated evaluator returned an invalid decision")
+                status = "failed"
+                break
+            passed += 1
         if status == "passed" and failures:
             status = "completed"
         return EvaluationReport(
-            evaluator_id="genesis.docker-rootless",
-            evaluator_version=f"{self.policy_version}:{self.config.image.rsplit(':', 1)[-1]}",
+            evaluator_id="genesis.docker-rootless-isolated-evaluator",
+            evaluator_version=(
+                f"{self.policy_version}:uid65533:{self.config.image.rsplit(':', 1)[-1]}"
+            ),
             request=request,
             status=status,
             metrics={

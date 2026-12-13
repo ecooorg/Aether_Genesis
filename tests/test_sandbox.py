@@ -347,3 +347,72 @@ def test_container_cleanup_accepts_confirmed_absence(monkeypatch) -> None:
     )
 
     runner._remove_container_and_verify("docker", "aether-worker-test")
+
+
+
+def test_evaluator_runs_in_distinct_unprivileged_container(monkeypatch) -> None:
+    import hashlib
+    from aether_genesis.sandbox import _EVALUATOR_SOURCE
+
+    source = b"def solve(value): return value + 1\\n"
+    digest = hashlib.sha256(source).hexdigest()
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/worker@sha256:" + "a" * 64,
+            enabled=True,
+        )
+    )
+    calls: list[tuple[int, bytes, list[object]]] = []
+
+    def fake_run(self, candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
+        calls.append((self.config.worker_uid, candidate, inputs))
+        if candidate == source:
+            return CandidateRun(digest, "completed", ({"ok": True, "value": 2},))
+        assert candidate == _EVALUATOR_SOURCE
+        return CandidateRun(
+            hashlib.sha256(candidate).hexdigest(), "completed",
+            ({"ok": True, "value": True},),
+        )
+
+    monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
+    suite = TaskSuite("isolated-evaluator", "v1", (TaskCase("one", 1, 2),), protected=True)
+    request = EvaluationRequest(digest, suite.suite_id, suite.version, 1, suite.version, 10)
+    report = runner.evaluate(request, suite, source)
+
+    assert report.status == "passed"
+    assert report.evaluator_id == "genesis.docker-rootless-isolated-evaluator"
+    assert [call[0] for call in calls] == [65532, 65533]
+    assert calls[0][2] == [1]
+    assert calls[1][2] == [{"expected": 2, "result": {"ok": True, "value": 2}}]
+
+
+def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
+    import hashlib
+    from aether_genesis.sandbox import _EVALUATOR_SOURCE
+
+    source = b"def solve(value): return value\\n"
+    digest = hashlib.sha256(source).hexdigest()
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/worker@sha256:" + "b" * 64,
+            enabled=True,
+        )
+    )
+    def fake_run(self, candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
+        if candidate == source:
+            return CandidateRun(digest, "completed", ({"ok": True, "value": 1},))
+        assert candidate == _EVALUATOR_SOURCE
+        return CandidateRun(hashlib.sha256(candidate).hexdigest(), "failed", error="evaluator failed")
+
+    monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
+    suite = TaskSuite("evaluator-failure", "v1", (TaskCase("one", 1, 1),), protected=True)
+    request = EvaluationRequest(digest, suite.suite_id, suite.version, 1, suite.version, 10)
+    report = runner.evaluate(request, suite, source)
+
+    assert report.status == "failed"
+    assert report.metrics["accuracy"] == 0.0
+
+
+def test_worker_uid_must_be_non_root() -> None:
+    with pytest.raises(ValueError, match="non-root UID"):
+        DockerSandboxConfig(image="sha256:" + "a" * 64, worker_uid=0)
