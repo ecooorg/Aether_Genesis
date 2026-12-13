@@ -55,21 +55,22 @@ Run the narrowest relevant test first, then the full checks above for changes af
 - Never enable network access for a candidate as a workaround. Keep evaluator and protected holdout assets outside candidate-readable paths.
 - Preserve kill switches, resource limits, digest checks, immutable manifests and evidence integrity checks. Never weaken or bypass them to make tests or a trial pass.
 - Do not start an untrusted evolution batch until every applicable P0–P6 exit criterion has objective evidence, independent launch review is complete, and the owner explicitly authorizes the first isolated batch. The authorization to implement the plan is not authorization to launch candidates.
+- The owner's standing authorization for autonomous repository development does not waive security gates, authorize hostile-code execution, or permit production promotion.
 
 ## P0–P6 execution discipline
 
-When the owner authorizes a multi-step plan, continue through all authorized, executable tasks without asking whether to proceed or stopping at an intermediate milestone.
+The owner has authorized continuous development of this repository. Continue through all authorized, executable tasks without asking for per-task confirmation or stopping at intermediate milestones.
 
 1. Work from the next incomplete task in `docs/PRE_EVOLUTION_PLAN.md`; respect dependencies and preserve the P0–P6 order.
 2. Implement, test, document and record evidence for each task. Continue independent work while another check or external task is pending.
 3. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
-4. If a task needs unavailable infrastructure, credentials, independent review or owner authorization, record it as externally blocked with exact evidence and the minimum required owner action. Continue every other unblocked task; do not mark the gate complete.
+4. If a task needs unavailable infrastructure, credentials, independent review or a safety authorization that cannot be inferred, record it as externally blocked with exact evidence and the minimum required owner action. Continue every other unblocked task; do not mark the gate complete.
 5. Do not stop after a commit, release, successful subtask or progress update while authorized work remains. Stop only when the authorized scope is verified or all remaining work is genuinely blocked by external prerequisites or a platform/tool limit.
 6. Keep roadmap and plan checkboxes synchronized with implementation and observed CI evidence. A unit test of a policy builder is not proof of real host isolation.
 
 ## Git and release workflow
 
-- Make authorized product changes directly on `main`; do not create branches or pull requests unless the owner changes this instruction.
+- Work directly on `main` for all authorized Aether Genesis development. Do not create development branches or pull requests; do not request per-change confirmation. This is the owner's explicit standing instruction.
 - Before each write, inspect the current `main` SHA. Use expected-SHA/fast-forward updates; never force-push, rewrite history or overwrite concurrent work.
 - Keep commits small, atomic and descriptive. Commit messages and all repository-authored text are English.
 - Never commit secrets, credentials, private keys, access tokens or protected evaluation assets. Use GitHub-managed secrets only where a workflow explicitly requires them; never print their values.
