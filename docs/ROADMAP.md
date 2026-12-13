@@ -17,6 +17,7 @@ Exit: clean install and deterministic offline tests.
 - [x] Append-only SQLite evidence ledger with SHA-256 hash-linked records.
 - [x] Content-addressed artifact store and verified artifact references.
 - [x] Provider-neutral evaluator interface and deterministic offline fixture evaluator.
+- [x] Versioned capability hard-floor policies and repeated-seed summary statistics.
 - [x] Local evidence checkpoint export with tamper refusal.
 - [x] Schema-versioned replay manifests and configurable per-capability evaluation hard floors.
 - [ ] Signed checkpoints in independently controlled storage.
