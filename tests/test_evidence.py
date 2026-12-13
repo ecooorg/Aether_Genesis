@@ -47,3 +47,38 @@ def test_ledger_rejects_updates_and_deletes(tmp_path) -> None:
             assert "append-only" in str(exc)
         else:
             raise AssertionError("ledger delete must be blocked")
+
+
+def test_legacy_schema_is_migrated_without_losing_events(tmp_path) -> None:
+    path = tmp_path / "legacy.sqlite3"
+    original = EvidenceLedger(path)
+    event = ResearchEvent(event_type="legacy", payload={"retained": True})
+    original.append(event)
+    with sqlite3.connect(path) as connection:
+        connection.execute("PRAGMA user_version = 0")
+
+    migrated = EvidenceLedger(path)
+    with sqlite3.connect(path) as connection:
+        schema_version = connection.execute("PRAGMA user_version").fetchone()[0]
+    assert schema_version == EvidenceLedger.SCHEMA_VERSION
+    assert migrated.events()[0]["event_id"] == event.event_id
+    assert migrated.verify() == []
+
+
+def test_newer_database_schema_is_rejected_without_mutation(tmp_path) -> None:
+    path = tmp_path / "future.sqlite3"
+    with sqlite3.connect(path) as connection:
+        connection.execute("PRAGMA user_version = 99")
+
+    try:
+        EvidenceLedger(path)
+    except RuntimeError as exc:
+        assert "newer than supported" in str(exc)
+    else:
+        raise AssertionError("a newer schema must fail closed")
+
+    with sqlite3.connect(path) as connection:
+        tables = connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+        assert tables == []
