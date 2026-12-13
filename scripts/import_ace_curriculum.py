@@ -91,7 +91,10 @@ def run(
         print("ACE source must be pinned to a full 40-character commit SHA.", file=sys.stderr)
         return 2
     if partition != "train":
-        print("Native ACE skill records contain training examples only; use --partition train.", file=sys.stderr)
+        print(
+            "Native ACE skill records contain training examples only; use --partition train.",
+            file=sys.stderr,
+        )
         return 2
     if not output.is_relative_to(expected_output_root):
         print("Output must remain under artifacts/ace-curriculum.", file=sys.stderr)
@@ -159,7 +162,9 @@ def run(
             )
             acquisition = learner.acquire(skill, item.suite)
             if not acquisition.verified:
-                raise ValueError(f"Genesis skill did not reproduce ACE training examples: {task_name}")
+                raise ValueError(
+                    f"Genesis skill did not reproduce ACE training examples: {task_name}"
+                )
             transfer_suite = _transfer_suite(task_name, seed=7, count=100)
             transfer = learner.evaluate_transfer(skill, item.suite, transfer_suite)
             if transfer.target_accuracy != 1.0 or transfer.retention_accuracy != 1.0:
