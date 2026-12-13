@@ -1,8 +1,8 @@
 """Deterministic budget scheduler for bounded offline research proposals."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from .contracts import ResearchEvent
 from .evidence import EvidenceLedger
