@@ -172,7 +172,10 @@ def _parse_critic_response(text: str) -> dict[str, Any]:
     }
     if not isinstance(value, dict) or set(value) != required:
         raise ValueError("second AI model critique does not match the required schema")
-    if not isinstance(value["decision"], str) or value["decision"] not in {"GO", "CONDITIONAL GO", "NO-GO"}:
+    if (
+        not isinstance(value["decision"], str)
+        or value["decision"] not in {"GO", "CONDITIONAL GO", "NO-GO"}
+    ):
         raise ValueError("second AI model returned an invalid decision")
     if (
         not isinstance(value["rationale"], str)
