@@ -30,7 +30,7 @@ def _proposal(proposal_id: str = "seed-study") -> dict[str, object]:
     }
 
 
-def test_proposal_registry_links_human_approval_to_measured_experiment_outcome(
+def test_proposal_registry_links_ai_review_to_measured_experiment_outcome(
     tmp_path,
 ) -> None:
     ledger = EvidenceLedger(tmp_path / "proposal-ledger.sqlite3")
@@ -115,7 +115,8 @@ def test_proposal_registry_refuses_unregistered_or_unfinished_experiments(tmp_pa
         source_document_sha256=_SOURCE_SHA,
     )
     registry.review(
-        proposal_ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA
+        proposal_ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA,
+        reviewer_actor=_REVIEW_ACTOR,
     )
     with pytest.raises(ValueError, match="already exist"):
         registry.link_experiment(proposal_ref, "missing-experiment")
@@ -170,7 +171,10 @@ def test_one_experiment_cannot_calibrate_multiple_proposals(tmp_path) -> None:
         source_document_sha256=_SOURCE_SHA,
     )
     for ref in refs:
-        registry.review(ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA)
+        registry.review(
+            ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA,
+            reviewer_actor=_REVIEW_ACTOR,
+        )
     experiments = ExperimentRegistry(ledger)
     experiments.create(ExperimentSpec(
         experiment_id="single-experiment",
