@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
+import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -151,6 +153,40 @@ class EvidenceLedger:
             previous = str(row["record_hash"])
             expected_seq = seq + 1
         return problems
+
+    def checkpoint(self) -> dict[str, Any]:
+        """Return a verifiable local checkpoint; it is not a signed external anchor."""
+        problems = self.verify()
+        if problems:
+            raise ValueError(f"cannot checkpoint an invalid evidence ledger: {problems[0]}")
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1"
+            ).fetchone()
+        sequence = int(row["seq"]) if row is not None else 0
+        head_hash = str(row["record_hash"]) if row is not None else self.GENESIS_HASH
+        body = {"sequence": sequence, "head_record_sha256": head_hash}
+        checkpoint_hash = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
+        return {**body, "checkpoint_sha256": checkpoint_hash}
+
+    def export_checkpoint(self, path: str | Path) -> Path:
+        """Atomically export a checkpoint without overwriting an earlier anchor."""
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        content = json.dumps(self.checkpoint(), sort_keys=True, indent=2) + "\\n"
+        descriptor, temporary = tempfile.mkstemp(prefix=".ledger-checkpoint-", dir=target.parent)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            try:
+                os.link(temporary, target)
+            except FileExistsError as exc:
+                raise FileExistsError(f"checkpoint already exists: {target}") from exc
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+        return target
 
     def snapshot(self) -> tuple[list[dict[str, Any]], int]:
         """Read a consistent event list and head sequence in one SQLite snapshot."""
