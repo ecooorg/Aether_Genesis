@@ -1,5 +1,6 @@
 """Append-only SQLite evidence ledger with a verifiable SHA-256 hash chain."""
 from __future__ import annotations
+
 import hashlib
 import json
 import sqlite3
@@ -7,19 +8,33 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+
 from .contracts import ResearchEvent
 
 def _canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return json.dumps(
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
 
 def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 def _event_digest(data: dict[str, Any]) -> str:
-    return _sha256(_canonical({key: value for key, value in data.items() if key != "content_sha256"}))
+    body = {key: value for key, value in data.items() if key != "content_sha256"}
+    return _sha256(_canonical(body))
 
 def _record_digest(seq: int, event_id: str, event_digest: str, previous: str) -> str:
-    return _sha256(_canonical({"seq": seq, "event_id": event_id, "event_sha256": event_digest, "previous_hash": previous}))
+    envelope = {
+        "seq": seq,
+        "event_id": event_id,
+        "event_sha256": event_digest,
+        "previous_hash": previous,
+    }
+    return _sha256(_canonical(envelope))
 
 class EvidenceLedger:
     """Durable append-only event ledger. A valid chain proves integrity, not truth."""
@@ -77,7 +92,9 @@ class EvidenceLedger:
             raise ValueError("event content digest does not match its payload")
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            row = connection.execute("SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1").fetchone()
+            row = connection.execute(
+                "SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1"
+            ).fetchone()
             previous = str(row["record_hash"]) if row is not None else self.GENESIS_HASH
             seq = int(row["seq"]) + 1 if row is not None else 1
             record_hash = _record_digest(seq, event.event_id, event_hash, previous)
@@ -130,8 +147,10 @@ class EvidenceLedger:
         return problems
 
     def events(self) -> list[dict[str, Any]]:
-        with self._connect() as connection:
-            rows = connection.execute("SELECT event_json FROM evidence_events ORDER BY seq").fetchall()
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT event_json FROM evidence_events ORDER BY seq"
+            ).fetchall()
         return [json.loads(str(row["event_json"])) for row in rows]
 
     def __len__(self) -> int:
