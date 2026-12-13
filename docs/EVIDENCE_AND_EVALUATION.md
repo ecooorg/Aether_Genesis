@@ -6,6 +6,12 @@ EvidenceLedger is a local SQLite append-only event store. Each row contains cano
 
 A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. Stronger tamper evidence requires signed checkpoints exported to an independently controlled destination.
 
+## Experiment registry
+
+ExperimentRegistry derives proposed, running and terminal experiment states from immutable ledger events. It never mutates a separate status row. Lifecycle transitions use an optimistic ledger-head check: if another writer appends between observation and transition, the stale transition is rejected and must be retried from a fresh snapshot.
+
+A passed experiment requires an evaluator version. Metrics must be finite numbers, and incomplete outcomes remain distinct terminal states.
+
 ## Artifact store
 
 ArtifactStore stores immutable byte sequences under SHA-256-derived paths. Identical bytes deduplicate naturally. Reads re-hash content and fail closed on corruption. Store references and metadata in evidence events; do not embed large artifacts in the ledger.
