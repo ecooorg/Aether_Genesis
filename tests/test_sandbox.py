@@ -6,9 +6,9 @@ from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationRequest
 from aether_genesis.evolution import CandidateRun, RunnerLimits, WorkerCleanupError
 from aether_genesis.sandbox import (
+    _EVALUATOR_SOURCE,
     DockerRootlessRunner,
     DockerSandboxConfig,
-    _EVALUATOR_SOURCE,
 )
 
 
