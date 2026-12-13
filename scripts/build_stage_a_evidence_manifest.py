@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from aether_genesis.artifacts import ArtifactStore
-from aether_genesis.evolution import PopulationArchive
 from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.evolution import PopulationArchive
 
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _MAX_FILE_BYTES = 100_000_000

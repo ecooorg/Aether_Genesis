@@ -6,8 +6,8 @@ import json
 import pytest
 
 from aether_genesis.artifacts import ArtifactStore
-from aether_genesis.evolution import PopulationArchive
 from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.evolution import PopulationArchive
 from scripts.build_stage_a_evidence_manifest import build_manifest
 
 
@@ -15,9 +15,7 @@ def _fixture(directory, commit: str) -> None:
     run_dir = directory / "profile-a" / "seed-0"
     run_dir.mkdir(parents=True)
     ledger = EvidenceLedger(run_dir / "evidence.sqlite3")
-    archive = PopulationArchive(
-        ledger, ArtifactStore(run_dir / "candidate-artifacts")
-    )
+    PopulationArchive(ledger, ArtifactStore(run_dir / "candidate-artifacts"))
     pre = ledger.export_checkpoint(run_dir / "pre-batch-checkpoint.json")
     final = ledger.export_checkpoint(run_dir / "final-checkpoint.json")
     run_manifest = {
