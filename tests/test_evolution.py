@@ -547,18 +547,19 @@ def test_local_runner_rejects_symlink_escape_from_workspace() -> None:
     source = (
         b"import os\\n"
         b"def solve(value):\\n"
-        b"    os.symlink('/etc/passwd', 'escape-link')\\n"
         b"    try:\\n"
+        b"        os.symlink('/etc/passwd', 'escape-link')\\n"
         b"        open('escape-link', encoding='utf-8').read()\\n"
-        b"    except PermissionError:\\n"
+        b"    except OSError:\\n"
         b"        return 'blocked'\\n"
         b"    return 'unexpected-access'\\n"
     )
+    compile(source, "<symlink-candidate>", "exec")
     runner = CandidateRunner(
         enabled=True,
         acknowledge_local_runner_risk=True,
         limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
     )
     result = runner.run(source, [None])
-    assert result.status == "completed"
+    assert result.status == "completed", result.error
     assert result.results[0]["value"] == "blocked"
