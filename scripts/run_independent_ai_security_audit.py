@@ -137,7 +137,7 @@ def _parse_group_response(text: str, allowed_files: set[str], sources: dict[str,
             raise ValueError("AI auditor finding has invalid line numbers or confidence")
         source_lines = sources[file].splitlines()
         line_range_valid = end <= len(source_lines)
-        line_fragment = "\\n".join(source_lines[start - 1:end]) if line_range_valid else ""
+        line_fragment = "\n".join(source_lines[start - 1:end]) if line_range_valid else ""
         quote_verified = quote in line_fragment
         normalized.append({
             **finding,
