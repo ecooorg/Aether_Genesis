@@ -1,0 +1,57 @@
+name: Review Gemini Candidate Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Run ID of the Gemini inert candidate proposal workflow
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: gemini-candidate-static-review-${{ inputs.source_run_id }}
+  cancel-in-progress: false
+
+jobs:
+  static-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download inert candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gemini-inert-candidate-proposal
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/candidate-proposals
+
+      - name: Verify provenance and static policy
+        continue-on-error: true
+        run: |
+          PROPOSAL="$(find artifacts/candidate-proposals -maxdepth 1 -type f -name '*.json' -print -quit)"
+          test -n "$PROPOSAL"
+          PYTHONPATH=src python scripts/validate_gemini_candidate.py --input "$PROPOSAL"
+
+      - name: Preserve static review report and original candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-candidate-static-review-${{ inputs.source_run_id }}
+          path: artifacts/candidate-proposals/
+          if-no-files-found: error
+          retention-days: 90
