@@ -176,7 +176,8 @@ def evaluate(
         recovery is not None
         and recovery.get("status") == "passed"
         and REQUIRED_RECOVERY_DRILLS <= recovery_passed,
-        "a signed recovery report must pass daemon, clean-machine, power-loss and corruption drills",
+        "a signed recovery report must pass daemon, clean-machine, power-loss "
+        "and corruption drills",
     )
     check(
         "secret_correctness_benchmark",
@@ -265,7 +266,8 @@ def run(
         }, sort_keys=True))
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        print(f"Stage B gate failed closed: {type(exc).__name__}: {str(exc)[:500]}", file=sys.stderr)
+        message = f"Stage B gate failed closed: {type(exc).__name__}: {str(exc)[:500]}"
+        print(message, file=sys.stderr)
         return 1
 
 
