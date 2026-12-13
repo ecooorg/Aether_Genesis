@@ -28,8 +28,8 @@ from .evaluation import (
     json_values_equal,
 )
 from .evidence import EvidenceLedger
-from .research import ResearchOrchestrator
 from .experiment_queue import ExperimentQueue
+from .research import ResearchOrchestrator
 
 _SHA256_LENGTH = 64
 _HARNESS = r"""
