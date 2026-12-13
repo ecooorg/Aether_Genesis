@@ -142,7 +142,7 @@ def test_evolution_engine_archives_only_passing_improvement(tmp_path) -> None:
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
-    parent_source = b"def solve(value): return value\n"
+    parent_source = b"def solve(value): return 2 if value == 1 else -1\n"
     parent = archive.register(parent_source, parent_sha256=None, quality=0.5,
                               descriptor=(0.1, 0.1), experiment_id="parent")
     candidate_source = b"def solve(value): return value + 1\n"
