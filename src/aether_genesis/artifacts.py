@@ -66,8 +66,7 @@ class ArtifactStore:
                     pass
                 if self._digest(target.read_bytes()) != digest:
                     raise ValueError(f"artifact collision or corruption at {target}")
-                if created:
-                    _fsync_directory(target.parent)
+                _fsync_directory(target.parent)
             finally:
                 Path(temporary_name).unlink(missing_ok=True)
         return ArtifactRef(

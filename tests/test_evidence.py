@@ -147,7 +147,14 @@ def test_disk_full_append_is_atomic_and_preserves_existing_ledger(tmp_path) -> N
     ledger.append(ResearchEvent(event_type="baseline", payload={"value": "kept"}))
     with sqlite3.connect(path) as connection:
         pages = int(connection.execute("PRAGMA page_count").fetchone()[0])
+    original_connect = ledger._connect
+
+    def limited_connection():
+        connection = original_connect()
         connection.execute(f"PRAGMA max_page_count = {pages}")
+        return connection
+
+    ledger._connect = limited_connection
     before = ledger.checkpoint()
     try:
         ledger.append(ResearchEvent(
