@@ -1,6 +1,7 @@
 """Deterministic budget scheduler for bounded offline research proposals."""
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -20,8 +21,15 @@ class ScheduledExperiment:
             raise ValueError("experiment_id is required")
         if self.budget_seconds <= 0:
             raise ValueError("budget_seconds must be positive")
-        if self.priority < 0 or self.estimated_cost <= 0:
-            raise ValueError("priority must be non-negative and estimated_cost positive")
+        if (
+            not math.isfinite(self.priority)
+            or not math.isfinite(self.estimated_cost)
+            or self.priority < 0
+            or self.estimated_cost <= 0
+        ):
+            raise ValueError(
+                "priority and cost must be finite; cost positive and priority non-negative"
+            )
 
 
 class BudgetScheduler:
