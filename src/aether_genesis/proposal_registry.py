@@ -53,6 +53,8 @@ class ProposalRegistry:
                 proposal_digest = payload.get("proposal_sha256")
                 source_digest = payload.get("source_document_sha256")
                 score = payload.get("quality_score")
+                proposal_id = payload.get("proposal_id")
+                cycle_id = payload.get("cycle_id")
                 if (
                     not isinstance(proposal, dict)
                     or not isinstance(proposal_digest, str)
@@ -64,8 +66,12 @@ class ProposalRegistry:
                     or isinstance(score, bool)
                     or not isinstance(score, int)
                     or not 0 <= score <= 100
-                    or proposal.get("id") != payload.get("proposal_id")
-                    or payload.get("cycle_id") not in ref
+                    or not isinstance(proposal_id, str)
+                    or not _IDENTIFIER.fullmatch(proposal_id)
+                    or not isinstance(cycle_id, str)
+                    or not _IDENTIFIER.fullmatch(cycle_id)
+                    or proposal.get("id") != proposal_id
+                    or ref != f"{cycle_id}/{proposal_id}"
                 ):
                     raise ValueError("proposal registration event failed semantic validation")
                 for field in _REQUIRED_FIELDS:
@@ -74,8 +80,8 @@ class ProposalRegistry:
                         raise ValueError("registered proposal content is malformed")
                 states[ref] = {
                     "proposal_ref": ref,
-                    "proposal_id": payload["proposal_id"],
-                    "cycle_id": payload["cycle_id"],
+                    "proposal_id": proposal_id,
+                    "cycle_id": cycle_id,
                     "proposal_sha256": proposal_digest,
                     "quality_score": score,
                     "decision": None,
@@ -88,7 +94,9 @@ class ProposalRegistry:
                     raise ValueError("invalid proposal review transition")
                 decision = payload.get("decision")
                 reviewer_reference = payload.get("reviewer_reference")
-                if decision not in {"approved", "rejected"} or (
+                if not isinstance(decision, str) or decision not in {
+                    "approved", "rejected"
+                } or (
                     not isinstance(reviewer_reference, str)
                     or not reviewer_reference.strip()
                     or len(reviewer_reference) > 300
@@ -118,7 +126,9 @@ class ProposalRegistry:
                 metrics = payload.get("metrics")
                 evaluator_version = payload.get("evaluator_version")
                 artifact_sha256 = payload.get("artifact_sha256")
-                if status not in _TERMINAL_EXPERIMENTS or not isinstance(metrics, dict) or (
+                if not isinstance(status, str) or status not in _TERMINAL_EXPERIMENTS or (
+                    not isinstance(metrics, dict)
+                ) or (
                     any(
                         isinstance(value, bool)
                         or not isinstance(value, (int, float))
