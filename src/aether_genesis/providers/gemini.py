@@ -112,16 +112,22 @@ class GeminiClient:
         *,
         strong: bool = False,
         response_mime_type: str = "application/json",
+        attempt_budget: int | None = None,
     ) -> GeminiResult:
         if not prompt.strip():
             raise ValueError("prompt must not be empty")
+        budget = self._max_attempts if attempt_budget is None else min(
+            self._max_attempts, attempt_budget
+        )
+        if budget <= 0:
+            raise ValueError("attempt_budget must be positive")
         models = self._strong_models if strong else self._light_models
         failures: list[str] = []
         attempts = 0
 
         for key in self._api_keys:
             for model in models:
-                if attempts >= self._max_attempts:
+                if attempts >= budget:
                     failures.append("budget:EXHAUSTED")
                     break
                 attempts += 1
@@ -150,7 +156,7 @@ class GeminiClient:
                     failures.append(f"{key.slot}/{model}:NETWORK")
                 except (ValueError, KeyError, TypeError):
                     failures.append(f"{key.slot}/{model}:INVALID_RESPONSE")
-            if attempts >= self._max_attempts:
+            if attempts >= budget:
                 break
 
         summary = ", ".join(failures[:20]) or "no successful request"

@@ -197,3 +197,40 @@ def test_proposal_schema_normalizes_optional_empty_prerequisites() -> None:
     assert [item["prerequisites"] for item in result["proposals"]] == [
         "None specified", "None specified", "None specified"
     ]
+
+
+
+def test_model_json_repair_is_bounded_to_four_attempts() -> None:
+    from aether_genesis.providers import GeminiResult
+    from scripts.run_gemini_research import _generate_valid_document
+
+    fields = (
+        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
+        "success_metric", "falsification_condition", "risk", "prerequisites",
+    )
+    proposal = {field: field for field in fields}
+    valid_response = json.dumps({
+        "cycle_summary": "Repaired response",
+        "proposals": [
+            proposal,
+            {**proposal, "id": "two"},
+            {**proposal, "id": "three"},
+        ],
+    })
+
+    class RepairClient:
+        def __init__(self) -> None:
+            self.budgets: list[int | None] = []
+
+        def generate(self, prompt: str, *, attempt_budget: int | None = None) -> GeminiResult:
+            self.budgets.append(attempt_budget)
+            response = "{not valid json" if len(self.budgets) == 1 else valid_response
+            return GeminiResult(response, "gemini-test", "GEMINI_API_KEY", 2, 9)
+
+    client = RepairClient()
+    document, result, attempts, repaired = _generate_valid_document(client, "prompt")
+    assert document["cycle_summary"] == "Repaired response"
+    assert result.model == "gemini-test"
+    assert attempts == 4
+    assert repaired is True
+    assert client.budgets == [None, 4]
