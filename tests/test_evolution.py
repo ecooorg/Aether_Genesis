@@ -257,3 +257,86 @@ def test_comparison_allows_improvement_but_rejects_new_failures() -> None:
     comparison = compare_candidate(baseline, regressed)
     assert not comparison.accepted
     assert any("new failures" in reason for reason in comparison.reasons)
+
+
+
+def test_evolution_trial_automatically_ingests_research_observation(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+    from aether_genesis.research import ResearchOrchestrator
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return 0\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.0,
+        descriptor=(0.1,), experiment_id="parent",
+    )
+    candidate_source = b"def solve(value): return value\n"
+    suite = TaskSuite("identity", "1", (TaskCase("one", 1, 1),), protected=True)
+    request = EvaluationRequest(
+        hashlib.sha256(candidate_source).hexdigest(), "identity", "1", 9, "1", 5
+    )
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "identity", "1", 9, "1", 5),
+        "completed", {"accuracy": 0.0}, ("one: candidate error or output mismatch",),
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    research = ResearchOrchestrator(ledger)
+    engine = EvolutionEngine(
+        ledger, archive, runner, research_orchestrator=research, capability="identity"
+    )
+    trial = engine.trial(
+        candidate_source, parent=parent, request=request, suite=suite,
+        baseline=baseline, experiment_id="feedback-child", descriptor=(0.9,),
+    )
+    assert trial.comparison.accepted
+    assert trial.observation_sequence is not None
+    summary = research.observations.summary("identity")
+    assert summary["observations"] == 1
+    assert summary["successes"] == 1
+
+
+def test_archive_write_kill_switch_preserves_comparison_evidence(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return value\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.5,
+        descriptor=(0.1,), experiment_id="parent",
+    )
+    candidate_source = b"def solve(value): return value + 1\n"
+    suite = TaskSuite("increment", "1", (TaskCase("one", 1, 2),), protected=True)
+    request = EvaluationRequest(
+        hashlib.sha256(candidate_source).hexdigest(), "increment", "1", 1, "1", 5
+    )
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "increment", "1", 1, "1", 5),
+        "completed", {"accuracy": 0.0}, ("one: output mismatch",),
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    trial = EvolutionEngine(
+        ledger, archive, runner, archive_writes_enabled=False
+    ).trial(
+        candidate_source, parent=parent, request=request, suite=suite,
+        baseline=baseline, experiment_id="archive-disabled", descriptor=(0.8,),
+    )
+    assert trial.comparison.accepted
+    assert trial.archived_candidate is None
+    assert len(archive.records()) == 1
+    event = next(
+        item for item in ledger.events()
+        if item["event_type"] == "evolution.candidate.compared"
+    )
+    assert event["payload"]["archive_writes_enabled"] is False
