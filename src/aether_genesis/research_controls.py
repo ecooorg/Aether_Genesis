@@ -344,14 +344,18 @@ class SearchSaturationController:
             }
         ]
 
-    def is_parked(self, direction_id: str) -> bool:
+    @staticmethod
+    def _parked(events: list[dict[str, Any]]) -> bool:
         state = "active"
-        for event in self._events(direction_id):
+        for event in events:
             if event["event_type"] == "evolution.search.parked":
                 state = "parked"
             elif event["event_type"] == "evolution.search.resumed":
                 state = "active"
         return state == "parked"
+
+    def is_parked(self, direction_id: str) -> bool:
+        return self._parked(self._events(direction_id))
 
     def observe_window(self, direction_id: str, window_id: str,
                        candidate_sha256: list[str], accepted: int,
@@ -366,7 +370,17 @@ class SearchSaturationController:
             raise ValueError("accepted count is outside the window attempt count")
         if any(not math.isfinite(value) for value in quality_deltas):
             raise ValueError("quality deltas must be finite")
-        direction_events = self._events(direction_id)
+        if self.ledger.verify():
+            raise ValueError("saturation controller refuses an invalid evidence ledger")
+        all_events, head_seq = self.ledger.snapshot()
+        direction_events = [
+            event for event in all_events
+            if event.get("payload", {}).get("direction_id") == direction_id
+            and event.get("event_type") in {
+                "evolution.search.window", "evolution.search.parked",
+                "evolution.search.resumed",
+            }
+        ]
         history = [
             event for event in direction_events
             if event["event_type"] == "evolution.search.window"
@@ -418,18 +432,22 @@ class SearchSaturationController:
             "best_quality_delta": best_delta, "stale": stale,
             "stale_windows": stale_windows,
         }
-        self.ledger.append(ResearchEvent(
-            event_type="evolution.search.window", payload=payload
-        ))
+        window_event = self.ledger.append(
+            ResearchEvent(event_type="evolution.search.window", payload=payload),
+            expected_head_seq=head_seq,
+        )
         if parked:
-            self.ledger.append(ResearchEvent(
-                event_type="evolution.search.parked",
-                payload={
-                    "direction_id": direction_id,
-                    "reason": f"{stale_windows} consecutive windows without improvement",
-                    "last_window_id": window_id,
-                },
-            ))
+            self.ledger.append(
+                ResearchEvent(
+                    event_type="evolution.search.parked",
+                    payload={
+                        "direction_id": direction_id,
+                        "reason": f"{stale_windows} consecutive windows without improvement",
+                        "last_window_id": window_id,
+                    },
+                ),
+                expected_head_seq=int(window_event["seq"]),
+            )
         return SearchWindowReport(
             direction_id, window_id, unique, len(candidate_sha256), accepted,
             best_delta, stale_windows, parked,
@@ -439,12 +457,28 @@ class SearchSaturationController:
                reason: str) -> None:
         if not owner_authorized:
             raise PermissionError("resuming a parked search direction requires owner authorization")
-        if not reason.strip() or not self.is_parked(direction_id):
-            raise ValueError("a parked direction and a non-empty resume reason are required")
-        self.ledger.append(ResearchEvent(
-            event_type="evolution.search.resumed",
-            payload={"direction_id": direction_id, "reason": reason},
-        ))
+        if not reason.strip() or not direction_id.strip():
+            raise ValueError("a direction ID and a non-empty resume reason are required")
+        if self.ledger.verify():
+            raise ValueError("saturation controller refuses an invalid evidence ledger")
+        events, head_seq = self.ledger.snapshot()
+        direction_events = [
+            event for event in events
+            if event.get("payload", {}).get("direction_id") == direction_id
+            and event.get("event_type") in {
+                "evolution.search.window", "evolution.search.parked",
+                "evolution.search.resumed",
+            }
+        ]
+        if not self._parked(direction_events):
+            raise ValueError("only a parked direction can be resumed")
+        self.ledger.append(
+            ResearchEvent(
+                event_type="evolution.search.resumed",
+                payload={"direction_id": direction_id, "reason": reason},
+            ),
+            expected_head_seq=head_seq,
+        )
 
 
 @dataclass(frozen=True, slots=True)
