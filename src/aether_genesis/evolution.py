@@ -27,7 +27,7 @@ from .research import ResearchOrchestrator
 
 _SHA256_LENGTH = 64
 _HARNESS = r"""
-import importlib.util, json, os, pathlib, sys
+import importlib.util, json, os, pathlib, random, sys
 root = pathlib.Path.cwd().resolve()
 stdlib = pathlib.Path(sys.prefix).resolve()
 def audit(event, args):
@@ -59,8 +59,9 @@ if spec is None or spec.loader is None:
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 payload = json.load(sys.stdin)
+random.seed(payload["seed"])
 results = []
-for item in payload:
+for item in payload["inputs"]:
     try:
         results.append({"ok": True, "value": module.solve(item)})
     except BaseException as exc:
@@ -113,7 +114,9 @@ class CandidateRunner:
         self.acknowledge_local_runner_risk = acknowledge_local_runner_risk
         self.limits = limits or RunnerLimits()
 
-    def run(self, source: bytes, inputs: list[Any]) -> CandidateRun:
+    def run(
+        self, source: bytes, inputs: list[Any], *, seed: int = 0
+    ) -> CandidateRun:
         digest = hashlib.sha256(source).hexdigest()
         if not self.enabled:
             return CandidateRun(digest, "disabled", error="candidate execution is disabled")
@@ -129,7 +132,11 @@ class CandidateRunner:
         if len(source) > self.limits.max_input_bytes:
             return CandidateRun(digest, "rejected", error="candidate source exceeds input limit")
         try:
-            encoded = json.dumps(inputs, allow_nan=False, separators=(",", ":")).encode()
+            encoded = json.dumps(
+                {"inputs": inputs, "seed": seed},
+                allow_nan=False,
+                separators=(",", ":"),
+            ).encode()
         except (TypeError, ValueError):
             return CandidateRun(digest, "rejected", error="inputs must be finite JSON values")
         if len(encoded) > self.limits.max_input_bytes:
@@ -216,9 +223,13 @@ class CandidateRunner:
                 acknowledge_local_runner_risk=self.acknowledge_local_runner_risk,
                 limits=limits,
             )
-            run = runner.run(source, [case.input_value for case in suite.cases])
+            run = runner.run(
+                source, [case.input_value for case in suite.cases], seed=request.seed
+            )
         else:
-            run = self.run(source, [case.input_value for case in suite.cases])
+            run = self.run(
+                source, [case.input_value for case in suite.cases], seed=request.seed
+            )
         failures: list[str] = []
         passed = 0
         if run.status == "completed":
