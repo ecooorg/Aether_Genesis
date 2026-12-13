@@ -381,12 +381,12 @@ def test_ace_skill_file_import_uses_immutable_source_and_verified_examples(
     assert imported.suite.suite_id == "ace.train.sum_even"
     assert len(imported.suite.cases) == 3
     assert not imported.suite.holdout
-    heldout = adapter.import_skill_file(
-        "state/examples/ledger/skills/sum_even.json",
-        "d" * 40,
-        partition="holdout",
-    )
-    assert heldout.suite.holdout
+    with pytest.raises(ValueError, match="training examples only"):
+        adapter.import_skill_file(
+            "state/examples/ledger/skills/sum_even.json",
+            "d" * 40,
+            partition="holdout",
+        )
     events = adapter.ledger.events()
     assert all(
         event["payload"]["source_code_executed"] is False
