@@ -1,4 +1,4 @@
-name: Review Gemini Research Proposal
+name: Independent AI Review of Gemini Research Proposal
 
 on:
   workflow_dispatch:
@@ -11,30 +11,25 @@ on:
         description: Exact cycle-scoped proposal_ref from proposals.json
         required: true
         type: string
-      decision:
-        description: Human review decision
-        required: true
-        type: choice
-        options:
-          - approved
-          - rejected
-      reviewer_reference:
-        description: Review ticket, ADR, or other durable human-review reference
-        required: true
-        type: string
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: gemini-proposal-review-${{ inputs.source_run_id }}-${{ inputs.proposal_ref }}
+  group: gemini-ai-proposal-review-\${{ inputs.source_run_id }}-\${{ inputs.proposal_ref }}
   cancel-in-progress: false
 
 jobs:
   review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - name: Checkout without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -49,34 +44,54 @@ jobs:
       - name: Download source proposal and evidence ledger
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: gemini-research-${{ inputs.source_run_id }}
-          run-id: ${{ inputs.source_run_id }}
-          repository: ${{ github.repository }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: gemini-research-\${{ inputs.source_run_id }}
+          run-id: \${{ inputs.source_run_id }}
+          repository: \${{ github.repository }}
+          github-token: \${{ secrets.GITHUB_TOKEN }}
           path: artifacts/proposal-review/source
 
-      - name: Record human review decision
-        env:
-          PROPOSAL_REF: ${{ inputs.proposal_ref }}
-          REVIEW_DECISION: ${{ inputs.decision }}
-          REVIEWER_REFERENCE: ${{ inputs.reviewer_reference }}
-          REVIEWER_ACTOR: ${{ github.actor }}
+      - name: Locate source proposal and evidence ledger
         run: |
-          LEDGER="artifacts/proposal-review/source/proposal-evidence.sqlite3"
-          test -f "$LEDGER"
-          PYTHONPATH=src python scripts/manage_research_proposals.py \
-            --ledger "$LEDGER" review \
-            --proposal-ref "$PROPOSAL_REF" \
-            --decision "$REVIEW_DECISION" \
-            --reviewer-reference "$REVIEWER_REFERENCE" \
-            --reviewer-actor "$REVIEWER_ACTOR"
-          PYTHONPATH=src python scripts/manage_research_proposals.py \
-            --ledger "$LEDGER" summary
+          SOURCE_ARTIFACT="$(find artifacts/proposal-review/source -type f -name proposals.json -print -quit)"
+          LEDGER="$(find artifacts/proposal-review/source -type f -name proposal-evidence.sqlite3 -print -quit)"
+          test -n "$SOURCE_ARTIFACT"
+          test -n "$LEDGER"
+          echo "SOURCE_ARTIFACT=$SOURCE_ARTIFACT" >> "$GITHUB_ENV"
+          echo "PROPOSAL_LEDGER=$LEDGER" >> "$GITHUB_ENV"
 
-      - name: Preserve reviewed proposal evidence
+      - name: Run independent AI review
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          INDEPENDENT_REVIEW_MODEL_CASCADE: \${{ vars.INDEPENDENT_REVIEW_MODEL_CASCADE || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+          PYTHONPATH: src
+        run: |
+          python -m pip install -e .
+          python scripts/review_gemini_proposal.py \
+            --ledger "$PROPOSAL_LEDGER" \
+            --source-artifact "$SOURCE_ARTIFACT" \
+            --proposal-ref "\${{ inputs.proposal_ref }}" \
+            --source-run-id "\${{ inputs.source_run_id }}" \
+            --output artifacts/proposal-review/independent-ai-review.json
+
+      - name: Generate signed review report provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/proposal-review/independent-ai-review.json
+
+      - name: Verify signed AI review provenance
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh attestation verify artifacts/proposal-review/independent-ai-review.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-proposal-review.yml"
+
+      - name: Preserve AI review report and reviewed evidence
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: reviewed-proposal-evidence-${{ inputs.source_run_id }}
-          path: artifacts/proposal-review/source/
-          if-no-files-found: error
+          name: independent-ai-proposal-review-\${{ inputs.source_run_id }}
+          path: |
+            artifacts/proposal-review/
+          if-no-files-found: warn
           retention-days: 90
