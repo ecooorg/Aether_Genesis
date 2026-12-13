@@ -12,7 +12,7 @@ import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Sequence
+from collections.abc import Sequence
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,8 +58,12 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "forbidden controls absent" if not found else "forbidden: " + ", ".join(found),
         ))
 
-    require("ci-least-privilege", ci, ("permissions:", "contents: read", "ruff check .", "mypy", "pytest"))
-    require("rootless-checkout-no-token", rootless, ("permissions:", "contents: read", "persist-credentials: false"))
+    require("ci-least-privilege", ci, (
+        "permissions:", "contents: read", "ruff check .", "mypy", "pytest"
+    ))
+    require("rootless-checkout-no-token", rootless, (
+        "permissions:", "contents: read", "persist-credentials: false"
+    ))
     require("rootless-runtime-policy", sandbox, (
         '"--pull=never"', '"--network=none"', '"--read-only"',
         '"--cap-drop=ALL"', '"--security-opt=no-new-privileges:true"',
