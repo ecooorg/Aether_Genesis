@@ -62,7 +62,7 @@ The detailed mandatory tasks and launch gates are in `PRE_EVOLUTION_PLAN.md`.
 
 ## Proposal review and outcome evidence
 
-The Gemini workflow retains `proposal-evidence.sqlite3` in its bounded Actions cache and includes a copy in each run artifact. Every proposal receives a cycle-scoped `proposal_ref`. After downloading the artifact and reviewing its contents, a human may record a decision:
+The Gemini workflow retains `proposal-evidence.sqlite3` in its bounded Actions cache and includes a copy in each run artifact. Every proposal receives a cycle-scoped `proposal_ref`. A human can use the manual-only `Gemini Proposal Review` workflow, supplying the source run ID, exact proposal reference, decision and review ticket/ADR; it downloads the source evidence, records the decision and uploads a 90-day reviewed-ledger artifact. The same operation is available locally:
 
 ```sh
 python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 \
@@ -80,4 +80,4 @@ python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 \
 python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 summary
 ```
 
-The registry reads status, evaluator version, metrics and artifact digest from the experiment's immutable `experiment.finished` event. It does not accept a manually typed success score. Because the Actions artifact is a snapshot, any reviewed ledger should be uploaded as a new controlled artifact and retained with its provenance; the rolling cache remains workflow-managed state, not an independent backup.
+The registry reads status, evaluator version, metrics and artifact digest from the experiment's immutable `experiment.finished` event. It does not accept a manually typed success score. The review workflow produces a new immutable artifact snapshot; the rolling cache remains workflow-managed state, not an independent backup. Proposal review does not execute an experiment or promote candidate code.
