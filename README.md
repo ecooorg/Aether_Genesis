@@ -1,1 +1,46 @@
+# Aether Genesis
 
+**Autonomous Cognitive Evolution System**
+
+Aether Genesis is a standalone research and engineering project for building an agent that can observe its capabilities, identify limitations, formulate research goals, learn verifiable skills, evolve alternative agent designs, and retain only changes supported by independent evidence.
+
+## Predecessor projects
+
+- [Aether_Reverse](https://github.com/ecooorg/Aether_Reverse) — cognitive architecture, memory, knowledge representation, critique and instrumentation.
+- [Evolution_Lab](https://github.com/ecooorg/Evolution_Lab) — controlled experimentation, regression infrastructure and change governance.
+- [Cognitive_Lab](https://github.com/ecooorg/Cognitive_Lab) — verifiable skill learning, CEGIS, world models and evidence ledgers.
+
+These repositories remain independent. Aether Genesis does not require them at runtime.
+
+## Foundational principles
+
+1. Evidence before adoption: generated changes are proposals, never trusted facts.
+2. Independent evaluation: candidate generation and acceptance are separate responsibilities.
+3. Open-ended exploration: preserve diverse candidate lineages, not only the current top scorer.
+4. Capability retention: candidates must demonstrate non-regression on protected capabilities.
+5. Reproducibility: record code revision, configuration, provider identity, budgets and artifacts.
+6. Reversible change: no candidate can modify the trusted runtime directly.
+7. Human-governed promotion: production deployment remains explicitly gated.
+8. Provider independence: models, tools, storage and evaluators are replaceable through interfaces.
+
+## Initial status
+
+Architecture and foundation phase. The first milestone is a safe, testable research loop in a sandbox — not autonomous production self-modification.
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Safety and governance](docs/SAFETY_AND_GOVERNANCE.md)
+- [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
+
+## Planned core
+
+Cognitive runtime; event and evidence contracts; self-observation; capability-gap detection; goal and hypothesis generation; research orchestration; verifiable learning; evolution engine; population archive; novelty search; independent evaluation; evolution experience memory; sandboxing and governed promotion.
+
+## Development
+
+The initial implementation targets Python 3.12+ with a small dependency footprint. Core contracts remain framework- and model-provider-agnostic.
+
+    python -m pip install -e ".[dev]"
+    pytest
+
+No API keys or external services are required for the initial foundation and offline tests.
