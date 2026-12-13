@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.experiments import ExperimentRegistry, ExperimentSpec
 from aether_genesis.proposal_registry import ProposalRegistry
@@ -135,3 +136,14 @@ def test_proposal_registry_rejects_invalid_proposal_identity_and_duplicate_ids(t
             cycle_id="cycle-126",
             source_document_sha256="not-a-digest",
         )
+
+
+
+def test_proposal_registry_rejects_semantically_invalid_registration_events(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "malformed-ledger.sqlite3")
+    ledger.append(ResearchEvent(
+        event_type="research.model_proposal.registered",
+        payload={"proposal_ref": "cycle-1/proposal-1"},
+    ))
+    with pytest.raises(ValueError, match="semantic validation"):
+        ProposalRegistry(ledger).calibration_summary()
