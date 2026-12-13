@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import pytest
+
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 
 def make_request() -> EvaluationRequest:
