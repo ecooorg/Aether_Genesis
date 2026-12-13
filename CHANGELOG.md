@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.3] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-p3-evaluation-policy-03`.
+
+
 ## [0.1.2] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-p4-batch-worker-02`.
