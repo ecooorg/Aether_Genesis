@@ -5,6 +5,7 @@ import sqlite3
 from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evidence import EvidenceLedger
 
+
 def test_ledger_appends_and_verifies_hash_chain(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "evidence.sqlite3")
     first = ResearchEvent(event_type="observation", payload={"score": 0.4})
