@@ -130,5 +130,11 @@
     "version": "0.1.22",
     "date": "2026-12-13",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-13-rootless-cgroup-enforcement-probe-23",
+    "version": "0.1.23",
+    "date": "2026-12-13",
+    "bump": "patch"
   }
 ]

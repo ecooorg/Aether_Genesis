@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.23] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-rootless-cgroup-enforcement-probe-23`.
+
+
 ## [0.1.22] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-gemini-ten-key-cycle-budgets-22`.
