@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -47,6 +48,15 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     development = _read(root, ".github/workflows/development-evolution.yml")
     agents = _read(root, "AGENTS.md")
     safety = _read(root, "docs/SAFETY_AND_GOVERNANCE.md")
+    candidate_validator = _read(root, "scripts/validate_gemini_candidate.py")
+    proposal_review = _read(root, "scripts/review_gemini_proposal.py")
+    proposal_review_workflow = _read(root, ".github/workflows/gemini-proposal-review.yml")
+    versioning = _read(root, ".github/workflows/version-cycle.yml")
+    dockerfile = _read(root, "sandbox/Dockerfile")
+    workflow_text = "\\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted((root / ".github/workflows").glob("*.yml"))
+    )
 
     checks: list[Check] = []
 
@@ -125,6 +135,52 @@ def evaluate_repository(root: Path) -> dict[str, object]:
         path.read_text(encoding="utf-8")
         for path in sorted((root / ".github/workflows").glob("*.yml"))
     ), ("pull_request_target:", "permissions: write-all"))
+    require("candidate-child-process-isolation", sandbox, (
+        "candidate_child = r'''", "subprocess.run(", "SAFE_BUILTINS",
+        "ALLOWED_NODES", "candidate child rejected or failed",
+    ))
+    require("candidate-static-ast-allowlist", candidate_validator, (
+        "_ALLOWED_NODES", "_ALLOWED_CALLS", "only_allowlisted_ast_nodes",
+    ))
+    require("signed-evidence-checkpoint-support", evidence, (
+        "hmac.new", "AETHER_REQUIRE_SIGNED_CHECKPOINTS",
+        "checkpoint signature mismatch",
+    ))
+    require("proposal-evidence-external-attestation", gemini, (
+        "attest-proposal-evidence", "history.json",
+        "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "subject-path:", "LEDGER",
+    ))
+    require("independent-ai-proposal-review", proposal_review + proposal_review_workflow, (
+        "workflow_run:", "INDEPENDENT_REVIEW_MODEL_CASCADE",
+        "ai-model:", "reviewer_reference", "gh attestation verify",
+    ))
+    require("immutable-worker-image-and-docker-key", rootless + dockerfile, (
+        "python@sha256:", "EXPECTED_DOCKER_KEY_FINGERPRINT",
+    ))
+    require("boundary-aware-differential-holdout", holdout, (
+        "_parent_numeric_constants", "_boundary_candidates",
+    ))
+    require("observed-runtime-attestation", sandbox, (
+        "observed_security_options", "_inspect_pinned_image",
+        "limits_are_requested_not_runtime_verified",
+    ))
+    require("release-publication-after-verification", versioning, (
+        "needs: verify", "contents: write", "ruff check .", "mypy", "pytest",
+    ))
+    action_refs = re.findall(r"^\s*uses:\s*([^\s]+)", workflow_text, re.MULTILINE)
+    unpinned_actions = [
+        action for action in action_refs
+        if not action.startswith("./") and not re.search(r"@[0-9a-f]{40}$", action)
+    ]
+    checks.append(Check(
+        "immutable-github-action-references",
+        not unpinned_actions,
+        "all remote actions use immutable commit SHAs"
+        if not unpinned_actions
+        else "unpinned actions: " + ", ".join(unpinned_actions),
+    ))
+
     require("explicit-stage-b-boundary", agents + safety, (
         "independent launch review", "explicitly authorizes",
         "Candidate execution is disabled by default",
