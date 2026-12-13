@@ -1,0 +1,66 @@
+name: Gemini Autonomous Research Proposals
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 */12 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_gemini_research.py"
+      - "src/aether_genesis/providers/**"
+      - ".github/workflows/gemini-research.yml"
+      - "docs/ROADMAP.md"
+      - "docs/OFFLINE_RESEARCH_LOOP.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-research-proposals
+  cancel-in-progress: false
+
+jobs:
+  research-proposals:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate bounded research proposals
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+          MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+        run: |
+          PYTHONPATH=src python scripts/run_gemini_research.py \
+            --repository-root . \
+            --output "artifacts/gemini-research/${GITHUB_RUN_ID}/proposals.json"
+
+      - name: Preserve proposal and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-research-${{ github.run_id }}
+          path: artifacts/gemini-research/${{ github.run_id }}/
+          if-no-files-found: warn
+          retention-days: 30

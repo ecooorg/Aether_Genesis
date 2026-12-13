@@ -12,7 +12,9 @@ Aether Genesis is a standalone research and engineering project for building an 
 
 These repositories remain independent. Aether Genesis does not require them at runtime.
 
-AI assistant operating rules: [AGENTS.md](AGENTS.md).\n\n## Foundational principles
+AI assistant operating rules: [AGENTS.md](AGENTS.md).
+
+## Foundational principles
 
 1. Evidence before adoption: generated changes are proposals, never trusted facts.
 2. Independent evaluation: candidate generation and acceptance are separate responsibilities.
@@ -25,7 +27,9 @@ AI assistant operating rules: [AGENTS.md](AGENTS.md).\n\n## Foundational princip
 
 ## Initial status
 
-The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented, including content-addressed lineage, deterministic mutation, bounded batches, parent-bound comparison, typed result checks, persisted lane stops and local checkpoint-prefix verification. The first development-stage experiment is limited to deterministic integer-literal mutations of a frozen, reviewed pure-function parent against public fixtures. The local runner is not a security sandbox, and the rootless Docker adapter has not been validated on a real runtime. Arbitrary model-generated code, protected holdouts, separately deployed evaluation and production self-modification remain deferred until the later hardening stage.
+The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented, including content-addressed lineage, deterministic mutation, bounded batches, parent-bound comparison, typed result checks, persisted lane stops and local checkpoint-prefix verification. The first development-stage experiment is limited to deterministic integer-literal mutations of a frozen, reviewed pure-function parent against public fixtures. The local runner is not a security sandbox, and the rootless Docker adapter has not been validated on a real runtime.
+
+An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. It does not generate or apply source patches, execute model-written code or promote candidates. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent review.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -35,12 +39,18 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 - [Experiment registry](src/aether_genesis/experiments.py)
 - [Offline research loop](docs/OFFLINE_RESEARCH_LOOP.md)
 - [Detailed plan and gates before first evolution run](docs/PRE_EVOLUTION_PLAN.md)
-- [Condensed English archive of the original project brief](archive/Aether_Genesis.md)
 - [Candidate evolution engine](src/aether_genesis/evolution.py)
 - [Rootless Docker worker adapter](src/aether_genesis/sandbox.py)
 - [Worker image build recipe](sandbox/Dockerfile)
 - [Worker image provisioning guide](sandbox/README.md)
-- [Candidate generation contract](src/aether_genesis/generation.py)\n- [Deterministic mutation baseline](src/aether_genesis/mutations.py)\n- [Stage A multi-suite development evolution runner](scripts/run_development_evolution.py)\n- [Scheduled Stage A multi-suite cloud workflow](.github/workflows/development-evolution.yml)\n- [Candidate patch validation contract](src/aether_genesis/patches.py)
+- [Candidate generation contract](src/aether_genesis/generation.py)
+- [Deterministic mutation baseline](src/aether_genesis/mutations.py)
+- [Stage A multi-suite development evolution runner](scripts/run_development_evolution.py)
+- [Gemini research runner](scripts/run_gemini_research.py)
+- [Gemini provider rotation and model cascades](src/aether_genesis/providers/gemini.py)
+- [Gemini scheduled research workflow](.github/workflows/gemini-research.yml)
+- [Scheduled Stage A multi-suite cloud workflow](.github/workflows/development-evolution.yml)
+- [Candidate patch validation contract](src/aether_genesis/patches.py)
 - [Replay manifest contract](src/aether_genesis/manifests.py)
 - [Automatic semantic versioning](.github/workflows/version-cycle.yml)
 - [Project profile, locale and versioning rules](docs/PROJECT_PROFILE.md)
@@ -49,15 +59,9 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 - [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
 - [Architecture decision 0002: rootless worker](docs/decisions/0002-rootless-worker.md)
 
-## Planned core
-
-Cognitive runtime; event and evidence contracts; self-observation; capability-gap detection; goal and hypothesis generation; research orchestration; verifiable learning; evolution engine; population archive; novelty search; independent evaluation; evolution experience memory; sandboxing and governed promotion.
-
 ## Development
 
-The initial implementation targets Python 3.12+ with a small dependency footprint. Core contracts remain framework- and model-provider-agnostic.
+The initial implementation targets Python 3.12+ with a small dependency footprint. Core contracts remain framework- and model-provider-agnostic. Gemini integration uses the Python standard library and is optional; offline tests do not require API keys or network access.
 
     python -m pip install -e ".[dev]"
     pytest
-
-No API keys or external services are required for the initial foundation and offline tests.

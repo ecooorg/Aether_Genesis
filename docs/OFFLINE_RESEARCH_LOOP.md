@@ -2,7 +2,9 @@
 
 ## Scope
 
-The first research loop is deliberately proposal-autonomous, not self-modifying. It consumes evidence-backed observations, detects repeated capability gaps, creates measurable goals and competing hypotheses, proposes bounded offline experiments, and schedules a subset under a total budget. It cannot execute generated source code, access the network, change evaluator policy or write to predecessor repositories.
+The core research loop is deliberately proposal-autonomous, not self-modifying. It consumes evidence-backed observations, detects repeated capability gaps, creates measurable goals and competing hypotheses, proposes bounded offline experiments, and schedules a subset under a total budget. It cannot execute generated source code, access the network, change evaluator policy or write to predecessor repositories.
+
+An optional Gemini adapter can generate additional research hypotheses in a separate GitHub Actions job. This is an external research input, not an evaluator or candidate worker. Model output remains untrusted and is stored as a versioned artifact for later human review.
 
 ## Components
 
@@ -13,6 +15,14 @@ The first research loop is deliberately proposal-autonomous, not self-modifying.
 - `BudgetScheduler` deterministically selects proposals under total time and count limits and records its allocation.
 - `ResearchOrchestrator` links these stages and persists every goal, hypothesis, proposal and cycle summary. Re-running on unchanged evidence is idempotent; new evidence creates a new goal identity.
 - Evaluation reports can be ingested back into SelfObservation with evaluator identity, candidate digest, task-suite version and seed provenance.
+- `providers/gemini.py` implements a direct Google Gemini REST adapter. It reads `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, deduplicates repeated values, and tries each key's complete configured model cascade before moving to the next key. Authentication failures skip the remaining models for that key. The default attempt budget is twenty requests (ten keys × two models). Error messages include only key-slot names, model identifiers and generic status categories; key values and provider response bodies are never logged.
+- `scripts/run_gemini_research.py` requests three to five falsifiable research proposals, validates their bounded JSON shape and writes a provenance-bearing artifact. It never creates patches, executes code or writes repository refs.
+
+## Gemini automation and trust boundary
+
+The `Gemini Autonomous Research Proposals` workflow runs on a twelve-hour UTC schedule, on relevant source changes and manually. It passes the ten GitHub Actions secrets only to the proposal-generation step and grants the workflow `contents: read` with checkout credentials disabled. It stores the model, successful key-slot name, attempt count, token count, timestamp and proposal content in a 30-day artifact.
+
+The provider API key is sent in the `x-goog-api-key` HTTP header to Google's official Generative Language API endpoint, not in a URL or prompt. No key value is emitted in logs or artifacts. The Gemini process is a trusted workflow step, not a candidate worker. No generated source is applied or executed, and the artifact is not evidence that a proposal is correct.
 
 ## Benchmark boundary
 
@@ -28,8 +38,9 @@ The evaluator currently measures exact-output accuracy on deterministic fixtures
 4. Persist candidate experiments as offline-only proposals.
 5. Allocate a subset under the cycle's total time budget.
 6. Persist a cycle summary for audit and later feedback.
+7. On a separate schedule, ask Gemini for three to five additional falsifiable research proposals and retain the validated response as an untrusted artifact.
 
-The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. `EvolutionEngine` can now optionally ingest each evaluation report into `ResearchOrchestrator` automatically, preserving experiment and evaluator provenance. `generation.py` defines a bounded provider-neutral candidate-generation contract; no concrete model/provider generator is configured. `sandbox.py` provides a fail-closed rootless Docker adapter, but actual host integration and protected holdouts remain prerequisites. The system therefore has an end-to-end feedback hook and worker adapter, not a fully autonomous or launch-ready evolutionary system.
+The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. Gemini proposals do not close that gap: they are not executed, evaluated or automatically fed into the evidence ledger. A later increment should compare model proposals with prior evidence, deduplicate them, and route selected ideas into deterministic offline experiments before any model-generated source is considered.
 
 ## Candidate evolution boundary
 

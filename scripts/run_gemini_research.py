@@ -1,0 +1,130 @@
+"""Run a proposal-only Gemini research cycle and persist a sanitized artifact."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from aether_genesis.providers import GeminiClient, GeminiRequestError
+
+MAX_CONTEXT_CHARS = 14_000
+MAX_PROPOSALS = 5
+
+
+def _prompt(readme: str, roadmap: str) -> str:
+    return (
+        "You are the research analyst for Aether Genesis, an evidence-driven cognitive "
+        "evolution research project. Review the repository context below and return ONLY "
+        "one valid JSON object with keys cycle_summary and proposals. Produce 3 to 5 "
+        "independent, falsifiable research proposals. Each proposal must contain: "
+        "id, title, problem, hypothesis, intervention, test_plan, success_metric, "
+        "falsification_condition, risk, and prerequisites. Keep every field concise. "
+        "Prioritize offline tests, reproducibility, measurement quality, robustness, "
+        "and safe provider-independent architecture. Do not propose secret access, "
+        "credential changes, bypassing CI, direct writes to main, executing model-written "
+        "code, weakening safety gates, or enabling Stage B. Do not output code, patches, "
+        "shell commands, markdown fences, or claims of measured results. These are "
+        "untrusted hypotheses for human review; no proposal will be executed automatically.\n\n"
+        f"README context:\n{readme[:MAX_CONTEXT_CHARS // 2]}\n\n"
+        f"Roadmap context:\n{roadmap[:MAX_CONTEXT_CHARS // 2]}"
+    )
+
+
+def _validate_proposal_document(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("model output must be a JSON object")
+    summary = value.get("cycle_summary")
+    proposals = value.get("proposals")
+    if not isinstance(summary, str) or not summary.strip() or len(summary) > 2000:
+        raise ValueError("cycle_summary must be a non-empty string of at most 2000 characters")
+    if not isinstance(proposals, list) or not 3 <= len(proposals) <= MAX_PROPOSALS:
+        raise ValueError("proposals must contain between three and five items")
+    required = (
+        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
+        "success_metric", "falsification_condition", "risk", "prerequisites",
+    )
+    cleaned: list[dict[str, str]] = []
+    for item in proposals:
+        if not isinstance(item, dict):
+            raise ValueError("each proposal must be an object")
+        proposal: dict[str, str] = {}
+        for key in required:
+            field = item.get(key)
+            if not isinstance(field, str) or not field.strip() or len(field) > 1200:
+                raise ValueError(f"proposal field {key} must be a non-empty bounded string")
+            proposal[key] = field.strip()
+        cleaned.append(proposal)
+    return {"cycle_summary": summary.strip(), "proposals": cleaned}
+
+
+def run(output_path: Path, repository_root: Path) -> int:
+    timestamp = datetime.now(UTC).isoformat()
+    try:
+        readme = (repository_root / "README.md").read_text(encoding="utf-8")
+        roadmap = (repository_root / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+        client = GeminiClient.from_environment()
+        result = client.generate(_prompt(readme, roadmap))
+        document = _validate_proposal_document(json.loads(result.text))
+        artifact = {
+            "schema_version": 1,
+            "status": "proposal_only",
+            "created_at": timestamp,
+            "provider": "google-gemini",
+            "model": result.model,
+            "key_slot": result.key_slot,
+            "attempts": result.attempts,
+            "total_tokens": result.total_tokens,
+            "cycle_summary": document["cycle_summary"],
+            "proposals": document["proposals"],
+            "execution_policy": {
+                "model_output_is_untrusted": True,
+                "source_patches_applied": False,
+                "candidate_code_executed": False,
+                "repository_write_permissions": False,
+                "human_review_required": True,
+            },
+        }
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(
+            f"Saved {len(document['proposals'])} proposal(s) using {result.model}; "
+            f"key slot {result.key_slot}; attempts {result.attempts}."
+        )
+        return 0
+    except (OSError, ValueError, GeminiRequestError, json.JSONDecodeError) as exc:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        safe_message = str(exc)
+        artifact = {
+            "schema_version": 1,
+            "status": "failed",
+            "created_at": timestamp,
+            "error": safe_message[:2000],
+            "source_patches_applied": False,
+            "candidate_code_executed": False,
+        }
+        output_path.write_text(
+            json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"Gemini research cycle failed safely: {safe_message}", file=sys.stderr)
+        return 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("artifacts/gemini-research/proposals.json"),
+    )
+    parser.add_argument("--repository-root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    return run(args.output, args.repository_root)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

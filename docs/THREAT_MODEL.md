@@ -6,9 +6,9 @@
 
 Aether Genesis currently combines candidate generation, execution orchestration, evaluation and evidence recording within one repository and coordinator process. The evaluator is a logical component, not a separately deployed trust domain. Public deterministic fixtures are used; no hidden benchmark confidentiality or independent evaluator deployment is claimed.
 
-Stage A permits only a frozen, reviewed, pure-function parent and deterministic integer-literal ±1 mutations. Model-generated source, arbitrary patches, native extensions, network-enabled agents and recursive self-modification are outside the current execution envelope.
+Stage A permits only a frozen, reviewed, pure-function parent and deterministic integer-literal ±1 mutations. Model-generated source, arbitrary patches, native extensions, network-enabled agents and recursive self-modification are outside the current execution envelope. The optional Gemini research workflow generates text-only hypotheses; it does not execute model output or apply source changes.
 
-The local POSIX runner and Python audit hooks are development conveniences, not a security boundary. They must not be used to claim containment of hostile code. A Stage A run is limited to the deterministic mutation envelope in a disposable cloud CI job with no secrets and no write permissions. This reduces exposure but does not turn the runner into a sandbox.
+The local POSIX runner and Python audit hooks are development conveniences, not a security boundary. They must not be used to claim containment of hostile code. A Stage A run is limited to the deterministic mutation envelope in a disposable cloud CI job with no secrets and no write permissions. The separate Gemini proposal job has read-only repository permissions and no candidate-execution step.
 
 ## Adversaries and failure modes
 
@@ -25,8 +25,6 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 - compromised dependencies, base images, GitHub Actions and release automation;
 - operator error, including enabling the wrong runner or widening the candidate generator without revisiting isolation.
 
-The worker must be treated as compromised whenever arbitrary candidate code is executing.
-
 ## Assets and classification
 
 | Asset | Classification | Current treatment |
@@ -41,14 +39,16 @@ The worker must be treated as compromised whenever arbitrary candidate code is e
 | Evidence ledger and artifact store | Integrity-critical | Coordinator writes; hash chain and artifact digests are verified |
 | Local checkpoint file | Integrity anchor for development | Detects truncation relative to the saved prefix; not signed and not protected from an attacker who can replace both files |
 | CI/release credentials | Secret | Not available to candidate process; release workflow remains separate |
+| Gemini research prompt and response | Untrusted research data | Generated in a separate read-only workflow; stored as proposal artifacts and never executed |
 
 ## Trust responsibilities
 
 1. **Coordinator/control plane:** validates proposals and requests, selects candidates, enforces budgets, invokes the runner, compares results and controls archive writes.
 2. **Candidate execution:** a local development subprocess in Stage A; a disposable isolated worker is required for Stage B.
 3. **Evaluation:** a logical component currently invoked by the coordinator. It uses public deterministic fixtures and is not an independent security domain.
-4. **Evidence plane:** SQLite event ledger, content-addressed artifacts, manifests and local checkpoints.
+4. **Evidence plane:** SQLite event ledger, content-addressed artifact store, manifests and local checkpoints.
 5. **Release plane:** project versioning and release automation; candidate code has no intended authority to write Git refs, releases or deployments.
+6. **Model-assisted research:** external Gemini calls occur only in the proposal job; generated text is untrusted, schema-validated and retained as artifacts. It cannot modify trusted files or invoke candidate execution.
 
 ## Stage A controls
 
@@ -62,6 +62,15 @@ The worker must be treated as compromised whenever arbitrary candidate code is e
 - Lane stop events persist in the evidence ledger; a stopped lane blocks further trials until an owner-authorized resume.
 - Evidence ledger integrity is checked before and after trials; an optional local checkpoint anchor detects truncation of its saved prefix.
 - These are development controls, not hostile-code containment or independent evaluation.
+
+## Gemini proposal workflow controls
+
+- The proposal workflow receives the ten named Gemini secrets only in its model-call step. It grants `contents: read`, checks out without persisted credentials and never runs model-produced source.
+- API keys are sent in the HTTPS request header, not a URL, prompt, generated artifact or log. Failure reporting is restricted to key-slot labels, model identifiers and generic HTTP/network categories.
+- The adapter deduplicates identical key values, uses a bounded key × model attempt budget and stops trying alternate models for a key after an authentication failure.
+- Output is constrained to three to five bounded JSON proposals with falsifiable fields. Invalid output fails the job and is not treated as evidence.
+- Proposal artifacts are untrusted; they cannot authorize experiments, change CI, write refs or alter evaluation policy.
+- GitHub Actions secrets are available to the workflow step by configuration; the repository connector cannot inspect whether each secret is populated or valid. The first live run is the operational credential check.
 
 ## Stage B controls required before arbitrary untrusted code
 

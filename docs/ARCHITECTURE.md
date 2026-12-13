@@ -82,12 +82,12 @@ Every durable claim links to provenance, timestamps, schema version and evidence
 ## 9. Evidence implementation baseline
 
 The initial evidence implementation is local and provider-neutral:
-- ResearchEvent is a versioned JSON event envelope with a canonical SHA-256 digest.
-- EvidenceLedger appends events to SQLite in serialized transactions, supports optimistic head checks and verifies the record hash chain.
-- ExperimentRegistry derives lifecycle state from ledger events; it does not maintain a mutable status table.
-- ArtifactStore keeps byte artifacts under content-derived paths and verifies every read.
-- EvaluationRequest pins candidate, task-suite and protected-suite versions plus a seed and budget.
-- IndependentEvaluator is an interface only; evaluator implementations and hidden benchmark suites remain separate from candidate code.
+- `ResearchEvent` is a versioned JSON event envelope with a canonical SHA-256 digest.
+- `EvidenceLedger` appends events to SQLite in serialized transactions, supports optimistic head checks and verifies the record hash chain.
+- `ExperimentRegistry` derives lifecycle state from ledger events; it does not maintain a mutable status table.
+- `ArtifactStore` keeps byte artifacts under content-derived paths and verifies every read.
+- `EvaluationRequest` pins candidate, task-suite and protected-suite versions plus a seed and budget.
+- `IndependentEvaluator` is an interface only; evaluator implementations and hidden benchmark suites remain separate from candidate code.
 
 The hash chain detects accidental or partial tampering, but a party able to rewrite the entire database can recompute it. `EvidenceLedger.checkpoint()` and `export_checkpoint()` now create immutable local checkpoint files after verifying the chain. These are not signed or independently anchored; a separately controlled signing/storage service remains required. The ledger does not establish truth; it establishes provenance and integrity.
 
@@ -103,20 +103,12 @@ The current offline loop is implemented as separate modules:
 
 This is autonomous research planning and budget allocation. The fixture evaluator accepts trusted in-process test callables and is not a security sandbox. `evolution.py` adds a default-disabled local candidate runner, content-addressed lineage archive, parent selector, novelty scoring, MAP-Elites grid and fail-closed comparison/archiving engine. The local runner uses temporary workspaces, POSIX resource limits and Python audit restrictions, but it is not a security boundary. `sandbox.py` adds a fail-closed rootless Docker adapter requiring Linux, a rootless daemon and an immutable image digest. It requests no network, a read-only root, no host mounts, non-root execution, dropped capabilities, seccomp, resource limits and bounded I/O. `generation.py` validates bounded provider-neutral proposals; `mutations.py` supplies a deterministic, bounded Python integer-literal mutation baseline that emits digest-pinned proposals without editing repository files; `patches.py` validates digest-pinned multi-file proposals against explicit source-path allowlists and immutable protected paths but does not apply them to the trusted checkout; `manifests.py` pins replay inputs; `EvolutionEngine` can automatically feed reports into SelfObservation and has an archive-write kill switch. A provisioned image, actual rootless-host integration, protected holdouts and adversarial isolation validation are still mandatory before untrusted evolution. See `docs/PRE_EVOLUTION_PLAN.md`.
 
-## 11. Initial non-goals
+## 11. Model-assisted research boundary
+
+`providers/gemini.py` provides an optional direct REST adapter with ten independently configured API-key slots and separate light/strong model cascades. It tries the complete model cascade for one key before rotating to the next, skips the remaining models for a key after authentication failure, caps each request at twenty attempts, and sanitizes provider failures. The key is sent in an HTTP header and is never included in prompts, URLs, logs or artifacts.
+
+The scheduled Gemini workflow is a proposal-only research job. It has read-only repository permissions, no persisted checkout token, and stores validated hypotheses as artifacts. It does not generate or apply source patches, execute model-written code, or have permission to update branches. Model output is untrusted and requires independent evidence and human review before it can influence candidate execution.
+
+## 12. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.
-
-
-## 11. Candidate batches and worker image provisioning
-
-`EvolutionEngine.trial_batch()` accepts a bounded set of digest-pinned candidate
-trial specifications, enforces candidate-count and total-time budgets, records batch
-lifecycle events, executes trials sequentially and verifies ledger integrity before
-and after the batch. Each Docker-backed trial starts a fresh disposable container.
-`PopulationArchive.statistics()` reports population size, generation depth, mean
-quality and MAP-Elites occupancy.
-
-`sandbox/Dockerfile` is a non-root worker image recipe that requires a digest-pinned
-Python base. `sandbox/README.md` documents registry provisioning and target-host
-checks. Batch restart recovery and a provisioned rootless host remain open.

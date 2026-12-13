@@ -37,8 +37,12 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Explicit evaluation-report ingestion.
 - [x] Optional automatic report-to-observation feedback from an evolution trial.
 - [ ] Fully managed worker queue, retries and coordinator restart recovery — deferred; current Stage A uses bounded sequential batches.
+- [x] Optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, bounded retries and sanitized errors.
+- [x] Scheduled proposal-only research workflow with retained artifacts; model output is not executed or applied.
+- [ ] Evidence-calibrated model critique and proposal deduplication across historical cycles — next research increment.
+- [ ] Human-reviewed conversion of selected proposals into candidate patch experiments — gated by Stage B controls.
 
-Exit: a bounded experiment executes, is independently evaluated and feeds evidence into the next cycle.
+Exit: offline research planning remains deterministic; optional model proposals add hypotheses without changing execution trust.
 
 ## M3 — Candidate evolution (development loop implemented; Stage A matrix scheduled and push-triggered)
 - [x] Default-disabled local POSIX runner with resource limits and audit restrictions.
@@ -55,7 +59,7 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Add a minimal non-root worker image build recipe and provisioning guide.
 - [ ] Provision and verify a trusted immutable worker image on a cloud rootless runtime — deferred to Stage B.
 - [ ] Run real container integration and adversarial escape tests — deferred to Stage B; policy unit tests are not containment evidence.
-- [ ] Implement a concrete model/provider candidate generator — Gemini integration is deferred until provider credentials and current model IDs are configured.
+- [ ] Implement a concrete model/provider candidate generator — Gemini text proposals are not candidate source and do not satisfy this item.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
@@ -96,9 +100,9 @@ Stage A exit: frozen pure-function parent → deterministic literal mutations �
 - No secrets in candidate workers; offline CI requires no API keys.
 - Every external integration is optional and least-privilege.
 - Performance claims require repeatable benchmark evidence.
-- Candidate execution remains disabled by default. Stage A execution is limited to an explicitly authorized deterministic mutation batch; arbitrary model-generated code remains blocked.
+- Candidate execution remains disabled by default. Stage A execution is limited to an explicitly authorized deterministic mutation batch; arbitrary model-generated candidate evolution remains separately gated.
 - Completed code-and-documentation cycles are versioned through `VERSION_CYCLE`; the release workflow updates semantic versions and creates annotated tags.
 
 ## Detailed pre-evolution launch plan
 
-See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No arbitrary or model-generated candidate evolution run is authorized until Stage B gates pass. Bounded Stage A deterministic research batches run automatically on the configured schedule; arbitrary model-generated candidate evolution remains separately gated.
+See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No arbitrary or model-generated candidate evolution run is authorized until Stage B gates pass. Bounded Stage A deterministic research batches run automatically on the configured schedule; Gemini proposal-only research runs every twelve hours and on relevant pushes. Model output is untrusted, retained as artifacts, and never executed or applied automatically.
