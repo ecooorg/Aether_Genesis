@@ -46,7 +46,11 @@ self.artifacts.put(
 _parent_numeric_constants
 _boundary_candidates
 """)
-    _write(root, "src/aether_genesis/evidence.py", "PRAGMA synchronous = FULL hmac.new AETHER_REQUIRE_SIGNED_CHECKPOINTS checkpoint signature mismatch")
+    _write(
+        root, "src/aether_genesis/evidence.py",
+        "PRAGMA synchronous = FULL hmac.new AETHER_REQUIRE_SIGNED_CHECKPOINTS "
+        "checkpoint signature mismatch",
+    )
     _write(root, "src/aether_genesis/artifacts.py", "_fsync_directory(target.parent)")
     _write(
         root, "tests/test_recovery_drills.py",
@@ -128,9 +132,10 @@ mypy
 pytest
 uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
 """)
-    _write(root, "sandbox/Dockerfile", """
-ARG PYTHON_BASE_IMAGE=docker.io/library/python@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-""")
+    _write(
+        root, "sandbox/Dockerfile",
+        "ARG PYTHON_BASE_IMAGE=docker.io/library/python@sha256:" + "a" * 64,
+    )
     _write(root, "AGENTS.md", "independent launch review explicitly authorizes")
     _write(root, "docs/SAFETY_AND_GOVERNANCE.md", "Candidate execution is disabled by default")
 
