@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -22,9 +24,19 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: English-language check
         run: python scripts/check_english_artifacts.py
+      - name: Automated security policy review
+        run: python scripts/security_gate.py --output artifacts/security-review/report.json
       - name: Ruff
         run: ruff check .
       - name: Type check
         run: mypy
       - name: Tests
         run: pytest --cov=aether_genesis --cov-report=term-missing --cov-fail-under=75
+      - name: Preserve automated security review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: automated-security-review-${{ github.run_id }}
+          path: artifacts/security-review/report.json
+          if-no-files-found: warn
+          retention-days: 30

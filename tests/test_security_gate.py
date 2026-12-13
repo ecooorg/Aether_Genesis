@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from scripts.security_gate import evaluate_repository
+
+
+def _write(root: Path, relative: str, content: str) -> None:
+    target = root / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+
+
+def _minimal_repository(root: Path) -> None:
+    _write(root, "src/aether_genesis/sandbox.py", """
+enabled: bool = False
+def _remove_container_and_verify(): pass
+def evaluate(): pass
+case_runner.run(source, [case.input_value], seed=request.seed)
+"--pull=never" "--network=none" "--read-only"
+"--cap-drop=ALL" "--security-opt=no-new-privileges:true"
+"--pids-limit" "--memory" "--memory-swap" "--tmpfs" "--log-opt" "--user"
+""")
+    _write(root, "src/aether_genesis/evolution.py", """
+protected suite case-level failures withheld
+stop_lane(
+""")
+    _write(root, ".github/workflows/ci.yml", """
+permissions:
+  contents: read
+ruff check .
+mypy
+pytest
+""")
+    _write(root, ".github/workflows/rootless-docker-integration.yml", """
+permissions:
+  contents: read
+persist-credentials: false
+""")
+    _write(root, ".github/workflows/gemini-research.yml", """
+permissions:
+  contents: read
+persist-credentials: false
+""")
+    _write(root, "AGENTS.md", "independent launch review explicitly authorizes")
+    _write(root, "docs/SAFETY_AND_GOVERNANCE.md", "Candidate execution is disabled by default")
+
+
+def test_security_gate_passes_minimal_hardened_fixture(tmp_path: Path) -> None:
+    _minimal_repository(tmp_path)
+    report = evaluate_repository(tmp_path)
+    assert report["failed"] == 0
+    assert report["is_independent_human_review"] is False
+    assert report["candidate_code_executed"] is False
+
+
+def test_security_gate_fails_closed_on_host_network_and_secret_injection(
+    tmp_path: Path,
+) -> None:
+    _minimal_repository(tmp_path)
+    sandbox_path = tmp_path / "src/aether_genesis/sandbox.py"
+    sandbox_path.write_text(
+        sandbox_path.read_text(encoding="utf-8")
+        + '\n"--network=host" "GEMINI_API_KEY"\n',
+        encoding="utf-8",
+    )
+    report = evaluate_repository(tmp_path)
+    failed = {item["check_id"] for item in report["checks"] if not item["passed"]}
+    assert "no-privileged-or-host-access" in failed
+    assert "no-model-secrets-in-worker-adapter" in failed
+
+
+def test_security_gate_rejects_privileged_workflow_triggers(tmp_path: Path) -> None:
+    _minimal_repository(tmp_path)
+    _write(tmp_path, ".github/workflows/untrusted.yml", """
+on:
+  pull_request_target:
+permissions: write-all
+""")
+    report = evaluate_repository(tmp_path)
+    failed = {item["check_id"] for item in report["checks"] if not item["passed"]}
+    assert "no-privileged-pull-request-workflow" in failed
