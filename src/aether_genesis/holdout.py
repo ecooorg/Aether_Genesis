@@ -6,6 +6,7 @@ they never receive expected outputs or the remaining holdout cases.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import random
@@ -67,6 +68,51 @@ def _randomize(template: Any, rng: random.Random, depth: int = 0) -> Any:
     raise TypeError(f"unsupported public holdout input type: {type(template).__name__}")
 
 
+
+def _parent_numeric_constants(parent_source: bytes) -> tuple[int | float, ...]:
+    """Extract bounded numeric literals without importing or executing the parent."""
+    try:
+        tree = ast.parse(parent_source.decode("utf-8"))
+    except (UnicodeDecodeError, SyntaxError):
+        return ()
+    values: list[int | float] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Constant) or isinstance(node.value, bool):
+            continue
+        if isinstance(node.value, (int, float)) and abs(node.value) <= 1_000_000_000:
+            values.append(node.value)
+    return tuple(dict.fromkeys(values))
+
+
+def _boundary_candidates(
+    template: Any, numeric_constants: tuple[int | float, ...]
+) -> tuple[Any, ...]:
+    """Build deterministic edge cases around public input types and parent literals."""
+    if isinstance(template, bool):
+        return (False, True)
+    if isinstance(template, int):
+        values: list[int] = [-2, -1, 0, 1, 2, -65_536, 65_535, 65_536]
+        for constant in numeric_constants:
+            if isinstance(constant, int) and not isinstance(constant, bool):
+                values.extend((constant - 1, constant, constant + 1))
+        return tuple(dict.fromkeys(values))[:128]
+    if isinstance(template, float):
+        values_f: list[float] = [-1.0, -0.0, 0.0, 1.0]
+        for constant in numeric_constants:
+            value = float(constant)
+            values_f.extend((value - 1e-6, value, value + 1e-6))
+        return tuple(dict.fromkeys(values_f))[:128]
+    if isinstance(template, str):
+        return ("", " ", "0", "a", "A" * 48, "0" * 49)
+    if isinstance(template, (list, tuple)):
+        return ([], list(template), list(template) + [None])
+    if isinstance(template, dict):
+        return ({}, dict(template), {str(key): None for key in template})
+    if template is None:
+        return (None, False, 0, "", [])
+    return ()
+
+
 def _canonical(value: Any) -> str:
     return json.dumps(
         value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
@@ -104,6 +150,18 @@ class EphemeralHoldoutStore:
         templates = [case.input_value for case in public_suite.cases]
         seen = {_canonical(value) for value in templates}
         generated: list[Any] = []
+        numeric_constants = _parent_numeric_constants(parent_source)
+        boundary_budget = min(128, sample_count * 4)
+        for template in templates:
+            for value in _boundary_candidates(template, numeric_constants):
+                encoded = _canonical(value)
+                if encoded not in seen:
+                    seen.add(encoded)
+                    generated.append(value)
+                if len(generated) >= boundary_budget:
+                    break
+            if len(generated) >= boundary_budget:
+                break
         attempts = max(64, sample_count * 8)
         while len(generated) < attempts:
             value = _randomize(templates[rng.randrange(len(templates))], rng)
