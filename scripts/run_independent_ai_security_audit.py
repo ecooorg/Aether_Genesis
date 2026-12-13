@@ -243,8 +243,19 @@ def run(
             not isinstance(observed_options, list)
             or not any("rootless" in str(item).lower() for item in observed_options)
             or not any("seccomp" in str(item).lower() for item in observed_options)
+            or worker_attestation.get("limits_are_requested_not_runtime_verified") is not True
         ):
             raise ValueError("runtime attestation lacks observed rootless/seccomp evidence")
+        policy_checks = ci_report.get("checks")
+        if (
+            ci_report.get("failed") != 0
+            or not isinstance(policy_checks, list)
+            or not all(
+                isinstance(item, dict) and item.get("passed") is True
+                for item in policy_checks
+            )
+        ):
+            raise ValueError("signed CI policy report contains failed or missing checks")
         evidence_files = runtime_manifest.get("evidence")
         if not isinstance(evidence_files, dict):
             raise ValueError("runtime evidence manifest lacks its file digest map")
