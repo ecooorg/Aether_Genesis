@@ -149,6 +149,7 @@ class TaskReadinessGate:
         queued = queue.enqueue(
             task_id, payload, priority=priority, max_attempts=max_attempts
         )
+        assert self.ledger is not None
         self.ledger.append(ResearchEvent(
             event_type="research.task.enqueued_after_readiness",
             payload={
