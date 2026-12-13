@@ -153,7 +153,7 @@ and incomplete candidates are rejected; candidate workers cannot read holdouts.
 - [ ] Connect a concrete model/provider generator; no generator credentials or
   provider integration are configured in this repository-only environment.
 - [x] Add a deterministic bounded Python integer-literal mutator with pinned parent/configuration digests, reproducible seeds, candidate-count and byte limits; preserve source comments and reject invalid proposals.
-- [ ] Add a path-allowlisted multi-file candidate patch contract; evaluator, governance and worker-policy paths must remain immutable.
+- [x] Add a path-allowlisted, digest-verified multi-file candidate patch contract with file/count/byte limits and protected evaluator, governance, evidence and worker-policy paths; validation only, no trusted-checkout patch application.
 - [ ] Add bounded batch execution, one fresh worker per candidate and coordinator
   queue orchestration.
 - [ ] Add population/archive retention, occupancy/diversity reports and ablations
