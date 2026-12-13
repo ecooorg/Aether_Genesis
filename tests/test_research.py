@@ -59,6 +59,10 @@ def test_independent_evaluation_becomes_next_cycle_observation(tmp_path) -> None
     assert summary["observations"] == 1
     assert summary["successes"] == 1
     assert summary["mean_score"] == 1.0
+    recorded = orchestrator.observations.observations("identity")[0]
+    assert recorded["context"]["evaluator_version"] == "1.0"
+    assert recorded["context"]["evaluation_status"] == "passed"
+    assert recorded["context"]["metrics"]["accuracy"] == 1.0
 
 
 def test_research_cycle_is_idempotent_until_new_evidence_arrives(tmp_path) -> None:
