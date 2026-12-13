@@ -623,6 +623,11 @@ class EvolutionEngine:
             raise ValueError("batch limits must be positive")
         if not specs or len(specs) > max_candidates:
             raise ValueError("candidate batch is empty or exceeds its count limit")
+        integrity_problems = self.ledger.verify()
+        if integrity_problems:
+            raise ValueError(
+                f"evidence ledger integrity check failed before batch: {integrity_problems[0]}"
+            )
         digests = [hashlib.sha256(spec.source).hexdigest() for spec in specs]
         if len(set(digests)) != len(digests):
             raise ValueError("candidate batch contains duplicate source artifacts")
