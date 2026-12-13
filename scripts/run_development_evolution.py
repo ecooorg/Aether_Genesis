@@ -18,7 +18,6 @@ from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
-from aether_genesis.mutations import DeterministicPythonMutator
 from aether_genesis.evolution import (
     CandidateRunner,
     CandidateTrialSpec,
@@ -26,6 +25,7 @@ from aether_genesis.evolution import (
     PopulationArchive,
     RunnerLimits,
 )
+from aether_genesis.mutations import DeterministicPythonMutator
 
 
 PARENT_SOURCE = b"def solve(value): return value + 2\n"
