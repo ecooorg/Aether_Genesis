@@ -114,8 +114,10 @@ mismatch and malformed result tests fail closed.
 ## P3 — Independent evaluation gates
 
 - [x] Maintain public deterministic development fixtures and known-answer tests.
-- [x] Require candidate identity, suite identity/version, seed, budget and evaluator
-  identity/version to match before comparison.
+- [x] Require candidate identity, suite identity/version, non-negative seed, budget and
+  evaluator identity/version to match before comparison.
+- [x] Seed Python candidate randomness from the pinned evaluation seed and aggregate
+  repeated-seed reports with sample variance and an approximate 95% confidence interval.
 - [x] Reject incomplete execution, missing accuracy metrics and newly introduced
   failure cases; preserve failure identifiers.
 - [ ] Store protected regression and held-out suites outside this public repository
@@ -125,8 +127,8 @@ mismatch and malformed result tests fail closed.
 - [ ] Freeze and verify baseline candidate artifact digests.
 - [x] Define versioned per-capability hard metric floors and fail-closed missing-metric handling.
 - [ ] Define minimum sample counts, confidence intervals and repeated stochastic seeds.
-- [ ] Add repeated stochastic seeds, variance/confidence intervals and resource
-  efficiency metrics.
+- [ ] Automate repeated-seed scheduling, confidence-based promotion thresholds and
+  resource-efficiency aggregation across full candidate batches.
 - [ ] Sign evaluator binaries and suite manifests or anchor their digests in
   independently controlled storage.
 - [ ] Validate evaluator independence and benchmark secrecy through an operational
