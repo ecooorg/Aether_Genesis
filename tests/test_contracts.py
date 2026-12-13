@@ -33,3 +33,16 @@ def test_passed_experiment_requires_evaluator() -> None:
 def test_incomplete_experiment_is_not_passed() -> None:
     result = ExperimentResult(experiment_id="exp-2", status="inconclusive")
     assert result.status != "passed"
+
+def test_event_rejects_non_standard_json_numbers() -> None:
+    with pytest.raises(ValueError):
+        ResearchEvent(event_type="observation", payload={"score": float("nan")})
+
+
+def test_experiment_result_rejects_non_finite_metrics() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        ExperimentResult(
+            experiment_id="exp-nan",
+            status="inconclusive",
+            metrics={"score": float("inf")},
+        )
