@@ -43,3 +43,17 @@ def test_container_runner_is_disabled_by_default() -> None:
     )
     result = runner.run(b"def solve(value): return value\n", [1])
     assert result.status == "disabled"
+
+
+
+def test_enabled_runner_fails_closed_without_docker(monkeypatch) -> None:
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/research/python@sha256:" + "d" * 64,
+            enabled=True,
+        )
+    )
+    monkeypatch.setattr(runner, "_docker", lambda: None)
+    result = runner.run(b"def solve(value): return value\n", [1])
+    assert result.status == "blocked"
+    assert "Docker CLI" in (result.error or "")
