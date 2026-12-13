@@ -58,3 +58,18 @@ def test_independent_evaluation_becomes_next_cycle_observation(tmp_path) -> None
     assert summary["observations"] == 1
     assert summary["successes"] == 1
     assert summary["mean_score"] == 1.0
+
+def test_research_cycle_is_idempotent_until_new_evidence_arrives(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "events.sqlite3")
+    observer = SelfObservation(ledger)
+    for index in range(3):
+        observer.record(Observation("memory", "failure", 0.1, f"exp-{index}", {}))
+    orchestrator = ResearchOrchestrator(ledger)
+    first = orchestrator.run_cycle(["memory"])
+    repeated = orchestrator.run_cycle(["memory"])
+    assert first.goals_created == 1
+    assert repeated.gaps_detected == 1
+    assert repeated.goals_created == 0
+    observer.record(Observation("memory", "failure", 0.2, "exp-new", {}))
+    changed = orchestrator.run_cycle(["memory"])
+    assert changed.goals_created == 1
