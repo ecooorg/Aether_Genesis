@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.24] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-autonomous-security-evaluator-holdout-recovery-24`.
+
+
 ## [0.1.23] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-rootless-cgroup-enforcement-probe-23`.
