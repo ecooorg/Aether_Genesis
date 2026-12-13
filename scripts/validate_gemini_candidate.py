@@ -14,34 +14,57 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PROPOSAL_ROOT = REPOSITORY_ROOT / "artifacts" / "candidate-proposals"
 SOURCE_ROOT = REPOSITORY_ROOT / "src" / "aether_genesis"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-_FORBIDDEN_NODES = (
-    ast.Import, ast.ImportFrom, ast.ClassDef, ast.Global, ast.Nonlocal,
-    ast.AsyncFunctionDef, ast.Lambda, ast.With, ast.AsyncWith,
+_ALLOWED_NODES = (
+    ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return,
+    ast.Assign, ast.AnnAssign, ast.AugAssign, ast.If, ast.For, ast.While,
+    ast.Break, ast.Continue, ast.Pass, ast.Expr, ast.Name, ast.Load, ast.Store,
+    ast.Constant, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp,
+    ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
+    ast.UAdd, ast.USub, ast.Not, ast.And, ast.Or, ast.Eq, ast.NotEq,
+    ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Is, ast.IsNot, ast.In, ast.NotIn,
+    ast.List, ast.Tuple, ast.Dict, ast.Set, ast.Subscript, ast.Slice,
+    ast.Call, ast.keyword,
 )
-_FORBIDDEN_NAMES = {
-    "eval", "exec", "compile", "open", "input", "__import__", "globals",
-    "locals", "vars", "getattr", "setattr", "delattr", "breakpoint",
+_ALLOWED_CALLS = {
+    "abs", "all", "any", "bool", "dict", "float", "int", "len",
+    "list", "max", "min", "range", "reversed", "round", "set",
+    "sorted", "str", "sum", "tuple", "zip",
 }
 
 
 def _static_source_checks(source: str) -> list[str]:
+    """Accept a deliberately small pure-Python subset; reject unknown AST by default."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
         return ["python_syntax_valid"]
-    if len(tree.body) != 1 or not isinstance(tree.body[0], ast.FunctionDef) or (
-        tree.body[0].name != "solve" or tree.body[0].decorator_list
+    if (
+        len(tree.body) != 1
+        or not isinstance(tree.body[0], ast.FunctionDef)
+        or tree.body[0].name != "solve"
+        or tree.body[0].decorator_list
+        or tree.body[0].returns is not None
+        or any(arg.annotation is not None for arg in (
+            *tree.body[0].args.posonlyargs,
+            *tree.body[0].args.args,
+            *tree.body[0].args.kwonlyargs,
+        ))
+        or tree.body[0].args.vararg is not None
+        or tree.body[0].args.kwarg is not None
     ):
         return ["single_undecorated_solve_function"]
     for node in ast.walk(tree):
-        if isinstance(node, _FORBIDDEN_NODES):
-            return ["forbidden_constructs_absent"]
-        if isinstance(node, ast.Name) and (
-            node.id in _FORBIDDEN_NAMES or node.id.startswith("__")
-        ):
-            return ["forbidden_names_absent"]
-        if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
-            return ["dunder_attributes_absent"]
+        if not isinstance(node, _ALLOWED_NODES):
+            return ["only_allowlisted_ast_nodes"]
+        if isinstance(node, ast.Name) and node.id.startswith("__"):
+            return ["dunder_names_absent"]
+        if isinstance(node, ast.Call):
+            if (
+                not isinstance(node.func, ast.Name)
+                or node.func.id not in _ALLOWED_CALLS
+                or any(keyword.arg is None for keyword in node.keywords)
+            ):
+                return ["only_allowlisted_builtin_calls"]
     return []
 
 
