@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import asdict, dataclass
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -336,6 +337,23 @@ class PopulationArchive:
             raise ValueError("candidate artifact digest does not match candidate identity")
         return data
 
+    def statistics(self, *, bins: int = 10) -> dict[str, Any]:
+        """Return deterministic population and MAP-Elites occupancy statistics."""
+        records = self.records()
+        elites = MapElitesArchive(bins=bins).elites(records) if records else {}
+        generations = [record.generation for record in records]
+        qualities = [record.quality for record in records]
+        return {
+            "candidate_count": len(records),
+            "generation_count": len(set(generations)),
+            "max_generation": max(generations, default=0),
+            "mean_quality": sum(qualities) / len(qualities) if qualities else 0.0,
+            "elite_cell_count": len(elites),
+            "elite_occupancy": (
+                len(elites) / (bins ** len(records[0].descriptor)) if records else 0.0
+            ),
+        }
+
 
 class NoveltySearch:
     """Deterministic k-nearest-neighbor novelty score over behavior descriptors."""
@@ -473,6 +491,15 @@ class EvolutionTrial:
     observation_sequence: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class CandidateTrialSpec:
+    source: bytes
+    request: EvaluationRequest
+    experiment_id: str
+    descriptor: tuple[float, ...]
+    minimum_quality_delta: float = 0.0
+
+
 class EvolutionEngine:
     """Evaluate a candidate against a baseline and archive only accepted results."""
 
@@ -507,6 +534,11 @@ class EvolutionEngine:
         descriptor: tuple[float, ...],
         minimum_quality_delta: float = 0.0,
     ) -> EvolutionTrial:
+        integrity_problems = self.ledger.verify()
+        if integrity_problems:
+            raise ValueError(
+                f"evidence ledger integrity check failed: {integrity_problems[0]}"
+            )
         archive_records = self.archive.records()
         if not any(
             record.candidate_sha256 == parent.candidate_sha256
@@ -564,6 +596,89 @@ class EvolutionEngine:
                 self.capability, experiment_id, report
             )
             observation_sequence = int(observation["seq"])
+        integrity_problems = self.ledger.verify()
+        if integrity_problems:
+            raise ValueError(
+                f"evidence ledger integrity check failed after trial: {integrity_problems[0]}"
+            )
         return EvolutionTrial(
             report, comparison, archived, event["seq"], observation_sequence
         )
+
+    def trial_batch(
+        self,
+        specs: Sequence[CandidateTrialSpec],
+        *,
+        parent: CandidateRecord,
+        suite: TaskSuite,
+        baseline: EvaluationReport,
+        batch_id: str,
+        max_candidates: int = 3,
+        max_total_budget_seconds: int = 30,
+    ) -> tuple[EvolutionTrial, ...]:
+        """Execute a bounded sequential batch with a fresh runner workspace per child."""
+        if not batch_id.strip():
+            raise ValueError("batch_id must not be empty")
+        if max_candidates <= 0 or max_total_budget_seconds <= 0:
+            raise ValueError("batch limits must be positive")
+        if not specs or len(specs) > max_candidates:
+            raise ValueError("candidate batch is empty or exceeds its count limit")
+        digests = [hashlib.sha256(spec.source).hexdigest() for spec in specs]
+        if len(set(digests)) != len(digests):
+            raise ValueError("candidate batch contains duplicate source artifacts")
+        total_budget = sum(spec.request.budget_seconds for spec in specs)
+        if total_budget > max_total_budget_seconds:
+            raise ValueError("candidate batch exceeds its total time budget")
+        self.ledger.append(ResearchEvent(
+            event_type="evolution.batch.started",
+            payload={
+                "batch_id": batch_id,
+                "parent_sha256": parent.candidate_sha256,
+                "candidate_sha256": digests,
+                "candidate_count": len(specs),
+                "allocated_budget_seconds": total_budget,
+            },
+        ))
+        results: list[EvolutionTrial] = []
+        try:
+            for spec in specs:
+                results.append(self.trial(
+                    spec.source,
+                    parent=parent,
+                    request=spec.request,
+                    suite=suite,
+                    baseline=baseline,
+                    experiment_id=spec.experiment_id,
+                    descriptor=spec.descriptor,
+                    minimum_quality_delta=spec.minimum_quality_delta,
+                ))
+        except Exception as exc:
+            self.ledger.append(ResearchEvent(
+                event_type="evolution.batch.failed",
+                payload={
+                    "batch_id": batch_id,
+                    "completed_trials": len(results),
+                    "error_type": type(exc).__name__,
+                },
+            ))
+            raise
+        self.ledger.append(ResearchEvent(
+            event_type="evolution.batch.completed",
+            payload={
+                "batch_id": batch_id,
+                "completed_trials": len(results),
+                "accepted_trials": sum(item.comparison.accepted for item in results),
+                "archived_candidates": sum(
+                    item.archived_candidate is not None for item in results
+                ),
+                "observation_sequences": [
+                    item.observation_sequence for item in results
+                ],
+            },
+        ))
+        integrity_problems = self.ledger.verify()
+        if integrity_problems:
+            raise ValueError(
+                f"evidence ledger integrity check failed after batch: {integrity_problems[0]}"
+            )
+        return tuple(results)
