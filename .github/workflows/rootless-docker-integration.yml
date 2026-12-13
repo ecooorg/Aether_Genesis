@@ -1,5 +1,6 @@
 name: Rootless Docker Cloud Integration
 # Successful runtime evidence triggers the read-only independent AI security audit.
+# The audit binds the exact source commit to signed runtime and CI evidence.
 
 on:
   workflow_dispatch:
