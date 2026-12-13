@@ -358,7 +358,6 @@ class SearchSaturationController:
         )
         if existing is not None:
             payload = existing["payload"]
-            expected_unique = len(set(candidate_sha256))
             expected_best = max(quality_deltas, default=0.0)
             if (
                 payload.get("candidate_sha256") != list(candidate_sha256)
@@ -532,7 +531,7 @@ class AceCurriculumAdapter:
         ordered = sorted(
             groups.items(),
             key=lambda pair: hashlib.sha256(
-                f"{salt}:{pair[0]}".encode("utf-8")
+                f"{salt}:{pair[0]}".encode()
             ).hexdigest(),
         )
         holdout_count = max(1, min(len(ordered) - 1, round(len(ordered) * holdout_fraction)))
