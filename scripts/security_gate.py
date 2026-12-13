@@ -51,6 +51,10 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     candidate_validator = _read(root, "scripts/validate_gemini_candidate.py")
     proposal_review = _read(root, "scripts/review_gemini_proposal.py")
     proposal_review_workflow = _read(root, ".github/workflows/gemini-proposal-review.yml")
+    independent_audit = _read(root, "scripts/run_independent_ai_security_audit.py")
+    independent_audit_workflow = _read(
+        root, ".github/workflows/independent-ai-security-audit.yml"
+    )
     versioning = _read(root, ".github/workflows/version-cycle.yml")
     dockerfile = _read(root, "sandbox/Dockerfile")
     workflow_text = "\n".join(
@@ -154,6 +158,11 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     require("independent-ai-proposal-review", proposal_review + proposal_review_workflow, (
         "workflow_run:", "INDEPENDENT_REVIEW_MODEL_CASCADE",
         "ai-model:", "reviewer_reference", "gh attestation verify",
+    ))
+    require("independent-ai-security-audit", independent_audit + independent_audit_workflow, (
+        "workflow_run:", "INDEPENDENT_SECURITY_AUDITOR_MODEL",
+        "second_model_critique_required", "stage_b_authorized",
+        "gh attestation verify",
     ))
     require("immutable-worker-image-and-docker-key", rootless + dockerfile, (
         "python@sha256:", "EXPECTED_DOCKER_KEY_FINGERPRINT",
