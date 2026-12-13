@@ -23,13 +23,16 @@ class Observation:
         if self.outcome not in {"success", "failure", "inconclusive"}:
             raise ValueError("invalid observation outcome")
         if self.score is not None and (
-            isinstance(self.score, bool) or not math.isfinite(self.score) or not 0 <= self.score <= 1
+            isinstance(self.score, bool)
+            or not isinstance(self.score, (int, float))
+            or not math.isfinite(self.score)
+            or not 0 <= self.score <= 1
         ):
             raise ValueError("score must be finite and between zero and one")
 
 
 class SelfObservation:
-    """Records observations and derives summaries; it does not invent unobserved capability claims."""
+    """Record observations and derive summaries without inventing capability claims."""
 
     def __init__(self, ledger: EvidenceLedger) -> None:
         self.ledger = ledger
