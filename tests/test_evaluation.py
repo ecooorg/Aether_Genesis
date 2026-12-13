@@ -20,3 +20,14 @@ def test_evaluation_request_requires_positive_budget() -> None:
     with pytest.raises(ValueError, match="positive"):
         EvaluationRequest(candidate_sha256="a" * 64, task_set_id="core",
             task_set_version="1", seed=1, protected_suite_version="1", budget_seconds=0)
+
+def test_evaluation_rejects_invalid_candidate_digest() -> None:
+    with pytest.raises(ValueError, match="SHA-256"):
+        EvaluationRequest(candidate_sha256="not-a-digest", task_set_id="core",
+            task_set_version="1", seed=1, protected_suite_version="1", budget_seconds=1)
+
+
+def test_evaluation_rejects_non_finite_metrics() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        EvaluationReport(evaluator_id="baseline", evaluator_version="1",
+            request=make_request(), status="passed", metrics={"accuracy": float("nan")})
