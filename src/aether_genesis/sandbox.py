@@ -24,10 +24,11 @@ from .evolution import CandidateRun, RunnerLimits
 
 _IMAGE_DIGEST = re.compile(r"^[^@]+@sha256:[0-9a-f]{64}$")
 _CONTAINER_HARNESS = r"""
-import base64, json, os, pathlib, sys
+import base64, json, os, pathlib, random, sys
 payload = json.load(sys.stdin)
 source = base64.b64decode(payload["source_b64"], validate=True)
 inputs = payload["inputs"]
+random.seed(payload["seed"])
 stdlib = pathlib.Path(sys.prefix).resolve()
 def audit(event, args):
     if event.startswith((
@@ -166,7 +167,9 @@ class DockerRootlessRunner:
             self.config.image, "-I", "-S", "-B", "-c", _CONTAINER_HARNESS,
         ]
 
-    def run(self, source: bytes, inputs: list[Any]) -> CandidateRun:
+    def run(
+        self, source: bytes, inputs: list[Any], *, seed: int = 0
+    ) -> CandidateRun:
         digest = hashlib.sha256(source).hexdigest()
         if not self.config.enabled:
             return CandidateRun(
@@ -180,7 +183,11 @@ class DockerRootlessRunner:
             return CandidateRun(digest, "rejected", error="candidate source exceeds input limit")
         try:
             encoded = json.dumps(
-                {"source_b64": base64.b64encode(source).decode("ascii"), "inputs": inputs},
+                {
+                    "source_b64": base64.b64encode(source).decode("ascii"),
+                    "inputs": inputs,
+                    "seed": seed,
+                },
                 allow_nan=False,
                 separators=(",", ":"),
             ).encode("utf-8")
@@ -277,7 +284,9 @@ class DockerRootlessRunner:
             runner = DockerRootlessRunner(bounded)
         else:
             runner = self
-        run = runner.run(source, [case.input_value for case in suite.cases])
+        run = runner.run(
+            source, [case.input_value for case in suite.cases], seed=request.seed
+        )
         failures: list[str] = []
         passed = 0
         if run.status == "completed":
