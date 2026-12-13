@@ -67,7 +67,15 @@ actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
 build_runtime_evidence_manifest.py
 gh attestation verify
 """)
-    _write(root, ".github/workflows/development-evolution.yml", """\nbuild_stage_a_evidence_manifest.py\nattest-stage-a-evidence\nattestations: write\nid-token: write\nartifact-metadata: write\nactions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6\ngh attestation verify\n""")
+    _write(root, ".github/workflows/development-evolution.yml", """
+scripts/build_stage_a_evidence_manifest.py
+attest-stage-a-evidence
+attestations: write
+id-token: write
+artifact-metadata: write
+actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+gh attestation verify
+""")
     _write(root, ".github/workflows/gemini-research.yml", """
 permissions:
   contents: read

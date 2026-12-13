@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import re
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,14 @@ def _verify_run(run_dir: Path, commit: str) -> dict[str, Any]:
     )
     for record in archive.records():
         archive.source(record)
+    with sqlite3.connect(database) as connection:
+        checkpoint_result = connection.execute(
+            "PRAGMA wal_checkpoint(TRUNCATE)"
+        ).fetchone()
+    if checkpoint_result is None or checkpoint_result[0] != 0:
+        raise ValueError(f"evidence WAL could not be checkpointed: {run_dir}")
+    if ledger.verify():
+        raise ValueError(f"evidence ledger failed verification after WAL checkpoint: {run_dir}")
 
     return {
         "candidate_count": int(results["candidate_count"]),

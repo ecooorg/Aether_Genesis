@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "scripts/run_development_evolution.py"
+      - "scripts/build_stage_a_evidence_manifest.py"
       - ".github/workflows/development-evolution.yml"
       - "src/aether_genesis/**"
       - "tests/**"
