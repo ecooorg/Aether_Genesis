@@ -52,6 +52,9 @@ AUDIT_GROUPS = (
         "automated-policy-gate",
         "scripts/security_gate.py",
         "tests/test_security_gate.py",
+        "scripts/run_independent_ai_security_audit.py",
+        "tests/test_independent_ai_security_audit.py",
+        ".github/workflows/independent-ai-security-audit.yml",
     ),
     (
         "runtime-probe-and-evidence",
