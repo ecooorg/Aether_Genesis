@@ -152,8 +152,8 @@ and incomplete candidates are rejected; candidate workers cannot read holdouts.
   total-budget checks, batch events and population/elite occupancy statistics.
 - [ ] Connect a concrete model/provider generator; no generator credentials or
   provider integration are configured in this repository-only environment.
-- [ ] Implement bounded mutation operators and path allowlists for source-tree
-  candidate patches; evaluator, governance and worker policy must be immutable.
+- [x] Add a deterministic bounded Python integer-literal mutator with pinned parent/configuration digests, reproducible seeds, candidate-count and byte limits; preserve source comments and reject invalid proposals.
+- [ ] Add a path-allowlisted multi-file candidate patch contract; evaluator, governance and worker-policy paths must remain immutable.
 - [ ] Add bounded batch execution, one fresh worker per candidate and coordinator
   queue orchestration.
 - [ ] Add population/archive retention, occupancy/diversity reports and ablations
@@ -174,8 +174,7 @@ independent evaluation → compare → archive/reject → automatic observation 
 - [ ] Sign checkpoints and export them to an independently controlled destination.
 - [ ] Enforce worker identities with no Git, release, deployment or predecessor-repo
   write permissions at the infrastructure layer.
-- [ ] Test crash, host restart, timeout, disk-full, corrupted artifact and partial
-  archive-write recovery.
+- [ ] Test crash, host restart, timeout, disk-full and partial archive-write recovery; corrupted artifact refusal and digest-verified artifact restore have unit coverage.
 - [x] Add digest-verified, atomic artifact restoration into a clean recovery workspace; overwrite is refused by default.
 - [ ] Run full host/coordinator recovery drills and restore a complete known-good runtime baseline in a clean environment.
 - [ ] Require explicit human authorization for the first live isolated batch and
@@ -194,8 +193,8 @@ workers cannot promote or deploy candidates.
 - [x] Test run manifest, candidate proposal validation, automatic feedback and
   archive kill switch.
 - [ ] Run integration tests against a real rootless Docker daemon and pinned image.
-- [ ] Add full adversarial tests for symlinks, path traversal, process-tree escape,
-  privilege escalation, output flooding, disk exhaustion and kernel/runtime faults.
+- [x] Add unit checks for rootless-daemon detection, non-Linux fail-closed behavior, no privileged/host-mounted/host-network worker flags, minimal environment, noexec tmpfs and local-runner symlink escape denial.
+- [ ] Add real worker adversarial tests for path traversal, process-tree escape, privilege escalation, output flooding, disk exhaustion and kernel/runtime faults.
 - [ ] Run a synthetic end-to-end dry run and preserve all evidence artifacts.
 - [ ] Review worker image digest, policy digest, protected suite versions, budgets,
   stop thresholds and rollback evidence.
