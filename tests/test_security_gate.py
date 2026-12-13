@@ -141,7 +141,8 @@ uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
     )
     _write(root, "scripts/run_independent_ai_security_audit.py", """
 INDEPENDENT_SECURITY_AUDITOR_MODEL
-second_model_critique_required
+second_model_critique_completed
+provider_independence
 stage_b_authorized
 """)
     _write(root, ".github/workflows/independent-ai-security-audit.yml", """
