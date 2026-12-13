@@ -164,3 +164,14 @@ def test_non_linux_host_is_rejected_before_docker_access(monkeypatch) -> None:
     result = runner.run(b"def solve(value): return value\\n", [1])
     assert result.status == "blocked"
     assert "requires Linux" in (result.error or "")
+
+
+def test_container_harness_blocks_destructive_filesystem_audit_events() -> None:
+    from aether_genesis.sandbox import _CONTAINER_HARNESS
+
+    for event in (
+        "os.remove", "os.rename", "os.truncate", "os.mkdir", "os.rmdir",
+        "os.chmod", "os.chown", "os.link", "os.symlink", "os.utime",
+    ):
+        assert event in _CONTAINER_HARNESS
+    assert "flags & write_flags" in _CONTAINER_HARNESS
