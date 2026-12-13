@@ -7,7 +7,6 @@ from types import SimpleNamespace
 import pytest
 
 from aether_genesis.benchmark import TaskCase, TaskSuite
-from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.experiment_queue import ExperimentQueue
