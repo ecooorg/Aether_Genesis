@@ -33,53 +33,103 @@ def _set_child_output_file_limit(limit: int) -> None:
 
 
 _CONTAINER_HARNESS = r"""
-import base64, json, os, pathlib, random, socket, subprocess, sys
+import json, subprocess, sys
+
 payload = json.load(sys.stdin)
-source = base64.b64decode(payload["source_b64"], validate=True)
-inputs = payload["inputs"]
-random.seed(payload["seed"])
-stdlib = pathlib.Path(sys.prefix).resolve()
-def audit(event, args):
-    if event.startswith((
-        "socket.", "subprocess.", "os.system", "os.exec", "os.fork",
-        "os.posix_spawn", "os.kill", "os.chdir", "os.chroot",
-        "os.setuid", "os.setgid", "os.listdir", "os.scandir",
-        "os.readlink", "os.remove", "os.rename", "os.truncate",
-        "os.mkdir", "os.rmdir", "os.chmod", "os.chown", "os.link",
-        "os.symlink", "os.utime", "ctypes.dlopen"
-    )):
-        raise PermissionError("operation denied by worker policy")
-    if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
-        path = pathlib.Path(args[0])
-        if not path.is_absolute():
-            path = pathlib.Path.cwd() / path
-        try:
-            resolved = path.resolve()
-            trusted = resolved == stdlib or stdlib in resolved.parents
-        except (OSError, RuntimeError):
-            raise PermissionError("path resolution denied")
-        mode = args[1] if len(args) > 1 else "r"
-        flags = args[2] if len(args) > 2 and isinstance(args[2], int) else 0
-        write_flags = (
-            os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
-        )
-        writing = (
-            isinstance(mode, str) and any(flag in mode for flag in "wax+")
-        ) or bool(flags & write_flags)
-        if writing or not trusted:
-            raise PermissionError("filesystem access denied by worker policy")
-sys.addaudithook(audit)
-namespace = {"__name__": "candidate"}
-exec(compile(source, "<candidate>", "exec"), namespace, namespace)
+candidate_child = r'''
+import ast, base64, json, sys
+
+SAFE_BUILTINS = {
+    "abs": abs, "all": all, "any": any, "bool": bool,
+    "dict": dict, "enumerate": enumerate, "float": float,
+    "int": int, "len": len, "list": list, "max": max,
+    "min": min, "range": range, "reversed": reversed,
+    "round": round, "set": set, "sorted": sorted,
+    "str": str, "sum": sum, "tuple": tuple, "zip": zip,
+}
+ALLOWED_NODES = (
+    ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return,
+    ast.Assign, ast.AnnAssign, ast.AugAssign, ast.If, ast.For, ast.While,
+    ast.Break, ast.Continue, ast.Pass, ast.Expr, ast.Name, ast.Load, ast.Store,
+    ast.Constant, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp,
+    ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
+    ast.UAdd, ast.USub, ast.Not, ast.And, ast.Or, ast.Eq, ast.NotEq,
+    ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Is, ast.IsNot, ast.In, ast.NotIn,
+    ast.List, ast.Tuple, ast.Dict, ast.Set, ast.Subscript, ast.Slice,
+    ast.Call, ast.keyword,
+)
+ALLOWED_CALLS = set(SAFE_BUILTINS)
+request = json.load(sys.stdin)
+source = base64.b64decode(request["source_b64"], validate=True).decode("utf-8")
+tree = ast.parse(source)
+if (
+    len(tree.body) != 1
+    or not isinstance(tree.body[0], ast.FunctionDef)
+    or tree.body[0].name != "solve"
+    or tree.body[0].decorator_list
+    or tree.body[0].returns is not None
+    or tree.body[0].args.posonlyargs
+    or tree.body[0].args.kwonlyargs
+    or tree.body[0].args.vararg is not None
+    or tree.body[0].args.kwarg is not None
+    or tree.body[0].args.defaults
+    or any(item is not None for item in tree.body[0].args.kw_defaults)
+):
+    raise ValueError("candidate must be one undecorated solve function with simple arguments")
+for node in ast.walk(tree):
+    if not isinstance(node, ALLOWED_NODES):
+        raise ValueError("candidate contains a non-allowlisted Python construct")
+    if isinstance(node, ast.Name) and node.id.startswith("__"):
+        raise ValueError("candidate contains a dunder name")
+    if isinstance(node, ast.Call) and (
+        not isinstance(node.func, ast.Name)
+        or node.func.id not in ALLOWED_CALLS
+        or any(keyword.arg is None for keyword in node.keywords)
+    ):
+        raise ValueError("candidate call is not allowlisted")
+namespace = {"__builtins__": SAFE_BUILTINS}
+exec(compile(tree, "<candidate>", "exec"), namespace, namespace)
 solve = namespace.get("solve")
 if not callable(solve):
     raise TypeError("candidate must define callable solve(value)")
 results = []
-for item in inputs:
+for item in request["inputs"]:
     try:
         results.append({"ok": True, "value": solve(item)})
-    except BaseException as exc:
+    except Exception as exc:
         results.append({"ok": False, "error": type(exc).__name__})
+print(json.dumps(results, allow_nan=False, separators=(",", ":")))
+'''
+request = {
+    "source_b64": payload["source_b64"],
+    "inputs": payload["inputs"],
+    "seed": payload["seed"],
+}
+try:
+    child = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-c", candidate_child],
+        input=json.dumps(request, allow_nan=False, separators=(",", ":")),
+        capture_output=True,
+        text=True,
+        timeout=payload["wall_seconds"],
+        check=False,
+        env={"PYTHONIOENCODING": "utf-8"},
+    )
+except subprocess.TimeoutExpired:
+    print("candidate child exceeded its execution deadline", file=sys.stderr)
+    raise SystemExit(124)
+if child.returncode != 0:
+    diagnostic = child.stderr.splitlines()[-1][:160] if child.stderr else "candidate child failed"
+    print(diagnostic, file=sys.stderr)
+    raise SystemExit(child.returncode or 1)
+try:
+    results = json.loads(child.stdout)
+except json.JSONDecodeError:
+    print("candidate child returned invalid result data", file=sys.stderr)
+    raise SystemExit(1)
+if not isinstance(results, list) or len(results) != len(payload["inputs"]):
+    print("candidate child returned an invalid result count", file=sys.stderr)
+    raise SystemExit(1)
 print("__AETHER_RESULT__" + json.dumps(
     results, allow_nan=False, separators=(",", ":")
 ))
@@ -137,7 +187,7 @@ class WorkerAttestation:
 class DockerRootlessRunner:
     """Execute candidates in disposable, rootless, network-disabled containers."""
 
-    policy_version = "aether-rootless-docker-v1"
+    policy_version = "aether-rootless-docker-v2"
 
     def __init__(self, config: DockerSandboxConfig) -> None:
         self.config = config
@@ -256,6 +306,7 @@ class DockerRootlessRunner:
                     "source_b64": base64.b64encode(source).decode("ascii"),
                     "inputs": inputs,
                     "seed": seed,
+                    "wall_seconds": self.config.limits.wall_seconds,
                 },
                 allow_nan=False,
                 separators=(",", ":"),
