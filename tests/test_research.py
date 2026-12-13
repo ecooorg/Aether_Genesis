@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from aether_genesis.benchmark import DeterministicEvaluator
-from aether_genesis.evaluation import EvaluationRequest
+from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.fixtures import identity_suite
 from aether_genesis.observation import Observation, SelfObservation
@@ -75,9 +75,7 @@ def test_research_cycle_is_idempotent_until_new_evidence_arrives(tmp_path) -> No
     assert changed.goals_created == 1
 
 def test_successful_report_without_accuracy_is_not_observation(tmp_path) -> None:
-    from aether_genesis.evaluation import EvaluationReport
-
-    ledger = EvidenceLedger(tmp_path / "events.sqlite3")
+        ledger = EvidenceLedger(tmp_path / "events.sqlite3")
     orchestrator = ResearchOrchestrator(ledger)
     request = EvaluationRequest(
         candidate_sha256="a" * 64,
