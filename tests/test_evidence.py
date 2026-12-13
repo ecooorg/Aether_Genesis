@@ -99,3 +99,33 @@ def test_ledger_reopens_after_coordinator_restart_and_continues_chain(tmp_path) 
         "before-restart",
         "after-restart",
     ]
+
+
+def test_checkpoint_anchor_detects_ledger_tail_truncation(tmp_path) -> None:
+    path = tmp_path / "anchored.sqlite3"
+    ledger = EvidenceLedger(path)
+    ledger.append(ResearchEvent(event_type="first", payload={"index": 1}))
+    ledger.append(ResearchEvent(event_type="second", payload={"index": 2}))
+    checkpoint = ledger.export_checkpoint(tmp_path / "checkpoint.json")
+    assert ledger.verify_against_checkpoint(checkpoint) == []
+
+    ledger.append(ResearchEvent(event_type="third", payload={"index": 3}))
+    assert ledger.verify_against_checkpoint(checkpoint) == []
+
+    with sqlite3.connect(path) as connection:
+        connection.execute("DROP TRIGGER evidence_events_no_delete")
+        connection.execute("DELETE FROM evidence_events WHERE seq = 2")
+    issues = ledger.verify_against_checkpoint(checkpoint)
+    assert any("shorter than the checkpoint" in issue for issue in issues)
+
+
+def test_checkpoint_anchor_rejects_modified_checkpoint_digest(tmp_path) -> None:
+    import json
+
+    ledger = EvidenceLedger(tmp_path / "evidence.sqlite3")
+    ledger.append(ResearchEvent(event_type="observation", payload={"score": 0.5}))
+    checkpoint = ledger.export_checkpoint(tmp_path / "checkpoint.json")
+    data = json.loads(checkpoint.read_text(encoding="utf-8"))
+    data["head_record_sha256"] = "f" * 64
+    checkpoint.write_text(json.dumps(data), encoding="utf-8")
+    assert ledger.verify_against_checkpoint(checkpoint) == ["checkpoint digest mismatch"]
