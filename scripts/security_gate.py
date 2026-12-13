@@ -53,7 +53,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     proposal_review_workflow = _read(root, ".github/workflows/gemini-proposal-review.yml")
     versioning = _read(root, ".github/workflows/version-cycle.yml")
     dockerfile = _read(root, "sandbox/Dockerfile")
-    workflow_text = "\\n".join(
+    workflow_text = "\n".join(
         path.read_text(encoding="utf-8")
         for path in sorted((root / ".github/workflows").glob("*.yml"))
     )
