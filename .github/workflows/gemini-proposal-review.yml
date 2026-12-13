@@ -61,10 +61,13 @@ jobs:
         run: |
           SOURCE_ARTIFACT="$(find artifacts/proposal-review/source -type f -name proposals.json -print -quit)"
           LEDGER="$(find artifacts/proposal-review/source -type f -name proposal-evidence.sqlite3 -print -quit)"
+          SOURCE_CHECKPOINT="$(find artifacts/proposal-review/source -type f -name proposal-evidence.checkpoint.json -print -quit)"
           test -n "$SOURCE_ARTIFACT"
           test -n "$LEDGER"
+          test -n "$SOURCE_CHECKPOINT"
           echo "SOURCE_ARTIFACT=$SOURCE_ARTIFACT" >> "$GITHUB_ENV"
           echo "PROPOSAL_LEDGER=$LEDGER" >> "$GITHUB_ENV"
+          echo "SOURCE_CHECKPOINT=$SOURCE_CHECKPOINT" >> "$GITHUB_ENV"
 
       - name: Verify source proposal and ledger attestations
         env:
@@ -76,6 +79,23 @@ jobs:
           gh attestation verify "$PROPOSAL_LEDGER" \
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-research.yml"
+          gh attestation verify "$SOURCE_CHECKPOINT" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-research.yml"
+
+      - name: Verify source ledger checkpoint
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import os
+          from aether_genesis.evidence import EvidenceLedger
+
+          ledger = EvidenceLedger(os.environ["PROPOSAL_LEDGER"])
+          problems = ledger.verify_against_checkpoint(os.environ["SOURCE_CHECKPOINT"])
+          if problems:
+              raise SystemExit(f"source ledger checkpoint mismatch: {problems[0]}")
+          PY
 
       - name: Run independent AI review
         env:
@@ -99,16 +119,44 @@ jobs:
             --source-run-id "$SOURCE_RUN_ID" \
             --output artifacts/proposal-review/independent-ai-review.json
 
+      - name: Export reviewed-ledger checkpoint
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from aether_genesis.evidence import EvidenceLedger
+
+          ledger = EvidenceLedger(os.environ["PROPOSAL_LEDGER"])
+          problems = ledger.verify()
+          if problems:
+              raise SystemExit(f"reviewed ledger verification failed: {problems[0]}")
+          checkpoint = Path("artifacts/proposal-review/reviewed-ledger.checkpoint.json")
+          ledger.export_checkpoint(checkpoint)
+          problems = ledger.verify_against_checkpoint(checkpoint)
+          if problems:
+              raise SystemExit(f"reviewed checkpoint verification failed: {problems[0]}")
+          PY
+
       - name: Generate signed reviewed-ledger provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: ${{ env.PROPOSAL_LEDGER }}
+
+      - name: Attest reviewed-ledger checkpoint
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/proposal-review/reviewed-ledger.checkpoint.json
 
       - name: Verify signed reviewed-ledger provenance
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh attestation verify "$PROPOSAL_LEDGER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-proposal-review.yml"
+          gh attestation verify artifacts/proposal-review/reviewed-ledger.checkpoint.json \
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-proposal-review.yml"
 
