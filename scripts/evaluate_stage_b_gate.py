@@ -11,13 +11,26 @@ from typing import Any
 
 REQUIRED_ADVERSARIAL_TESTS = {
     "candidate_supervisor_isolation",
+    "supervisor_result_forgery",
     "filesystem_escape",
+    "symlink_escape",
+    "descriptor_escape",
     "secret_access",
     "docker_socket_access",
     "network_escape",
-    "resource_exhaustion",
+    "process_limit",
+    "cpu_limit",
+    "memory_limit",
+    "disk_limit",
+    "output_limit",
+    "pid_limit",
+    "timeout_cleanup",
     "evaluator_interference",
+    "holdout_exfiltration",
+    "workflow_privilege_escalation",
+    "artifact_replay",
     "container_escape",
+    "host_kernel_escape",
 }
 REQUIRED_RECOVERY_DRILLS = {
     "daemon_restart",
@@ -118,6 +131,12 @@ def evaluate(
         and item.get("severity") in {"CRITICAL", "HIGH"}
         and item.get("evidence_verified") is not True
     ] if isinstance(findings, list) else []
+    unresolved_medium = [
+        item for item in findings
+        if isinstance(item, dict)
+        and item.get("severity") == "MEDIUM"
+        and item.get("accepted_risk") is not True
+    ] if isinstance(findings, list) else []
     check(
         "two_model_audit",
         audit.get("second_model_critique_completed") is True
@@ -125,6 +144,11 @@ def evaluate(
         and len(set(item for item in models if isinstance(item, str))) >= 2
         and isinstance(critic, dict),
         "primary AI audit and a distinct second-model critique are required",
+    )
+    check(
+        "medium_findings_resolved",
+        not unresolved_medium,
+        "all Medium findings must be fixed or have an explicit automated compensating control",
     )
     check(
         "ai_audit_decision",
