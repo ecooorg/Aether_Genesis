@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -53,7 +54,8 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
         "success_metric", "falsification_condition", "risk", "prerequisites",
     )
     cleaned: list[dict[str, Any]] = []
-    for item in proposals:
+    used_ids: set[str] = set()
+    for index, item in enumerate(proposals):
         if not isinstance(item, dict):
             raise ValueError("each proposal must be an object")
         proposal: dict[str, Any] = {}
@@ -73,7 +75,26 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
                 continue
             if not isinstance(field, str) or not field.strip() or len(field) > 1200:
                 raise ValueError(f"proposal field {key} must be a non-empty bounded string")
-            proposal[key] = field.strip()
+            if key == "id":
+                normalized_id = re.sub(
+                    r"[^A-Za-z0-9._-]+", "-", field.strip()
+                ).strip("-")[:120]
+                if not normalized_id:
+                    normalized_id = f"proposal-{index + 1}"
+                if normalized_id != field.strip():
+                    warnings.append("id_normalized")
+                base_id = normalized_id
+                suffix = 2
+                while normalized_id in used_ids:
+                    tail = f"-{suffix}"
+                    normalized_id = base_id[:120 - len(tail)] + tail
+                    suffix += 1
+                if normalized_id != base_id:
+                    warnings.append("id_deduplicated")
+                used_ids.add(normalized_id)
+                proposal[key] = normalized_id
+            else:
+                proposal[key] = field.strip()
         if warnings:
             proposal["schema_warnings"] = warnings
         cleaned.append(proposal)
