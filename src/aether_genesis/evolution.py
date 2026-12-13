@@ -108,6 +108,10 @@ class CandidateRun:
     error: str | None = None
 
 
+class WorkerCleanupError(RuntimeError):
+    """Raised when a disposable worker's termination cannot be verified."""
+
+
 class CandidateRunner:
     """Explicitly opt-in local runner with resource limits and Python audit restrictions.
 
@@ -779,7 +783,11 @@ class EvolutionEngine:
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
         artifact = self.archive.artifacts.put(source)
-        report = self.runner.evaluate(request, suite, source)
+        try:
+            report = self.runner.evaluate(request, suite, source)
+        except WorkerCleanupError:
+            self.stop_lane("worker termination or cleanup could not be verified")
+            raise
         if report.request != request or report.request.candidate_sha256 != candidate_digest:
             raise ValueError("evaluator report does not bind the submitted request and candidate")
         comparison = compare_candidate(

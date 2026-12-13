@@ -99,7 +99,8 @@ This baseline changes strategy parameters and allocations only. It does not auto
 ## M6 — Governed integrations
 - [x] Read-only adapters for predecessor repositories — exact repository allowlist, immutable commit pins, bounded text files and no credentials or write methods.
 - [x] Reproducible import manifests and content-addressed staging for explicitly reviewed components — staged artifacts are not copied into trusted source.
-- [ ] Sandbox hardening and rollback drills — rootless cloud integration is verified; adversarial escape tests, disk-I/O enforcement alternatives and recovery drills remain open.
+- [x] Fail closed and stop the evolution lane when Docker worker termination or container absence cannot be verified; cleanup checks use docker inspect after removal.
+- [ ] Sandbox hardening and rollback drills — adversarial escape tests, host-level disk-full/power-loss recovery drills and independent human review remain open.
 - [ ] Optional canary integration with explicit human approval — no canary or deployment is authorized by this implementation.
 
 ## Project-wide operating rules

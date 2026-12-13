@@ -22,7 +22,7 @@ from typing import Any
 from .benchmark import TaskSuite
 from .config import Settings
 from .evaluation import EvaluationReport, EvaluationRequest, json_values_equal
-from .evolution import CandidateRun, RunnerLimits
+from .evolution import CandidateRun, RunnerLimits, WorkerCleanupError
 
 _IMAGE_DIGEST = re.compile(r"^(?:[^@]+@sha256:[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
 def _set_child_output_file_limit(limit: int) -> None:
@@ -184,6 +184,32 @@ class DockerRootlessRunner:
             self.config.image, "-I", "-S", "-B", "-c", _CONTAINER_HARNESS,
         ]
 
+    def _remove_container_and_verify(self, docker: str, name: str) -> None:
+        try:
+            subprocess.run(
+                [docker, "rm", "-f", name],
+                capture_output=True,
+                text=True,
+                timeout=4,
+                check=False,
+            )
+            inspected = subprocess.run(
+                [docker, "inspect", name],
+                capture_output=True,
+                text=True,
+                timeout=4,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise WorkerCleanupError(
+                f"container cleanup could not be verified: {type(exc).__name__}"
+            ) from None
+        diagnostic = f"{inspected.stdout} {inspected.stderr}".lower()
+        if inspected.returncode == 0:
+            raise WorkerCleanupError("container still exists after cleanup")
+        if "no such object" not in diagnostic and "no such container" not in diagnostic:
+            raise WorkerCleanupError("container absence could not be verified")
+
     def run(
         self, source: bytes, inputs: list[Any], *, seed: int = 0
     ) -> CandidateRun:
@@ -234,13 +260,26 @@ class DockerRootlessRunner:
                 except subprocess.TimeoutExpired:
                     try:
                         subprocess.run(
-                            [docker, "kill", name], capture_output=True, timeout=4, check=False
+                            [docker, "kill", name],
+                            capture_output=True,
+                            timeout=4,
+                            check=False,
                         )
                     except subprocess.SubprocessError:
                         pass
-                    if process.poll() is None:
-                        process.kill()
-                    process.communicate()
+                    try:
+                        process.communicate(timeout=4)
+                    except subprocess.TimeoutExpired:
+                        try:
+                            process.kill()
+                        except OSError:
+                            pass
+                        try:
+                            process.communicate(timeout=2)
+                        except subprocess.TimeoutExpired as exc:
+                            raise WorkerCleanupError(
+                                "Docker client could not be reaped after timeout"
+                            ) from exc
                     return CandidateRun(
                         digest, "timed_out", error="container wall-clock limit exceeded"
                     )
@@ -251,12 +290,7 @@ class DockerRootlessRunner:
                 digest, "failed", error=f"container launch failed: {type(exc).__name__}"
             )
         finally:
-            try:
-                subprocess.run(
-                    [docker, "rm", "-f", name], capture_output=True, timeout=4, check=False
-                )
-            except subprocess.SubprocessError:
-                pass
+            self._remove_container_and_verify(docker, name)
         if len(raw) > self.config.limits.max_output_bytes:
             return CandidateRun(
                 digest, "rejected", error="container output exceeds size limit"

@@ -4,7 +4,7 @@ import pytest
 
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationRequest
-from aether_genesis.evolution import CandidateRun, RunnerLimits
+from aether_genesis.evolution import CandidateRun, RunnerLimits, WorkerCleanupError
 from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
 
 
@@ -304,3 +304,41 @@ def test_real_rootless_evaluator_runs_suite_in_isolated_workers() -> None:
 
     assert report.status == "passed", report.failures
     assert report.metrics["accuracy"] == 1.0
+
+
+
+def test_container_cleanup_requires_verified_absence(monkeypatch) -> None:
+    from subprocess import CompletedProcess
+
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(image="registry.example/worker@sha256:" + "a" * 64)
+    )
+    responses = iter([
+        CompletedProcess(["docker", "rm"], 0, "", ""),
+        CompletedProcess(["docker", "inspect"], 0, "[]", ""),
+    ])
+    monkeypatch.setattr(
+        "aether_genesis.sandbox.subprocess.run",
+        lambda *args, **kwargs: next(responses),
+    )
+
+    with pytest.raises(WorkerCleanupError, match="still exists"):
+        runner._remove_container_and_verify("docker", "aether-worker-test")
+
+
+def test_container_cleanup_accepts_confirmed_absence(monkeypatch) -> None:
+    from subprocess import CompletedProcess
+
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(image="registry.example/worker@sha256:" + "b" * 64)
+    )
+    responses = iter([
+        CompletedProcess(["docker", "rm"], 1, "", "Error: No such object: worker"),
+        CompletedProcess(["docker", "inspect"], 1, "", "Error: No such object: worker"),
+    ])
+    monkeypatch.setattr(
+        "aether_genesis.sandbox.subprocess.run",
+        lambda *args, **kwargs: next(responses),
+    )
+
+    runner._remove_container_and_verify("docker", "aether-worker-test")
