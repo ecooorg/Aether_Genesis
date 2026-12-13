@@ -3,9 +3,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import urllib.error
 from io import BytesIO
 from typing import Any
+from urllib import error as urllib_error
 
 import pytest
 
@@ -101,7 +101,7 @@ def test_adapter_rejects_symlinks_and_invalid_git_blob_hashes() -> None:
 
 def test_adapter_sanitizes_github_http_errors() -> None:
     def opener(request: Any, timeout: float) -> FakeResponse:
-        raise urllib.error.HTTPError(request.full_url, 403, "forbidden", {}, BytesIO(b"private"))
+        raise urllib_error.HTTPError(request.full_url, 403, "forbidden", {}, BytesIO(b"private"))
     adapter = GitHubReadOnlyAdapter(opener)
     with pytest.raises(RuntimeError, match="HTTP_403") as caught:
         adapter.fetch_file(REPOSITORY, SOURCE_PATH, COMMIT)
