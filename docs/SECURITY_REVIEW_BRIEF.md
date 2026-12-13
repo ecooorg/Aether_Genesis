@@ -13,7 +13,7 @@ The review target is the exact main commit supplied by the repository owner at r
 At minimum, inspect:
 
 - src/aether_genesis/evolution.py, sandbox.py, evaluation.py, benchmark.py, experiment_queue.py, artifacts.py, evidence.py, patches.py, and model-provider adapters.
-- scripts/probe_rootless_runtime.py, all files under sandbox/, and tests for the worker, evaluator, queue, and evidence ledger.
+- scripts/probe_rootless_runtime.py, scripts/validate_gemini_candidate.py, scripts/manage_research_proposals.py, all files under sandbox/, and tests for the worker, evaluator, queue, evidence ledger, and proposal registry.
 - .github/workflows/**, AGENTS.md, VERSION_CYCLE, and release/version scripts.
 - docs/THREAT_MODEL.md, docs/SAFETY_AND_GOVERNANCE.md, docs/PRE_EVOLUTION_PLAN.md, and ADR 0002.
 - Historical AI-assisted review: archive/Aether_Genesis_Security_Audit_2026-12-13.md. Treat it as a preliminary input, not independent human sign-off.
@@ -29,7 +29,7 @@ At minimum, inspect:
 7. Event-sourced experiment queue with scoped leases, bounded retries, deterministic task identities, and crash-after-evaluation-before-ack recovery using ledger comparison records.
 8. Worker cleanup checks container absence with docker inspect; uncertainty raises a dedicated error and stops the evolution lane.
 9. Automated repository security policy review is enforced by CI; its report explicitly states it is not a human review.
-10. GitHub artifact attestations sign CI security, rootless runtime and Stage A experiment ledger/artifact evidence using OIDC/Sigstore; verification is constrained to the repository workflow identity. The Stage A manifest reopens and validates every run ledger, both checkpoints and every archived candidate artifact before signing.
+10. GitHub artifact attestations sign CI security, rootless runtime and Stage A experiment ledger/artifact evidence using OIDC/Sigstore; verification is constrained to the repository workflow identity. The Stage A manifest reopens and validates every run ledger, both checkpoints and every archived candidate artifact before signing.\n11. Gemini proposal artifacts are registered in an event-sourced review/outcome ledger; a separate manual workflow records human decisions, and outcomes can only be linked to finished experiment events in that ledger.\n12. Gemini candidate artifacts remain inert; a separate manual validator rechecks candidate and parent digests plus AST policy without importing or executing candidate code. Its static pass is not a human approval or sandbox certification.
 
 ## Mandatory review questions
 
