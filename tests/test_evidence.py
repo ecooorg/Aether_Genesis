@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import sqlite3
+
 from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evidence import EvidenceLedger
 
