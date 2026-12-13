@@ -14,7 +14,7 @@ A passed experiment requires an evaluator version. Metrics must be finite number
 
 ## Artifact store
 
-ArtifactStore stores immutable byte sequences under SHA-256-derived paths. Identical bytes deduplicate naturally. Reads re-hash content and fail closed on corruption. Store references and metadata in evidence events; do not embed large artifacts in the ledger.
+ArtifactStore stores immutable byte sequences under SHA-256-derived paths. Identical bytes deduplicate naturally. Reads re-hash content and fail closed on corruption. `restore()` verifies the digest before atomically restoring bytes into a trusted recovery workspace and refuses to overwrite an existing target unless explicitly requested. Store references and metadata in evidence events; do not embed large artifacts in the ledger.
 
 ## Independent evaluation contracts
 
