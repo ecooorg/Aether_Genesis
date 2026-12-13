@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import tempfile
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any
 
 from .benchmark import TaskSuite
@@ -150,6 +150,7 @@ class DockerRootlessRunner:
             docker, "run", "--rm", "--pull=never", "--interactive",
             "--name", name, "--network=none", "--read-only",
             "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
+            "--security-opt=seccomp=default", "--ipc=private", "--cgroupns=private",
             "--pids-limit", str(self.config.max_processes),
             "--memory", f"{limits.memory_mb}m",
             "--memory-swap", f"{limits.memory_mb}m",
@@ -158,6 +159,7 @@ class DockerRootlessRunner:
             "--workdir", "/tmp",
             "--tmpfs", f"/tmp:rw,noexec,nosuid,nodev,size={self.config.tmpfs_mb}m",
             "--ulimit", "nofile=64:64",
+            "--ulimit", f"cpu={limits.cpu_seconds}:{limits.cpu_seconds + 1}",
             "--env", "PYTHONIOENCODING=utf-8",
             "--entrypoint", "python",
             self.config.image, "-I", "-S", "-B", "-c", _CONTAINER_HARNESS,
@@ -198,20 +200,29 @@ class DockerRootlessRunner:
                 try:
                     process.communicate(encoded, timeout=self.config.limits.wall_seconds)
                 except subprocess.TimeoutExpired:
-                    subprocess.run(
-                        [docker, "kill", name], capture_output=True, timeout=4, check=False
-                    )
-                    process.kill()
+                    try:
+                        subprocess.run(
+                            [docker, "kill", name], capture_output=True, timeout=4, check=False
+                        )
+                    except subprocess.SubprocessError:
+                        pass
+                    if process.poll() is None:
+                        process.kill()
                     process.communicate()
-                    return CandidateRun(digest, "timed_out", error="container wall-clock limit exceeded")
+                    return CandidateRun(
+                        digest, "timed_out", error="container wall-clock limit exceeded"
+                    )
                 output.seek(0)
                 raw = output.read(self.config.limits.max_output_bytes + 1)
         except (OSError, subprocess.SubprocessError) as exc:
             return CandidateRun(digest, "failed", error=f"container launch failed: {type(exc).__name__}")
         finally:
-            subprocess.run(
-                [docker, "rm", "-f", name], capture_output=True, timeout=4, check=False
-            )
+            try:
+                subprocess.run(
+                    [docker, "rm", "-f", name], capture_output=True, timeout=4, check=False
+                )
+            except subprocess.SubprocessError:
+                pass
         if len(raw) > self.config.limits.max_output_bytes:
             return CandidateRun(digest, "rejected", error="container output exceeds size limit")
         if process.returncode != 0:
