@@ -139,6 +139,21 @@ uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         root, "sandbox/Dockerfile",
         "ARG PYTHON_BASE_IMAGE=docker.io/library/python@sha256:" + "a" * 64,
     )
+    _write(root, "scripts/run_independent_ai_security_audit.py", """
+INDEPENDENT_SECURITY_AUDITOR_MODEL
+second_model_critique_required
+stage_b_authorized
+""")
+    _write(root, ".github/workflows/independent-ai-security-audit.yml", """
+workflow_run:
+INDEPENDENT_SECURITY_AUDITOR_MODEL
+gh attestation verify
+uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+""")
     _write(root, "AGENTS.md", "independent launch review explicitly authorizes")
     _write(root, "docs/SAFETY_AND_GOVERNANCE.md", "Candidate execution is disabled by default")
 
