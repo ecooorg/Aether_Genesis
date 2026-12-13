@@ -497,3 +497,29 @@ def test_evaluation_policy_rejects_missing_metric_and_invalid_floor() -> None:
     assert policy.rejection_reasons(report) == (
         "required capability metric is missing: transfer",
     )
+
+
+
+def test_local_runner_denies_symlink_escape_and_fork() -> None:
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    symlink_source = (
+        b"def solve(value):\n"
+        b"    import os\n"
+        b"    os.symlink('/etc/passwd', '/tmp/aether-outside')\n"
+        b"    return open('/tmp/aether-outside').read()\n"
+    )
+    symlink_result = runner.run(symlink_source, [1])
+    assert symlink_result.results[0]["ok"] is False
+
+    fork_source = (
+        b"def solve(value):\n"
+        b"    import os\n"
+        b"    return os.fork()\n"
+    )
+    fork_result = runner.run(fork_source, [1])
+    assert fork_result.results[0]["ok"] is False
+    assert fork_result.results[0]["error"] == "PermissionError"
