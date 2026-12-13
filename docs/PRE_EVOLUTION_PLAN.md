@@ -20,7 +20,7 @@ The first experiment is deliberately narrow:
 - Generate no more than three children using only `DeterministicPythonMutator` integer-literal ±1 mutations.
 - Do not accept model-written source, arbitrary patches, native extensions, plugins or dynamically downloaded code.
 - Use only public deterministic fixtures. There is no claim of hidden-test secrecy or independent evaluator deployment.
-- No network access, API keys, GitHub write credentials, cloud credentials or other secrets are available to the candidate process.
+- No API keys, GitHub write credentials, cloud credentials or other secrets are intentionally passed to the candidate process. Network denial is best-effort through the development harness, not OS-enforced isolation.
 - Run only in a disposable cloud CI job with no secrets and no write permissions, after explicit owner authorization. The local POSIX runner remains a development convenience, not a security sandbox.
 - Record parent/candidate digests, generator configuration, seed, suite digest, evaluator identity, budgets, results, artifacts and a local evidence checkpoint.
 - Archive accepted research candidates only. Never patch the trusted Genesis runtime, predecessor repositories or deployment.
@@ -145,7 +145,7 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 - One frozen, reviewed parent implementing a pure arithmetic function.
 - No more than three children; deterministic integer-literal ±1 mutation only.
 - Public, deterministic known-answer fixtures.
-- No external model, network, secrets, repository writes or deployment permissions.
+- No external model or secrets are intentionally passed to the candidate process; network denial is best-effort, not OS-enforced; no repository writes or deployment permissions are granted.
 - One fresh local runner workspace per candidate in a disposable cloud CI job.
 - Stop on digest mismatch, malformed result, evaluation exception, ledger/checkpoint failure, unexpected filesystem operation or explicit stop signal.
 - Preserve the manifest, candidate artifacts, baseline and child reports, evidence ledger and checkpoint.
