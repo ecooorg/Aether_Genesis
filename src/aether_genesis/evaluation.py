@@ -8,6 +8,18 @@ from statistics import fmean, stdev
 from typing import Protocol
 
 
+def json_values_equal(left: object, right: object) -> bool:
+    """Compare JSON-compatible values without Python's bool/int coercion."""
+    import json
+
+    try:
+        left_json = json.dumps(left, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+        right_json = json.dumps(right, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    except (TypeError, ValueError):
+        return False
+    return left_json == right_json
+
+
 @dataclass(frozen=True, slots=True)
 class EvaluationRequest:
     candidate_sha256: str
