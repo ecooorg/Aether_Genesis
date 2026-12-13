@@ -85,8 +85,15 @@ class ResearchOrchestrator:
         sequences: list[int] = []
         goals_count = hypotheses_count = experiments_count = 0
         proposals: list[ScheduledExperiment] = []
+        existing_goal_ids = {
+            event.get("payload", {}).get("goal_id")
+            for event in self.ledger.events()
+            if event.get("event_type") == "research.goal.proposed"
+        }
         for gap in gaps:
             goal = self.goal_generator.generate(gap, budget_seconds=budget_seconds)
+            if goal.goal_id in existing_goal_ids:
+                continue
             goal_event = self.ledger.append(
                 ResearchEvent(
                     event_type="research.goal.proposed",
