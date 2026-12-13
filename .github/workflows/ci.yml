@@ -55,10 +55,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: automated-security-review-${{ github.run_id }}
+      - name: Locate downloaded security report
+        run: |
+          REPORT="$(find . -type f -name report.json -print -quit)"
+          test -n "$REPORT"
+          echo "SECURITY_REPORT=$REPORT" >> "$GITHUB_ENV"
       - name: Generate signed security evidence provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
-          subject-path: report.json
+          subject-path: ${{ env.SECURITY_REPORT }}
       - name: Verify signed security evidence provenance
         env:
           GH_TOKEN: ${{ github.token }}

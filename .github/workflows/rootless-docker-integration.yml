@@ -174,15 +174,20 @@ jobs:
         with:
           name: rootless-docker-evidence-${{ github.run_id }}
           path: artifacts/rootless
+      - name: Locate downloaded runtime evidence manifest
+        run: |
+          MANIFEST="$(find artifacts/rootless -type f -name evidence-manifest.json -print -quit)"
+          test -n "$MANIFEST"
+          echo "ROOTLESS_EVIDENCE_MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
       - name: Generate signed rootless evidence provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
-          subject-path: artifacts/rootless/evidence-manifest.json
+          subject-path: ${{ env.ROOTLESS_EVIDENCE_MANIFEST }}
       - name: Verify signed rootless evidence provenance
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for evidence in artifacts/rootless/evidence-manifest.json; do
+          for evidence in "$ROOTLESS_EVIDENCE_MANIFEST"; do
             gh attestation verify "$evidence" \
               --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
