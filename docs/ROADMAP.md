@@ -93,10 +93,10 @@ The M4 baseline is intentionally a small trusted DSL, not general program learni
 This baseline changes strategy parameters and allocations only. It does not autonomously rewrite the research orchestrator or claim statistical significance from small samples.
 
 ## M6 — Governed integrations
-- [ ] Read-only adapters for predecessor repositories.
-- [ ] Reproducible import of selected, reviewed components.
-- [ ] Sandbox hardening and rollback drills.
-- [ ] Optional canary integration with explicit human approval.
+- [x] Read-only adapters for predecessor repositories — exact repository allowlist, immutable commit pins, bounded text files and no credentials or write methods.
+- [x] Reproducible import manifests and content-addressed staging for explicitly reviewed components — staged artifacts are not copied into trusted source.
+- [ ] Sandbox hardening and rollback drills — requires a verified cloud rootless runtime, immutable worker image and adversarial integration evidence.
+- [ ] Optional canary integration with explicit human approval — no canary or deployment is authorized by this implementation.
 
 ## Project-wide operating rules
 - Region: Zurich, Switzerland; time zone: `Europe/Zurich`.

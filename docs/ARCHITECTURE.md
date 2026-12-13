@@ -121,6 +121,12 @@ The scheduled Gemini workflow is a proposal-only research job. It has read-only 
 
 `AdaptiveBudgetAllocator` uses a cost-normalized upper-confidence heuristic, gives each feasible strategy an initial sample, then allocates remaining slots under total time and count budgets. `MetaLearningEngine.propose_strategy_variants()` proposes bounded exploration-weight changes without modifying trusted strategy source. Matched ablations require the same task family, suite version, evaluator version and seed set. These are reproducible strategy-parameter experiments, not self-rewriting meta-evolution or a claim of statistical significance.
 
-## 14. Initial non-goals
+## 14. Governed predecessor integrations
+
+`integrations/github_readonly.py` permits unauthenticated read-only access to three exact predecessor repository names. Every request pins a full commit SHA, validates a normalized text-file path, enforces a response-size and timeout bound, verifies the Git blob SHA and computes a SHA-256 digest. It exposes no write operation and accepts no token.
+
+`ComponentImportManifest` binds source repository, commit, path, SHA-256, target namespace and explicit review reference. `ComponentImportStager` requires approved review status, fetches the pinned source, verifies its digest and stores the bytes in the content-addressed artifact store. It records provenance in the evidence ledger and verifies artifact read-back. It does not copy source into the trusted checkout, alter a predecessor repository or make the staged component executable.
+
+## 15. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.

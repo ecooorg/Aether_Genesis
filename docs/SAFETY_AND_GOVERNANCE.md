@@ -28,6 +28,7 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 
 - Research workers cannot merge, release or deploy.
 - Promotion requires a complete evidence bundle, passing gates and explicit human approval.
+- Predecessor components are staged as content-addressed inert artifacts only; copying staged bytes into trusted source requires a separately reviewed and tested implementation change.
 - Canary and rollback must be tested before production integration.
 - Preserve the previous known-good version and a verified recovery path.
 

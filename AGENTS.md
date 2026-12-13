@@ -102,5 +102,6 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Offline research loop and its limitations: `docs/OFFLINE_RESEARCH_LOOP.md`
 - Declarative skill learning, refinement and transfer limits: `docs/LEARNING_AND_TRANSFER.md`
 - Strategy comparison, meta-learning and adaptive-budget limits: `docs/META_LEARNING.md`
+- Read-only predecessor integration and reviewed component staging: `docs/INTEGRATIONS.md`
 - Locale and repository conventions: `docs/PROJECT_PROFILE.md`
 - Version automation: `docs/RELEASE_PROCESS.md`
