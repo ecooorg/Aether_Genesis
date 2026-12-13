@@ -164,13 +164,19 @@ class CandidateRunner:
                 output.seek(0)
                 stdout = output.read(self.limits.max_output_bytes + 1)
             if len(stdout) > self.limits.max_output_bytes:
-                return CandidateRun(digest, "rejected", error="candidate output exceeds output limit")
+                return CandidateRun(
+                    digest, "rejected", error="candidate output exceeds output limit"
+                )
             if process.returncode != 0:
-                return CandidateRun(digest, "failed", error=f"runner exited with code {process.returncode}")
+                return CandidateRun(
+                    digest, "failed", error=f"runner exited with code {process.returncode}"
+                )
             marker = b"__AETHER_RESULT__"
             lines = [line for line in stdout.splitlines() if line.startswith(marker)]
             if not lines:
-                return CandidateRun(digest, "failed", error="runner produced no valid result envelope")
+                return CandidateRun(
+                    digest, "failed", error="runner produced no valid result envelope"
+                )
             try:
                 values = json.loads(lines[-1][len(marker):])
             except (json.JSONDecodeError, UnicodeDecodeError):
@@ -345,7 +351,8 @@ class NoveltySearch:
             if len(record.descriptor) != len(descriptor):
                 continue
             distances.append(math.sqrt(sum(
-                (left - right) ** 2 for left, right in zip(descriptor, record.descriptor, strict=True)
+                (left - right) ** 2
+                for left, right in zip(descriptor, record.descriptor, strict=True)
             )))
         if not distances:
             return 1.0
@@ -437,7 +444,10 @@ class ParentSelector:
             (
                 record.quality + self.novelty_weight * self.novelty.score(
                     record.descriptor,
-                    [other for other in population if other.candidate_sha256 != record.candidate_sha256],
+                    [
+                        other for other in population
+                        if other.candidate_sha256 != record.candidate_sha256
+                    ],
                 ),
                 record.candidate_sha256,
                 record,
