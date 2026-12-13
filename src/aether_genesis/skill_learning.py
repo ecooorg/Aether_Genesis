@@ -29,7 +29,9 @@ class SkillDefinition:
     postconditions: tuple[str, ...] = ()
 
     OPERATIONS = frozenset({
-        "identity", "increment", "add_constant", "lowercase", "reverse", "sort_numbers"
+        "identity", "increment", "add_constant", "lowercase", "reverse", "sort_numbers",
+        "ace_count_above_2", "ace_sorted_unique", "ace_sum_even",
+        "ace_sum_top3_unique", "ace_top3_desc", "ace_value_span",
     })
 
     def __post_init__(self) -> None:
@@ -99,6 +101,24 @@ class SkillDefinition:
             ):
                 raise TypeError("sort_numbers skill requires a numeric list")
             return sorted(value)
+        if self.operation.startswith("ace_"):
+            if not isinstance(value, list) or len(value) > 12 or any(
+                isinstance(item, bool) or not isinstance(item, int) or not -9 <= item <= 9
+                for item in value
+            ):
+                raise TypeError("ACE list skill requires at most 12 integers in [-9, 9]")
+            if self.operation == "ace_count_above_2":
+                return sum(item > 2 for item in value)
+            if self.operation == "ace_sorted_unique":
+                return sorted(set(value))
+            if self.operation == "ace_sum_even":
+                return sum(item for item in value if item % 2 == 0)
+            if self.operation == "ace_sum_top3_unique":
+                return sum(sorted(set(value), reverse=True)[:3])
+            if self.operation == "ace_top3_desc":
+                return sorted(value, reverse=True)[:3]
+            if self.operation == "ace_value_span":
+                return max(value) - min(value) if value else 0
         raise ValueError("unsupported skill operation")
 
 
