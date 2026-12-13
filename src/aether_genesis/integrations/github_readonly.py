@@ -64,12 +64,19 @@ class GitHubReadOnlyAdapter:
         *,
         timeout_seconds: float = 15.0,
         max_bytes: int = 1_000_000,
+        token: str | None = None,
     ) -> None:
         if timeout_seconds <= 0 or max_bytes <= 0 or max_bytes > 2_000_000:
             raise ValueError("read-only adapter limits are invalid")
         self._opener = opener or urllib.request.urlopen
         self.timeout_seconds = timeout_seconds
+        if token is not None and (
+            not isinstance(token, str) or not token.strip() or len(token) > 4096
+            or any(character.isspace() for character in token)
+        ):
+            raise ValueError("GitHub read-only token is malformed")
         self.max_bytes = max_bytes
+        self.token = token
 
     def fetch_file(self, repository: str, path: str, commit_sha: str) -> RepositoryFile:
         if repository not in PREDECESSOR_REPOSITORIES:
@@ -82,13 +89,16 @@ class GitHubReadOnlyAdapter:
             f"https://api.github.com/repos/{repository}/contents/{encoded_path}"
             f"?ref={commit_sha}"
         )
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "Aether-Genesis-read-only-adapter",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+        if self.token is not None:
+            headers["Authorization"] = f"Bearer {self.token}"
         request = urllib.request.Request(
             url,
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "Aether-Genesis-read-only-adapter",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
+            headers=headers,
             method="GET",
         )
         try:
