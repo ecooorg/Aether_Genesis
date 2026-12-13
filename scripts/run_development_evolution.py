@@ -44,6 +44,7 @@ def run(
     output_dir: Path,
     profile_id: str = "core",
     values: tuple[int, ...] = (0, 1, 2, 3),
+    target_offset: int = 1,
 ) -> dict[str, object]:
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=False)
@@ -54,7 +55,7 @@ def run(
         f"stage-a-{profile_id}",
         "1",
         tuple(
-            TaskCase(f"integer-{value}", value, value + 1)
+            TaskCase(f"integer-{value}", value, value + target_offset)
             for value in values
         ),
         protected=False,
@@ -166,6 +167,7 @@ def run(
         "stage": "A-development-only",
         "profile_id": profile_id,
         "input_values": list(values),
+        "target_offset": target_offset,
         "started_at": datetime.now(UTC).isoformat(),
         "code_revision": code_revision,
         "parent_sha256": parent_digest,
@@ -243,16 +245,16 @@ def main() -> int:
     args = parser.parse_args()
     if args.matrix:
         profiles = {
-            "small-positive": (0, 1, 2, 3),
-            "negative-zero": (-5, -1, 0, 1, 5),
-            "wide-range": (-1000, -17, 17, 1000),
-            "sparse-extremes": (-9999, -100, 100, 9999),
-            "mixed-regression": (-42, -7, 7, 42, 2026),
+            "small-positive": ((0, 1, 2, 3), 1),
+            "negative-zero": ((-5, -1, 0, 1, 5), 3),
+            "wide-range": ((-1000, -17, 17, 1000), 1),
+            "sparse-extremes": ((-9999, -100, 100, 9999), 3),
+            "mixed-regression": ((-42, -7, 7, 42, 2026), 1),
         }
         args.output_dir.mkdir(parents=True, exist_ok=False)
         runs = [
-            run(args.output_dir / profile_id, profile_id, values)
-            for profile_id, values in profiles.items()
+            run(args.output_dir / profile_id, profile_id, values, target_offset)
+            for profile_id, (values, target_offset) in profiles.items()
         ]
         matrix = {
             "profile_count": len(runs),
