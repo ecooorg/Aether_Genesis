@@ -182,6 +182,15 @@ class CandidateAttemptRegistry:
         attempts = self._attempts()
         if digest in attempts:
             previous = attempts[digest]
+            self.ledger.append(ResearchEvent(
+                event_type="evolution.candidate.attempt.duplicate_rejected",
+                payload={
+                    "candidate_sha256": digest,
+                    "experiment_id": experiment_id,
+                    "previous_experiment_id": previous.get("experiment_id"),
+                    "previous_status": previous.get("status", "running"),
+                },
+            ))
             raise ValueError(
                 "candidate source was already attempted globally "
                 f"(status={previous.get('status', 'running')}); use a new candidate or "
@@ -203,7 +212,7 @@ class CandidateAttemptRegistry:
     def finish(self, digest: str, *, experiment_id: str, status: str,
                accepted: bool, quality_delta: float | None) -> None:
         if not _SHA256.fullmatch(digest) or status not in {
-            "passed", "failed", "inconclusive", "timed_out"
+            "passed", "failed", "completed", "inconclusive", "timed_out"
         }:
             raise ValueError("candidate attempt result is invalid")
         attempts = self._attempts()
@@ -226,8 +235,15 @@ class CandidateAttemptRegistry:
 
     def summary(self) -> CandidateAttemptSummary:
         attempts = self._attempts()
-        total = len(attempts)
-        return CandidateAttemptSummary(total, total, 0, 0.0)
+        duplicates = sum(
+            event.get("event_type") == "evolution.candidate.attempt.duplicate_rejected"
+            for event in self.ledger.events()
+        )
+        unique = len(attempts)
+        total = unique + duplicates
+        return CandidateAttemptSummary(
+            unique, total, duplicates, duplicates / total if total else 0.0
+        )
 
 
 @dataclass(frozen=True, slots=True)
