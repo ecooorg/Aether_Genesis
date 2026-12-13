@@ -172,7 +172,7 @@ def _parse_critic_response(text: str) -> dict[str, Any]:
     }
     if not isinstance(value, dict) or set(value) != required:
         raise ValueError("second AI model critique does not match the required schema")
-    if value["decision"] not in {"GO", "CONDITIONAL GO", "NO-GO"}:
+    if not isinstance(value["decision"], str) or value["decision"] not in {"GO", "CONDITIONAL GO", "NO-GO"}:
         raise ValueError("second AI model returned an invalid decision")
     if (
         not isinstance(value["rationale"], str)
@@ -406,7 +406,13 @@ def run(
         critic_report = _parse_critic_response(critic_result.text)
         auditor_models.add(critic_result.model)
         provider_attempts += critic_result.attempts
-        if verified_high or unverified_high or critic_report["decision"] == "NO-GO":
+        if (
+            verified_high
+            or unverified_high
+            or critic_report["decision"] == "NO-GO"
+            or critic_report["missed_threats"]
+            or critic_report["unsupported_claims"]
+        ):
             decision = "NO-GO"
         else:
             # A two-model review is still not a proof of security or Stage B authorization.
