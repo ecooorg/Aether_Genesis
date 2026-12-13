@@ -140,6 +140,10 @@ def evaluate_repository(root: Path) -> dict[str, object]:
         path.read_text(encoding="utf-8")
         for path in sorted((root / ".github/workflows").glob("*.yml"))
     ), ("pull_request_target:", "permissions: write-all"))
+    require("stage-b-input-attestation", stage_b_gate + independent_audit_workflow, (
+        "verified_evidence", "attestation_verified",
+        "verified-evidence-manifest.json", "gh attestation verify",
+    ))
     require("human-free-stage-b-authorization-gate", stage_b_gate, (
         "REQUIRED_ADVERSARIAL_TESTS", "REQUIRED_RECOVERY_DRILLS",
         "secret_benchmark_corpus", "candidate_and_evaluator_share_kernel",
