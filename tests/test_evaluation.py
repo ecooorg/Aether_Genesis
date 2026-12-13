@@ -154,3 +154,12 @@ def test_evaluation_policy_rejects_invalid_statistical_thresholds() -> None:
             {"accuracy": 0.5},
             minimum_accuracy_lower_bound=1.1,
         )
+
+
+def test_json_value_comparison_preserves_json_types() -> None:
+    from aether_genesis.evaluation import json_values_equal
+
+    assert not json_values_equal(True, 1)
+    assert not json_values_equal(1, 1.0)
+    assert json_values_equal({"value": [True, 1]}, {"value": [True, 1]})
+    assert not json_values_equal({"value": True}, {"value": 1})
