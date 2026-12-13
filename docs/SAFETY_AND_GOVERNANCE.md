@@ -41,3 +41,15 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 ## Incident handling
 
 Unexpected writes outside candidate workspaces, evaluator tampering, secret exposure or unexplained regression stop the affected experiment lane. Preserve bounded logs and artifacts for diagnosis. Evidence checkpoints are immutable local files but are not external signatures.
+
+
+## Evaluation policy
+
+Candidate comparisons may use a versioned `EvaluationPolicy` with normalized
+per-capability hard floors and an explicit allowance for new failure cases.
+Missing metrics or values below a configured floor reject the candidate. Candidate
+runtime randomness is initialized from the pinned evaluation seed. Repeated reports
+must share candidate, suite, evaluator, protected-suite and budget identities and
+must use unique seeds before statistical aggregation. The current 95% interval is a
+normal approximation for reporting; it is not, by itself, sufficient evidence for
+promotion or a substitute for adequate sample counts and held-out evaluation.
