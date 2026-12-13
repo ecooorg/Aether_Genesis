@@ -34,7 +34,7 @@ def _prompt(readme: str, roadmap: str) -> str:
         "credential changes, bypassing CI, direct writes to main, executing model-written "
         "code, weakening safety gates, or enabling Stage B. Do not output code, patches, "
         "shell commands, markdown fences, or claims of measured results. These are "
-        "untrusted hypotheses for human review; no proposal will be executed automatically.\n\n"
+        "untrusted hypotheses for independent AI review; no proposal will be executed automatically.\n\n"
         f"README context:\n{readme[:MAX_CONTEXT_CHARS // 2]}\n\n"
         f"Roadmap context:\n{roadmap[:MAX_CONTEXT_CHARS // 2]}"
     )
@@ -184,7 +184,7 @@ def run(
                 "source_document_sha256": source_document_sha256,
                 "summary": registry_summary,
                 "evidence_checkpoint": evidence_checkpoint,
-                "human_review_required": True,
+                "independent_ai_review_required": True,
                 "outcome_calibration_is_heuristic": True,
             },
             "triage": {
@@ -203,7 +203,7 @@ def run(
                 "source_patches_applied": False,
                 "candidate_code_executed": False,
                 "repository_write_permissions": False,
-                "human_review_required": True,
+                "independent_ai_review_required": True,
             },
         }
         output_path.parent.mkdir(parents=True, exist_ok=True)
