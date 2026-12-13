@@ -1,0 +1,62 @@
+"""Content-addressed artifact storage for reproducible experiments."""
+from __future__ import annotations
+import hashlib
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+@dataclass(frozen=True, slots=True)
+class ArtifactRef:
+    sha256: str
+    size_bytes: int
+    relative_path: str
+    def to_dict(self) -> dict[str, str | int]:
+        return {"sha256": self.sha256, "size_bytes": self.size_bytes, "relative_path": self.relative_path}
+
+class ArtifactStore:
+    """Store immutable artifacts under paths derived from their SHA-256 digest."""
+    def __init__(self, root: str | Path) -> None:
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def _digest(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()
+
+    def _path(self, digest: str) -> Path:
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            raise ValueError("digest must be a lowercase SHA-256 hex string")
+        return self.root / digest[:2] / digest[2:]
+
+    def put(self, data: bytes) -> ArtifactRef:
+        digest = self._digest(data)
+        target = self._path(digest)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            descriptor, temporary_name = tempfile.mkstemp(prefix=".artifact-", dir=target.parent)
+            try:
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(data)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                try:
+                    os.link(temporary_name, target)
+                except FileExistsError:
+                    pass
+            finally:
+                Path(temporary_name).unlink(missing_ok=True)
+        return ArtifactRef(digest, len(data), target.relative_to(self.root).as_posix())
+
+    def get(self, digest: str) -> bytes:
+        data = self._path(digest).read_bytes()
+        if self._digest(data) != digest:
+            raise ValueError(f"artifact {digest} failed SHA-256 verification")
+        return data
+
+    def verify(self, digest: str) -> bool:
+        try:
+            self.get(digest)
+        except (OSError, ValueError):
+            return False
+        return True
