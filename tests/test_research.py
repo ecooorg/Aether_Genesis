@@ -33,6 +33,7 @@ def test_research_cycle_does_not_propose_without_evidence(tmp_path) -> None:
     assert result.experiments_proposed == 0
     assert result.experiments_scheduled == 0
 
+
 def test_independent_evaluation_becomes_next_cycle_observation(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "events.sqlite3")
     orchestrator = ResearchOrchestrator(ledger)
@@ -59,6 +60,7 @@ def test_independent_evaluation_becomes_next_cycle_observation(tmp_path) -> None
     assert summary["successes"] == 1
     assert summary["mean_score"] == 1.0
 
+
 def test_research_cycle_is_idempotent_until_new_evidence_arrives(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "events.sqlite3")
     observer = SelfObservation(ledger)
@@ -74,8 +76,9 @@ def test_research_cycle_is_idempotent_until_new_evidence_arrives(tmp_path) -> No
     changed = orchestrator.run_cycle(["memory"])
     assert changed.goals_created == 1
 
+
 def test_successful_report_without_accuracy_is_not_observation(tmp_path) -> None:
-        ledger = EvidenceLedger(tmp_path / "events.sqlite3")
+    ledger = EvidenceLedger(tmp_path / "events.sqlite3")
     orchestrator = ResearchOrchestrator(ledger)
     request = EvaluationRequest(
         candidate_sha256="a" * 64,
