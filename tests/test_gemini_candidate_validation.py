@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts import validate_gemini_candidate
 
 
@@ -42,9 +44,7 @@ def test_candidate_artifact_passes_static_review_without_execution(tmp_path: Pat
     assert report["status"] == "ready_for_human_review"
     assert report["checks"]["candidate_digest_matches"]
     assert report["checks"]["parent_digest_matches_current_source"]
-    assert report["checks"]["candidate_code_executed"] if (
-        "candidate_code_executed" in report["checks"]
-    ) else report["checks"]["source_code_executed"] is False
+    assert report["checks"]["source_code_executed"] is False
 
 
 def test_candidate_artifact_detects_parent_drift_and_forbidden_constructs(
@@ -78,7 +78,7 @@ def test_candidate_artifact_rejects_digest_tampering(tmp_path: Path) -> None:
 def test_candidate_artifact_rejects_paths_outside_the_proposal_namespace(
     tmp_path: Path,
 ) -> None:
-    with __import__("pytest").raises(ValueError, match="under artifacts/candidate-proposals"):
+    with pytest.raises(ValueError, match="under artifacts/candidate-proposals"):
         validate_gemini_candidate.validate(
             Path("README.md"), repository_root=tmp_path
         )
