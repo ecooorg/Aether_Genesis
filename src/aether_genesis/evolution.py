@@ -550,6 +550,7 @@ class EvolutionEngine:
         archive_writes_enabled: bool = True,
         evaluation_policy: EvaluationPolicy | None = None,
         stop_file: str | Path | None = None,
+        checkpoint_path: str | Path | None = None,
     ) -> None:
         if (research_orchestrator is None) != (capability is None):
             raise ValueError("research_orchestrator and capability must be configured together")
@@ -561,6 +562,17 @@ class EvolutionEngine:
         self.archive_writes_enabled = archive_writes_enabled
         self.evaluation_policy = evaluation_policy
         self.stop_file = Path(stop_file) if stop_file is not None else None
+        self.checkpoint_path = (
+            Path(checkpoint_path) if checkpoint_path is not None else None
+        )
+
+    def _verify_ledger(self) -> list[str]:
+        problems = self.ledger.verify()
+        if self.checkpoint_path is not None:
+            problems.extend(
+                self.ledger.verify_against_checkpoint(self.checkpoint_path)
+            )
+        return problems
 
     def _last_lane_event(self) -> dict[str, Any] | None:
         for event in reversed(self.ledger.events()):
@@ -619,7 +631,7 @@ class EvolutionEngine:
         minimum_quality_delta: float = 0.0,
     ) -> EvolutionTrial:
         self._assert_lane_running()
-        integrity_problems = self.ledger.verify()
+        integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
                 f"evidence ledger integrity check failed: {integrity_problems[0]}"
@@ -714,7 +726,7 @@ class EvolutionEngine:
                 self.capability, experiment_id, report
             )
             observation_sequence = int(observation["seq"])
-        integrity_problems = self.ledger.verify()
+        integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
                 f"evidence ledger integrity check failed after trial: {integrity_problems[0]}"
@@ -742,7 +754,7 @@ class EvolutionEngine:
             raise ValueError("batch limits must be positive")
         if not specs or len(specs) > max_candidates:
             raise ValueError("candidate batch is empty or exceeds its count limit")
-        integrity_problems = self.ledger.verify()
+        integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
                 f"evidence ledger integrity check failed before batch: {integrity_problems[0]}"
@@ -802,7 +814,7 @@ class EvolutionEngine:
                 ],
             },
         ))
-        integrity_problems = self.ledger.verify()
+        integrity_problems = self._verify_ledger()
         if integrity_problems:
             raise ValueError(
                 f"evidence ledger integrity check failed after batch: {integrity_problems[0]}"
