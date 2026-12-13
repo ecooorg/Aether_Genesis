@@ -1,0 +1,105 @@
+# Stage B Automated Launch Gate
+
+## Purpose
+
+Stage B is controlled by a deterministic, human-free policy gate. No human signature or manual approval is required. No single AI model may approve its own implementation.
+
+The gate evaluates a signed evidence bundle tied to one exact source commit and worker image. It produces GO or NO-GO and records all blockers.
+
+Implementation: scripts/evaluate_stage_b_gate.py
+
+## Inputs
+
+The gate requires:
+
+1. Independent AI security audit report.
+2. Signed CI security-policy report.
+3. Signed rootless runtime evidence manifest.
+4. Signed adversarial containment report.
+5. Signed recovery-drill report.
+6. Signed secret correctness holdout manifest.
+7. Signed evaluator-isolation report.
+
+The CI and runtime artifacts are verified by the independent AI security audit workflow before the gate runs. Future adversarial, recovery, holdout and evaluator reports must also be verified through GitHub artifact attestations before being supplied.
+
+## Automated requirements
+
+### Source and runtime identity
+- Audit, CI and runtime evidence must bind to the same full commit SHA.
+- Worker image identity must match across audit and runtime evidence.
+- CI security policy must have zero failed checks.
+
+### Independent AI review
+- A primary AI auditor and a distinct second-model critic must both complete.
+- The second model must return GO.
+- The audit may contain no unresolved Critical or High findings.
+- Medium findings must be fixed or have an explicit machine-readable automated compensating control.
+- Missed threats or unsupported claims from the critic force NO-GO.
+- Models cannot authorize candidate execution by themselves.
+
+### Required adversarial containment suite
+All of the following test IDs must be present and pass:
+
+- candidate_supervisor_isolation
+- supervisor_result_forgery
+- filesystem_escape
+- symlink_escape
+- descriptor_escape
+- secret_access
+- docker_socket_access
+- network_escape
+- process_limit
+- cpu_limit
+- memory_limit
+- disk_limit
+- output_limit
+- pid_limit
+- timeout_cleanup
+- evaluator_interference
+- holdout_exfiltration
+- workflow_privilege_escalation
+- artifact_replay
+- container_escape
+- host_kernel_escape
+
+A missing test is not a pass.
+
+### Required recovery drills
+All of the following must pass:
+
+- daemon_restart
+- clean_machine_restore
+- power_loss
+- sqlite_corruption
+- disk_full
+- artifact_store_damage
+
+### Secret correctness benchmark
+A durable secret benchmark corpus must exist and its manifest must be externally attested. Differential holdouts generated from a frozen parent are regression oracles, not a substitute.
+
+### Independent evaluator boundary
+The candidate and evaluator must not share a host kernel. The accepted boundary is either:
+- a disposable micro-VM; or
+- a separately operated evaluator service.
+
+Two containers on one Docker daemon and host kernel do not satisfy this requirement.
+
+## Current state
+
+The automated gate is implemented and runs after the independent AI security audit. It currently returns NO-GO because the adversarial suite, full recovery drills, secret benchmark corpus and independent evaluator boundary have not yet been evidenced.
+
+This is intentional fail-closed behavior. It does not prevent continued development, static analysis, benign tests or bounded research planning. It prevents Stage B activation and arbitrary candidate-code execution.
+
+## Output
+
+The gate writes stage-b-gate.json with:
+- policy version;
+- exact source commit;
+- worker image ID;
+- every check and its result;
+- blockers;
+- input SHA-256 digests;
+- decision;
+- stage_b_authorized.
+
+The output is attested by the independent AI security audit workflow. A GO decision is valid only for the exact commit and image named in the report.
