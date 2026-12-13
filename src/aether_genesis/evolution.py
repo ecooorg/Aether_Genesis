@@ -55,7 +55,9 @@ def audit(event, args):
         mode = args[1] if len(args) > 1 else "r"
         flags = args[2] if len(args) > 2 and isinstance(args[2], int) else 0
         write_flags = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
-        writing = (isinstance(mode, str) and any(flag in mode for flag in "wax+")) or bool(flags & write_flags)
+        writing = (
+            isinstance(mode, str) and any(flag in mode for flag in "wax+")
+        ) or bool(flags & write_flags)
         if not inside and (writing or not trusted):
             raise PermissionError("filesystem access outside workspace denied")
 sys.addaudithook(audit)
@@ -240,7 +242,11 @@ class CandidateRunner:
         passed = 0
         if run.status == "completed":
             for case, result in zip(suite.cases, run.results, strict=True):
-                if isinstance(result, dict) and result.get("ok") is True and json_values_equal(result.get("value"), case.expected_value):
+                if (
+                    isinstance(result, dict)
+                    and result.get("ok") is True
+                    and json_values_equal(result.get("value"), case.expected_value)
+                ):
                     passed += 1
                 else:
                     failures.append(f"{case.task_id}: candidate error or output mismatch")
