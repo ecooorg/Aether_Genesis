@@ -14,6 +14,7 @@ def _valid_runtime_document() -> dict[str, Any]:
             "cpu.max": "100000 100000",
             "pids.max": "32",
         },
+        "cgroup.controllers": "cpu memory pids",
         "mounts": [
             {
                 "mountpoint": "/",
@@ -34,7 +35,8 @@ def _valid_runtime_document() -> dict[str, Any]:
                 "super_options": ["rw", "size=16m"],
             },
         ],
-        "io.max": None,
+        "io.max": "",
+        "io.max_file_present": True,
     }
 
 
@@ -49,7 +51,9 @@ def test_runtime_probe_accepts_cgroup_and_writable_storage_limits() -> None:
         "root_read_only": True,
         "tmpfs_limit_bytes": 16 * 1024 * 1024,
         "shm_limit_bytes": 16 * 1024 * 1024,
+        "io_max_file_present": True,
         "io_max_available": False,
+        "io_max_throttling_configured": False,
     }
 
 

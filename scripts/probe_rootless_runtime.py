@@ -16,6 +16,7 @@ cgroup = {
     name: Path("/sys/fs/cgroup", name).read_text().strip()
     for name in names
 }
+controllers = Path("/sys/fs/cgroup/cgroup.controllers").read_text().split()
 mounts = []
 for line in Path("/proc/self/mountinfo").read_text().splitlines():
     left, separator, right = line.partition(" - ")
@@ -32,10 +33,13 @@ for line in Path("/proc/self/mountinfo").read_text().splitlines():
             "super_options": right_parts[2].split(","),
         })
 io_path = Path("/sys/fs/cgroup/io.max")
+io_max = io_path.read_text().strip() if io_path.exists() else ""
 print(json.dumps({
     "cgroup": cgroup,
+    "cgroup.controllers": controllers,
     "mounts": mounts,
-    "io.max": io_path.exists(),
+    "io.max": io_max,
+    "io.max_file_present": io_path.exists(),
 }))
 """
 
@@ -104,6 +108,16 @@ def parse_cgroup_limits(document: dict[str, Any]) -> dict[str, int | float | boo
     if not {"noexec", "nosuid", "nodev"}.issubset(set(tmp_options)):
         raise ValueError("worker /tmp mount is missing noexec, nosuid or nodev")
 
+    controllers = set(str(document.get("cgroup.controllers", "")).split())
+    io_max = document.get("io.max")
+    io_lines = io_max.splitlines() if isinstance(io_max, str) else []
+    io_throttling_configured = any(
+        value != "max"
+        for line in io_lines
+        for item in line.split()[1:]
+        if "=" in item
+        for value in [item.split("=", 1)[1]]
+    )
     return {
         "memory_max_bytes": memory_max,
         "cpu_quota": cpu_quota,
@@ -113,7 +127,9 @@ def parse_cgroup_limits(document: dict[str, Any]) -> dict[str, int | float | boo
         "root_read_only": True,
         "tmpfs_limit_bytes": bounded_tmpfs["/tmp"],
         "shm_limit_bytes": bounded_tmpfs["/dev/shm"],
-        "io_max_available": document.get("io.max") is not None,
+        "io_max_file_present": bool(document.get("io.max_file_present")),
+        "io_max_available": "io" in controllers and bool(io_lines),
+        "io_max_throttling_configured": io_throttling_configured,
     }
 
 
