@@ -43,15 +43,13 @@ class CapabilityGapDetector:
             failures = int(summary["failures"])
             failure_rate = failures / count
             score = float(summary["mean_score"])
-            if failure_rate >= self.failure_rate_threshold or (
-                int(summary["scored_observations"]) >= self.minimum_samples
-                and score < self.score_threshold
-            ):
+            enough_scores = int(summary["scored_observations"]) >= self.minimum_samples
+            low_score = enough_scores and score < self.score_threshold
+            if failure_rate >= self.failure_rate_threshold or low_score:
                 reasons = []
                 if failure_rate >= self.failure_rate_threshold:
                     reasons.append(f"failure rate {failure_rate:.2f}")
-                enough_scores = int(summary["scored_observations"]) >= self.minimum_samples
-                if enough_scores and score < self.score_threshold:
+                if low_score:
                     reasons.append(f"mean score {score:.2f}")
                 gaps.append(
                     CapabilityGap(
