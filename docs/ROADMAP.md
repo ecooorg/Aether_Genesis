@@ -68,6 +68,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Dispatch one evaluation case per fresh worker container; never send expected outputs or the remaining suite cases to a candidate worker.
 - [ ] Adversarial container-escape tests and independent launch review — deferred to Stage B; policy checks and benign integrations are not hostile-code containment evidence.
 - [x] Implement a concrete Gemini candidate-source generator with AST allowlisting, digest-pinned inert artifacts and explicit human-review provenance; generated source is not executed or applied.
+- [x] Add a separate manual static-review workflow that verifies candidate and parent digests and repeats AST screening without execution; static pass is not an execution authorization.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
