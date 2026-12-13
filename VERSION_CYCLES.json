@@ -70,5 +70,11 @@
     "version": "0.1.12",
     "date": "2026-12-13",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-13-gemini-proposal-quality-history-12",
+    "version": "0.1.13",
+    "date": "2026-12-13",
+    "bump": "patch"
   }
 ]

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.13] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-gemini-proposal-quality-history-12`.
+
+
 ## [0.1.12] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-stage-a-gemini-evidence-docs-12`.
