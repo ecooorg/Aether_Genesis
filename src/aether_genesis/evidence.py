@@ -1,0 +1,126 @@
+"""Append-only SQLite evidence ledger with a verifiable SHA-256 hash chain."""
+from __future__ import annotations
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+from .contracts import ResearchEvent
+
+def _canonical(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+def _sha256(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+def _event_digest(data: dict[str, Any]) -> str:
+    return _sha256(_canonical({key: value for key, value in data.items() if key != "content_sha256"}))
+
+def _record_digest(seq: int, event_id: str, event_digest: str, previous: str) -> str:
+    return _sha256(_canonical({"seq": seq, "event_id": event_id, "event_sha256": event_digest, "previous_hash": previous}))
+
+class EvidenceLedger:
+    """Durable append-only event ledger. A valid chain proves integrity, not truth."""
+    GENESIS_HASH = "0" * 64
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=30.0)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 30000")
+        return connection
+
+    def _initialize(self) -> None:
+        with self._connect() as connection:
+            connection.execute("PRAGMA journal_mode = WAL")
+            connection.executescript("""
+                CREATE TABLE IF NOT EXISTS evidence_events (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id TEXT NOT NULL UNIQUE,
+                    event_json TEXT NOT NULL,
+                    event_sha256 TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL,
+                    record_hash TEXT NOT NULL
+                );
+                CREATE TRIGGER IF NOT EXISTS evidence_events_no_update
+                BEFORE UPDATE ON evidence_events
+                BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
+                CREATE TRIGGER IF NOT EXISTS evidence_events_no_delete
+                BEFORE DELETE ON evidence_events
+                BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
+            """)
+
+    def append(self, event: ResearchEvent) -> dict[str, Any]:
+        data = event.to_dict()
+        event_json = _canonical(data)
+        event_hash = _event_digest(data)
+        if data.get("content_sha256") != event_hash:
+            raise ValueError("event content digest does not match its payload")
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute("SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1").fetchone()
+            previous = str(row["record_hash"]) if row is not None else self.GENESIS_HASH
+            seq = int(row["seq"]) + 1 if row is not None else 1
+            record_hash = _record_digest(seq, event.event_id, event_hash, previous)
+            connection.execute(
+                """INSERT INTO evidence_events
+                   (seq, event_id, event_json, event_sha256, previous_hash, record_hash)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (seq, event.event_id, event_json, event_hash, previous, record_hash),
+            )
+        return {"seq": seq, "event_id": event.event_id, "event_sha256": event_hash,
+                "previous_hash": previous, "record_hash": record_hash}
+
+    def verify(self) -> list[str]:
+        problems: list[str] = []
+        previous = self.GENESIS_HASH
+        expected_seq = 1
+        try:
+            with self._connect() as connection:
+                rows = connection.execute(
+                    """SELECT seq, event_id, event_json, event_sha256, previous_hash, record_hash
+                       FROM evidence_events ORDER BY seq"""
+                ).fetchall()
+        except sqlite3.Error as exc:
+            return [f"ledger cannot be read: {exc}"]
+        for row in rows:
+            seq = int(row["seq"])
+            if seq != expected_seq:
+                problems.append(f"sequence gap: expected {expected_seq}, found {seq}")
+            try:
+                data = json.loads(str(row["event_json"]))
+                if not isinstance(data, dict):
+                    raise ValueError("event JSON must be an object")
+                calculated = _event_digest(data)
+                if data.get("content_sha256") != calculated:
+                    problems.append(f"event {seq}: embedded content digest mismatch")
+                if calculated != row["event_sha256"]:
+                    problems.append(f"event {seq}: stored event digest mismatch")
+                if data.get("event_id") != row["event_id"]:
+                    problems.append(f"event {seq}: event ID mismatch")
+            except (json.JSONDecodeError, TypeError, ValueError) as exc:
+                problems.append(f"event {seq}: invalid event JSON: {exc}")
+                calculated = str(row["event_sha256"])
+            if row["previous_hash"] != previous:
+                problems.append(f"event {seq}: broken previous-hash link")
+            expected_hash = _record_digest(seq, str(row["event_id"]), calculated, previous)
+            if row["record_hash"] != expected_hash:
+                problems.append(f"event {seq}: record hash mismatch")
+            previous = str(row["record_hash"])
+            expected_seq = seq + 1
+        return problems
+
+    def events(self) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            rows = connection.execute("SELECT event_json FROM evidence_events ORDER BY seq").fetchall()
+        return [json.loads(str(row["event_json"])) for row in rows]
+
+    def __len__(self) -> int:
+        with self._connect() as connection:
+            row = connection.execute("SELECT COUNT(*) AS count FROM evidence_events").fetchone()
+        return int(row["count"])
