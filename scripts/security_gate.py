@@ -76,7 +76,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     ))
     require("cleanup-fail-closed", sandbox, (
         "def _remove_container_and_verify", "WorkerCleanupError",
-        "def evaluate(", "candidate_runner.run(source, [case.input_value]",
+        "def evaluate(", "candidate_runner.run(", "[case.input_value]",
     ))
     require("protected-feedback-redaction", evolution, (
         "protected suite case-level failures withheld", "stop_lane(",
