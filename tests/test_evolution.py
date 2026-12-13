@@ -561,3 +561,70 @@ def solve(value):
     result = runner.run(source, [None])
     assert result.status == "completed", result.error
     assert result.results[0]["value"] == "blocked"
+
+
+def test_comparator_rejects_accuracy_outside_normalized_range() -> None:
+    baseline_request = EvaluationRequest("a" * 64, "suite", "1", 1, "1", 5)
+    candidate_request = EvaluationRequest("b" * 64, "suite", "1", 1, "1", 5)
+    baseline = EvaluationReport(
+        "evaluator", "1", baseline_request, "passed", {"accuracy": 0.8}, (),
+    )
+    forged = EvaluationReport(
+        "evaluator", "1", candidate_request, "passed", {"accuracy": 1.2}, (),
+    )
+    comparison = compare_candidate(baseline, forged)
+    assert not comparison.accepted
+    assert any("outside [0, 1]" in reason for reason in comparison.reasons)
+
+
+def test_evolution_trial_binds_baseline_to_parent_and_request_to_source(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent = archive.register(
+        b"parent", parent_sha256=None, quality=1.0,
+        descriptor=(0.1,), experiment_id="parent",
+    )
+    source = b"candidate"
+    suite = TaskSuite("suite", "1", (TaskCase("case", 1, 1),), protected=True)
+    request = EvaluationRequest(
+        hashlib.sha256(source).hexdigest(), "suite", "1", 1, "1", 5,
+    )
+    wrong_baseline = EvaluationReport(
+        "evaluator", "1",
+        EvaluationRequest("f" * 64, "suite", "1", 1, "1", 5),
+        "passed", {"accuracy": 1.0}, (),
+    )
+    with pytest.raises(ValueError, match="not bound to the selected parent"):
+        EvolutionEngine(ledger, archive, CandidateRunner()).trial(
+            source, parent=parent, request=request, suite=suite,
+            baseline=wrong_baseline, experiment_id="child", descriptor=(0.2,),
+        )
+
+    correct_baseline = EvaluationReport(
+        "evaluator", "1",
+        EvaluationRequest(parent.candidate_sha256, "suite", "1", 1, "1", 5),
+        "passed", {"accuracy": 1.0}, (),
+    )
+    wrong_request = EvaluationRequest("e" * 64, "suite", "1", 1, "1", 5)
+    with pytest.raises(ValueError, match="does not bind the supplied candidate"):
+        EvolutionEngine(ledger, archive, CandidateRunner()).trial(
+            source, parent=parent, request=wrong_request, suite=suite,
+            baseline=correct_baseline, experiment_id="child", descriptor=(0.2,),
+        )
+
+
+def test_local_evaluator_uses_type_sensitive_json_comparison() -> None:
+    source = b"def solve(value): return True\\n"
+    suite = TaskSuite("typed", "1", (TaskCase("boolean-is-not-integer", 0, 1),))
+    request = EvaluationRequest(
+        hashlib.sha256(source).hexdigest(), "typed", "1", 1, "1", 5,
+    )
+    runner = CandidateRunner(
+        enabled=True, acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    report = runner.evaluate(request, suite, source)
+    assert report.status == "completed"
+    assert report.metrics["accuracy"] == 0.0
