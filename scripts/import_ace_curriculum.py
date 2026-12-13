@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import re
 import sys
@@ -105,7 +106,9 @@ def run(
     try:
         output.mkdir(parents=True, exist_ok=True)
         ledger = EvidenceLedger(output / "evidence.sqlite3")
-        adapter = AceCurriculumAdapter(ledger)
+        adapter = AceCurriculumAdapter(
+            ledger, github_token=os.environ.get("COGNITIVE_LAB_READ_TOKEN")
+        )
         imported = [
             adapter.import_skill_file(path, commit_sha, partition=partition)
             for path in skill_paths
