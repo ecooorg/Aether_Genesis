@@ -81,6 +81,7 @@ def evaluate(
     recovery: dict[str, Any] | None,
     holdout: dict[str, Any] | None,
     evaluator: dict[str, Any] | None,
+    verified_evidence: dict[str, Any],
     input_digests: dict[str, str | None],
 ) -> dict[str, Any]:
     blockers: list[str] = []
@@ -92,6 +93,44 @@ def evaluate(
             blockers.append(f"{name}: {detail}")
 
     commit = audit.get("source_commit")
+    evidence_entries = verified_evidence.get("artifacts")
+    entries_by_role = {
+        item.get("role"): item
+        for item in evidence_entries
+        if isinstance(item, dict) and isinstance(item.get("role"), str)
+    } if isinstance(evidence_entries, list) else {}
+    required_attestations = {
+        "ci_policy_report": input_digests.get("ci"),
+        "rootless_runtime_manifest": input_digests.get("runtime"),
+        "independent_ai_audit_report": input_digests.get("audit"),
+    }
+    optional_attestations = {
+        "adversarial_report": input_digests.get("adversarial"),
+        "recovery_report": input_digests.get("recovery"),
+        "holdout_manifest": input_digests.get("holdout"),
+        "evaluator_isolation_report": input_digests.get("evaluator"),
+    }
+    attestation_checks: list[bool] = []
+    for role, digest in {**required_attestations, **optional_attestations}.items():
+        if digest is None:
+            if role in required_attestations:
+                attestation_checks.append(False)
+            continue
+        entry = entries_by_role.get(role)
+        attestation_checks.append(
+            isinstance(entry, dict)
+            and entry.get("attestation_verified") is True
+            and entry.get("sha256") == digest
+            and isinstance(entry.get("signer_workflow"), str)
+            and ".github/workflows/" in entry["signer_workflow"]
+        )
+    check(
+        "verified_input_attestations",
+        verified_evidence.get("source_commit") == audit.get("source_commit")
+        and all(attestation_checks)
+        and all(role in entries_by_role for role in required_attestations),
+        "each supplied evidence artifact must have a verified signature bound to this commit",
+    )
     check(
         "commit_binding",
         isinstance(commit, str)
@@ -232,6 +271,7 @@ def run(
             "recovery": recovery_path,
             "holdout": holdout_path,
             "evaluator": evaluator_path,
+            "verified_evidence": verified_evidence_path,
         }
         documents = {
             name: _read_json(path) for name, path in paths.items()
@@ -239,7 +279,11 @@ def run(
         audit = documents["audit"]
         ci = documents["ci"]
         runtime = documents["runtime"]
-        if audit is None or ci is None or runtime is None:
+        verified_evidence = documents["verified_evidence"]
+        if (
+            audit is None or ci is None or runtime is None
+            or verified_evidence is None
+        ):
             raise ValueError("audit, CI and runtime evidence are mandatory gate inputs")
         report = evaluate(
             audit=audit,
@@ -249,6 +293,7 @@ def run(
             recovery=documents["recovery"],
             holdout=documents["holdout"],
             evaluator=documents["evaluator"],
+            verified_evidence=verified_evidence,
             input_digests={name: _digest(path) for name, path in paths.items()},
         )
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -280,6 +325,7 @@ def main() -> int:
     parser.add_argument("--recovery-report", type=Path)
     parser.add_argument("--holdout-manifest", type=Path)
     parser.add_argument("--evaluator-isolation-report", type=Path)
+    parser.add_argument("--verified-evidence-manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     return run(
@@ -290,6 +336,7 @@ def main() -> int:
         recovery_path=args.recovery_report,
         holdout_path=args.holdout_manifest,
         evaluator_path=args.evaluator_isolation_report,
+        verified_evidence_path=args.verified_evidence_manifest,
         output_path=args.output,
     )
 
