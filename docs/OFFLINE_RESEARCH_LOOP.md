@@ -23,7 +23,7 @@ An optional Gemini adapter can generate additional research hypotheses in a sepa
 
 ## Gemini automation and trust boundary
 
-The `Gemini Autonomous Research Proposals` workflow runs on a twelve-hour UTC schedule, on relevant source changes and manually. It passes the ten GitHub Actions secrets only to the proposal-generation step and grants the workflow `contents: read` with checkout credentials disabled. It stores the model, successful key-slot name, attempt count, token count, timestamp, proposal triage and proposal content in a 30-day artifact. A separate Actions cache carries a rolling history of at most 500 proposal fingerprints between scheduled runs.
+The `Gemini Autonomous Research Proposals` workflow runs on a twelve-hour UTC schedule and on relevant source changes; an AI agent can also invoke workflow_dispatch. It passes the ten GitHub Actions secrets only to the proposal-generation step and grants the workflow `contents: read` with checkout credentials disabled. It stores the model, successful key-slot name, attempt count, token count, timestamp, proposal triage and proposal content in a 30-day artifact. A separate Actions cache carries a rolling history of at most 500 proposal fingerprints between runs. The SQLite evidence ledger is run-scoped, is never cached, and is externally attested.
 
 The provider API key is sent in the `x-goog-api-key` HTTP header to Google's official Generative Language API endpoint, not in a URL or prompt. No key value is emitted in logs or artifacts. The Gemini process is a trusted workflow step, not a candidate worker. No generated source is applied or executed, and the artifact is not evidence that a proposal is correct.
 
