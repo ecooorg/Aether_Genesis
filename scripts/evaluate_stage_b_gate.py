@@ -122,8 +122,14 @@ def evaluate(
                 attestation_checks.append(False)
             continue
         entry = entries_by_role.get(role)
+        digest_valid = (
+            isinstance(digest, str)
+            and len(digest) == 64
+            and all(character in "0123456789abcdef" for character in digest.lower())
+        )
         attestation_checks.append(
-            isinstance(entry, dict)
+            digest_valid
+            and isinstance(entry, dict)
             and entry.get("attestation_verified") is True
             and entry.get("sha256") == digest
             and isinstance(entry.get("signer_workflow"), str)
@@ -136,6 +142,7 @@ def evaluate(
     check(
         "verified_input_attestations",
         verified_evidence.get("source_commit") == audit.get("source_commit")
+        and verified_evidence.get("verification_status") == "verified"
         and all(attestation_checks)
         and all(role in entries_by_role for role in required_attestations),
         "each supplied evidence artifact must have a verified signature bound to this commit",
@@ -265,12 +272,12 @@ def run(
     audit_path: Path,
     ci_path: Path,
     runtime_path: Path,
+    verified_evidence_path: Path,
     output_path: Path,
     adversarial_path: Path | None = None,
     recovery_path: Path | None = None,
     holdout_path: Path | None = None,
     evaluator_path: Path | None = None,
-    verified_evidence_path: Path,
 ) -> int:
     try:
         paths = {
