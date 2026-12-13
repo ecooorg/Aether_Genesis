@@ -20,7 +20,7 @@ The gate requires:
 6. Signed secret correctness holdout manifest.
 7. Signed evaluator-isolation report.
 
-The CI and runtime artifacts are verified by the independent AI security audit workflow before the gate runs. Future adversarial, recovery, holdout and evaluator reports must also be verified through GitHub artifact attestations before being supplied.
+The CI, runtime and AI audit artifacts are verified by the independent AI security audit workflow before the gate runs and recorded in a signed `verified-evidence-manifest.json` with exact SHA-256 digests and signer workflow identities. Future adversarial, recovery, holdout and evaluator reports must also be verified through GitHub artifact attestations and included in that manifest before being supplied. The gate rejects missing, mismatched or unverified entries.
 
 ## Automated requirements
 
