@@ -322,3 +322,21 @@ def test_progress_collector_reports_unique_outcomes_transfer_and_model_cost(tmp_
     assert metrics.mean_transfer_gap == -0.25
     assert metrics.mean_retention_accuracy == 1.0
     assert metrics.gemini_proposal_tokens == 321
+
+
+
+def test_ace_holdout_import_is_marked_transfer_only(tmp_path) -> None:
+    adapter = AceCurriculumAdapter(EvidenceLedger(tmp_path / "ace-holdout.db"))
+    imported = adapter.import_document({
+        "schema_version": 1,
+        "source_repository": "ecooorg/Cognitive_Lab",
+        "source_commit_sha": "b" * 40,
+        "partition": "holdout",
+        "suite": {
+            "suite_id": "world-model",
+            "version": "2",
+            "cases": [{"task_id": "held-1", "input": 3, "expected": 4}],
+        },
+    })
+    assert imported.suite.holdout
+    assert not imported.suite.protected
