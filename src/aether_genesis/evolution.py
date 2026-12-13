@@ -28,6 +28,7 @@ from .evaluation import (
     json_values_equal,
 )
 from .evidence import EvidenceLedger
+from .experiment_queue import ExperimentQueue
 from .research import ResearchOrchestrator
 
 _SHA256_LENGTH = 64
@@ -665,12 +666,99 @@ class EvolutionEngine:
             raise ValueError("evaluation request does not bind the supplied task suite")
         if suite.protected and request.protected_suite_version != suite.version:
             raise ValueError("evaluation request does not bind the protected suite")
-        if any(record.candidate_sha256 == candidate_digest for record in archive_records):
-            raise ValueError("candidate is already registered")
         if not experiment_id.strip() or not descriptor or any(
             not math.isfinite(value) for value in descriptor
         ):
             raise ValueError("experiment identity and finite behavior descriptor are required")
+        existing_events = [
+            event for event in self.ledger.events()
+            if event.get("event_type") == "evolution.candidate.compared"
+            and event.get("payload", {}).get("experiment_id") == experiment_id
+        ]
+        if existing_events:
+            if len(existing_events) != 1:
+                raise ValueError("experiment_id has multiple comparison records")
+            existing = existing_events[0]
+            payload = existing["payload"]
+            expected_identity = {
+                "candidate_sha256": candidate_digest,
+                "parent_sha256": parent.candidate_sha256,
+                "artifact_sha256": candidate_digest,
+                "task_set_id": request.task_set_id,
+                "task_set_version": request.task_set_version,
+                "protected_suite_version": request.protected_suite_version,
+                "seed": request.seed,
+            }
+            if any(payload.get(key) != value for key, value in expected_identity.items()):
+                raise ValueError("existing experiment record does not match the resumed task")
+            report = EvaluationReport(
+                evaluator_id=str(payload["evaluator_id"]),
+                evaluator_version=str(payload["evaluator_version"]),
+                request=request,
+                status=str(payload["candidate_status"]),
+                metrics=dict(payload["candidate_metrics"]),
+                failures=tuple(payload["candidate_failures"]),
+            )
+            comparison = compare_candidate(
+                baseline,
+                report,
+                minimum_quality_delta=minimum_quality_delta,
+                policy=self.evaluation_policy,
+            )
+            if (
+                comparison.accepted != payload.get("accepted")
+                or list(comparison.reasons) != payload.get("reasons")
+            ):
+                raise ValueError("resumed comparison no longer matches its recorded decision")
+            archived = next(
+                (record for record in archive_records
+                 if record.candidate_sha256 == candidate_digest),
+                None,
+            )
+            if payload.get("accepted") and payload.get("archive_writes_enabled"):
+                if archived is None:
+                    archived = self.archive.register(
+                        source,
+                        parent_sha256=parent.candidate_sha256,
+                        quality=report.metrics["accuracy"],
+                        descriptor=descriptor,
+                        experiment_id=experiment_id,
+                    )
+                elif (
+                    archived.parent_sha256 != parent.candidate_sha256
+                    or archived.experiment_id != experiment_id
+                ):
+                    raise ValueError("resumed archive record has conflicting lineage")
+            observation_sequence = None
+            if self.research_orchestrator is not None and self.capability is not None:
+                observation_event = next(
+                    (
+                        event for event in self.ledger.events()
+                        if event.get("event_type") == "self_observation.recorded"
+                        and event.get("payload", {}).get("source_experiment_id") == experiment_id
+                        and event.get("payload", {}).get("context", {}).get(
+                            "candidate_sha256"
+                        ) == candidate_digest
+                    ),
+                    None,
+                )
+                if observation_event is None:
+                    observation = self.research_orchestrator.ingest_evaluation(
+                        self.capability, experiment_id, report
+                    )
+                    observation_sequence = int(observation["seq"])
+                else:
+                    observation_sequence = int(observation_event["seq"])
+            integrity_problems = self._verify_ledger()
+            if integrity_problems:
+                raise ValueError(
+                    f"evidence ledger integrity check failed after recovery: {integrity_problems[0]}"
+                )
+            return EvolutionTrial(
+                report, comparison, archived, int(existing["seq"]), observation_sequence
+            )
+        if any(record.candidate_sha256 == candidate_digest for record in archive_records):
+            raise ValueError("candidate is already registered")
         artifact = self.archive.artifacts.put(source)
         report = self.runner.evaluate(request, suite, source)
         if report.request != request or report.request.candidate_sha256 != candidate_digest:
@@ -734,6 +822,252 @@ class EvolutionEngine:
         return EvolutionTrial(
             report, comparison, archived, event["seq"], observation_sequence
         )
+
+    def trial_batch_queued(
+        self,
+        specs: Sequence[CandidateTrialSpec],
+        *,
+        parent: CandidateRecord,
+        suite: TaskSuite,
+        baseline: EvaluationReport,
+        batch_id: str,
+        queue: ExperimentQueue,
+        worker_id: str = "evolution-coordinator",
+        max_candidates: int = 3,
+        max_total_budget_seconds: int = 30,
+        max_attempts: int = 3,
+    ) -> tuple[EvolutionTrial, ...]:
+        """Run a resumable batch through the evidence-backed lease queue."""
+        self._assert_lane_running()
+        if queue.ledger is not self.ledger:
+            raise ValueError("experiment queue must use the evolution evidence ledger")
+        if not batch_id.strip() or len(batch_id) > 128:
+            raise ValueError("batch_id must contain between one and 128 characters")
+        if not worker_id.strip() or len(worker_id) > 128:
+            raise ValueError("worker_id must contain between one and 128 characters")
+        if max_candidates <= 0 or max_total_budget_seconds <= 0:
+            raise ValueError("batch limits must be positive")
+        if not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts must be between one and ten")
+        if not specs or len(specs) > max_candidates:
+            raise ValueError("candidate batch is empty or exceeds its count limit")
+        integrity_problems = self._verify_ledger()
+        if integrity_problems:
+            raise ValueError(
+                f"evidence ledger integrity check failed before queued batch: {integrity_problems[0]}"
+            )
+        digests = [hashlib.sha256(spec.source).hexdigest() for spec in specs]
+        if len(set(digests)) != len(digests):
+            raise ValueError("candidate batch contains duplicate source artifacts")
+        total_budget = sum(spec.request.budget_seconds for spec in specs)
+        if total_budget > max_total_budget_seconds:
+            raise ValueError("candidate batch exceeds its total time budget")
+        if max(spec.request.budget_seconds for spec in specs) > 3570:
+            raise ValueError("queued trial budget must leave room for a bounded lease")
+        if baseline.request.candidate_sha256 != parent.candidate_sha256:
+            raise ValueError("queued batch baseline is not bound to the selected parent")
+        if any(
+            spec.request.candidate_sha256 != digest
+            for spec, digest in zip(specs, digests, strict=True)
+        ):
+            raise ValueError("queued candidate request does not bind its source")
+        if any(
+            (
+                spec.request.task_set_id,
+                spec.request.task_set_version,
+                spec.request.protected_suite_version,
+                spec.request.seed,
+                spec.request.budget_seconds,
+            )
+            != (
+                baseline.request.task_set_id,
+                baseline.request.task_set_version,
+                baseline.request.protected_suite_version,
+                baseline.request.seed,
+                baseline.request.budget_seconds,
+            )
+            for spec in specs
+        ):
+            raise ValueError("queued candidate requests must share the baseline identity")
+        if (
+            suite.suite_id != baseline.request.task_set_id
+            or suite.version != baseline.request.task_set_version
+            or (suite.protected and suite.version != baseline.request.protected_suite_version)
+        ):
+            raise ValueError("queued batch suite does not match the pinned baseline")
+        specs_by_task: dict[str, CandidateTrialSpec] = {}
+        task_ids: list[str] = []
+        for spec, digest in zip(specs, digests, strict=True):
+            if not spec.experiment_id.strip() or not spec.descriptor or any(
+                not math.isfinite(value) for value in spec.descriptor
+            ):
+                raise ValueError("queued trial identity and finite descriptor are required")
+            artifact = self.archive.artifacts.put(spec.source)
+            task_id = hashlib.sha256(f"{batch_id}:{digest}".encode("utf-8")).hexdigest()
+            payload = {
+                "batch_id": batch_id,
+                "candidate_sha256": digest,
+                "artifact_sha256": artifact.sha256,
+                "parent_sha256": parent.candidate_sha256,
+                "experiment_id": spec.experiment_id,
+                "task_set_id": spec.request.task_set_id,
+                "task_set_version": spec.request.task_set_version,
+                "seed": spec.request.seed,
+                "protected_suite_version": spec.request.protected_suite_version,
+                "budget_seconds": spec.request.budget_seconds,
+                "descriptor": list(spec.descriptor),
+                "minimum_quality_delta": spec.minimum_quality_delta,
+            }
+            queue.enqueue(task_id, payload, max_attempts=max_attempts)
+            specs_by_task[task_id] = spec
+            task_ids.append(task_id)
+        started = next(
+            (
+                event for event in self.ledger.events()
+                if event.get("event_type") == "evolution.batch.started"
+                and event.get("payload", {}).get("batch_id") == batch_id
+            ),
+            None,
+        )
+        expected_start = {
+            "batch_id": batch_id,
+            "parent_sha256": parent.candidate_sha256,
+            "candidate_sha256": digests,
+            "candidate_count": len(specs),
+            "allocated_budget_seconds": total_budget,
+        }
+        if started is None:
+            self.ledger.append(ResearchEvent(
+                event_type="evolution.batch.started",
+                payload=expected_start,
+            ))
+        elif any(
+            started.get("payload", {}).get(key) != value
+            for key, value in expected_start.items()
+        ):
+            raise ValueError("batch_id already exists with different candidate parameters")
+        lease_seconds = max(
+            60.0, float(max(spec.request.budget_seconds for spec in specs) + 30)
+        )
+        while True:
+            states = {task_id: queue.get(task_id) for task_id in task_ids}
+            dead = [
+                task_id for task_id, state in states.items()
+                if state.status == "dead_letter"
+            ]
+            if dead:
+                raise RuntimeError(f"queued batch contains dead-letter task {dead[0]}")
+            if all(state.status == "completed" for state in states.values()):
+                break
+            lease = queue.claim(
+                worker_id, lease_seconds=lease_seconds, task_ids=task_ids
+            )
+            if lease is None:
+                raise RuntimeError(
+                    "queued batch has pending or leased work unavailable to this worker"
+                )
+            task_id = lease.state.task_id
+            spec = specs_by_task.get(task_id)
+            if spec is None:
+                raise ValueError("queue returned a task outside the requested batch")
+            payload = lease.state.payload
+            source = self.archive.artifacts.get(str(payload["artifact_sha256"]))
+            if hashlib.sha256(source).hexdigest() != payload["candidate_sha256"]:
+                queue.fail(
+                    task_id, worker_id, lease.lease_token,
+                    "candidate artifact digest mismatch", retryable=False,
+                )
+                raise ValueError("queued candidate artifact digest mismatch")
+            try:
+                trial = self.trial(
+                    source,
+                    parent=parent,
+                    request=spec.request,
+                    suite=suite,
+                    baseline=baseline,
+                    experiment_id=spec.experiment_id,
+                    descriptor=spec.descriptor,
+                    minimum_quality_delta=spec.minimum_quality_delta,
+                )
+                queue.complete(
+                    task_id,
+                    worker_id,
+                    lease.lease_token,
+                    {
+                        "candidate_sha256": trial.report.request.candidate_sha256,
+                        "event_sequence": trial.event_sequence,
+                        "status": trial.report.status,
+                        "accepted": trial.comparison.accepted,
+                        "archived": trial.archived_candidate is not None,
+                    },
+                )
+            except Exception as exc:
+                try:
+                    queue.fail(
+                        task_id,
+                        worker_id,
+                        lease.lease_token,
+                        f"coordinator failure: {type(exc).__name__}",
+                        retryable=False,
+                    )
+                except ValueError:
+                    pass
+                self.ledger.append(ResearchEvent(
+                    event_type="evolution.batch.failed",
+                    payload={
+                        "batch_id": batch_id,
+                        "completed_trials": sum(
+                            state.status == "completed"
+                            for state in queue.list()
+                            if state.task_id in task_ids
+                        ),
+                        "error_type": type(exc).__name__,
+                    },
+                ))
+                self.stop_lane(f"queued batch {batch_id} stopped after {type(exc).__name__}")
+                raise
+        results = tuple(
+            self.trial(
+                spec.source,
+                parent=parent,
+                request=spec.request,
+                suite=suite,
+                baseline=baseline,
+                experiment_id=spec.experiment_id,
+                descriptor=spec.descriptor,
+                minimum_quality_delta=spec.minimum_quality_delta,
+            )
+            for spec in specs
+        )
+        completed = next(
+            (
+                event for event in self.ledger.events()
+                if event.get("event_type") == "evolution.batch.completed"
+                and event.get("payload", {}).get("batch_id") == batch_id
+            ),
+            None,
+        )
+        if completed is None:
+            self.ledger.append(ResearchEvent(
+                event_type="evolution.batch.completed",
+                payload={
+                    "batch_id": batch_id,
+                    "completed_trials": len(results),
+                    "accepted_trials": sum(item.comparison.accepted for item in results),
+                    "archived_candidates": sum(
+                        item.archived_candidate is not None for item in results
+                    ),
+                    "observation_sequences": [
+                        item.observation_sequence for item in results
+                    ],
+                },
+            ))
+        integrity_problems = self._verify_ledger()
+        if integrity_problems:
+            raise ValueError(
+                f"evidence ledger integrity check failed after queued batch: {integrity_problems[0]}"
+            )
+        return results
 
     def trial_batch(
         self,

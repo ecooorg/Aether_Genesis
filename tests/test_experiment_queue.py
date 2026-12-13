@@ -167,3 +167,17 @@ def test_queue_fails_closed_if_evidence_chain_is_corrupted(tmp_path) -> None:
         connection.close()
     with pytest.raises(ValueError, match="integrity check"):
         queue.claim("worker-a", now=1)
+
+
+
+def test_claim_can_be_scoped_to_a_selected_task_set(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    queue = ExperimentQueue(ledger, clock=lambda: 10.0)
+    queue.enqueue("other", {"kind": "other"}, priority=100)
+    queue.enqueue("wanted", {"kind": "wanted"}, priority=0)
+
+    lease = queue.claim("worker", task_ids=["wanted"], now=10.0)
+
+    assert lease is not None
+    assert lease.state.task_id == "wanted"
+    assert queue.get("other").status == "pending"

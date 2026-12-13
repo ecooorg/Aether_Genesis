@@ -8,6 +8,7 @@ from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.experiment_queue import ExperimentQueue
 from aether_genesis.evolution import (
     CandidateRunner,
     MapElitesArchive,
@@ -781,3 +782,119 @@ def test_deterministic_mutator_completes_bounded_evolution_cycle(tmp_path) -> No
     assert accepted[0].archived_candidate.parent_sha256 == parent_digest
     assert len(archive.records()) == 2
     assert ledger.verify() == []
+
+
+
+def test_queued_evolution_batch_completes_and_persists_task_results(tmp_path) -> None:
+    from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return 0\\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.0,
+        descriptor=(0.0,), experiment_id="queued-parent",
+    )
+    suite = TaskSuite("queued-suite", "1", (TaskCase("one", 1, 2),), protected=True)
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "queued-suite", "1", 5, "1", 5),
+        "completed", {"accuracy": 0.0}, ("one: output mismatch",),
+    )
+    source = b"def solve(value): return value + 1\\n"
+    spec = CandidateTrialSpec(
+        source,
+        EvaluationRequest(hashlib.sha256(source).hexdigest(), "queued-suite", "1", 5, "1", 5),
+        "queued-child",
+        (0.8,),
+    )
+    runner = CandidateRunner(
+        enabled=True, acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    engine = EvolutionEngine(ledger, archive, runner)
+    queue = ExperimentQueue(ledger, clock=lambda: 100.0)
+
+    results = engine.trial_batch_queued(
+        [spec], parent=parent, suite=suite, baseline=baseline,
+        batch_id="queued-batch", queue=queue, worker_id="test-worker",
+    )
+
+    assert len(results) == 1 and results[0].comparison.accepted
+    task = queue.list(status="completed")
+    assert len(task) == 1
+    assert task[0].result is not None
+    assert task[0].result["candidate_sha256"] == spec.request.candidate_sha256
+    assert any(
+        event["event_type"] == "evolution.batch.completed"
+        for event in ledger.events()
+    )
+
+
+def test_queued_evolution_batch_recovers_crash_after_trial_before_ack(tmp_path, monkeypatch) -> None:
+    from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return 0\\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.0,
+        descriptor=(0.0,), experiment_id="restart-parent",
+    )
+    suite = TaskSuite("restart-suite", "1", (TaskCase("one", 1, 2),), protected=True)
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "restart-suite", "1", 5, "1", 5),
+        "completed", {"accuracy": 0.0}, ("one: output mismatch",),
+    )
+    source = b"def solve(value): return value + 1\\n"
+    spec = CandidateTrialSpec(
+        source,
+        EvaluationRequest(hashlib.sha256(source).hexdigest(), "restart-suite", "1", 5, "1", 5),
+        "restart-child",
+        (0.8,),
+    )
+
+    class CountingRunner(CandidateRunner):
+        calls = 0
+
+        def evaluate(self, request, selected_suite, candidate_source):
+            self.calls += 1
+            return super().evaluate(request, selected_suite, candidate_source)
+
+    runner = CountingRunner(
+        enabled=True, acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    engine = EvolutionEngine(ledger, archive, runner)
+    clock = [100.0]
+    queue = ExperimentQueue(ledger, clock=lambda: clock[0])
+
+    def crash_before_ack(*args, **kwargs):
+        raise KeyboardInterrupt("simulated coordinator crash")
+
+    monkeypatch.setattr(queue, "complete", crash_before_ack)
+    with pytest.raises(KeyboardInterrupt, match="simulated coordinator crash"):
+        engine.trial_batch_queued(
+            [spec], parent=parent, suite=suite, baseline=baseline,
+            batch_id="restart-batch", queue=queue, worker_id="worker-a",
+        )
+    assert runner.calls == 1
+    assert queue.list(status="leased")
+
+    clock[0] += 61.0
+    resumed_queue = ExperimentQueue(ledger, clock=lambda: clock[0])
+    resumed = engine.trial_batch_queued(
+        [spec], parent=parent, suite=suite, baseline=baseline,
+        batch_id="restart-batch", queue=resumed_queue, worker_id="worker-b",
+    )
+
+    assert runner.calls == 1
+    assert len(resumed) == 1 and resumed[0].comparison.accepted
+    assert len(resumed_queue.list(status="completed")) == 1
+    comparison_events = [
+        event for event in ledger.events()
+        if event["event_type"] == "evolution.candidate.compared"
+        and event["payload"]["experiment_id"] == "restart-child"
+    ]
+    assert len(comparison_events) == 1

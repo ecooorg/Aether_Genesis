@@ -6,7 +6,7 @@ import json
 import math
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -381,6 +381,7 @@ class ExperimentQueue:
         *,
         lease_seconds: float = 60.0,
         now: float | None = None,
+        task_ids: Sequence[str] | None = None,
     ) -> LeasedTask | None:
         if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
             raise ValueError("worker_id must contain between one and 128 characters")
@@ -392,12 +393,22 @@ class ExperimentQueue:
         ):
             raise ValueError("lease_seconds must be between one and 3600")
         current = self._timestamp(self.clock() if now is None else now, "now")
+        selected_ids = None if task_ids is None else set(task_ids)
+        if selected_ids is not None and (
+            not selected_ids
+            or any(
+                not isinstance(item, str) or not item.strip() or len(item) > 128
+                for item in selected_ids
+            )
+        ):
+            raise ValueError("task_ids must contain valid task identifiers")
         for _ in range(_MAX_TRANSITION_RETRIES):
             self.recover_expired(now=current)
             records, head_seq = self._snapshot()
             pending = [
                 record for record in records.values()
                 if record.status == "pending" and record.available_at <= current
+                and (selected_ids is None or record.task_id in selected_ids)
             ]
             if not pending:
                 return None

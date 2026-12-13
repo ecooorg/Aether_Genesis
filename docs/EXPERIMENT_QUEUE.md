@@ -38,3 +38,10 @@ All transitions verify the ledger chain and use optimistic head checks. Concurre
 The queue provides **at-least-once** delivery, not exactly-once execution. A worker may continue running after its lease expires; the stale worker cannot acknowledge the task after recovery/reassignment, but duplicate execution may already have occurred. Consumers must be idempotent. Any future integration with external side effects requires its own idempotency key or fencing mechanism.
 
 The current implementation is generic queue infrastructure. It is not yet connected to `EvolutionEngine.trial_batch`, and no candidate worker is launched automatically by this queue.
+
+
+## Evolution-engine integration
+
+`EvolutionEngine.trial_batch_queued()` stores candidate source as verified content-addressed artifacts and queues only digests plus bounded task metadata. Queue claims can be scoped to the deterministic task IDs for one batch. Each trial's comparison event is an idempotency record: after a coordinator crash between evaluation/archive and queue acknowledgement, a restarted coordinator reconstructs the report and comparison from the verified ledger event, completes any interrupted archive/observation step, and then acknowledges the recovered lease. Candidate execution is therefore at-least-once; the recorded trial decision is recovered idempotently per experiment identity.
+
+The caller must re-submit the same batch specification and protected suite after a restart. The queue never stores secrets or protected-suite contents.

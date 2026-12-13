@@ -72,7 +72,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Expand Stage A to five data profiles × five deterministic fixture seeds, adding eight seeded inputs per scenario for 50 candidate trials per matrix run; latest verified result: 25 accepted, 25 rejected, all 25 ledgers verified.
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
 - [x] Add an append-only, lease-based experiment queue with idempotent enqueue, bounded retries, lease renewal, stale-lease recovery and optimistic concurrency.
-- [ ] Integrate the queue with EvolutionEngine.trial_batch for resumable candidate execution and full worker crash/restart recovery.
+- [x] Integrate the queue with EvolutionEngine.trial_batch_queued for resumable candidate execution, digest-backed task payloads and crash-after-evaluation-before-ack recovery. Execution remains at-least-once; the ledger comparison event makes trial decision recovery idempotent.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
 - [ ] Complete host recovery drills, external checkpoint signing and independent security review — deferred to Stage B.
 
