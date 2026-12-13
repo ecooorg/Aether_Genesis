@@ -66,6 +66,7 @@ if (
     len(tree.body) != 1
     or not isinstance(tree.body[0], ast.FunctionDef)
     or tree.body[0].name != "solve"
+    or len(tree.body[0].args.args) != 1
     or tree.body[0].decorator_list
     or tree.body[0].returns is not None
     or tree.body[0].args.posonlyargs
