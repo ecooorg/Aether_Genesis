@@ -56,7 +56,7 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [ ] Run real container integration and adversarial escape tests on that host; policy unit tests are not containment evidence.
 - [ ] Implement a concrete model/provider candidate generator.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
-- [ ] Add path-allowlisted multi-file candidate patch contracts that exclude evaluator, governance and worker-policy paths.
+- [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [ ] Implement resumable multi-candidate batch execution and worker queue recovery.
 - [ ] Add protected hidden holdouts, repeated-seed statistics and independently signed evaluator manifests.
 - [ ] Complete host/coordinator crash recovery drills, external checkpoint signing and independent launch review.
