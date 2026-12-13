@@ -6,21 +6,26 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from scripts.check_english_artifacts import check_repository, cyrillic_snippets
 
 
+def _russian_sample() -> str:
+    return "".join(chr(code) for code in (0x0426, 0x044E, 0x0440, 0x0438, 0x0445))
+
+
 def test_cyrillic_detector_ignores_english_and_detects_russian() -> None:
+    russian = _russian_sample()
     assert cyrillic_snippets("English documentation\n") == []
-    assert cyrillic_snippets("Region: Цюрих\n") == ["Region: Цюрих"]
+    assert cyrillic_snippets(f"Region: {russian}\n") == [f"Region: {russian}"]
 
 
 def test_repository_language_check_reads_docx_paragraphs(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text("# English\n", encoding="utf-8")
     document = tmp_path / "legacy.docx"
-    russian_text = "".join(chr(code) for code in (0x0420, 0x0443, 0x0441, 0x0441, 0x043A, 0x0438, 0x0439))
+    russian = _russian_sample()
     with ZipFile(document, "w", compression=ZIP_DEFLATED) as archive:
         archive.writestr(
             "word/document.xml",
             '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-            '<w:body><w:p><w:r><w:t>{russian_text}</w:t></w:r></w:p></w:body></w:document>',
+            f"<w:body><w:p><w:r><w:t>{russian}</w:t></w:r></w:p></w:body></w:document>",
         )
     findings = check_repository(tmp_path)
     assert findings[0][0] == "legacy.docx"
-    assert russian_text in findings[0][1][0]
+    assert russian in findings[0][1][0]
