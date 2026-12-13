@@ -1,92 +1,184 @@
-# Independent Stage B Security Review Brief
+# Independent AI Security Re-Audit Brief — Aether Genesis
 
-**Status:** Prepared for review. This document is not a security audit, certification, or Stage B approval.
+**Status:** Stage B remains NO-GO pending remediation verification and a fresh independent AI audit. This brief is a test plan, not a security certification.
 
-## Purpose
+## 1. Project operating principle
 
-Request an independent human review of Aether Genesis before enabling any Stage B workflow that executes arbitrary or model-generated candidate code. The reviewer should be independent of the implementation author and have practical experience with container/runtime security, Python execution boundaries, and CI/CD supply-chain risk.
+Aether Genesis uses a human-free development and verification model.
 
-The review target is the exact main commit supplied by the repository owner at review time. Review the code, workflow definitions, threat model, and retained CI artifacts together; do not rely on this brief as proof that a control works.
+- Development, testing, security review and technical decisions are performed by AI models and automated controls.
+- Human review, human signatures and external human specialists are not prerequisites.
+- Security independence is pursued through model separation, isolated execution, reproducible tests, signed evidence and cross-model critique.
+- An AI review is not proof of safety; disagreement and uncertainty must fail closed.
 
-## Scope
+## 2. Audit target
 
-At minimum, inspect:
+Repository: https://github.com/ecooorg/Aether_Genesis
 
-- src/aether_genesis/evolution.py, sandbox.py, evaluation.py, benchmark.py, experiment_queue.py, artifacts.py, evidence.py, patches.py, and model-provider adapters.
-- scripts/probe_rootless_runtime.py, scripts/validate_gemini_candidate.py, scripts/manage_research_proposals.py, all files under sandbox/, and tests for the worker, evaluator, queue, evidence ledger, and proposal registry.
-- .github/workflows/**, AGENTS.md, VERSION_CYCLE, and release/version scripts.
-- docs/THREAT_MODEL.md, docs/SAFETY_AND_GOVERNANCE.md, docs/PRE_EVOLUTION_PLAN.md, and ADR 0002.
-- Historical AI-assisted review: archive/Aether_Genesis_Security_Audit_2026-12-13.md. Treat it as a preliminary input, not independent human sign-off.
+The auditor must resolve and record the actual main HEAD before testing. The earlier audit targeted:
 
-## Controls now implemented (verify independently)
+- Audited HEAD: 8f7864ad5ae099dc97ed8aefd19cf26871b77610
+- Last previously verified code revision: de4316f952d0bc30474ef2467088fab6beb2492e
 
-1. Rootless Docker worker with digest-pinned image, no network, read-only root, non-root UID/GID, dropped capabilities, no-new-privileges, private IPC/cgroup namespaces, and bounded PID/memory/CPU limits.
-2. Container-side runtime probe for cgroup v2 limits, read-only root, and bounded 16 MiB /tmp and /dev/shm tmpfs mounts.
-3. One protected test case per fresh candidate container (UID 65532). Expected outputs and remaining suite cases are not sent to that worker.
-4. A second fresh evaluator container (UID 65533) runs only a fixed typed-comparison program and receives no candidate source or other suite cases.
-5. Ephemeral differential holdouts can be generated from a frozen parent and stored in coordinator-only content-addressed artifacts.
-6. Protected-suite case identifiers/failure details are redacted from research-observation feedback.
-7. Event-sourced experiment queue with scoped leases, bounded retries, deterministic task identities, and crash-after-evaluation-before-ack recovery using ledger comparison records.
-8. Worker cleanup checks container absence with docker inspect; uncertainty raises a dedicated error and stops the evolution lane.
-9. Automated repository security policy review is enforced by CI; its report explicitly states it is not a human review.
-10. GitHub artifact attestations sign CI security, rootless runtime and Stage A experiment ledger/artifact evidence using OIDC/Sigstore; verification is constrained to the repository workflow identity. The Stage A manifest reopens and validates every run ledger, both checkpoints and every archived candidate artifact before signing.\n11. Gemini proposal artifacts are registered in an event-sourced review/outcome ledger; a separate manual workflow records human decisions, and outcomes can only be linked to finished experiment events in that ledger.\n12. Gemini candidate artifacts remain inert; a separate manual validator rechecks candidate and parent digests plus AST policy without importing or executing candidate code. Its static pass is not a human approval or sandbox certification.
+The remediation commits after that revision must be audited as a new target. Do not carry forward an earlier GO/NO-GO result to a new commit.
 
-## Mandatory review questions
+Record:
+- exact commit SHA;
+- worker image digest;
+- workflow run IDs;
+- artifact SHA-256 values;
+- Python, Docker and kernel versions;
+- reviewer model and provider provenance.
 
-### Runtime and isolation
-- Can candidate code reach the Docker socket, host filesystem, host processes, network, cloud metadata, credentials, or coordinator state?
-- Are the cgroup limits effective on the actual rootless daemon, not merely requested in CLI arguments?
-- Are all writable candidate filesystems memory-backed and bounded? Can any path reach a persistent block-backed mount?
-- Can a candidate escape through Python introspection, audit hooks, /proc, /sys, /dev, symlinks, file descriptors, or kernel interfaces?
-- Does timeout, CLI death, daemon loss, or cleanup failure leave an orphaned worker?
+## 3. Components in scope
 
-### Evaluator and holdout
-- Is the evaluator sufficiently separated from the candidate and generator?
-- Can a candidate infer expected outputs or other held-out inputs through the harness, result channel, logs, error strings, or repeated queries?
-- Are per-case results, task identifiers, and protected-suite details prevented from flowing back into model/generator context?
-- Is there a real protected holdout whose contents are unavailable to candidate code and proposal-generation workflows?
+Read the full contents of:
 
-### Recovery and evidence
-- Are queue transitions safe under concurrent workers, stale leases, duplicate enqueue, and coordinator restart?
-- Is every crash point idempotent, including between comparison, archive registration, observation ingestion, and queue acknowledgement?
-- Are disk-full, host reboot, process kill, daemon restart, and corrupted checkpoint scenarios tested?
-- Can the evidence ledger be truncated, replayed, replaced, or rolled back without detection?
+- src/aether_genesis/sandbox.py
+- src/aether_genesis/evidence.py
+- src/aether_genesis/holdout.py
+- src/aether_genesis/proposal_registry.py
+- src/aether_genesis/artifacts.py
+- src/aether_genesis/evaluation.py
+- src/aether_genesis/experiment_queue.py
+- src/aether_genesis/research_controls.py
+- src/aether_genesis/evolution.py
+- scripts/validate_gemini_candidate.py
+- scripts/review_gemini_proposal.py
+- scripts/probe_rootless_runtime.py
+- all files under .github/workflows/
+- all files under sandbox/
+- the associated tests and threat-model documentation.
 
-### Governance and supply chain
-- Are workflow permissions least-privilege and credentials unavailable to candidate code?
-- Are third-party Actions pinned to immutable commits and release workflows bound to the triggering SHA?
-- Is direct-main development compatible with the owner's governance requirements without allowing an autonomous agent to authorize its own security-gate changes?
-- Are the owner authorization and the exact worker image/evidence manifest cryptographically bound before Stage B?
+Do not treat this list as exhaustive. Inspect any additional code reached by the candidate, evaluator, evidence, queue or workflow execution paths.
 
-## Known residual risks and explicit limitations
+## 4. Prior audit findings to re-test
 
-- Candidate and evaluator run in separate rootless containers with distinct non-root UIDs, but share the same Docker daemon, host kernel and pinned image; there is no separately operated evaluator service.
-- Ephemeral differential holdouts are generated from the frozen parent and stored in the coordinator artifact store. There is no durable external secret benchmark corpus; differential holdouts are regression oracles, not independent correctness oracles. One-case dispatch and feedback redaction reduce exposure but do not constitute full evaluator/holdout separation.
-- Rootless Docker shares the host kernel. No adversarial container-escape suite or disposable micro-VM boundary has been independently validated.
-- The hosted runner does not expose cgroup v2 io.max. The current mitigation is a read-only root plus bounded tmpfs-only general-purpose writable storage; this is not I/O throughput throttling.
-- Actual coordinator process-death recovery, SQLite FULL synchronous commits, artifact directory fsync and SQLite disk-full fault injection are covered by tests. Physical host power-loss, daemon-restart and clean-machine recovery drills remain outstanding.
-- GitHub Sigstore attestations bind CI evidence artifacts to the repository workflow and source commit; they attest provenance, not security correctness. The repository owner's standing instruction requires direct work on main; branch protection and independent approval enforcement are not established by this review brief.
-- Historical AI-assisted review is not a substitute for an independent human review.
+The attached audit identified the following:
 
-## Required reviewer deliverable
+| Finding | Severity | Required re-test |
+|---|---:|---|
+| F-01 | HIGH | Candidate cannot forge the harness result envelope or modify supervisor state; import-time exit and forged stdout PoCs fail closed. |
+| F-02 | HIGH | Candidate language allowlist rejects imports, attributes, generator frames, subprocess access and dynamic execution; container boundary is tested independently. |
+| F-03 | MEDIUM | AST validator rejects every non-allowlisted node, including generator/frame introspection and arbitrary attributes. |
+| F-04 | HIGH | Rewritten SQLite history and forged local checkpoints cannot pass signed-checkpoint or externally attested artifact verification. |
+| F-05 | MEDIUM | Cache restoration cannot inject an unauthenticated evidence ledger or branch-wide cache prefix. |
+| F-06 | MEDIUM | Every GitHub Action is pinned to an immutable commit SHA. |
+| F-07 | LOW | Candidate-controlled source, result and exception text cannot inject into logs, reports or later model prompts. |
+| F-08 | LOW | Release write credentials are scoped to the publication job and publication is gated on tests. |
+| F-09 | LOW | Docker repository signing key is checked against its pinned fingerprint before trust. |
+| F-10 | MEDIUM | Proposal review events bind to an AI model identity and SHA-256 review-report reference; report provenance is attested. |
+| F-11 | MEDIUM | Differential holdouts include deterministic boundary cases around numeric literals in the frozen parent. |
+| F-12 | MEDIUM | Attestation records observed daemon security options and observed image identity, and distinguishes requested limits from runtime-probed limits. |
+| F-13 | MEDIUM | Dockerfile and worker build use an immutable base-image digest. |
 
-The reviewer should provide a signed report containing:
+A code change is not proof that a finding is fixed. Re-run the original PoCs where safe, add regressions, and inspect actual runtime evidence.
 
-1. Reviewer identity, organization/affiliation, relevant experience, and independence statement.
-2. Exact commit SHA, worker image digest, CI run IDs, and artifacts examined.
-3. Review methodology and adversarial tests executed.
-4. Findings with severity, exploit preconditions, impact, reproducibility, and remediation.
-5. Explicit residual-risk acceptance items.
-6. A clear NO-GO or GO for a narrowly defined Stage B scope recommendation.
+## 5. Mandatory runtime adversarial tests
 
-## Acceptance gate
+Use a disposable rootless Docker environment. Do not run destructive tests against a persistent host or trusted workspace.
+
+Test:
+- forged result envelope and early process exit;
+- attempts to inspect or mutate supervisor state;
+- filesystem traversal, symlink and descriptor abuse;
+- Docker socket and host filesystem access;
+- environment and secret visibility;
+- network access;
+- process, CPU, memory, output and disk exhaustion;
+- access to other containers;
+- candidate/evaluator interference;
+- malformed JSON, NaN, oversized outputs and deeply nested values;
+- timeout, worker death and orphan cleanup;
+- daemon restart and worker relaunch;
+- corrupted SQLite, disk-full and artifact-store damage;
+- replay or replacement of old checkpoints and attestations.
+
+Record the exact attack, expected control, actual result and evidence digest. A test not run is NOT TESTED, never PASS.
+
+## 6. Evidence integrity
+
+Verify both local and external integrity layers:
+
+1. SQLite event-chain verification.
+2. HMAC-signed checkpoint verification when strict signing is enabled.
+3. GitHub artifact attestation for CI-produced proposal, ledger, Stage A and runtime evidence.
+4. Attestation signer workflow and source commit identity.
+5. Cache contents and cache key scope.
+6. Replay, rollback and replacement attempts.
+
+Important limitation: HMAC signing is only effective when the key is stored outside the ledger and artifact store. Unsigned local checkpoints are not independent trust anchors. Do not claim that local SHA-256 alone prevents a coordinated rewrite.
+
+## 7. Evaluator and holdout independence
+
+The candidate and evaluator currently use separate rootless containers and distinct UIDs but share a Docker daemon and host kernel.
+
+Verify:
+- candidate receives one input only;
+- expected values and other protected cases are withheld;
+- candidate output cannot control evaluator code or decision logic;
+- candidate errors and result text are not forwarded as trusted instructions;
+- holdout generation covers boundaries, not only random values;
+- holdout artifacts are inaccessible to candidate and proposal-generation workers;
+- the evaluator does not claim correctness beyond the evidence actually available.
+
+A differential holdout generated from the frozen parent is a regression oracle, not an independent correctness oracle. Explicitly report this limitation.
+
+## 8. CI/CD and supply chain
+
+Check:
+- every Action is pinned by immutable commit SHA;
+- base and worker images are pinned by digest;
+- Docker repository key fingerprint is verified;
+- workflow permissions follow least privilege;
+- secrets are exposed only to the model/API step that requires them;
+- candidate code never runs in a job with secrets or repository write permissions;
+- proposal evidence is externally attested and verified before review;
+- cache restoration cannot restore an unauthenticated ledger;
+- release publication occurs only after verification and in a job-scoped write context.
+
+## 9. Independent AI review protocol
+
+The primary auditor must be a model that did not implement the remediation.
+
+The auditor must:
+- construct its own threat model;
+- inspect source rather than relying on this brief;
+- run or independently reproduce the PoCs;
+- inspect the exact commit and artifact digests;
+- distinguish confirmed, probable and untested findings;
+- produce a machine-readable evidence manifest;
+- state residual risk and confidence for every finding.
+
+A second, different AI model must critique the report, identify missing attack paths and challenge any GO recommendation. If models disagree, preserve the disagreement and default to the more conservative outcome until resolved by further tests.
+
+Model independence is not the same as provider independence. If both models use the same provider or closely related model families, state that limitation.
+
+## 10. Required deliverables
+
+Create:
+
+- docs/INDEPENDENT_AI_SECURITY_AUDIT_REPORT.md
+- artifacts/security-audit/evidence.json
+- a reproducible test command list;
+- a remediation list linked to finding IDs;
+- a residual-risk register;
+- a final decision: GO, CONDITIONAL GO or NO-GO.
+
+Every finding must include severity, confidence, affected commit, component, prerequisites, attack path, impact, reproduction evidence and remediation.
+
+## 11. Stage B acceptance gate
 
 Stage B remains NO-GO until:
 
+- F-01, F-02 and F-04 are fixed and independently re-tested;
 - no unresolved Critical or High findings remain;
-- all Medium findings are fixed or explicitly accepted by the repository owner with documented compensating controls;
-- runtime, recovery, and evaluator-separation evidence is tied to the exact reviewed commit and image digest;
-- the independent human reviewer issues a written recommendation; and
-- the repository owner separately authorizes the exact Stage B scope.
+- all Medium findings are fixed or have documented automated compensating controls;
+- real rootless runtime adversarial tests pass;
+- recovery drills pass;
+- evaluator and holdout limitations are explicitly accounted for;
+- the exact worker image digest and commit are bound to evidence;
+- a second AI model has critiqued the primary audit;
+- the resulting decision is tied to the exact audited commit.
 
-This brief itself grants no execution permission and must not be interpreted as owner approval.
+This gate does not require human approval. It requires reproducible evidence and independent AI verification.
