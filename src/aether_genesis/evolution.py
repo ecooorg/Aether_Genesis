@@ -469,13 +469,17 @@ def compare_candidate(
         reasons.append("evaluation budgets differ")
     base = baseline.metrics.get("accuracy")
     current = candidate.metrics.get("accuracy")
-    valid_base = base is not None and math.isfinite(base) and 0.0 <= base <= 1.0
-    valid_current = current is not None and math.isfinite(current) and 0.0 <= current <= 1.0
-    delta = current - base if valid_base and valid_current else float("-inf")
-    if not valid_base or not valid_current:
+    if (
+        base is None or current is None
+        or not math.isfinite(base) or not math.isfinite(current)
+        or not 0.0 <= base <= 1.0 or not 0.0 <= current <= 1.0
+    ):
+        delta = float("-inf")
         reasons.append("required accuracy metric is missing or outside [0, 1]")
-    elif delta < minimum_quality_delta:
-        reasons.append("candidate does not meet minimum quality improvement")
+    else:
+        delta = current - base
+        if delta < minimum_quality_delta:
+            reasons.append("candidate does not meet minimum quality improvement")
     new_failures = set(candidate.failures) - set(baseline.failures)
     allowed_new_failures = policy.max_new_failures if policy is not None else 0
     if len(new_failures) > allowed_new_failures:
