@@ -1,0 +1,80 @@
+name: Review Gemini Research Proposal
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Run ID of the Gemini research workflow that produced the proposal
+        required: true
+        type: string
+      proposal_ref:
+        description: Exact cycle-scoped proposal_ref from proposals.json
+        required: true
+        type: string
+      decision:
+        description: Human review decision
+        required: true
+        type: choice
+        options:
+          - approved
+          - rejected
+      reviewer_reference:
+        description: Review ticket, ADR, or other durable human-review reference
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: gemini-proposal-review-${{ inputs.source_run_id }}-${{ inputs.proposal_ref }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download source proposal and evidence ledger
+        uses: actions/download-artifact@v4
+        with:
+          name: gemini-research-${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/proposal-review/source
+
+      - name: Record human review decision
+        env:
+          PROPOSAL_REF: ${{ inputs.proposal_ref }}
+          REVIEW_DECISION: ${{ inputs.decision }}
+          REVIEWER_REFERENCE: ${{ inputs.reviewer_reference }}
+        run: |
+          LEDGER="artifacts/proposal-review/source/proposal-evidence.sqlite3"
+          test -f "$LEDGER"
+          PYTHONPATH=src python scripts/manage_research_proposals.py \
+            --ledger "$LEDGER" review \
+            --proposal-ref "$PROPOSAL_REF" \
+            --decision "$REVIEW_DECISION" \
+            --reviewer-reference "$REVIEWER_REFERENCE"
+          PYTHONPATH=src python scripts/manage_research_proposals.py \
+            --ledger "$LEDGER" summary
+
+      - name: Preserve reviewed proposal evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-proposal-evidence-${{ inputs.source_run_id }}
+          path: artifacts/proposal-review/source/
+          if-no-files-found: error
+          retention-days: 90
