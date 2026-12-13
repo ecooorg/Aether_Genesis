@@ -52,7 +52,10 @@ class TaskSuite:
 
 
 class TrustedCandidate(Protocol):
-    """In-process callable supplied by the trusted test harness, never loaded from candidate code."""
+    """Trusted fixture with a declared digest; never loaded from candidate code."""
+
+    candidate_sha256: str
+
     def solve(self, value: Any) -> Any: ...
 
 
@@ -68,8 +71,12 @@ class DeterministicEvaluator:
         candidate: TrustedCandidate,
         suite: TaskSuite,
     ) -> EvaluationReport:
+        if request.candidate_sha256 != candidate.candidate_sha256:
+            raise ValueError("evaluation request does not pin the supplied candidate")
         if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
             raise ValueError("evaluation request does not pin the supplied task suite")
+        if suite.protected and request.protected_suite_version != suite.version:
+            raise ValueError("evaluation request does not pin the protected suite version")
         failures: list[str] = []
         passed = 0
         for case in suite.cases:
@@ -88,7 +95,11 @@ class DeterministicEvaluator:
             evaluator_version=self.evaluator_version,
             request=request,
             status=status,
-            metrics={"accuracy": accuracy, "passed": float(passed), "total": float(len(suite.cases))},
+            metrics={
+                "accuracy": accuracy,
+                "passed": float(passed),
+                "total": float(len(suite.cases)),
+            },
             failures=tuple(failures),
         )
 
