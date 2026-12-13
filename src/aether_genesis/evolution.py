@@ -383,6 +383,10 @@ def compare_candidate(
         baseline.evaluator_version != candidate.evaluator_version
     ):
         reasons.append("evaluator identity or version differs")
+    if baseline.evaluator_id != candidate.evaluator_id or (
+        baseline.evaluator_version != candidate.evaluator_version
+    ):
+        reasons.append("evaluator identity or version differs")
     if baseline.request.protected_suite_version != candidate.request.protected_suite_version:
         reasons.append("protected suite versions differ")
     if baseline.request.task_set_id != candidate.request.task_set_id:
@@ -467,6 +471,13 @@ class EvolutionEngine:
             raise ValueError("parent candidate is not present in the archive")
         candidate_digest = hashlib.sha256(source).hexdigest()
         if any(record.candidate_sha256 == candidate_digest for record in self.archive.records()):
+            raise ValueError("candidate is already registered")
+        archive_records = self.archive.records()
+        if not any(record.candidate_sha256 == parent.candidate_sha256
+                   for record in archive_records):
+            raise ValueError("parent candidate is not present in the archive")
+        candidate_digest = hashlib.sha256(source).hexdigest()
+        if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
         report = self.runner.evaluate(request, suite, source)
         comparison = compare_candidate(
