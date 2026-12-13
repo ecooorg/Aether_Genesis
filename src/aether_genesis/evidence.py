@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from contextlib import contextmanager
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from .contracts import ResearchEvent
@@ -35,8 +37,20 @@ class EvidenceLedger:
         connection.execute("PRAGMA busy_timeout = 30000")
         return connection
 
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        connection = self._connect()
+        try:
+            yield connection
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
     def _initialize(self) -> None:
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute("PRAGMA journal_mode = WAL")
             connection.executescript("""
                 CREATE TABLE IF NOT EXISTS evidence_events (
@@ -61,7 +75,7 @@ class EvidenceLedger:
         event_hash = _event_digest(data)
         if data.get("content_sha256") != event_hash:
             raise ValueError("event content digest does not match its payload")
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
             row = connection.execute("SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1").fetchone()
             previous = str(row["record_hash"]) if row is not None else self.GENESIS_HASH
