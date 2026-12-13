@@ -46,7 +46,11 @@ class CapabilityGapDetector:
             failures = int(summary["failures"])
             failure_rate = failures / count
             score = float(summary["mean_score"])
-            evidence = self.observations.observations(capability)
+            evidence = [
+                item
+                for item in self.observations.observations(capability)
+                if item["outcome"] != "inconclusive"
+            ]
             evidence_fingerprint = hashlib.sha256(
                 json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest()
