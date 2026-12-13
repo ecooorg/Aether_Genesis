@@ -76,5 +76,11 @@
     "version": "0.1.13",
     "date": "2026-12-13",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-13-m4-declarative-skill-learning-13",
+    "version": "0.1.14",
+    "date": "2026-12-13",
+    "bump": "patch"
   }
 ]
