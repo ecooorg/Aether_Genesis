@@ -83,12 +83,14 @@ Stage A exit: frozen pure-function parent → deterministic literal mutations �
 
 The M4 baseline is intentionally a small trusted DSL, not general program learning or model-generated executable skills.
 
-## M5 — Meta-learning and meta-evolution
-- [ ] Competing learning-strategy experiments.
-- [ ] Evolution-experience retrieval.
-- [ ] Adaptive experiment allocation.
-- [ ] Experiments that modify research strategy itself.
-- [ ] Ablations against fixed-strategy baselines.
+## M5 — Meta-learning and meta-evolution (bounded strategy-parameter baseline implemented)
+- [x] Competing learning-strategy experiments — versioned outcomes with evaluator, seed, task-family and cost provenance.
+- [x] Evolution-experience retrieval — deterministic filters over the verified evidence ledger.
+- [x] Adaptive experiment allocation — cost-normalized UCB under explicit time and experiment-count budgets.
+- [x] Experiments that modify research strategy itself — bounded exploration-weight variants; trusted strategy source is not modified.
+- [x] Ablations against fixed-strategy baselines — paired-seed comparison with evaluator and suite-version matching.
+
+This baseline changes strategy parameters and allocations only. It does not autonomously rewrite the research orchestrator or claim statistical significance from small samples.
 
 ## M6 — Governed integrations
 - [ ] Read-only adapters for predecessor repositories.

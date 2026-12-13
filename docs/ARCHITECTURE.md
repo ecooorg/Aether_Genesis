@@ -115,6 +115,12 @@ The scheduled Gemini workflow is a proposal-only research job. It has read-only 
 
 `SkillLearningEngine.refine()` implements bounded counterexample-guided refinement through a trusted strategy interface; the included constant-offset strategy derives a numeric parameter only when observed counterexamples agree. `CurriculumPlanner` prioritizes public task families by observed accuracy or lack of evidence. Cross-task transfer requires a skill already verified against its source suite, measures a distinct target suite, then rechecks the source suite to report retention. This is a deterministic research baseline, not general skill synthesis, proof of semantic correctness or a security sandbox. Protected suites and arbitrary model-generated skill code are not accepted.
 
-## 13. Initial non-goals
+## 13. Meta-learning and strategy experiments
+
+`meta_learning.py` records strategy outcomes with task family, suite version, seed, evaluator version, score and measured cost. Incomplete outcomes are retained for experience retrieval and cost accounting but excluded from score summaries. The retriever filters the append-only evidence ledger and fails closed if its hash chain is invalid.
+
+`AdaptiveBudgetAllocator` uses a cost-normalized upper-confidence heuristic, gives each feasible strategy an initial sample, then allocates remaining slots under total time and count budgets. `MetaLearningEngine.propose_strategy_variants()` proposes bounded exploration-weight changes without modifying trusted strategy source. Matched ablations require the same task family, suite version, evaluator version and seed set. These are reproducible strategy-parameter experiments, not self-rewriting meta-evolution or a claim of statistical significance.
+
+## 14. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.
