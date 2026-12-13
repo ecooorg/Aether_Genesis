@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -13,7 +14,7 @@ SCHEMA_VERSION = "1.0"
 
 
 def _canonical_json(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,7 +72,12 @@ class ExperimentResult:
             raise ValueError(f"status must be one of {sorted(allowed)}")
         if not self.experiment_id.strip():
             raise ValueError("experiment_id must not be empty")
-        if any(not isinstance(value, (int, float)) for value in self.metrics.values()):
-            raise ValueError("all metric values must be numeric")
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            for value in self.metrics.values()
+        ):
+            raise ValueError("all metric values must be finite numbers")
         if self.status == "passed" and not self.evaluator_version:
             raise ValueError("a passed result requires evaluator_version")
