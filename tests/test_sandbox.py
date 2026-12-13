@@ -469,3 +469,35 @@ def test_real_rootless_worker_environment_contains_no_secret_names() -> None:
         or key.upper().endswith(forbidden_suffixes)
         for key in keys
     )
+
+
+def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
+    from aether_genesis.artifacts import ArtifactStore
+    from aether_genesis.holdout import EphemeralHoldoutStore
+
+    runner = _configured_rootless_runner()
+    parent_source = b"def solve(value): return value + 7\\n"
+    public_suite = TaskSuite(
+        "integer-differential", "v1",
+        (TaskCase("public-a", 1, 8), TaskCase("public-b", 2, 9)),
+    )
+    store = EphemeralHoldoutStore(ArtifactStore(tmp_path / "holdout"), runner)
+    holdout = store.create(
+        parent_source, public_suite, sample_count=4, seed=20261213
+    )
+    restored = store.load(holdout.artifact_sha256)
+    assert restored.suite.digest == holdout.suite.digest
+
+    import hashlib
+
+    request = EvaluationRequest(
+        hashlib.sha256(parent_source).hexdigest(),
+        holdout.suite.suite_id,
+        holdout.suite.version,
+        17,
+        holdout.suite.version,
+        60,
+    )
+    report = runner.evaluate(request, holdout.suite, parent_source)
+    assert report.status == "passed"
+    assert report.metrics["accuracy"] == 1.0
