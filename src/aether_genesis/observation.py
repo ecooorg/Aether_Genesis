@@ -61,11 +61,16 @@ class SelfObservation:
 
     def summary(self, capability: str) -> dict[str, float | int]:
         rows = self.observations(capability)
-        measured = [row["score"] for row in rows if row.get("score") is not None]
+        measured = [
+            row["score"]
+            for row in rows
+            if row["outcome"] != "inconclusive" and row.get("score") is not None
+        ]
+        completed = [row for row in rows if row["outcome"] != "inconclusive"]
         return {
-            "observations": len(rows),
-            "successes": sum(row["outcome"] == "success" for row in rows),
-            "failures": sum(row["outcome"] == "failure" for row in rows),
+            "observations": len(completed),
+            "successes": sum(row["outcome"] == "success" for row in completed),
+            "failures": sum(row["outcome"] == "failure" for row in completed),
             "inconclusive": sum(row["outcome"] == "inconclusive" for row in rows),
             "mean_score": sum(measured) / len(measured) if measured else 0.0,
             "scored_observations": len(measured),
