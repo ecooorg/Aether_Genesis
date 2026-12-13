@@ -21,7 +21,9 @@ from typing import Any
 from .artifacts import ArtifactStore
 from .benchmark import TaskSuite
 from .contracts import ResearchEvent
-from .evaluation import EvaluationPolicy, EvaluationReport, EvaluationRequest
+from .evaluation import (
+    EvaluationPolicy, EvaluationReport, EvaluationRequest, json_values_equal,
+)
 from .evidence import EvidenceLedger
 from .research import ResearchOrchestrator
 
@@ -234,7 +236,7 @@ class CandidateRunner:
         passed = 0
         if run.status == "completed":
             for case, result in zip(suite.cases, run.results, strict=True):
-                if result.get("ok") is True and result.get("value") == case.expected_value:
+                if isinstance(result, dict) and result.get("ok") is True and json_values_equal(result.get("value"), case.expected_value):
                     passed += 1
                 else:
                     failures.append(f"{case.task_id}: candidate error or output mismatch")
@@ -454,9 +456,11 @@ def compare_candidate(
         reasons.append("evaluation budgets differ")
     base = baseline.metrics.get("accuracy")
     current = candidate.metrics.get("accuracy")
-    delta = current - base if base is not None and current is not None else float("-inf")
-    if not math.isfinite(delta):
-        reasons.append("required accuracy metric is missing")
+    valid_base = base is not None and math.isfinite(base) and 0.0 <= base <= 1.0
+    valid_current = current is not None and math.isfinite(current) and 0.0 <= current <= 1.0
+    delta = current - base if valid_base and valid_current else float("-inf")
+    if not valid_base or not valid_current:
+        reasons.append("required accuracy metric is missing or outside [0, 1]")
     elif delta < minimum_quality_delta:
         reasons.append("candidate does not meet minimum quality improvement")
     new_failures = set(candidate.failures) - set(baseline.failures)
@@ -557,12 +561,34 @@ class EvolutionEngine:
                 f"evidence ledger integrity check failed: {integrity_problems[0]}"
             )
         archive_records = self.archive.records()
-        if not any(
-            record.candidate_sha256 == parent.candidate_sha256
-            for record in archive_records
-        ):
+        archived_parent = next(
+            (record for record in archive_records
+             if record.candidate_sha256 == parent.candidate_sha256),
+            None,
+        )
+        if archived_parent is None:
             raise ValueError("parent candidate is not present in the archive")
+        self.archive.source(archived_parent)
         candidate_digest = hashlib.sha256(source).hexdigest()
+        if request.candidate_sha256 != candidate_digest:
+            raise ValueError("evaluation request does not bind the supplied candidate")
+        if baseline.request.candidate_sha256 != archived_parent.candidate_sha256:
+            raise ValueError("baseline evaluation is not bound to the selected parent")
+        baseline_identity = (
+            baseline.request.task_set_id, baseline.request.task_set_version,
+            baseline.request.protected_suite_version, baseline.request.seed,
+            baseline.request.budget_seconds,
+        )
+        request_identity = (
+            request.task_set_id, request.task_set_version,
+            request.protected_suite_version, request.seed, request.budget_seconds,
+        )
+        if baseline_identity != request_identity:
+            raise ValueError("baseline and candidate evaluation requests are not paired")
+        if request.task_set_id != suite.suite_id or request.task_set_version != suite.version:
+            raise ValueError("evaluation request does not bind the supplied task suite")
+        if suite.protected and request.protected_suite_version != suite.version:
+            raise ValueError("evaluation request does not bind the protected suite")
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
             raise ValueError("candidate is already registered")
         if not experiment_id.strip() or not descriptor or any(
@@ -571,6 +597,8 @@ class EvolutionEngine:
             raise ValueError("experiment identity and finite behavior descriptor are required")
         artifact = self.archive.artifacts.put(source)
         report = self.runner.evaluate(request, suite, source)
+        if report.request != request or report.request.candidate_sha256 != candidate_digest:
+            raise ValueError("evaluator report does not bind the submitted request and candidate")
         comparison = compare_candidate(
             baseline,
             report,
