@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.experiments import ExperimentRegistry, ExperimentSpec
 
@@ -58,8 +59,6 @@ def test_stale_ledger_head_rejects_transition(tmp_path) -> None:
     registry.create(spec())
     history, observed_head = registry._snapshot("exp-001")
     assert registry._status(history) == "proposed"
-    from aether_genesis.contracts import ResearchEvent
-
     ledger.append(ResearchEvent(event_type="observation", payload={"source": "other-writer"}))
     with pytest.raises(ValueError, match="head changed"):
         ledger.append(
