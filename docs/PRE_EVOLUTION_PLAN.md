@@ -78,6 +78,7 @@ decision are version-controlled. Independent review remains pending.
   tmpfs, file-descriptor, input, output and wall-clock limits.
 - [x] Kill the named container on timeout and attempt cleanup after every run.
 - [x] Keep the worker environment allowlisted and provide no candidate credentials.
+- [x] Add a minimal non-root worker Dockerfile requiring a digest-pinned Python base image, plus a provisioning and target-host verification guide.
 - [x] Emit a worker attestation containing image digest, policy version, platform
   and resource limits when rootless daemon verification succeeds.
 - [x] Keep local and container candidate execution disabled by default.
@@ -144,6 +145,8 @@ and incomplete candidates are rejected; candidate workers cannot read holdouts.
 - [x] Compare candidate reports with pinned baseline and record acceptance reasons.
 - [x] Optionally feed every completed evaluation report into SelfObservation
   automatically through EvolutionEngine.
+- [x] Add bounded sequential candidate batches with per-child trial isolation,
+  total-budget checks, batch events and population/elite occupancy statistics.
 - [ ] Connect a concrete model/provider generator; no generator credentials or
   provider integration are configured in this repository-only environment.
 - [ ] Implement bounded mutation operators and path allowlists for source-tree
@@ -159,7 +162,8 @@ independent evaluation → compare → archive/reject → automatic observation 
 
 ## P5 — Governance, recovery and reproducibility
 
-- [x] Verify evidence ledger hash chain and content-addressed artifact digests.
+- [x] Verify evidence ledger hash chain and content-addressed artifact digests before
+  and after each evolution trial and batch.
 - [x] Export immutable local evidence checkpoints; refuse invalid ledger and
   overwrite of an existing checkpoint.
 - [x] Add default-off execution controls and an archive-write kill switch.
