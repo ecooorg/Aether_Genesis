@@ -294,3 +294,26 @@ def test_model_json_repair_is_bounded_to_four_attempts() -> None:
     assert attempts == 4
     assert repaired is True
     assert client.budgets == [None, 4]
+
+
+
+def test_proposal_schema_normalizes_and_deduplicates_model_ids() -> None:
+    fields = (
+        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
+        "success_metric", "falsification_condition", "risk", "prerequisites",
+    )
+    proposal = {field: field for field in fields}
+    result = _validate_proposal_document({
+        "cycle_summary": "Model IDs are normalized.",
+        "proposals": [
+            {**proposal, "id": "Seed study"},
+            {**proposal, "id": "Seed study"},
+            {**proposal, "id": "!!!"},
+        ],
+    })
+    ids = [item["id"] for item in result["proposals"]]
+    assert ids == ["Seed-study", "Seed-study-2", "proposal-3"]
+    assert result["proposals"][0]["schema_warnings"] == ["id_normalized"]
+    assert result["proposals"][1]["schema_warnings"] == [
+        "id_normalized", "id_deduplicated"
+    ]
