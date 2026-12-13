@@ -37,10 +37,17 @@ def test_ace_import_runner_writes_suite_manifest_and_evidence(tmp_path: Path, mo
     assert manifest["suites"][0]["suite_sha256"] == suite.digest
     assert imported["source_code_executed"] is False
     assert imported["cases"][0]["expected"] == 6
+    assert manifest["transfer_benchmarks"][0]["transfer_accuracy"] == 1.0
+    assert manifest["transfer_benchmarks"][0]["generated_holdout_cases"] == 100
+    assert manifest["transfer_benchmarks"][0]["holdout_kind"] == (
+        "genesis_generated_public_not_ace_hidden_holdout"
+    )
     assert (output / "evidence.sqlite3").is_file()
 
 
-def test_ace_import_runner_rejects_movable_refs_and_unsafe_output(tmp_path: Path) -> None:
+def test_ace_import_runner_rejects_movable_refs_unsafe_output_and_fake_holdout(
+    tmp_path: Path,
+) -> None:
     assert import_ace_curriculum.run(
         "main",
         "train",
@@ -51,5 +58,11 @@ def test_ace_import_runner_rejects_movable_refs_and_unsafe_output(tmp_path: Path
         "a" * 40,
         "train",
         Path("outside"),
+        repository_root=tmp_path,
+    ) == 2
+    assert import_ace_curriculum.run(
+        "a" * 40,
+        "holdout",
+        Path("artifacts/ace-curriculum"),
         repository_root=tmp_path,
     ) == 2
