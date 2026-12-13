@@ -1,4 +1,9 @@
 # Changelog
 
+## [0.1.1] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-p0-p6-foundation-01`.
+
+
 All notable project changes are recorded here. Release dates use the Europe/Zurich
 time zone. Each entry references one completed code-and-documentation change cycle.

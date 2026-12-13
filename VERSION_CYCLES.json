@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "cycle_id": "2026-12-13-p0-p6-foundation-01",
+    "version": "0.1.1",
+    "date": "2026-12-13",
+    "bump": "patch"
+  }
+]
