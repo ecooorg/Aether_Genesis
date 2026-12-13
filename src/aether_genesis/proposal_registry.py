@@ -49,12 +49,35 @@ class ProposalRegistry:
             if event_type == "research.model_proposal.registered":
                 if ref in states:
                     raise ValueError("proposal registry contains a duplicate registration")
+                proposal = payload.get("proposal")
+                proposal_digest = payload.get("proposal_sha256")
+                source_digest = payload.get("source_document_sha256")
+                score = payload.get("quality_score")
+                if (
+                    not isinstance(proposal, dict)
+                    or not isinstance(proposal_digest, str)
+                    or not _SHA256.fullmatch(proposal_digest)
+                    or hashlib.sha256(_canonical(proposal).encode("utf-8")).hexdigest()
+                    != proposal_digest
+                    or not isinstance(source_digest, str)
+                    or not _SHA256.fullmatch(source_digest)
+                    or isinstance(score, bool)
+                    or not isinstance(score, int)
+                    or not 0 <= score <= 100
+                    or proposal.get("id") != payload.get("proposal_id")
+                    or payload.get("cycle_id") not in ref
+                ):
+                    raise ValueError("proposal registration event failed semantic validation")
+                for field in _REQUIRED_FIELDS:
+                    value = proposal.get(field)
+                    if not isinstance(value, str) or not value.strip() or len(value) > 1200:
+                        raise ValueError("registered proposal content is malformed")
                 states[ref] = {
                     "proposal_ref": ref,
                     "proposal_id": payload["proposal_id"],
                     "cycle_id": payload["cycle_id"],
-                    "proposal_sha256": payload["proposal_sha256"],
-                    "quality_score": payload["quality_score"],
+                    "proposal_sha256": proposal_digest,
+                    "quality_score": score,
                     "decision": None,
                     "experiment_id": None,
                     "outcome": None,
@@ -63,25 +86,57 @@ class ProposalRegistry:
                 state = states.get(ref)
                 if state is None or state["decision"] is not None:
                     raise ValueError("invalid proposal review transition")
-                state["decision"] = payload["decision"]
-                state["reviewer_reference"] = payload["reviewer_reference"]
+                decision = payload.get("decision")
+                reviewer_reference = payload.get("reviewer_reference")
+                if decision not in {"approved", "rejected"} or (
+                    not isinstance(reviewer_reference, str)
+                    or not reviewer_reference.strip()
+                    or len(reviewer_reference) > 300
+                ):
+                    raise ValueError("proposal review event is malformed")
+                state["decision"] = decision
+                state["reviewer_reference"] = reviewer_reference
             elif event_type == "research.model_proposal.linked":
                 state = states.get(ref)
                 if state is None or state["decision"] != "approved" or (
                     state["experiment_id"] is not None
                 ):
                     raise ValueError("invalid proposal-to-experiment transition")
-                state["experiment_id"] = payload["experiment_id"]
+                experiment_id = payload.get("experiment_id")
+                if not isinstance(experiment_id, str) or not _IDENTIFIER.fullmatch(
+                    experiment_id
+                ):
+                    raise ValueError("proposal experiment-link event is malformed")
+                state["experiment_id"] = experiment_id
             elif event_type == "research.model_proposal.outcome_recorded":
                 state = states.get(ref)
                 if state is None or state["experiment_id"] != payload["experiment_id"] or (
                     state["outcome"] is not None
                 ):
                     raise ValueError("invalid proposal outcome transition")
-                state["outcome"] = payload["status"]
-                state["metrics"] = payload["metrics"]
-                state["evaluator_version"] = payload["evaluator_version"]
-                state["artifact_sha256"] = payload["artifact_sha256"]
+                status = payload.get("status")
+                metrics = payload.get("metrics")
+                evaluator_version = payload.get("evaluator_version")
+                artifact_sha256 = payload.get("artifact_sha256")
+                if status not in _TERMINAL_EXPERIMENTS or not isinstance(metrics, dict) or (
+                    any(
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                        for value in metrics.values()
+                    )
+                ) or not isinstance(evaluator_version, str) or not evaluator_version.strip() or (
+                    artifact_sha256 is not None
+                    and (
+                        not isinstance(artifact_sha256, str)
+                        or not _SHA256.fullmatch(artifact_sha256)
+                    )
+                ):
+                    raise ValueError("proposal outcome event is malformed")
+                state["outcome"] = status
+                state["metrics"] = metrics
+                state["evaluator_version"] = evaluator_version
+                state["artifact_sha256"] = artifact_sha256
         return states, events, head_seq
 
     def register(
@@ -157,9 +212,13 @@ class ProposalRegistry:
     def review(
         self, proposal_ref: str, *, decision: str, reviewer_reference: str
     ) -> dict[str, Any]:
-        if decision not in {"approved", "rejected"}:
+        if not isinstance(decision, str) or decision not in {"approved", "rejected"}:
             raise ValueError("proposal decision must be approved or rejected")
-        if not reviewer_reference.strip() or len(reviewer_reference) > 300:
+        if (
+            not isinstance(reviewer_reference, str)
+            or not reviewer_reference.strip()
+            or len(reviewer_reference) > 300
+        ):
             raise ValueError("reviewer reference is required and bounded")
         states, _, head_seq = self._snapshot()
         state = states.get(proposal_ref)
