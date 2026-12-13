@@ -59,7 +59,7 @@ def test_candidate_artifact_detects_parent_drift_and_forbidden_constructs(
     report = validate_gemini_candidate.validate(path, repository_root=tmp_path)
     assert report["status"] == "rejected_static_review"
     assert not report["checks"]["parent_digest_matches_current_source"]
-    assert report["static_failures"] == ["forbidden_names_absent"]
+    assert report["static_failures"] == ["only_allowlisted_builtin_calls"]
 
 
 def test_candidate_artifact_rejects_digest_tampering(tmp_path: Path) -> None:
