@@ -17,6 +17,7 @@ from .benchmark import TaskCase, TaskSuite
 from .contracts import ResearchEvent
 from .evaluation import EvaluationReport, json_values_equal
 from .evidence import EvidenceLedger
+from .integrations.github_readonly import GitHubReadOnlyAdapter
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
@@ -492,6 +493,7 @@ class ImportedCurriculum:
     source_commit_sha: str
     source_document_sha256: str
     partition: str
+    source_path: str | None = None
 
 
 class AceCurriculumAdapter:
@@ -508,6 +510,137 @@ class AceCurriculumAdapter:
         self.ledger = ledger
         self.max_cases = max_cases
         self.max_document_bytes = max_document_bytes
+        self.github = GitHubReadOnlyAdapter(max_bytes=max_document_bytes)
+
+    def import_skill_file(
+        self, path: str, commit_sha: str, *, partition: str = "train"
+    ) -> ImportedCurriculum:
+        """Fetch a verified ACE skill JSON at an immutable commit; never import its code."""
+        source = self.github.fetch_file(_ACE_REPOSITORY, path, commit_sha)
+        return self.import_skill_record(
+            source.content,
+            source_commit_sha=commit_sha,
+            source_path=path,
+            partition=partition,
+            expected_sha256=source.sha256,
+        )
+
+    def import_skill_record(
+        self, document: str | bytes | dict[str, Any], *,
+        source_commit_sha: str, source_path: str,
+        partition: str = "train", expected_sha256: str | None = None,
+    ) -> ImportedCurriculum:
+        """Convert verified ACE skill examples into Genesis tasks without executing ACE DSL."""
+        if not _COMMIT.fullmatch(source_commit_sha):
+            raise ValueError("ACE source must be pinned to a full immutable commit SHA")
+        if partition not in {"train", "holdout"}:
+            raise ValueError("Genesis import partition must be train or holdout")
+        if not (
+            source_path.startswith("state/examples/ledger/skills/")
+            and source_path.endswith(".json")
+        ) and source_path != "state/examples/skill.json":
+            raise ValueError("ACE skill source path is outside the reviewed example namespace")
+        if isinstance(document, bytes):
+            raw = document
+            try:
+                value = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                raise ValueError("ACE skill record must be UTF-8 JSON") from None
+        elif isinstance(document, str):
+            raw = document.encode("utf-8")
+            try:
+                value = json.loads(document)
+            except json.JSONDecodeError:
+                raise ValueError("ACE skill record must be valid JSON") from None
+        elif isinstance(document, dict):
+            value = document
+            raw = _canonical(value).encode("utf-8")
+        else:
+            raise ValueError("ACE skill record must be JSON text or an object")
+        if len(raw) > self.max_document_bytes:
+            raise ValueError("ACE skill record exceeds the configured byte limit")
+        document_sha = hashlib.sha256(raw).hexdigest()
+        if expected_sha256 is not None and document_sha != expected_sha256:
+            raise ValueError("ACE skill record digest mismatch")
+        if not isinstance(value, dict) or value.get("status") != "verified":
+            raise ValueError("only ACE skills marked verified can be imported")
+        evidence = value.get("evidence")
+        holdout_evidence = value.get("holdout")
+        examples = value.get("training_examples")
+        if not isinstance(evidence, dict) or evidence.get("learn_status") != "converged":
+            raise ValueError("ACE skill lacks converged learning evidence")
+        if not isinstance(holdout_evidence, dict):
+            raise ValueError("ACE skill lacks holdout evaluation metadata")
+        accuracy = holdout_evidence.get("accuracy")
+        holdout_size = holdout_evidence.get("size")
+        if (
+            isinstance(accuracy, bool) or not isinstance(accuracy, (int, float))
+            or not math.isfinite(accuracy) or accuracy < 1.0
+            or isinstance(holdout_size, bool) or not isinstance(holdout_size, int)
+            or holdout_size < 1
+        ):
+            raise ValueError("ACE skill holdout evidence is insufficient for import")
+        if not isinstance(examples, list) or not 1 <= len(examples) <= self.max_cases:
+            raise ValueError("ACE skill training examples are outside the configured limit")
+        skill_id = value.get("skill_id")
+        task_name = value.get("task_name")
+        version = value.get("version")
+        program = value.get("program")
+        if (
+            not isinstance(skill_id, str) or not skill_id.strip() or len(skill_id) > 64
+            or not isinstance(task_name, str) or not task_name.strip() or len(task_name) > 128
+            or isinstance(version, bool) or not isinstance(version, int) or version < 1
+            or not isinstance(program, str) or not program.strip() or len(program) > 20_000
+        ):
+            raise ValueError("ACE skill identity or declarative program metadata is invalid")
+        cases: list[TaskCase] = []
+        for index, item in enumerate(examples):
+            if not isinstance(item, dict) or set(item) != {"input", "output"}:
+                raise ValueError("ACE training examples require input and output only")
+            cases.append(TaskCase(
+                task_id=f"{skill_id}-{index:04d}",
+                input_value=item["input"],
+                expected_value=item["output"],
+            ))
+        suite = TaskSuite(
+            suite_id=f"ace.{partition}.{task_name}",
+            version=str(version),
+            cases=tuple(cases),
+            holdout=partition == "holdout",
+        )
+        program_digest = hashlib.sha256(program.encode("utf-8")).hexdigest()
+        self.ledger.append(ResearchEvent(
+            event_type="integration.ace.skill_imported",
+            payload={
+                "source_repository": _ACE_REPOSITORY,
+                "source_commit_sha": source_commit_sha,
+                "source_path": source_path,
+                "source_document_sha256": document_sha,
+                "skill_id": skill_id,
+                "task_name": task_name,
+                "task_family": value.get("task_family"),
+                "skill_version": version,
+                "program_sha256": program_digest,
+                "suite_id": suite.suite_id,
+                "suite_version": suite.version,
+                "suite_sha256": suite.digest,
+                "partition": partition,
+                "training_example_count": len(cases),
+                "ace_holdout_accuracy": float(accuracy),
+                "ace_holdout_size": holdout_size,
+                "ace_program_executed": False,
+                "source_code_executed": False,
+            },
+            provenance={
+                "source_repository": _ACE_REPOSITORY,
+                "source_commit_sha": source_commit_sha,
+                "source_document_sha256": document_sha,
+                "program_sha256": program_digest,
+            },
+        ))
+        return ImportedCurriculum(
+            suite, _ACE_REPOSITORY, source_commit_sha, document_sha, partition, source_path
+        )
 
     def import_document(self, document: str | bytes | dict[str, Any], *,
                         expected_sha256: str | None = None) -> ImportedCurriculum:
