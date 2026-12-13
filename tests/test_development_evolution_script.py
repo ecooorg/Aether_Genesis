@@ -30,10 +30,9 @@ def test_stage_a_profiles_cover_distinct_input_domains(tmp_path: Path) -> None:
     summaries = [
         namespace["run"](tmp_path / name, name, values, target_offset)
         for name, (values, target_offset) in profiles.items()
-        for _ in [0]
     ]
 
-    assert {item["suite_sha256"] for item in summaries}.__len__() == len(profiles)
+    assert len({item["suite_sha256"] for item in summaries}) == len(profiles)
     assert all(item["candidate_count"] == 2 for item in summaries)
     assert all(item["accepted_count"] == 1 for item in summaries)
     assert all(item["ledger_verified"] for item in summaries)
