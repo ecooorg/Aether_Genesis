@@ -67,7 +67,7 @@ class ExperimentRegistry:
             return "running"
         if event_type == "experiment.finished":
             return str(last["payload"]["status"])
-        return None
+        return "invalid"
 
     def status(self, experiment_id: str) -> str | None:
         history, _ = self._snapshot(experiment_id)
