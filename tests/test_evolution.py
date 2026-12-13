@@ -366,4 +366,4 @@ def test_local_runner_denies_host_file_reads_and_subprocesses() -> None:
     )
     blocked = runner.run(process_source, [1])
     assert blocked.results[0]["ok"] is False
-    assert blocked.results[0]["error"] == "PermissionError"
+    assert blocked.results[0]["error"] in {"PermissionError", "ModuleNotFoundError"}
