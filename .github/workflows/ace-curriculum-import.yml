@@ -35,8 +35,8 @@ jobs:
           python-version: "3.12"
       - name: Import pinned ACE skill examples
         env:
-          ACE_COMMIT_SHA: ${{ inputs.commit_sha }}
-          GENESIS_PARTITION: train
+          ACE_COMMIT_SHA: ${{ inputs.commit_sha || '3054c3f06f6e8c12279bfe0967e0002baf537d61' }}
+          PYTHONPATH: src
         run: |
           python scripts/import_ace_curriculum.py \
             --commit "$ACE_COMMIT_SHA" \
