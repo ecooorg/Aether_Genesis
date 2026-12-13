@@ -765,6 +765,7 @@ def test_deterministic_mutator_completes_bounded_evolution_cycle(tmp_path) -> No
             ),
             experiment_id=proposal.mutation_id,
             descriptor=(0.8,),
+            minimum_quality_delta=0.01,
         )
         for proposal in proposals
     )
