@@ -10,11 +10,12 @@ on:
     branches: [main]
     paths:
       - "sandbox/**"
-      - "src/aether_genesis/sandbox.py"
-      - "tests/test_sandbox.py"
-      - "scripts/probe_rootless_runtime.py"
-      - "tests/test_rootless_probe.py"
-      - ".github/workflows/rootless-docker-integration.yml"
+      - "src/aether_genesis/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - "docs/SECURITY_REVIEW_BRIEF.md"
+      - "docs/STAGE_B_AUTOMATED_GATE.md"
 
 permissions:
   contents: read
