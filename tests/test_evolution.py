@@ -658,3 +658,22 @@ def test_local_runner_blocks_destructive_filesystem_operations(tmp_path) -> None
         assert result.results[0]["ok"] is False
         assert target.read_text(encoding="utf-8") == "preserve-me"
         assert not other.exists()
+
+
+def test_evolution_lane_stop_persists_and_requires_owner_authorized_resume(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    engine = EvolutionEngine(ledger, archive, CandidateRunner())
+    engine.stop_lane("test stop condition")
+    assert engine.lane_stopped
+    with pytest.raises(RuntimeError, match="lane is stopped"):
+        engine.trial_batch(
+            (), parent=None, suite=None, baseline=None, batch_id="blocked",
+        )
+    with pytest.raises(PermissionError, match="owner authorization"):
+        engine.resume_lane(reason="reviewed")
+    engine.resume_lane(owner_authorized=True, reason="owner reviewed the stop condition")
+    assert not engine.lane_stopped
+    assert ledger.verify() == []
