@@ -23,7 +23,7 @@ Exit: clean install and deterministic offline tests.
 - [x] SQLite evidence-ledger schema migration policy with legacy preservation and forward-version refusal.
 - [x] Statistical promotion policy with configurable minimum samples and confidence lower-bound requirements.
 - [x] Local checkpoint prefix verification detects ledger-tail truncation.
-- [x] GitHub Sigstore attestations bind CI security-review and rootless-runtime evidence to workflow identity and source commit.
+- [x] GitHub Sigstore attestations bind CI security-review, rootless-runtime and full Stage A ledger/artifact evidence bundles to workflow identity and source commit.
 - [ ] Signed checkpoints in independently controlled storage — local ledger checkpoints are still not externally anchored.
 - [x] Per-run ephemeral differential holdouts generated from a frozen parent and stored in coordinator-only content-addressed artifacts.
 - [x] Per-case evaluator container (UID 65533) separated from the candidate worker (UID 65532).

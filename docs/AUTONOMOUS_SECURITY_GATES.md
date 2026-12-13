@@ -82,4 +82,5 @@ Stage B remains NO-GO for unrestricted arbitrary/model-generated candidate code 
 
 - CI run 49139242383 on commit `cfb9e1d4ddfd169aa60c3475e29f88ab2fdd3589`: 216 passed, 12 cloud-only tests skipped, 83.79% coverage; all 16 automated security policy checks passed.
 - Rootless run 49138106738 on commit `366b2ca1cf4be714e55257c3809a93a990724e34`: 30 passed, including end-to-end differential holdout generation and isolated evaluation.
-- Both evidence attestation jobs completed and successfully verified the GitHub workflow identity.
+- CI security-report and rootless-runtime evidence attestations completed and successfully verified the GitHub workflow identity.
+- Stage A matrix run 49140232073 independently re-opened and re-verified all 25 run ledgers, pre/final checkpoints and archived candidate artifacts; it hashed 201 evidence files, then signed the aggregate manifest. The attestation is available in the repository's GitHub attestations.

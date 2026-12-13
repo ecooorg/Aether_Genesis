@@ -29,7 +29,7 @@ At minimum, inspect:
 7. Event-sourced experiment queue with scoped leases, bounded retries, deterministic task identities, and crash-after-evaluation-before-ack recovery using ledger comparison records.
 8. Worker cleanup checks container absence with docker inspect; uncertainty raises a dedicated error and stops the evolution lane.
 9. Automated repository security policy review is enforced by CI; its report explicitly states it is not a human review.
-10. GitHub artifact attestations sign CI security and rootless runtime evidence using OIDC/Sigstore; verification is constrained to the repository workflow identity.
+10. GitHub artifact attestations sign CI security, rootless runtime and Stage A experiment ledger/artifact evidence using OIDC/Sigstore; verification is constrained to the repository workflow identity. The Stage A manifest reopens and validates every run ledger, both checkpoints and every archived candidate artifact before signing.
 
 ## Mandatory review questions
 
