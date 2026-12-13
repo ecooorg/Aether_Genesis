@@ -101,7 +101,7 @@ The current offline loop is implemented as separate modules:
 - `research.py`: orchestration and immutable event recording.
 - `benchmark.py` / `fixtures.py`: deterministic fixture evaluation.
 
-This is autonomous research planning and budget allocation only. It does not execute generated code. The fixture evaluator accepts trusted in-process test callables and is not a security sandbox. A trusted offline worker, process isolation, actual experiment execution and feedback ingestion are still required to close the execution loop.
+This is autonomous research planning and budget allocation. The fixture evaluator accepts trusted in-process test callables and is not a security sandbox. `evolution.py` adds a default-disabled local candidate runner, content-addressed lineage archive, parent selector, novelty scoring, MAP-Elites grid and fail-closed comparison/archiving engine. The local runner uses temporary workspaces, POSIX resource limits and Python audit restrictions, but it is not a security boundary. A separately maintained container/VM worker, protected holdouts, automatic worker-to-observation feedback and adversarial isolation validation are still mandatory before untrusted candidate evolution. See `docs/PRE_EVOLUTION_PLAN.md`.
 
 ## 11. Initial non-goals
 
