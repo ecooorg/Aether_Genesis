@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from aether_genesis.benchmark import DeterministicEvaluator
 from aether_genesis.evaluation import EvaluationRequest
-from aether_genesis.fixtures import identity_suite
 from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.fixtures import identity_suite
 from aether_genesis.observation import Observation, SelfObservation
 from aether_genesis.research import ResearchOrchestrator
 
