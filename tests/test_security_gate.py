@@ -95,6 +95,42 @@ permissions:
   contents: read
 persist-credentials: false
 """)
+    _write(root, ".github/workflows/gemini-research.yml", """
+attest-proposal-evidence
+history.json
+actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+subject-path:
+LEDGER
+uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+""")
+    _write(root, ".github/workflows/gemini-proposal-review.yml", """
+workflow_run:
+INDEPENDENT_REVIEW_MODEL_CASCADE
+ai-model:
+reviewer_reference
+gh attestation verify
+uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+""")
+    _write(root, "scripts/review_gemini_proposal.py", """
+ai-model:
+reviewer_reference
+""")
+    _write(root, "scripts/validate_gemini_candidate.py", """
+_ALLOWED_NODES
+_ALLOWED_CALLS
+only_allowlisted_ast_nodes
+""")
+    _write(root, ".github/workflows/version-cycle.yml", """
+needs: verify
+contents: write
+ruff check .
+mypy
+pytest
+uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+""")
+    _write(root, "sandbox/Dockerfile", """
+ARG PYTHON_BASE_IMAGE=docker.io/library/python@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+""")
     _write(root, "AGENTS.md", "independent launch review explicitly authorizes")
     _write(root, "docs/SAFETY_AND_GOVERNANCE.md", "Candidate execution is disabled by default")
 
