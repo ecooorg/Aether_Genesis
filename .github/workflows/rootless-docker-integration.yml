@@ -289,3 +289,187 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
           done
+
+          docker build \
+            --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" \
+            --file sandbox/Dockerfile \
+            --tag aether-genesis-worker:ci .
+          WORKER_IMAGE_ID="$(docker image inspect --format '{{.Id}}' aether-genesis-worker:ci)"
+          echo "$WORKER_IMAGE_ID" | grep -Eq '^sha256:[0-9a-f]{64}$'
+          printf '{"base_image":"%s","worker_image_id":"%s","commit":"%s"}\n' \
+            "$BASE_IMAGE" "$WORKER_IMAGE_ID" "$GITHUB_SHA" \
+            > artifacts/rootless/worker-manifest.json
+          echo "AETHER_ROOTLESS_DOCKER_IMAGE=$WORKER_IMAGE_ID" >> "$GITHUB_ENV"
+
+      - name: Install project test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Verify enforced cgroup v2 limits
+        run: |
+          python scripts/probe_rootless_runtime.py \
+            --image "$AETHER_ROOTLESS_DOCKER_IMAGE" \
+            --output artifacts/rootless/resource-limits.json
+
+      - name: Run real rootless worker integration
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import json
+          import os
+          from dataclasses import asdict
+          from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
+
+          runner = DockerRootlessRunner(
+              DockerSandboxConfig(
+                  image=os.environ["AETHER_ROOTLESS_DOCKER_IMAGE"],
+                  enabled=True,
+              )
+          )
+          with open(
+              "artifacts/rootless/worker-attestation.json", "w", encoding="utf-8"
+          ) as stream:
+              json.dump(asdict(runner.attestation()), stream, indent=2)
+              stream.write("\n")
+          PY
+          PYTHONPATH=src pytest -q tests/test_sandbox.py
+
+      - name: Build digest manifest for runtime evidence
+        run: python scripts/build_runtime_evidence_manifest.py --directory artifacts/rootless --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+
+      - name: Preserve rootless runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: |
+            artifacts/rootless/
+            ${{ runner.temp }}/rootless-dockerd.log
+            ${{ runner.temp }}/rootless-security-options.json
+            ${{ runner.temp }}/docker-version.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+  attest-rootless-evidence:
+    needs: rootless-worker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download rootless runtime evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: artifacts/rootless
+      - name: Locate downloaded runtime evidence manifest
+        run: |
+          MANIFEST="$(find artifacts/rootless -type f -name evidence-manifest.json -print -quit)"
+          test -n "$MANIFEST"
+          echo "ROOTLESS_EVIDENCE_MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+      - name: Generate signed rootless evidence provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ env.ROOTLESS_EVIDENCE_MANIFEST }}
+      - name: Verify signed rootless evidence provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for evidence in "$ROOTLESS_EVIDENCE_MANIFEST"; do
+            gh attestation verify "$evidence" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
+          done
+
+          docker build \
+            --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" \
+            --file sandbox/Dockerfile \
+            --tag aether-genesis-worker:ci .
+          WORKER_IMAGE_ID="$(docker image inspect --format '{{.Id}}' aether-genesis-worker:ci)"
+          echo "$WORKER_IMAGE_ID" | grep -Eq '^sha256:[0-9a-f]{64}$'
+          printf '{"base_image":"%s","worker_image_id":"%s","commit":"%s"}\n' \
+            "$BASE_IMAGE" "$WORKER_IMAGE_ID" "$GITHUB_SHA" \
+            > artifacts/rootless/worker-manifest.json
+          echo "AETHER_ROOTLESS_DOCKER_IMAGE=$WORKER_IMAGE_ID" >> "$GITHUB_ENV"
+
+      - name: Install project test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Verify enforced cgroup v2 limits
+        run: |
+          python scripts/probe_rootless_runtime.py \
+            --image "$AETHER_ROOTLESS_DOCKER_IMAGE" \
+            --output artifacts/rootless/resource-limits.json
+
+      - name: Run real rootless worker integration
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import json
+          import os
+          from dataclasses import asdict
+          from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
+
+          runner = DockerRootlessRunner(
+              DockerSandboxConfig(
+                  image=os.environ["AETHER_ROOTLESS_DOCKER_IMAGE"],
+                  enabled=True,
+              )
+          )
+          with open(
+              "artifacts/rootless/worker-attestation.json", "w", encoding="utf-8"
+          ) as stream:
+              json.dump(asdict(runner.attestation()), stream, indent=2)
+              stream.write("\n")
+          PY
+          PYTHONPATH=src pytest -q tests/test_sandbox.py
+
+      - name: Build digest manifest for runtime evidence
+        run: python scripts/build_runtime_evidence_manifest.py --directory artifacts/rootless --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+
+      - name: Preserve rootless runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: |
+            artifacts/rootless/
+            ${{ runner.temp }}/rootless-dockerd.log
+            ${{ runner.temp }}/rootless-security-options.json
+            ${{ runner.temp }}/docker-version.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+  attest-rootless-evidence:
+    needs: rootless-worker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download rootless runtime evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: artifacts/rootless
+      - name: Locate downloaded runtime evidence manifest
+        run: |
+          MANIFEST="$(find artifacts/rootless -type f -name evidence-manifest.json -print -quit)"
+          test -n "$MANIFEST"
+          echo "ROOTLESS_EVIDENCE_MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+      - name: Generate signed rootless evidence provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ env.ROOTLESS_EVIDENCE_MANIFEST }}
+      - name: Verify signed rootless evidence provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for evidence in "$ROOTLESS_EVIDENCE_MANIFEST"; do
+            gh attestation verify "$evidence" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
+          done
