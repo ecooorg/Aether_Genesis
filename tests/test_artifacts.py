@@ -19,3 +19,10 @@ def test_artifact_corruption_is_detected(tmp_path) -> None:
     assert not store.verify(reference.sha256)
     with pytest.raises(ValueError, match="SHA-256"):
         store.get(reference.sha256)
+
+def test_put_refuses_to_trust_corrupt_existing_object(tmp_path) -> None:
+    store = ArtifactStore(tmp_path / "artifacts")
+    reference = store.put(b"original")
+    (store.root / reference.relative_path).write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="corrupt"):
+        store.put(b"original")
