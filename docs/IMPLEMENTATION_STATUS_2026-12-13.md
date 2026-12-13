@@ -1,7 +1,7 @@
 # Implementation status — 2026-12-13
 
 **Repository:** ecooorg/Aether_Genesis  
-**Main revision:** de4316f952d0bc30474ef2467088fab6beb2492e
+**Code revision covered by the latest verified CI:** de4316f952d0bc30474ef2467088fab6beb2492e. Later commits in this handoff update documentation only.
 
 This note records the implementation and the latest verified workflow evidence. Artifacts are retained by GitHub Actions; they are not committed into the trusted source tree.
 
@@ -60,7 +60,7 @@ This note records the implementation and the latest verified workflow evidence. 
 
 3. **To build outcome calibration, run a real experiment for an approved proposal.** The experiment must write its proposed/started/finished lifecycle events into the same proposal evidence ledger. Then use scripts/manage_research_proposals.py to link the approved proposal and record the finished outcome. Do not manually invent metrics or link an unrelated experiment.
 
-4. **Exercise the 12 rootless-sandbox tests.** Run the dedicated Rootless Docker integration workflow and preserve its artifact. The generic CI run intentionally skips those tests when AETHER_ROOTLESS_DOCKER_IMAGE is absent.
+4. **Exercise the 12 rootless-sandbox tests.** Run the dedicated Rootless Docker Cloud Integration workflow and preserve its artifact. The generic CI run intentionally skips those tests when AETHER_ROOTLESS_DOCKER_IMAGE is absent.
 
 5. **Arrange an independent Stage B security review.** The brief is docs/SECURITY_REVIEW_BRIEF.md. Stage B remains NO-GO until an independent reviewer assesses adversarial escape resistance, evaluator separation, host/runtime recovery and the remaining supply-chain controls. The current automated security gate is not a human audit.
 
