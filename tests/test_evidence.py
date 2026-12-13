@@ -35,3 +35,14 @@ def test_ledger_detects_offline_tampering(tmp_path) -> None:
         connection.execute("UPDATE evidence_events SET event_json = ? WHERE seq = 1",
                            ('{"event_id":"forged","content_sha256":"bad"}',))
     assert any("digest" in issue or "ID mismatch" in issue for issue in ledger.verify())
+
+def test_ledger_rejects_updates_and_deletes(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "evidence.sqlite3")
+    ledger.append(ResearchEvent(event_type="observation", payload={}))
+    with sqlite3.connect(ledger.path) as connection:
+        try:
+            connection.execute("DELETE FROM evidence_events WHERE seq = 1")
+        except sqlite3.IntegrityError as exc:
+            assert "append-only" in str(exc)
+        else:
+            raise AssertionError("ledger delete must be blocked")
