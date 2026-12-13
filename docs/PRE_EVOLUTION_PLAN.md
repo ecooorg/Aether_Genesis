@@ -104,7 +104,7 @@ this exit.
 - [x] Reject non-finite JSON and malformed/oversized worker result envelopes.
 - [x] Add schema-versioned immutable replay manifests binding code revision, configuration digest,
   parent/candidate digests, worker image/policy, evaluator, suites, seeds and budgets.
-- [ ] Define persisted event and lineage schema migration/version compatibility.
+- [x] Define and test SQLite evidence-ledger schema versioning: migrate legacy version 0 without data loss and reject newer unsupported schemas before mutation.
 - [ ] Split candidate generation, worker execution and evaluation into separately
   deployed identities and trust domains.
 
@@ -117,7 +117,7 @@ mismatch and malformed result tests fail closed.
 - [x] Require candidate identity, suite identity/version, non-negative seed, budget and
   evaluator identity/version to match before comparison.
 - [x] Seed Python candidate randomness from the pinned evaluation seed and aggregate
-  repeated-seed reports with sample variance and an approximate 95% confidence interval.
+  repeated-seed reports with sample variance and an approximate 95% confidence interval; promotion policy can require minimum samples and a minimum confidence lower bound.
 - [x] Reject incomplete execution, missing accuracy metrics and newly introduced
   failure cases; preserve failure identifiers.
 - [ ] Store protected regression and held-out suites outside this public repository
@@ -126,7 +126,7 @@ mismatch and malformed result tests fail closed.
   generation or parent selection.
 - [ ] Freeze and verify baseline candidate artifact digests.
 - [x] Define versioned per-capability hard metric floors and fail-closed missing-metric handling.
-- [ ] Define minimum sample counts, confidence intervals and repeated stochastic seeds.
+- [x] Add configurable minimum repeated-sample counts and an optional minimum 95% confidence lower-bound promotion threshold to the versioned evaluation policy.
 - [ ] Automate repeated-seed scheduling, confidence-based promotion thresholds and
   resource-efficiency aggregation across full candidate batches.
 - [ ] Sign evaluator binaries and suite manifests or anchor their digests in
