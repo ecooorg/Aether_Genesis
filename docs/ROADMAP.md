@@ -66,7 +66,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Verify effective memory, CPU and PID cgroup v2 limits, read-only root filesystem, and 16 MiB /tmp and /dev/shm tmpfs limits from inside the real worker container; io.max throughput throttling remains unavailable, but candidate writable storage is memory-backed and bounded.
 - [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
 - [x] Dispatch one evaluation case per fresh worker container; never send expected outputs or the remaining suite cases to a candidate worker.
-- [ ] Adversarial container-escape tests and independent launch review — deferred to Stage B; policy checks and benign integrations are not hostile-code containment evidence.
+- [ ] Adversarial container-escape tests and independent AI security audit — deferred to Stage B; policy checks and benign integrations are not hostile-code containment evidence.
 - [x] Implement a concrete Gemini candidate-source generator with AST allowlisting, digest-pinned inert artifacts and independent AI review provenance; generated source is not executed or applied.
 - [x] Add a separate automated static-review workflow that verifies candidate and parent digests and repeats AST screening without execution; static pass is not an execution authorization.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
