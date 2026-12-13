@@ -29,3 +29,19 @@ def test_repository_language_check_reads_docx_paragraphs(tmp_path: Path) -> None
     findings = check_repository(tmp_path)
     assert findings[0][0] == "legacy.docx"
     assert russian in findings[0][1][0]
+
+
+
+def test_repository_language_check_preserves_native_language_source_analyses(
+    tmp_path: Path,
+) -> None:
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    russian = _russian_sample()
+    (archive / "Comparison_ThreeRepos_vs_Genesis_2026-12-13.md").write_text(
+        f"# Source analysis\\n{russian}\\n", encoding="utf-8"
+    )
+    (archive / "genesis-analysis-plan.md").write_text(
+        f"# Source plan\\n{russian}\\n", encoding="utf-8"
+    )
+    assert check_repository(tmp_path) == []
