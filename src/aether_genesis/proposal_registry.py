@@ -113,8 +113,11 @@ class ProposalRegistry:
                 experiment_id = payload.get("experiment_id")
                 if not isinstance(experiment_id, str) or not _IDENTIFIER.fullmatch(
                     experiment_id
+                ) or any(
+                    other["experiment_id"] == experiment_id
+                    for other in states.values()
                 ):
-                    raise ValueError("proposal experiment-link event is malformed")
+                    raise ValueError("proposal experiment-link event is malformed or reused")
                 state["experiment_id"] = experiment_id
             elif event_type == "research.model_proposal.outcome_recorded":
                 state = states.get(ref)
@@ -257,6 +260,10 @@ class ProposalRegistry:
             raise ValueError("only an approved proposal can be linked to an experiment")
         if state["experiment_id"] is not None:
             raise ValueError("proposal already has a linked experiment")
+        if any(
+            other["experiment_id"] == experiment_id for other in states.values()
+        ):
+            raise ValueError("experiment is already linked to another proposal")
         if not any(
             event.get("event_type") == "experiment.proposed"
             and event.get("payload", {}).get("experiment_id") == experiment_id
