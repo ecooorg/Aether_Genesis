@@ -51,6 +51,7 @@ class ResearchOrchestrator:
             raise ValueError("a passing evaluation must include an accuracy metric")
         outcome = {
             "passed": "success",
+            "completed": "failure",
             "failed": "failure",
             "inconclusive": "inconclusive",
             "timed_out": "inconclusive",
