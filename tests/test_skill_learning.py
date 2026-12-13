@@ -208,3 +208,32 @@ def test_skill_checker_rejects_protected_suites(tmp_path) -> None:
     )
     with pytest.raises(ValueError, match="public"):
         learner.acquire(skill, identity_suite(protected=True))
+
+
+
+def test_holdout_suites_are_excluded_from_acquisition_but_allowed_for_transfer(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "holdout.db")
+    learner = SkillLearningEngine(ledger)
+    source = increment_suite()
+    holdout = TaskSuite(
+        "genesis.increment.holdout",
+        "1",
+        (
+            TaskCase("unseen-positive", 11, 12),
+            TaskCase("unseen-negative", -11, -10),
+        ),
+        holdout=True,
+    )
+    skill = SkillDefinition(
+        skill_id="increment",
+        version="1",
+        capability="arithmetic",
+        operation="increment",
+        description="Increment numeric values",
+    )
+    with pytest.raises(ValueError, match="holdout"):
+        learner.acquire(skill, holdout)
+    learner.acquire(skill, source)
+    report = learner.evaluate_transfer(skill, source, holdout)
+    assert report.target_accuracy == 1.0
+    assert report.retention_accuracy == 1.0
