@@ -29,4 +29,15 @@ The evaluator currently measures exact-output accuracy on deterministic fixtures
 5. Allocate a subset under the cycle's total time budget.
 6. Persist a cycle summary for audit and later feedback.
 
-The current loop stops after scheduling. Evaluation reports can be ingested explicitly through the orchestrator, but a trusted offline worker, candidate representation and isolated execution adapter are still required to execute proposals and automate the feedback hand-off. Therefore this milestone demonstrates autonomous research planning, bounded allocation and evidence ingestion, not autonomous code evolution.
+The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. `evolution.py` now provides a default-disabled local runner, a pinned-source evaluator adapter, immutable candidate lineage in the population archive, deterministic parent selection, novelty scoring, a MAP-Elites grid and an `EvolutionEngine` that records every comparison and archives only accepted candidates. The local runner applies POSIX resource limits and Python audit restrictions, but it is not a security sandbox. A hardened container/VM worker and automatic feedback hand-off remain prerequisites. The current code therefore provides candidate-evolution foundations, not a safe autonomous evolutionary system.
+
+## Candidate evolution boundary
+
+- Candidate source is supplied as immutable bytes and pinned by SHA-256.
+- Each run gets a fresh temporary workspace and a minimal environment. On POSIX, CPU, address-space, file-size, descriptor and wall-clock limits are applied.
+- Common network, subprocess, process-creation and outside-workspace file operations are denied by a Python audit hook. This is defense-in-depth, not a complete containment mechanism.
+- The runner is disabled by default. Its explicit opt-in is for development experiments only; do not use it for hostile code or on hosts with secrets.
+- `PopulationArchive` stores source artifacts content-addressably and records parent/child lineage in the evidence ledger. `ParentSelector`, `NoveltySearch` and `MapElitesArchive` provide a simple reproducible search baseline.
+- `EvolutionEngine` compares a child report with a pinned baseline, records acceptance/rejection reasons and archives only accepted candidates.
+
+The detailed mandatory tasks and launch gates are in `PRE_EVOLUTION_PLAN.md`.
