@@ -47,7 +47,7 @@ jobs:
       - name: Restore bounded proposal history
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
-          path: .cache/gemini-research
+          path: .cache/gemini-research/history.json
           key: gemini-proposal-history-${{ github.sha }}
 
       - name: Generate, score and deduplicate research proposals
@@ -68,10 +68,8 @@ jobs:
           PYTHONPATH=src python scripts/run_gemini_research.py \
             --repository-root . \
             --history-file .cache/gemini-research/history.json \
-            --ledger-file .cache/gemini-research/proposal-evidence.sqlite3 \
+            --ledger-file "artifacts/gemini-research/${GITHUB_RUN_ID}/proposal-evidence.sqlite3" \
             --output "artifacts/gemini-research/${GITHUB_RUN_ID}/proposals.json"
-          cp .cache/gemini-research/proposal-evidence.sqlite3 \
-            "artifacts/gemini-research/${GITHUB_RUN_ID}/proposal-evidence.sqlite3"
 
       - name: Save updated proposal history
         if: success()
@@ -88,3 +86,51 @@ jobs:
           path: artifacts/gemini-research/${{ github.run_id }}/
           if-no-files-found: warn
           retention-days: 30
+
+  attest-proposal-evidence:
+    needs: research-proposals
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download proposal evidence bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: gemini-research-\${{ github.run_id }}
+          path: artifacts/gemini-research
+
+      - name: Locate proposal and ledger evidence
+        run: |
+          PROPOSALS="$(find artifacts/gemini-research -type f -name proposals.json -print -quit)"
+          LEDGER="$(find artifacts/gemini-research -type f -name proposal-evidence.sqlite3 -print -quit)"
+          test -n "$PROPOSALS"
+          test -n "$LEDGER"
+          echo "PROPOSALS=$PROPOSALS" >> "$GITHUB_ENV"
+          echo "LEDGER=$LEDGER" >> "$GITHUB_ENV"
+
+      - name: Attest immutable proposal source document
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: \${{ env.PROPOSALS }}
+
+      - name: Attest proposal evidence ledger
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: \${{ env.LEDGER }}
+
+      - name: Verify proposal and ledger attestations
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh attestation verify "$PROPOSALS" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-research.yml"
+          gh attestation verify "$LEDGER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gemini-research.yml"
+
