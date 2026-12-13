@@ -547,6 +547,8 @@ def test_attestation_rejects_unobserved_or_mismatched_image(monkeypatch) -> None
         runner.attestation()
 
 def test_worker_attestation_distinguishes_requested_limits_from_observed_limits() -> None:
+    from dataclasses import asdict
+
     from aether_genesis.sandbox import WorkerAttestation
 
     attestation = WorkerAttestation(
@@ -560,8 +562,6 @@ def test_worker_attestation_distinguishes_requested_limits_from_observed_limits(
         policy_version="aether-rootless-docker-v2",
         limits={},
     )
-    from dataclasses import asdict
-
     serialized = asdict(attestation)
     assert serialized["limits_are_requested_not_runtime_verified"] is True
     assert attestation.limits_are_requested_not_runtime_verified is True
