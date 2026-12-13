@@ -1,14 +1,14 @@
-name: Independent AI Review of Gemini Research Proposal
+name: Independent AI Review of Gemini Research Proposals
 
 on:
+  workflow_run:
+    workflows: ["Gemini Autonomous Research Proposals"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: Run ID of the Gemini research workflow that produced the proposal
-        required: true
-        type: string
-      proposal_ref:
-        description: Exact cycle-scoped proposal_ref from proposals.json
+        description: Successful Gemini research workflow run ID to review
         required: true
         type: string
 
@@ -17,11 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: gemini-ai-proposal-review-\${{ inputs.source_run_id }}-\${{ inputs.proposal_ref }}
+  group: gemini-ai-proposal-review-\${{ github.event.workflow_run.id || inputs.source_run_id }}
   cancel-in-progress: false
 
 jobs:
   review:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -41,11 +42,17 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Resolve source workflow run
+        run: |
+          SOURCE_RUN_ID="\${{ github.event.workflow_run.id || inputs.source_run_id }}"
+          test -n "$SOURCE_RUN_ID"
+          echo "SOURCE_RUN_ID=$SOURCE_RUN_ID" >> "$GITHUB_ENV"
+
       - name: Download source proposal and evidence ledger
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: gemini-research-\${{ inputs.source_run_id }}
-          run-id: \${{ inputs.source_run_id }}
+          name: gemini-research-\${{ github.event.workflow_run.id || inputs.source_run_id }}
+          run-id: \${{ github.event.workflow_run.id || inputs.source_run_id }}
           repository: \${{ github.repository }}
           github-token: \${{ secrets.GITHUB_TOKEN }}
           path: artifacts/proposal-review/source
@@ -61,7 +68,7 @@ jobs:
 
       - name: Verify source proposal and ledger attestations
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           gh attestation verify "$SOURCE_ARTIFACT" \
             --repo "$GITHUB_REPOSITORY" \
@@ -80,8 +87,7 @@ jobs:
           python scripts/review_gemini_proposal.py \
             --ledger "$PROPOSAL_LEDGER" \
             --source-artifact "$SOURCE_ARTIFACT" \
-            --proposal-ref "\${{ inputs.proposal_ref }}" \
-            --source-run-id "\${{ inputs.source_run_id }}" \
+            --source-run-id "$SOURCE_RUN_ID" \
             --output artifacts/proposal-review/independent-ai-review.json
 
       - name: Generate signed review report provenance
@@ -101,7 +107,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: independent-ai-proposal-review-\${{ inputs.source_run_id }}
+          name: independent-ai-proposal-review-\${{ github.event.workflow_run.id || inputs.source_run_id }}
           path: |
             artifacts/proposal-review/
           if-no-files-found: warn
