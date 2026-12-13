@@ -43,8 +43,11 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Provider-neutral bounded candidate-generation contract and proposal validation.
 - [x] Deterministic quality/novelty parent selection, novelty scoring and MAP-Elites archive.
 - [x] Candidate-vs-baseline comparison with fail-closed rejection reasons.
+- [x] Bounded sequential candidate batches with ledger integrity checks and batch events.
+- [x] Population statistics and MAP-Elites occupancy reporting.
 - [x] Automatic optional report feedback into SelfObservation.
 - [x] Archive-write kill switch.
+- [x] Add a minimal non-root worker image build recipe and provisioning guide.
 - [ ] Provision and verify a trusted immutable worker image on the actual target rootless Docker host.
 - [ ] Run real container integration and adversarial escape tests on that host.
 - [ ] Implement a concrete candidate-generation provider and bounded mutation operators.
