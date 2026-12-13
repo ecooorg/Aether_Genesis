@@ -44,7 +44,7 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Scheduled proposal-only research workflow with retained artifacts; model output is not executed or applied.
 - [x] Bound malformed JSON repair to one additional request with a four-attempt cap and schema revalidation.
 - [x] Deterministic proposal quality triage and cross-cycle near-duplicate detection with a bounded history cache; scores are heuristic, not evidence of correctness.
-- [ ] Outcome-calibrated model critique using subsequent experiment results — requires a durable mapping from proposals to measured outcomes.
+- [x] Event-sourced Gemini proposal registry with human review, approved-proposal → experiment linkage, measured terminal-outcome capture and heuristic score-bucket summaries; empirical calibration remains pending sufficient reviewed experiments.
 - [ ] Human-reviewed conversion of selected proposals into candidate patch experiments — gated by Stage B controls.
 
 Exit: offline research planning remains deterministic; optional model proposals add hypotheses without changing execution trust.
