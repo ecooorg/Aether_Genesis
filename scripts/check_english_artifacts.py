@@ -12,6 +12,10 @@ TEXT_SUFFIXES = {
     ".ini", ".cfg", ".sh", ".ps1", ".html", ".css", ".js", ".ts",
 }
 CYRILLIC = re.compile(r"[\u0400-\u04FF\u0500-\u052F]")
+ARCHIVED_NATIVE_LANGUAGE_SOURCES = frozenset({
+    "archive/Comparison_ThreeRepos_vs_Genesis_2026-12-13.md",
+    "archive/genesis-analysis-plan.md",
+})
 
 
 def cyrillic_snippets(text: str) -> list[str]:
