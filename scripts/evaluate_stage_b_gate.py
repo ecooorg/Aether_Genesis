@@ -188,7 +188,9 @@ def evaluate(
     check(
         "independent_evaluator_boundary",
         evaluator is not None
-        and evaluator.get("boundary_type") in {"disposable-microvm", "separately-operated-evaluator"}
+        and isinstance(evaluator.get("boundary_type"), str)
+        and evaluator.get("boundary_type")
+        in {"disposable-microvm", "separately-operated-evaluator"}
         and evaluator.get("candidate_and_evaluator_share_kernel") is False,
         "candidate and evaluator must not share a host kernel for Stage B",
     )
