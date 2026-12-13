@@ -360,6 +360,8 @@ class SearchSaturationController:
     def observe_window(self, direction_id: str, window_id: str,
                        candidate_sha256: list[str], accepted: int,
                        quality_deltas: list[float]) -> SearchWindowReport:
+        if not direction_id.strip():
+            raise ValueError("direction_id is required")
         if not window_id.strip() or not candidate_sha256:
             raise ValueError("window identity and candidate attempts are required")
         if any(not _SHA256.fullmatch(item) for item in candidate_sha256):
