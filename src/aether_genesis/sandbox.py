@@ -168,6 +168,8 @@ class DockerRootlessRunner:
         return [
             docker, "run", "--rm", "--pull=never", "--interactive",
             "--name", name, "--network=none", "--read-only",
+            "--log-driver=json-file", "--log-opt", "max-size=1m",
+            "--log-opt", "max-file=1",
             "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
             "--ipc=private", "--cgroupns=private", "--shm-size=16m",
             "--pids-limit", str(self.config.max_processes),

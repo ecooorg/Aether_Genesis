@@ -101,6 +101,7 @@ This baseline changes strategy parameters and allocations only. It does not auto
 - [x] Read-only adapters for predecessor repositories — exact repository allowlist, immutable commit pins, bounded text files and no credentials or write methods.
 - [x] Reproducible import manifests and content-addressed staging for explicitly reviewed components — staged artifacts are not copied into trusted source.
 - [x] Fail closed and stop the evolution lane when Docker worker termination or container absence cannot be verified; cleanup checks use docker inspect after removal.
+- [x] Bound Docker daemon json-file logs to 1 MiB per worker and parent-side captured output with RLIMIT_FSIZE.
 - [ ] Sandbox hardening and rollback drills — adversarial escape tests, host-level disk-full/power-loss recovery drills and independent human review remain open.
 - [ ] Optional canary integration with explicit human approval — no canary or deployment is authorized by this implementation.
 

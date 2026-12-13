@@ -908,3 +908,40 @@ def test_queued_batch_recovers_crash_before_ack(tmp_path, monkeypatch) -> None:
         and event["payload"]["experiment_id"] == "restart-child"
     ]
     assert len(comparison_events) == 1
+
+
+
+def test_worker_cleanup_uncertainty_stops_evolution_lane(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine, WorkerCleanupError
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
+    parent_source = b"def solve(value): return -1\n"
+    parent = archive.register(
+        parent_source, parent_sha256=None, quality=0.0,
+        descriptor=(0.0,), experiment_id="cleanup-parent",
+    )
+    source = b"def solve(value): return value\n"
+    suite = TaskSuite("cleanup-suite", "1", (TaskCase("one", 1, 1),), protected=True)
+    request = EvaluationRequest(
+        hashlib.sha256(source).hexdigest(), "cleanup-suite", "1", 3, "1", 5
+    )
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "cleanup-suite", "1", 3, "1", 5),
+        "completed", {"accuracy": 0.0}, ("one: candidate error or output mismatch",),
+    )
+
+    class CleanupUncertainRunner:
+        def evaluate(self, request, selected_suite, candidate_source):
+            raise WorkerCleanupError("container absence was not confirmed")
+
+    engine = EvolutionEngine(ledger, archive, CleanupUncertainRunner())
+    with pytest.raises(WorkerCleanupError, match="absence was not confirmed"):
+        engine.trial(
+            source, parent=parent, request=request, suite=suite, baseline=baseline,
+            experiment_id="cleanup-child", descriptor=(0.5,),
+        )
+
+    assert engine.lane_stopped
+    assert ledger.events()[-1]["event_type"] == "evolution.lane.stopped"

@@ -76,7 +76,7 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 
 - Rootless container or disposable VM with a verified immutable worker image and measured runtime posture. The current rootless job verifies read-only root and bounded 16 MiB /tmp and /dev/shm tmpfs mounts.
 - No network, host mounts or secrets; OS-enforced CPU, memory, PID, disk, output and wall-clock limits.
-- Fresh worker per candidate, bounded output, verified container absence after cleanup, and lane-stop on cleanup uncertainty.
+- Fresh worker per candidate, Docker json-file logs capped at 1 MiB with one rotated file, parent-side output file-size limits, verified container absence after cleanup, and lane-stop on cleanup uncertainty.
 - Separate evaluator process/identity and protected-suite storage outside candidate-readable paths (still outstanding; one-case-per-container dispatch is only an interim reduction in candidate-visible data).
 - Authenticated or independently recomputed result handling; worker-supplied telemetry remains untrusted.
 - Independent human security review and operational adversarial tests.
