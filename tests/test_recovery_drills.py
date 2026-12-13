@@ -69,17 +69,32 @@ def test_real_process_exit_after_comparison_recovers_without_rerunning_trial(
 import os
 import sys
 from aether_genesis.artifacts import ArtifactStore
-from aether_genesis.evaluation import EvaluationReport
-from aether_genesis.evolution import EvolutionEngine, PopulationArchive
+from aether_genesis.benchmark import TaskCase, TaskSuite
+from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
+from aether_genesis.evolution import CandidateTrialSpec, EvolutionEngine, PopulationArchive
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.experiment_queue import ExperimentQueue
-from tests.test_recovery_drills import _batch
 
 database, artifact_root = sys.argv[1:3]
 ledger = EvidenceLedger(database)
 archive = PopulationArchive(ledger, ArtifactStore(artifact_root))
 parent = archive.records()[0]
-suite, baseline, spec = _batch(parent.candidate_sha256)
+suite = TaskSuite(
+    "process-crash-recovery", "v1", (TaskCase("one", 1, 2),), protected=True
+)
+baseline_request = EvaluationRequest(
+    parent.candidate_sha256, suite.suite_id, suite.version, 9, suite.version, 5
+)
+baseline = EvaluationReport(
+    "fault-injection-evaluator", "1", baseline_request, "completed",
+    {"accuracy": 0.0, "passed": 0.0, "total": 1.0}, ("one: mismatch",),
+)
+source = b"candidate source bytes"
+request = EvaluationRequest(
+    __import__("hashlib").sha256(source).hexdigest(),
+    suite.suite_id, suite.version, 9, suite.version, 5,
+)
+spec = CandidateTrialSpec(source, request, "process-crash-child", (0.75,))
 
 class Runner:
     def evaluate(self, request, selected_suite, source):
