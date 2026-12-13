@@ -13,8 +13,14 @@ def json_values_equal(left: object, right: object) -> bool:
     import json
 
     try:
-        left_json = json.dumps(left, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
-        right_json = json.dumps(right, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+        left_json = json.dumps(
+            left, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            allow_nan=False,
+        )
+        right_json = json.dumps(
+            right, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            allow_nan=False,
+        )
     except (TypeError, ValueError):
         return False
     return left_json == right_json
