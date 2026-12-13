@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
+from aether_genesis.capability import CapabilityGapDetector
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.observation import Observation, SelfObservation
-from aether_genesis.capability import CapabilityGapDetector
 
 
 def test_observation_is_persisted_and_summarized(tmp_path) -> None:
