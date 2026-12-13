@@ -95,7 +95,7 @@ def test_ephemeral_holdout_rejects_default_disabled_parent_runner(tmp_path) -> N
 def test_boundary_holdout_includes_values_adjacent_to_parent_threshold_literals() -> None:
     from aether_genesis.holdout import _boundary_candidates, _parent_numeric_constants
 
-    parent = b"def solve(value):\\n    return 1 if value < 10 else 2\\n"
+    parent = b"def solve(value):\n    return 1 if value < 10 else 2\n"
     constants = _parent_numeric_constants(parent)
     candidates = _boundary_candidates(0, constants)
     assert 9 in candidates
