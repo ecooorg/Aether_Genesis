@@ -274,10 +274,22 @@ class CandidateAttemptRegistry:
 
     def summary(self) -> CandidateAttemptSummary:
         attempts = self._attempts()
-        duplicates = sum(
+        events = self.ledger.events()
+        duplicate_rejections = sum(
             event.get("event_type") == "evolution.candidate.attempt.duplicate_rejected"
-            for event in self.ledger.events()
+            for event in events
         )
+        compared_digests: set[str] = set()
+        historical_duplicates = 0
+        for event in events:
+            if event.get("event_type") != "evolution.candidate.compared":
+                continue
+            digest = str(event.get("payload", {}).get("candidate_sha256", ""))
+            if digest in compared_digests:
+                historical_duplicates += 1
+            elif _SHA256.fullmatch(digest):
+                compared_digests.add(digest)
+        duplicates = duplicate_rejections + historical_duplicates
         unique = len(attempts)
         total = unique + duplicates
         return CandidateAttemptSummary(
@@ -334,8 +346,6 @@ class SearchSaturationController:
     def observe_window(self, direction_id: str, window_id: str,
                        candidate_sha256: list[str], accepted: int,
                        quality_deltas: list[float]) -> SearchWindowReport:
-        if self.is_parked(direction_id):
-            raise RuntimeError("search direction is parked")
         if not window_id.strip() or not candidate_sha256:
             raise ValueError("window identity and candidate attempts are required")
         if any(not _SHA256.fullmatch(item) for item in candidate_sha256):
@@ -375,6 +385,8 @@ class SearchSaturationController:
                     for event in direction_events
                 ),
             )
+        if self.is_parked(direction_id):
+            raise RuntimeError("search direction is parked")
         previous_stale = 0
         for event in reversed(direction_events):
             if event["event_type"] == "evolution.search.resumed":
