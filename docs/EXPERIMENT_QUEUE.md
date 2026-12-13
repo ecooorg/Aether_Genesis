@@ -50,3 +50,6 @@ The caller must re-submit the same batch specification and protected suite after
 ## Readiness and novelty controls
 
 Before enqueueing a new public training direction, call `TaskReadinessGate.require_ready()` with a pinned baseline and a trusted reference solver. The gate rejects protected suites, insufficient case/input diversity, incorrect reference answers, weak baselines and suites without measurable headroom. `EvolutionEngine` also maintains a global source-digest attempt registry, including historical `evolution.candidate.compared` records, so rejected candidates cannot be recycled under a new experiment ID, parent or seed. Duplicate submissions are recorded as evidence rather than silently discarded. See [Research Controls](RESEARCH_CONTROLS.md) for thresholds and recovery behavior.
+
+
+The queue API can enforce this boundary directly: `TaskReadinessGate.enqueue_if_ready()` requires the same `EvidenceLedger` instance as the queue, evaluates the pinned suite and baseline first, then embeds the readiness proof digest and measured headroom in the queued payload. A failed gate never calls `enqueue()`. For batch execution, pass a stable `direction_id` to `EvolutionEngine.trial_batch()` or `trial_batch_queued()`; each completed batch becomes a replay-safe saturation window. Parked directions are rejected before candidate execution.
