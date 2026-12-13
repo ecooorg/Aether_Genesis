@@ -53,8 +53,10 @@ def validate(
     root = repository_root.resolve()
     proposal_root = (root / "artifacts" / "candidate-proposals").resolve()
     source_root = (root / "src" / "aether_genesis").resolve()
-    path = input_path if input_path.is_absolute() else root / input_path
-    path = path.resolve()
+    raw_path = input_path if input_path.is_absolute() else root / input_path
+    if raw_path.is_symlink():
+        raise ValueError("candidate artifact must not be a symlink")
+    path = raw_path.resolve()
     if not path.is_relative_to(proposal_root) or path.is_relative_to(
         proposal_root / "review"
     ):
@@ -88,19 +90,31 @@ def validate(
         raise ValueError("candidate source, digest, rationale or provenance is invalid")
     parent_path = provenance.get("parent_path")
     parent_digest = provenance.get("parent_sha256")
+    model = provenance.get("model")
+    key_slot = provenance.get("key_slot")
+    total_tokens = provenance.get("total_tokens")
     if (
-        not isinstance(parent_path, str) or not parent_path.startswith("src/aether_genesis/")
+        not isinstance(model, str) or not model.strip() or len(model) > 120
+        or not isinstance(key_slot, str) or not key_slot.strip() or len(key_slot) > 64
+        or isinstance(total_tokens, bool) or not isinstance(total_tokens, int)
+        or total_tokens < 0
+        or not isinstance(parent_path, str) or not parent_path.startswith("src/aether_genesis/")
         or "\\" in parent_path
         or any(part in {"", ".", ".."} for part in parent_path.split("/"))
         or not isinstance(parent_digest, str) or not _SHA256.fullmatch(parent_digest)
     ):
         raise ValueError("candidate parent provenance is invalid")
-    parent = (root / parent_path).resolve()
+    raw_parent = root / parent_path
+    if raw_parent.is_symlink():
+        raise ValueError("candidate parent must not be a symlink")
+    parent = raw_parent.resolve()
     if not parent.is_relative_to(source_root) or parent.suffix != ".py" or (
-        not parent.is_file() or parent.is_symlink()
+        not parent.is_file()
     ):
         raise ValueError("candidate parent is outside the trusted source namespace")
-    current_parent_digest = hashlib.sha256(parent.read_bytes()).hexdigest()
+    current_parent_digest = hashlib.sha256(
+        parent.read_text(encoding="utf-8").encode("utf-8")
+    ).hexdigest()
     parent_matches = current_parent_digest == parent_digest
     static_failures = _static_source_checks(source)
     checks = {
