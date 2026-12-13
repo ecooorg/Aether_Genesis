@@ -38,7 +38,7 @@ self.artifacts.put(
 """)
     _write(root, "src/aether_genesis/evidence.py", "PRAGMA synchronous = FULL")
     _write(root, "src/aether_genesis/artifacts.py", "_fsync_directory(target.parent)")
-    _write(root, "tests/test_recovery_drills.py", "os._exit(86) wal_checkpoint(TRUNCATE) shutil.copytree")
+    _write(\n        root, "tests/test_recovery_drills.py",\n        "os._exit(86) wal_checkpoint(TRUNCATE) shutil.copytree",\n    )
     _write(root, "tests/test_evidence.py", "max_page_count")
     _write(root, ".github/workflows/ci.yml", """
 permissions:
