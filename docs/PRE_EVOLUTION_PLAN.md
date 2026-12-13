@@ -102,7 +102,7 @@ this exit.
 - [x] Pin evaluation request to candidate digest, task suite identity/version,
   protected-suite version, seed and time budget.
 - [x] Reject non-finite JSON and malformed/oversized worker result envelopes.
-- [x] Add immutable replay manifests binding code revision, configuration digest,
+- [x] Add schema-versioned immutable replay manifests binding code revision, configuration digest,
   parent/candidate digests, worker image/policy, evaluator, suites, seeds and budgets.
 - [ ] Define persisted event and lineage schema migration/version compatibility.
 - [ ] Split candidate generation, worker execution and evaluation into separately
@@ -123,7 +123,8 @@ mismatch and malformed result tests fail closed.
 - [ ] Add separately versioned task families that are not used in candidate
   generation or parent selection.
 - [ ] Freeze and verify baseline candidate artifact digests.
-- [ ] Define per-capability hard floors and minimum sample counts.
+- [x] Define versioned per-capability hard metric floors and fail-closed missing-metric handling.
+- [ ] Define minimum sample counts, confidence intervals and repeated stochastic seeds.
 - [ ] Add repeated stochastic seeds, variance/confidence intervals and resource
   efficiency metrics.
 - [ ] Sign evaluator binaries and suite manifests or anchor their digests in
