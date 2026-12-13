@@ -106,3 +106,17 @@ This is autonomous research planning and budget allocation. The fixture evaluato
 ## 11. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.
+
+
+## 11. Candidate batches and worker image provisioning
+
+`EvolutionEngine.trial_batch()` accepts a bounded set of digest-pinned candidate
+trial specifications, enforces candidate-count and total-time budgets, records batch
+lifecycle events, executes trials sequentially and verifies ledger integrity before
+and after the batch. Each Docker-backed trial starts a fresh disposable container.
+`PopulationArchive.statistics()` reports population size, generation depth, mean
+quality and MAP-Elites occupancy.
+
+`sandbox/Dockerfile` is a non-root worker image recipe that requires a digest-pinned
+Python base. `sandbox/README.md` documents registry provisioning and target-host
+checks. Batch restart recovery and a provisioned rootless host remain open.
