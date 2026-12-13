@@ -91,6 +91,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml"
           echo "CI_REPORT=$CI_REPORT" >> "$GITHUB_ENV"
+          echo "RUNTIME_MANIFEST=$RUNTIME_MANIFEST" >> "$GITHUB_ENV"
 
       - name: Run independent AI source and evidence audit
         env:
@@ -118,6 +119,14 @@ jobs:
             --ci-run-id "$CI_RUN_ID" \
             --output-dir artifacts/security-audit/output
 
+      - name: Evaluate the automated Stage B launch gate
+        run: |
+          python scripts/evaluate_stage_b_gate.py \
+            --audit-report artifacts/security-audit/output/report.json \
+            --ci-report "$CI_REPORT" \
+            --runtime-manifest "$RUNTIME_MANIFEST" \
+            --output artifacts/security-audit/output/stage-b-gate.json
+
       - name: Attest independent AI security report
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
@@ -128,6 +137,11 @@ jobs:
         with:
           subject-path: artifacts/security-audit/output/evidence.json
 
+      - name: Attest automated Stage B gate decision
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/stage-b-gate.json
+
       - name: Verify signed AI audit report and evidence
         env:
           GH_TOKEN: ${{ github.token }}
@@ -136,6 +150,9 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
           gh attestation verify artifacts/security-audit/output/evidence.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+          gh attestation verify artifacts/security-audit/output/stage-b-gate.json \
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
 
