@@ -47,6 +47,8 @@ class ResearchOrchestrator:
         report: EvaluationReport,
     ) -> dict[str, Any]:
         """Feed an independent evaluation report into the next observation cycle."""
+        if report.status == "passed" and "accuracy" not in report.metrics:
+            raise ValueError("a passing evaluation must include an accuracy metric")
         outcome = {
             "passed": "success",
             "failed": "failure",
