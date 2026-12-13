@@ -15,7 +15,7 @@ Exit: clean install and deterministic offline tests.
 ## M1 — Evidence and evaluation foundation
 - [x] Versioned event envelope and experiment lifecycle contracts.
 - [x] Append-only SQLite evidence ledger with SHA-256 hash-linked records.
-- [x] Content-addressed artifact store and verified artifact references.
+- [x] Content-addressed artifact store, verified artifact references and atomic restore into a clean recovery workspace.
 - [x] Provider-neutral evaluator interface and deterministic offline fixture evaluator.
 - [x] Versioned capability hard-floor policies and repeated-seed summary statistics.
 - [x] Local evidence checkpoint export with tamper refusal.
@@ -53,11 +53,13 @@ Exit: a bounded experiment executes, is independently evaluated and feeds eviden
 - [x] Archive-write kill switch.
 - [x] Add a minimal non-root worker image build recipe and provisioning guide.
 - [ ] Provision and verify a trusted immutable worker image on the actual target rootless Docker host.
-- [ ] Run real container integration and adversarial escape tests on that host.
-- [ ] Implement a concrete candidate-generation provider and bounded mutation operators.
+- [ ] Run real container integration and adversarial escape tests on that host; policy unit tests are not containment evidence.
+- [ ] Implement a concrete model/provider candidate generator.
+- [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
+- [ ] Add path-allowlisted multi-file candidate patch contracts that exclude evaluator, governance and worker-policy paths.
 - [ ] Implement resumable multi-candidate batch execution and worker queue recovery.
 - [ ] Add protected hidden holdouts, repeated-seed statistics and independently signed evaluator manifests.
-- [ ] Complete recovery drills and independent launch review.
+- [ ] Complete host/coordinator crash recovery drills, external checkpoint signing and independent launch review.
 
 Exit: parent → generated children → isolated execution → independent protected evaluation → comparison → archive/reject → automatic evidence feedback, with recovery and audit evidence.
 
