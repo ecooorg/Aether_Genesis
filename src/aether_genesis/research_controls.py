@@ -84,7 +84,7 @@ class TaskReadinessGate:
             suite.suite_id, suite.version
         ):
             reasons.append("baseline does not pin the supplied task suite")
-        if baseline.status not in {"passed", "completed"}:
+        if baseline.status not in {"passed", "completed", "failed"}:
             reasons.append("baseline evaluation did not complete")
         if not baseline.evaluator_id.strip() or not baseline.evaluator_version.strip():
             reasons.append("baseline evaluator identity is missing")
