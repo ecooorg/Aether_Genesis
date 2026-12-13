@@ -176,7 +176,8 @@ independent evaluation → compare → archive/reject → automatic observation 
 - [ ] Sign checkpoints and export them to an independently controlled destination.
 - [ ] Enforce worker identities with no Git, release, deployment or predecessor-repo
   write permissions at the infrastructure layer.
-- [ ] Test crash, host restart, timeout, disk-full and partial archive-write recovery; corrupted artifact refusal and digest-verified artifact restore have unit coverage.
+- [x] Test evidence-ledger reopen and hash-chain continuation after a coordinator restart; corrupted artifact refusal and digest-verified artifact restore have unit coverage.
+- [ ] Test worker/host crash, timeout, disk-full and partial archive-write recovery.
 - [x] Add digest-verified, atomic artifact restoration into a clean recovery workspace; overwrite is refused by default.
 - [ ] Run full host/coordinator recovery drills and restore a complete known-good runtime baseline in a clean environment.
 - [ ] Require explicit human authorization for the first live isolated batch and
