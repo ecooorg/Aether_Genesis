@@ -36,11 +36,21 @@ def test_candidate_batch_validates_parent_and_artifact_pins() -> None:
 def test_candidate_batch_rejects_wrong_parent_and_duplicate() -> None:
     parent = b"parent"
     child = proposal(parent, b"child")
+    wrong_parent = CandidateProposal(
+        parent_sha256="b" * 64,
+        candidate_sha256=child.candidate_sha256,
+        source=child.source,
+        generator_id=child.generator_id,
+        generator_version=child.generator_version,
+        configuration_sha256=child.configuration_sha256,
+        seed=child.seed,
+        mutation_id=child.mutation_id,
+    )
     with pytest.raises(ValueError, match="different parent"):
         validate_batch(
-            [child],
+            [wrong_parent],
             parent_source=parent,
-            parent_sha256="b" * 64,
+            parent_sha256=hashlib.sha256(parent).hexdigest(),
             max_candidates=3,
             max_candidate_bytes=1024,
         )
