@@ -36,7 +36,7 @@ Exit: experiments are reproducible and independently auditable.
 - [x] Synthetic deterministic task fixtures.
 - [x] Explicit evaluation-report ingestion.
 - [x] Optional automatic report-to-observation feedback from an evolution trial.
-- [ ] Fully managed worker queue, retries and coordinator restart recovery — deferred; current Stage A uses bounded sequential batches.
+- [x] Durable worker queue, bounded retries and coordinator restart recovery are integrated through EvolutionEngine.trial_batch_queued; execution is at-least-once with ledger-backed idempotent recovery.
 - [x] Optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, per-request and cumulative research-cycle call/token budgets, bounded retries and sanitized errors.
 - [x] Scheduled proposal-only research workflow with retained artifacts; model output is not executed or applied.
 - [x] Bound malformed JSON repair to one additional request with a four-attempt cap and schema revalidation.
@@ -74,7 +74,8 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add an append-only, lease-based experiment queue with idempotent enqueue, bounded retries, lease renewal, stale-lease recovery and optimistic concurrency.
 - [x] Integrate the queue with EvolutionEngine.trial_batch_queued for resumable candidate execution, digest-backed task payloads and crash-after-evaluation-before-ack recovery. Execution remains at-least-once; the ledger comparison event makes trial decision recovery idempotent.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
-- [ ] Complete host recovery drills, external checkpoint signing and independent security review — deferred to Stage B.
+- [ ] Complete host power-loss/disk-full recovery drills and external checkpoint signing.
+- [ ] Independent human security review — review brief prepared in docs/SECURITY_REVIEW_BRIEF.md; review and sign-off remain external prerequisites for Stage B.
 
 Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. Stage B adds hostile-code isolation and independent protected evaluation.
 
