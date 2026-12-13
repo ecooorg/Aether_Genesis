@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
@@ -187,7 +188,29 @@ class EvidenceLedger:
         head_hash = str(row["record_hash"]) if row is not None else self.GENESIS_HASH
         body = {"sequence": sequence, "head_record_sha256": head_hash}
         checkpoint_hash = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
-        return {**body, "checkpoint_sha256": checkpoint_hash}
+        checkpoint = {**body, "checkpoint_sha256": checkpoint_hash}
+        signing_key = os.environ.get("AETHER_EVIDENCE_HMAC_KEY")
+        require_signature = os.environ.get(
+            "AETHER_REQUIRE_SIGNED_CHECKPOINTS", ""
+        ).lower() in {"1", "true", "yes"}
+        if signing_key is None:
+            if require_signature:
+                raise ValueError(
+                    "signed evidence checkpoints are required but "
+                    "AETHER_EVIDENCE_HMAC_KEY is unavailable"
+                )
+            return checkpoint
+        key_bytes = signing_key.encode("utf-8")
+        if len(key_bytes) < 32:
+            raise ValueError("AETHER_EVIDENCE_HMAC_KEY must contain at least 32 bytes")
+        signature = hmac.new(
+            key_bytes, _canonical(checkpoint).encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        return {
+            **checkpoint,
+            "signature_algorithm": "hmac-sha256",
+            "signature_hmac_sha256": signature,
+        }
 
     def verify_against_checkpoint(self, path: str | Path) -> list[str]:
         """Verify the ledger still contains the prefix captured by a local checkpoint."""
@@ -213,6 +236,32 @@ class EvidenceLedger:
         expected_hash = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
         if checkpoint_hash != expected_hash:
             return ["checkpoint digest mismatch"]
+        signature_algorithm = checkpoint.get("signature_algorithm")
+        signature = checkpoint.get("signature_hmac_sha256")
+        require_signature = os.environ.get(
+            "AETHER_REQUIRE_SIGNED_CHECKPOINTS", ""
+        ).lower() in {"1", "true", "yes"}
+        if signature_algorithm is not None or signature is not None:
+            if signature_algorithm != "hmac-sha256" or not isinstance(signature, str):
+                return ["checkpoint signature fields are malformed"]
+            signing_key = os.environ.get("AETHER_EVIDENCE_HMAC_KEY")
+            if signing_key is None:
+                return ["checkpoint signing key is unavailable"]
+            key_bytes = signing_key.encode("utf-8")
+            if len(key_bytes) < 32:
+                return ["checkpoint signing key is too short"]
+            signed_body = {
+                "sequence": sequence,
+                "head_record_sha256": head_hash,
+                "checkpoint_sha256": checkpoint_hash,
+            }
+            expected_signature = hmac.new(
+                key_bytes, _canonical(signed_body).encode("utf-8"), hashlib.sha256
+            ).hexdigest()
+            if not hmac.compare_digest(signature, expected_signature):
+                return ["checkpoint signature mismatch"]
+        elif require_signature:
+            return ["checkpoint signature is required but missing"]
         if sequence == 0:
             if head_hash != self.GENESIS_HASH:
                 return ["checkpoint genesis hash mismatch"]
