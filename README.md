@@ -25,7 +25,7 @@ These repositories remain independent. Aether Genesis does not require them at r
 
 ## Initial status
 
-Architecture and foundation phase. The first milestone is a safe, testable research loop in a sandbox — not autonomous production self-modification.
+The evidence, evaluation and offline research-planning foundations are implemented. The next milestone is a trusted, isolated worker that can execute bounded experiments and return independently evaluated results. Autonomous production self-modification remains out of scope.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
