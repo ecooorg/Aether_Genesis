@@ -4,7 +4,7 @@
 
 EvidenceLedger is a local SQLite append-only event store. Each row contains canonical event JSON, its content digest, the preceding record hash and a hash over the chain envelope. Writers use an immediate transaction; duplicate event IDs are rejected. Database triggers reject ordinary updates and deletes. SQLite `user_version` tracks the storage schema: legacy version 0 databases migrate to version 1 without dropping events, while a database from a newer unsupported version is rejected before schema mutation. Reopening the ledger after a coordinator restart preserves the event chain and permits append continuation. `verify()` recomputes event and chain hashes and reports corruption rather than attempting repair.
 
-A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. `EvidenceLedger.checkpoint()` and `export_checkpoint()` now produce a tamper-checked local checkpoint and refuse to overwrite an earlier file. This is not a signature or independent anchor; a separate trusted storage/signing destination remains required.
+A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. `EvidenceLedger.checkpoint()` and `export_checkpoint()` produce a tamper-checked local checkpoint and refuse to overwrite an earlier file. `verify_against_checkpoint()` checks that the live ledger still contains the exact saved prefix and detects truncation or prefix substitution. This is a local development anchor only: it is not signed and cannot protect against an attacker who can replace both the ledger and checkpoint.
 
 ## Experiment registry
 
@@ -18,7 +18,7 @@ ArtifactStore stores immutable byte sequences under SHA-256-derived paths. Ident
 
 ## Independent evaluation contracts
 
-EvaluationRequest pins a candidate digest, task-set identity and version, seed, protected-suite version and time budget. IndependentEvaluator is a provider-neutral protocol. The report records evaluator identity/version and distinguishes passed (complete with no case failures), completed (all cases ran, but one or more cases failed), failed (runner/evaluator execution failure), timed-out and inconclusive outcomes. Completed reports require an accuracy metric and retain per-case failure identifiers so candidate comparisons can permit measurable improvement while rejecting newly introduced regressions.
+EvaluationRequest pins a candidate digest, task-set identity and version, seed, protected-suite version and time budget. IndependentEvaluator is a provider-neutral protocol. The report records evaluator identity/version and distinguishes passed (complete with no case failures), completed (all cases ran, but one or more cases failed), failed (runner/evaluator execution failure), timed-out and inconclusive outcomes. Completed reports require an accuracy metric and retain per-case failure identifiers so candidate comparisons can permit measurable improvement while rejecting newly introduced regressions. The trusted comparator binds the baseline report to the selected parent and the candidate report to the exact submitted request. Accuracy must be finite and normalized to [0, 1], and JSON outputs are compared type-sensitively.
 
 The protocol is only a boundary: evaluator implementations and hidden task suites must remain outside candidate write access. A self-reported score or report without a trusted evaluator implementation is not sufficient for promotion.
 
@@ -32,5 +32,5 @@ The protocol is only a boundary: evaluator implementations and hidden task suite
 - The candidate runtime is seeded from `EvaluationRequest.seed`. `aggregate_repeated_evaluations()` validates paired candidate/suite/evaluator identities and unique seeds, then reports mean accuracy, sample standard deviation and an approximate 95% normal confidence interval. It does not schedule repeated runs automatically.
 - Candidate generation proposals are bounded, parent-pinned and content-digest validated.
 - Incomplete or failed evaluations never become passing evidence.
-- The local candidate runner added in M3 is disabled by default and is not a security sandbox. Its opt-in mode is for controlled development only; no untrusted evolution run is allowed before OS/container isolation, protected holdouts and launch gates pass.
+- The local candidate runner is disabled by default and is not a security sandbox. Its opt-in mode is restricted to deterministic mutations of a frozen, reviewed pure-function parent in a disposable environment without secrets. Arbitrary model-generated code remains blocked pending Stage B isolation and evaluation controls.
 - Network access, repository writes and deployment remain disabled.
