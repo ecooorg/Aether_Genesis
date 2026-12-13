@@ -77,3 +77,24 @@ def test_real_rootless_docker_worker_when_configured() -> None:
     result = runner.run(b"def solve(value): return value + 1\n", [1])
     assert result.status == "completed"
     assert result.results[0]["value"] == 2
+
+
+
+def test_runner_factory_requires_explicit_backend_and_pinned_image() -> None:
+    from aether_genesis.config import Settings
+    from aether_genesis.sandbox import build_candidate_runner
+
+    with pytest.raises(ValueError, match="sandbox_backend"):
+        build_candidate_runner(Settings())
+    with pytest.raises(ValueError, match="image"):
+        build_candidate_runner(
+            Settings(sandbox_backend="docker-rootless")
+        )
+    runner = build_candidate_runner(
+        Settings(
+            sandbox_backend="docker-rootless",
+            candidate_execution_enabled=True,
+        ),
+        worker_image="registry.example/python@sha256:" + "e" * 64,
+    )
+    assert runner.config.enabled is True
