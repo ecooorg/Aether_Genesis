@@ -413,7 +413,7 @@ def test_evaluator_runs_in_distinct_unprivileged_container(monkeypatch) -> None:
     assert report.evaluator_id == "genesis.docker-rootless-isolated-evaluator"
     assert [call[0] for call in calls] == [65532, 65533]
     assert calls[0][2] == [1]
-    assert calls[1][2] == [{"expected": 2, "result": {"ok": True, "value": 2}}]
+    assert calls[1][2] == [{"ok": True, "expected_json": "2", "actual_json": "2"}]
 
 
 def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
