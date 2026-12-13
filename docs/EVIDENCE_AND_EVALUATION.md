@@ -2,7 +2,7 @@
 
 ## Evidence ledger
 
-EvidenceLedger is a local SQLite append-only event store. Each row contains canonical event JSON, its content digest, the preceding record hash and a hash over the chain envelope. Writers use an immediate transaction; duplicate event IDs are rejected. Database triggers reject ordinary updates and deletes. verify() recomputes event and chain hashes and reports corruption rather than attempting repair.
+EvidenceLedger is a local SQLite append-only event store. Each row contains canonical event JSON, its content digest, the preceding record hash and a hash over the chain envelope. Writers use an immediate transaction; duplicate event IDs are rejected. Database triggers reject ordinary updates and deletes. SQLite `user_version` tracks the storage schema: legacy version 0 databases migrate to version 1 without dropping events, while a database from a newer unsupported version is rejected before schema mutation. `verify()` recomputes event and chain hashes and reports corruption rather than attempting repair.
 
 A valid chain proves that stored records are internally consistent. It does not prove that a claim is true, that an evaluator is unbiased, or that an attacker with full database control could not rewrite the entire database. `EvidenceLedger.checkpoint()` and `export_checkpoint()` now produce a tamper-checked local checkpoint and refuse to overwrite an earlier file. This is not a signature or independent anchor; a separate trusted storage/signing destination remains required.
 
@@ -28,7 +28,7 @@ The protocol is only a boundary: evaluator implementations and hidden task suite
 - Artifact identity is content-addressed and verified on read.
 - Evaluation requests are reproducible by explicit version and seed.
 - `RunManifest` binds source revision, configuration, worker image/policy, evaluator, evaluation-policy identity/version, task-suite versions, parent/candidate digests, seeds and budgets. The manifest itself has a schema version.
-- `EvaluationPolicy` can impose versioned hard floors on normalized capability metrics; missing metrics and values below a floor reject the candidate.
+- `EvaluationPolicy` can impose versioned hard floors on normalized capability metrics and statistical promotion requirements: a minimum repeated-sample count and an optional minimum lower bound of the reported 95% interval. Missing metrics, insufficient samples and lower bounds below policy reject promotion.
 - The candidate runtime is seeded from `EvaluationRequest.seed`. `aggregate_repeated_evaluations()` validates paired candidate/suite/evaluator identities and unique seeds, then reports mean accuracy, sample standard deviation and an approximate 95% normal confidence interval. It does not schedule repeated runs automatically.
 - Candidate generation proposals are bounded, parent-pinned and content-digest validated.
 - Incomplete or failed evaluations never become passing evidence.
