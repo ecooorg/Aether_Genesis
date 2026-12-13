@@ -94,16 +94,25 @@ class ProposalRegistry:
                     raise ValueError("invalid proposal review transition")
                 decision = payload.get("decision")
                 reviewer_reference = payload.get("reviewer_reference")
+                reviewer_actor = payload.get("reviewer_actor")
                 if not isinstance(decision, str) or decision not in {
                     "approved", "rejected"
                 } or (
                     not isinstance(reviewer_reference, str)
                     or not reviewer_reference.strip()
                     or len(reviewer_reference) > 300
+                ) or (
+                    reviewer_actor is not None
+                    and (
+                        not isinstance(reviewer_actor, str)
+                        or not reviewer_actor.strip()
+                        or len(reviewer_actor) > 100
+                    )
                 ):
                     raise ValueError("proposal review event is malformed")
                 state["decision"] = decision
                 state["reviewer_reference"] = reviewer_reference
+                state["reviewer_actor"] = reviewer_actor
             elif event_type == "research.model_proposal.linked":
                 state = states.get(ref)
                 if state is None or state["decision"] != "approved" or (
@@ -223,7 +232,8 @@ class ProposalRegistry:
         return tuple(refs)
 
     def review(
-        self, proposal_ref: str, *, decision: str, reviewer_reference: str
+        self, proposal_ref: str, *, decision: str, reviewer_reference: str,
+        reviewer_actor: str | None = None,
     ) -> dict[str, Any]:
         if not isinstance(proposal_ref, str) or not 1 <= len(proposal_ref) <= 240:
             raise ValueError("proposal reference is malformed")
@@ -235,6 +245,12 @@ class ProposalRegistry:
             or len(reviewer_reference) > 300
         ):
             raise ValueError("reviewer reference is required and bounded")
+        if reviewer_actor is not None and (
+            not isinstance(reviewer_actor, str)
+            or not reviewer_actor.strip()
+            or len(reviewer_actor) > 100
+        ):
+            raise ValueError("reviewer actor is malformed")
         states, _, head_seq = self._snapshot()
         state = states.get(proposal_ref)
         if state is None:
@@ -248,6 +264,7 @@ class ProposalRegistry:
                     "proposal_ref": proposal_ref,
                     "decision": decision,
                     "reviewer_reference": reviewer_reference,
+                    "reviewer_actor": reviewer_actor,
                 },
             ),
             expected_head_seq=head_seq,
