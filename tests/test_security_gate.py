@@ -142,6 +142,8 @@ uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
     _write(root, "scripts/evaluate_stage_b_gate.py", """
 REQUIRED_ADVERSARIAL_TESTS
 REQUIRED_RECOVERY_DRILLS
+verified_evidence
+attestation_verified
 secret_benchmark_corpus
 candidate_and_evaluator_share_kernel
 human_approval_required
@@ -156,6 +158,7 @@ stage_b_authorized
     _write(root, ".github/workflows/independent-ai-security-audit.yml", """
 workflow_run:
 INDEPENDENT_SECURITY_AUDITOR_MODEL
+verified-evidence-manifest.json
 gh attestation verify
 uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
