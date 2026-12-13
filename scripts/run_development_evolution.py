@@ -183,7 +183,8 @@ def run(output_dir: Path) -> dict[str, object]:
             "is_security_sandbox": False,
         },
         "limits": asdict(limits),
-        "no_candidate_network_or_credentials": True,
+        "credentials_provided_to_candidate": False,
+        "network_policy": "best-effort audit hook; not OS-enforced",
         "pre_batch_checkpoint": pre_batch_checkpoint.name,
         "final_checkpoint": final_checkpoint.name,
     }
