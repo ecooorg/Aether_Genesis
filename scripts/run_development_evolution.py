@@ -40,7 +40,11 @@ def _write_json(path: Path, value: object) -> None:
     )
 
 
-def run(output_dir: Path, profile_id: str = "core", values: tuple[int, ...] = (0, 1, 2, 3)) -> dict[str, object]:
+def run(
+    output_dir: Path,
+    profile_id: str = "core",
+    values: tuple[int, ...] = (0, 1, 2, 3),
+) -> dict[str, object]:
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=False)
     run_id = os.environ.get("GITHUB_RUN_ID", str(uuid4()))
