@@ -8,6 +8,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.providers import GeminiClient, GeminiRequestError
 from aether_genesis.research_controls import GeminiCodeProposalGenerator
 
@@ -43,7 +44,8 @@ def run(
     try:
         parent_source = parent.read_text(encoding="utf-8")
         proposal = GeminiCodeProposalGenerator(
-            GeminiClient.from_environment()
+            GeminiClient.from_environment(),
+            ledger=EvidenceLedger(output_root / "proposals.sqlite3"),
         ).generate(
             objective=objective,
             parent_source=parent_source,
