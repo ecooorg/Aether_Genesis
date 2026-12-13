@@ -182,6 +182,8 @@ def test_ace_split_is_deterministic_and_input_disjoint() -> None:
     holdout_inputs = {json.dumps(case.input_value) for case in holdout_a.cases}
     assert train_inputs.isdisjoint(holdout_inputs)
     assert len(train_a.cases) + len(holdout_a.cases) == len(suite.cases)
+    assert not train_a.holdout
+    assert holdout_a.holdout
 
 
 def test_gemini_code_generator_returns_inert_hashed_proposal(tmp_path) -> None:
