@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import hashlib
+
 import pytest
 
+from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationRequest
 from aether_genesis.evolution import CandidateRun, RunnerLimits, WorkerCleanupError
+from aether_genesis.holdout import EphemeralHoldoutStore
 from aether_genesis.sandbox import (
     _EVALUATOR_SOURCE,
     DockerRootlessRunner,
@@ -472,11 +476,8 @@ def test_real_rootless_worker_environment_contains_no_secret_names() -> None:
 
 
 def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
-    from aether_genesis.artifacts import ArtifactStore
-    from aether_genesis.holdout import EphemeralHoldoutStore
-
     runner = _configured_rootless_runner()
-    parent_source = b"def solve(value): return value + 7\\n"
+    parent_source = b"def solve(value): return value + 7\n"
     public_suite = TaskSuite(
         "integer-differential", "v1",
         (TaskCase("public-a", 1, 8), TaskCase("public-b", 2, 9)),
@@ -487,8 +488,6 @@ def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
     )
     restored = store.load(holdout.artifact_sha256)
     assert restored.suite.digest == holdout.suite.digest
-
-    import hashlib
 
     request = EvaluationRequest(
         hashlib.sha256(parent_source).hexdigest(),
