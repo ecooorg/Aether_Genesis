@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,6 +19,7 @@ class ResearchCycleResult:
     goals_created: int
     hypotheses_created: int
     experiments_proposed: int
+    experiments_scheduled: int
     event_sequences: tuple[int, ...]
 
 
@@ -132,7 +132,7 @@ class ResearchOrchestrator:
             )
         )
         return ResearchCycleResult(
-            len(gaps), goals_count, hypotheses_count, experiments_count, tuple(sequences)
+            len(gaps), goals_count, hypotheses_count, experiments_count, len(scheduled), tuple(sequences)
         )
 
 
