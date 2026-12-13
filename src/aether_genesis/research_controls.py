@@ -497,11 +497,17 @@ class ImportedCurriculum:
 class AceCurriculumAdapter:
     """Import a bounded, provenance-pinned JSON export; never execute predecessor code."""
 
-    def __init__(self, ledger: EvidenceLedger, *, max_cases: int = 5000) -> None:
+    def __init__(
+        self, ledger: EvidenceLedger, *, max_cases: int = 5000,
+        max_document_bytes: int = 2_000_000,
+    ) -> None:
         if not 1 <= max_cases <= 20_000:
             raise ValueError("max_cases must be between one and twenty thousand")
+        if not 1_024 <= max_document_bytes <= 10_000_000:
+            raise ValueError("max_document_bytes must be between 1 KB and 10 MB")
         self.ledger = ledger
         self.max_cases = max_cases
+        self.max_document_bytes = max_document_bytes
 
     def import_document(self, document: str | bytes | dict[str, Any], *,
                         expected_sha256: str | None = None) -> ImportedCurriculum:
@@ -522,6 +528,8 @@ class AceCurriculumAdapter:
             raw = _canonical(value).encode("utf-8")
         else:
             raise ValueError("ACE curriculum document must be JSON text or an object")
+        if len(raw) > self.max_document_bytes:
+            raise ValueError("ACE curriculum document exceeds the configured byte limit")
         document_sha = hashlib.sha256(raw).hexdigest()
         if expected_sha256 is not None and document_sha != expected_sha256:
             raise ValueError("ACE curriculum document digest mismatch")
@@ -548,13 +556,21 @@ class AceCurriculumAdapter:
                 "task_id", "input", "expected"
             }:
                 raise ValueError("ACE task cases require task_id, input and expected only")
+            task_id = item["task_id"]
+            if not isinstance(task_id, str) or not task_id.strip() or len(task_id) > 128:
+                raise ValueError("ACE task_id must be a bounded non-empty string")
             cases.append(TaskCase(
-                task_id=str(item["task_id"]),
+                task_id=task_id,
                 input_value=item["input"],
                 expected_value=item["expected"],
             ))
-        suite_id = str(suite_data.get("suite_id", "")).strip()
-        version = str(suite_data.get("version", "")).strip()
+        suite_id = suite_data.get("suite_id")
+        version = suite_data.get("version")
+        if (
+            not isinstance(suite_id, str) or not suite_id.strip() or len(suite_id) > 128
+            or not isinstance(version, str) or not version.strip() or len(version) > 64
+        ):
+            raise ValueError("ACE suite identity is empty or exceeds its size limit")
         suite = TaskSuite(
             suite_id=f"ace.{partition}.{suite_id}",
             version=version,
