@@ -20,6 +20,14 @@ def evaluate(): pass
 _EVALUATOR_SOURCE = b"trusted"
 worker_uid=65533
 worker_uid != 65532
+candidate_child = r'''
+subprocess.run(
+SAFE_BUILTINS
+ALLOWED_NODES
+candidate child rejected or failed
+observed_security_options
+_inspect_pinned_image
+limits_are_requested_not_runtime_verified
 def evaluator_runner_run(): evaluator_runner.run(
 candidate_runner.run(\n    source, [case.input_value], seed=request.seed\n)
 "--pull=never" "--network=none" "--read-only"
@@ -35,8 +43,10 @@ secrets.randbits(128)
 parent_runner.config.enabled
 protected=True
 self.artifacts.put(
+_parent_numeric_constants
+_boundary_candidates
 """)
-    _write(root, "src/aether_genesis/evidence.py", "PRAGMA synchronous = FULL")
+    _write(root, "src/aether_genesis/evidence.py", "PRAGMA synchronous = FULL hmac.new AETHER_REQUIRE_SIGNED_CHECKPOINTS checkpoint signature mismatch")
     _write(root, "src/aether_genesis/artifacts.py", "_fsync_directory(target.parent)")
     _write(
         root, "tests/test_recovery_drills.py",
@@ -60,6 +70,9 @@ attest-security-review
 permissions:
   contents: read
 persist-credentials: false
+python@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+EXPECTED_DOCKER_KEY_FINGERPRINT
+uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 attestations: write
 id-token: write
 artifact-metadata: write
@@ -75,6 +88,7 @@ id-token: write
 artifact-metadata: write
 actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
 gh attestation verify
+uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 """)
     _write(root, ".github/workflows/gemini-research.yml", """
 permissions:
