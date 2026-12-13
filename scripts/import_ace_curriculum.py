@@ -3,16 +3,68 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.research_controls import AceCurriculumAdapter
+from aether_genesis.skill_learning import SkillDefinition, SkillLearningEngine
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_ROOT = REPOSITORY_ROOT / "artifacts" / "ace-curriculum"
+ACE_OPERATIONS = {
+    "count_above_2": "ace_count_above_2",
+    "sorted_unique": "ace_sorted_unique",
+    "sum_even": "ace_sum_even",
+    "sum_top3_unique": "ace_sum_top3_unique",
+    "top3_desc": "ace_top3_desc",
+    "value_span": "ace_value_span",
+}
+
+
+def _reference_output(task_name: str, values: list[int]) -> object:
+    if task_name == "count_above_2":
+        return sum(value > 2 for value in values)
+    if task_name == "sorted_unique":
+        return sorted(set(values))
+    if task_name == "sum_even":
+        return sum(value for value in values if value % 2 == 0)
+    if task_name == "sum_top3_unique":
+        return sum(sorted(set(values), reverse=True)[:3])
+    if task_name == "top3_desc":
+        return sorted(values, reverse=True)[:3]
+    if task_name == "value_span":
+        return max(values) - min(values)
+    raise ValueError(f"no trusted reference for ACE task {task_name!r}")
+
+
+def _transfer_suite(task_name: str, *, seed: int, count: int = 100) -> TaskSuite:
+    generator = random.Random(seed)
+    cases = []
+    seen: set[tuple[int, ...]] = set()
+    while len(cases) < count:
+        values = [generator.randint(-9, 9) for _ in range(generator.randint(1, 12))]
+        key = tuple(values)
+        if key in seen:
+            continue
+        seen.add(key)
+        cases.append(TaskCase(
+            f"{task_name}-generated-{len(cases):04d}",
+            values,
+            _reference_output(task_name, values),
+        ))
+    return TaskSuite(
+        f"ace-transfer.{task_name}.seed-{seed}",
+        "1",
+        tuple(cases),
+        holdout=True,
+    )
+
+
 DEFAULT_SKILL_PATHS = (
     "state/examples/ledger/skills/count_above_2.json",
     "state/examples/ledger/skills/sorted_unique.json",
@@ -38,8 +90,8 @@ def run(
     if not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
         print("ACE source must be pinned to a full 40-character commit SHA.", file=sys.stderr)
         return 2
-    if partition not in {"train", "holdout"}:
-        print("Partition must be train or holdout.", file=sys.stderr)
+    if partition != "train":
+        print("Native ACE skill records contain training examples only; use --partition train.", file=sys.stderr)
         return 2
     if not output.is_relative_to(expected_output_root):
         print("Output must remain under artifacts/ace-curriculum.", file=sys.stderr)
@@ -56,6 +108,8 @@ def run(
             for path in skill_paths
         ]
         suites = []
+        transfer_reports = []
+        learner = SkillLearningEngine(ledger)
         for item in imported:
             suite = {
                 "suite_id": item.suite.suite_id,
@@ -92,12 +146,46 @@ def run(
                 "case_count": len(item.suite.cases),
                 "source_path": item.source_path,
             })
+            task_name = item.suite.suite_id.removeprefix("ace.train.")
+            operation = ACE_OPERATIONS.get(task_name)
+            if operation is None:
+                raise ValueError(f"no allowlisted Genesis skill mapping for {task_name}")
+            skill = SkillDefinition(
+                skill_id=task_name,
+                version=item.suite.version,
+                capability="ace:" + task_name,
+                operation=operation,
+                description=f"Allowlisted declarative implementation of ACE task {task_name}",
+            )
+            acquisition = learner.acquire(skill, item.suite)
+            if not acquisition.verified:
+                raise ValueError(f"Genesis skill did not reproduce ACE training examples: {task_name}")
+            transfer_suite = _transfer_suite(task_name, seed=7, count=100)
+            transfer = learner.evaluate_transfer(skill, item.suite, transfer_suite)
+            if transfer.target_accuracy != 1.0 or transfer.retention_accuracy != 1.0:
+                raise ValueError(f"ACE transfer benchmark failed for {task_name}")
+            transfer_reports.append({
+                "task_name": task_name,
+                "skill_sha256": skill.digest,
+                "training_suite_sha256": item.suite.digest,
+                "generated_holdout_suite_id": transfer_suite.suite_id,
+                "generated_holdout_suite_sha256": transfer_suite.digest,
+                "generated_holdout_cases": len(transfer_suite.cases),
+                "seed": 7,
+                "training_accuracy": acquisition.accuracy,
+                "transfer_accuracy": transfer.target_accuracy,
+                "retention_accuracy": transfer.retention_accuracy,
+                "transfer_gap": transfer.transfer_gap,
+                "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+                "candidate_code_executed": False,
+            })
         manifest = {
             "schema_version": 1,
             "source_repository": "ecooorg/Cognitive_Lab",
             "source_commit_sha": commit_sha,
             "genesis_partition": partition,
             "suites": suites,
+            "transfer_benchmarks": transfer_reports,
             "source_code_executed": False,
             "trusted_tree_modified": False,
         }
@@ -111,6 +199,7 @@ def run(
         print(f"ACE curriculum import failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     print(f"Imported {len(imported)} verified ACE task suites.")
+    print(f"Completed {len(transfer_reports)} seeded Genesis transfer benchmarks (100 cases each).")
     print(f"Evidence ledger: {(output / 'evidence.sqlite3').relative_to(root)}")
     print("Predecessor code executed: false")
     return 0
