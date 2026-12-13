@@ -184,18 +184,23 @@ def test_ace_split_is_deterministic_and_input_disjoint() -> None:
     assert len(train_a.cases) + len(holdout_a.cases) == len(suite.cases)
 
 
-def test_gemini_code_generator_returns_inert_hashed_proposal() -> None:
+def test_gemini_code_generator_returns_inert_hashed_proposal(tmp_path) -> None:
     source = "def solve(value):\n    return value + 1\n"
     client = SimpleNamespace(generate=lambda *args, **kwargs: SimpleNamespace(
         text=json.dumps({"candidate_source": source, "rationale": "Increment the input."}),
         model="gemini-test", key_slot="GEMINI_API_KEY_1", total_tokens=32,
     ))
-    proposal = GeminiCodeProposalGenerator(client).generate(
+    ledger = EvidenceLedger(tmp_path / "model-proposals.db")
+    proposal = GeminiCodeProposalGenerator(client, ledger=ledger).generate(
         objective="Increment integers", parent_source="def solve(value): return value"
     )
     assert proposal.candidate_sha256 == hashlib.sha256(source.encode()).hexdigest()
     assert proposal.model == "gemini-test"
     assert proposal.total_tokens == 32
+    event = ledger.events()[-1]
+    assert event["event_type"] == "generation.model_candidate.proposed"
+    assert event["payload"]["total_tokens"] == 32
+    assert event["payload"]["execution_performed"] is False
 
 
 @pytest.mark.parametrize("source", [
