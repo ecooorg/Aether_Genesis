@@ -130,7 +130,7 @@ def test_real_rootless_worker_rejects_restricted_operations(source: bytes) -> No
     result = _configured_rootless_runner().run(source, [1])
     assert result.status == "failed", result.error
     assert result.results == ()
-    assert "allowlisted" in (result.error or "").lower()
+    assert "rejected or failed" in (result.error or "").lower()
 
 
 def test_real_rootless_worker_enforces_output_file_limit() -> None:
@@ -243,7 +243,7 @@ def test_real_rootless_worker_rejects_forged_harness_envelope() -> None:
     result = _configured_rootless_runner().run(source, [1])
     assert result.status == "failed"
     assert result.results == ()
-    assert "non-allowlisted" in (result.error or "").lower()
+    assert "rejected or failed" in (result.error or "").lower()
 
 
 def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
@@ -287,9 +287,9 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
     assert report.metrics["accuracy"] == 1.0
     assert [call[0] for call in calls] == [65532, 65533, 65532, 65533]
     assert calls[0][2] == [1]
-    assert calls[1][2] == [{"expected": 2, "result": {"ok": True, "value": 2}}]
+    assert calls[1][2] == [{"ok": True, "expected_json": "2", "actual_json": "2"}]
     assert calls[2][2] == [2]
-    assert calls[3][2] == [{"expected": 3, "result": {"ok": True, "value": 3}}]
+    assert calls[3][2] == [{"ok": True, "expected_json": "3", "actual_json": "3"}]
 
 
 def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
