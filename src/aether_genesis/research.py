@@ -8,6 +8,7 @@ from typing import Any
 from .capability import CapabilityGapDetector
 from .contracts import ResearchEvent
 from .evidence import EvidenceLedger
+from .evaluation import EvaluationReport
 from .goals import GoalGenerator, HypothesisGenerator
 from .observation import Observation, SelfObservation
 from .scheduler import BudgetScheduler, ScheduledExperiment
@@ -38,6 +39,38 @@ class ResearchOrchestrator:
         self.goal_generator = GoalGenerator()
         self.hypothesis_generator = HypothesisGenerator()
         self.scheduler = BudgetScheduler(ledger)
+
+    def ingest_evaluation(
+        self,
+        capability: str,
+        experiment_id: str,
+        report: EvaluationReport,
+    ) -> dict[str, Any]:
+        """Feed an independent evaluation report into the next observation cycle."""
+        outcome = {
+            "passed": "success",
+            "failed": "failure",
+            "inconclusive": "inconclusive",
+            "timed_out": "inconclusive",
+        }[report.status]
+        return self.observations.record(
+            Observation(
+                capability=capability,
+                outcome=outcome,
+                score=report.metrics.get("accuracy"),
+                source_experiment_id=experiment_id,
+                context={
+                    "measurement": "independent_evaluation",
+                    "evaluator_id": report.evaluator_id,
+                    "evaluator_version": report.evaluator_version,
+                    "candidate_sha256": report.request.candidate_sha256,
+                    "task_set_id": report.request.task_set_id,
+                    "task_set_version": report.request.task_set_version,
+                    "protected_suite_version": report.request.protected_suite_version,
+                    "seed": report.request.seed,
+                },
+            )
+        )
 
     def run_cycle(
         self,
