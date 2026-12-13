@@ -16,7 +16,8 @@ An optional Gemini adapter can generate additional research hypotheses in a sepa
 - `ResearchOrchestrator` links these stages and persists every goal, hypothesis, proposal and cycle summary. Re-running on unchanged evidence is idempotent; new evidence creates a new goal identity.
 - Evaluation reports can be ingested back into SelfObservation with evaluator identity, candidate digest, task-suite version and seed provenance.
 - `providers/gemini.py` implements a direct Google Gemini REST adapter. It reads `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, deduplicates repeated values, and tries each key's complete configured model cascade before moving to the next key. Authentication failures skip the remaining models for that key. The primary request is capped at twenty attempts (ten keys × two models). If the returned text is malformed or fails schema validation, one JSON-only repair request is allowed with at most four additional attempts. Thus a cycle is capped at twenty-four provider attempts. Error messages include only key-slot names, model identifiers and generic status categories; key values and provider response bodies are never logged.
-- `scripts/run_gemini_research.py` requests three to five falsifiable research proposals, validates their bounded JSON shape, applies a versioned deterministic quality rubric, detects exact and near-duplicate proposals, and writes a provenance-bearing artifact. It never creates patches, executes code or writes repository refs.
+- `scripts/run_gemini_research.py` requests three to five falsifiable research proposals, validates their bounded JSON shape, applies a versioned deterministic quality rubric, detects exact and near-duplicate proposals, registers each proposal in an append-only evidence ledger and writes a provenance-bearing artifact. It never creates patches, executes code or writes repository refs.
+- `proposal_registry.py` binds each proposal to a cycle-scoped identity, requires an explicit human approval/rejection, links only to an existing proposed experiment, and records outcomes only after the linked experiment has a terminal `experiment.finished` event in the same ledger. It computes heuristic score-bucket success rates only from measured, linked outcomes.
 - `research_quality.py` scores six observable specification properties (measurable metric, falsification condition, operational test plan, testable hypothesis, risk specificity and bounded prerequisites). The score is a transparent heuristic for triage, not an empirically calibrated predictor of research success.
 - A bounded 500-entry JSON history is restored and saved through GitHub Actions cache. Weighted token Jaccard similarity (0.7 core problem/hypothesis/intervention, 0.3 test/metric details) marks duplicates at 0.78 or above. All proposals remain in the artifact with their disposition; duplicates are not silently discarded.
 
@@ -43,7 +44,7 @@ The evaluator currently measures exact-output accuracy on deterministic fixtures
 7. On a separate schedule, ask Gemini for three to five additional falsifiable research proposals, allow one bounded JSON repair if needed, and retain the validated response as an untrusted artifact.
 8. Run the Stage A matrix across five data-domain profiles and five deterministic random seeds, adding eight generated integer fixtures per scenario for fifty candidate trials.
 
-The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. Gemini proposals do not close that gap: they are not executed, evaluated or automatically fed into the evidence ledger. Next research work is to connect selected proposal IDs to later measured experiment outcomes and calibrate the heuristic rubric against observed usefulness. Routing proposals into deterministic offline experiments must remain an explicit trusted orchestration step; model-generated source remains outside the current execution envelope.
+The research-planning loop still stops after scheduling unless an evaluation report is explicitly ingested. Gemini proposals are now registered in an event-sourced ledger, but are not executed or evaluated automatically. Human reviewers can record decisions and link approved proposals to experiments using `scripts/manage_research_proposals.py`. Outcome recording requires the linked experiment to have a finished event in the same ledger; the registry will not accept user-supplied metrics as measured outcomes. The current score-bucket success rates are descriptive and heuristic, not a calibrated predictor until sufficient reviewed proposal/experiment pairs accumulate. Routing proposals into deterministic offline experiments remains an explicit trusted orchestration step; model-generated source remains outside the current execution envelope.
 
 ## Candidate evolution boundary
 
@@ -57,3 +58,26 @@ The research-planning loop still stops after scheduling unless an evaluation rep
 - `RunManifest` records code/configuration, worker, evaluator, suites, seeds, budgets and candidate digests for replay.
 
 The detailed mandatory tasks and launch gates are in `PRE_EVOLUTION_PLAN.md`.
+
+
+## Proposal review and outcome evidence
+
+The Gemini workflow retains `proposal-evidence.sqlite3` in its bounded Actions cache and includes a copy in each run artifact. Every proposal receives a cycle-scoped `proposal_ref`. After downloading the artifact and reviewing its contents, a human may record a decision:
+
+```sh
+python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 \
+  review --proposal-ref RUN_ID/proposal-id --decision approved \
+  --reviewer-reference "review ticket or ADR"
+```
+
+Only approved proposals may be linked to an existing `ExperimentRegistry` experiment in that same ledger. After the experiment is finished, record its outcome:
+
+```sh
+python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 \
+  link --proposal-ref RUN_ID/proposal-id --experiment-id EXPERIMENT_ID
+python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 \
+  record-outcome --proposal-ref RUN_ID/proposal-id
+python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 summary
+```
+
+The registry reads status, evaluator version, metrics and artifact digest from the experiment's immutable `experiment.finished` event. It does not accept a manually typed success score. Because the Actions artifact is a snapshot, any reviewed ledger should be uploaded as a new controlled artifact and retained with its provenance; the rolling cache remains workflow-managed state, not an independent backup.
