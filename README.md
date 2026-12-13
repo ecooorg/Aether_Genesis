@@ -52,6 +52,7 @@ An optional Gemini research-proposal adapter now supports ten API-key slots and 
 - [Pinned read-only ACE curriculum importer](scripts/import_ace_curriculum.py)
 - [Gemini proposal review and outcome registry](src/aether_genesis/proposal_registry.py)
 - [Research proposal review CLI](scripts/manage_research_proposals.py)
+- [Manual Gemini proposal review workflow](.github/workflows/gemini-proposal-review.yml)
 - [Manual ACE curriculum snapshot workflow](.github/workflows/ace-curriculum-import.yml)
 - [Manual-only Gemini candidate proposal workflow](.github/workflows/gemini-code-proposal.yml)
 - [Gemini provider rotation and model cascades](src/aether_genesis/providers/gemini.py)
