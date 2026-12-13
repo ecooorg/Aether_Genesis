@@ -38,6 +38,8 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 - [Condensed English archive of the original project brief](archive/Aether_Genesis.md)
 - [Candidate evolution engine](src/aether_genesis/evolution.py)
 - [Rootless Docker worker adapter](src/aether_genesis/sandbox.py)
+- [Worker image build recipe](sandbox/Dockerfile)
+- [Worker image provisioning guide](sandbox/README.md)
 - [Candidate generation contract](src/aether_genesis/generation.py)
 - [Replay manifest contract](src/aether_genesis/manifests.py)
 - [Automatic semantic versioning](.github/workflows/version-cycle.yml)
