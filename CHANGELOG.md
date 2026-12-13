@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.17] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-m6-rootless-seccomp-default-16`.
+
+
 ## [0.1.16] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-m6-readonly-predecessor-staging-15`.
