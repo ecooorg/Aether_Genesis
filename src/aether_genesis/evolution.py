@@ -29,7 +29,11 @@ import importlib.util, json, os, pathlib, sys
 root = pathlib.Path.cwd().resolve()
 stdlib = pathlib.Path(sys.prefix).resolve()
 def audit(event, args):
-    if event.startswith(("socket.", "subprocess.", "os.system", "os.exec", "ctypes.dlopen")):
+    if event.startswith((
+        "socket.", "subprocess.", "os.system", "os.exec", "os.fork",
+        "os.posix_spawn", "os.kill", "os.chdir", "os.chroot",
+        "os.setuid", "os.setgid", "ctypes.dlopen"
+    )):
         raise PermissionError("operation denied by candidate runner")
     if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
         path = pathlib.Path(args[0])
@@ -110,6 +114,10 @@ class CandidateRunner:
         digest = hashlib.sha256(source).hexdigest()
         if not self.enabled:
             return CandidateRun(digest, "disabled", error="candidate execution is disabled")
+        if os.name != "posix":
+            return CandidateRun(
+                digest, "blocked", error="local resource-limited runner currently requires POSIX"
+            )
         if not self.acknowledge_local_runner_risk:
             return CandidateRun(
                 digest, "blocked",
@@ -386,3 +394,94 @@ def compare_candidate(
     if baseline.failures or candidate.failures:
         reasons.append("evaluation contains failure records")
     return CandidateComparison(not reasons, tuple(reasons), delta)
+
+ 
+class ParentSelector:
+    """Deterministic quality/novelty selector; selection never bypasses evaluation."""
+
+    def __init__(self, novelty_weight: float = 0.25, neighbors: int = 5) -> None:
+        if not math.isfinite(novelty_weight) or novelty_weight < 0:
+            raise ValueError("novelty_weight must be finite and non-negative")
+        self.novelty_weight = novelty_weight
+        self.novelty = NoveltySearch(neighbors)
+
+    def select(self, population: list[CandidateRecord]) -> CandidateRecord:
+        if not population:
+            raise ValueError("cannot select a parent from an empty population")
+        ranked = [
+            (
+                record.quality + self.novelty_weight * self.novelty.score(
+                    record.descriptor,
+                    [other for other in population if other.candidate_sha256 != record.candidate_sha256],
+                ),
+                record.candidate_sha256,
+                record,
+            )
+            for record in population
+        ]
+        return max(ranked, key=lambda item: (item[0], item[1]))[2]
+
+
+@dataclass(frozen=True, slots=True)
+class EvolutionTrial:
+    report: EvaluationReport
+    comparison: CandidateComparison
+    archived_candidate: CandidateRecord | None
+    event_sequence: int
+
+
+class EvolutionEngine:
+    """Evaluate a candidate against a baseline and archive only accepted results."""
+
+    def __init__(
+        self,
+        ledger: EvidenceLedger,
+        archive: PopulationArchive,
+        runner: CandidateRunner,
+    ) -> None:
+        self.ledger = ledger
+        self.archive = archive
+        self.runner = runner
+
+    def trial(
+        self,
+        source: bytes,
+        *,
+        parent: CandidateRecord,
+        request: EvaluationRequest,
+        suite: TaskSuite,
+        baseline: EvaluationReport,
+        experiment_id: str,
+        descriptor: tuple[float, ...],
+        minimum_quality_delta: float = 0.0,
+    ) -> EvolutionTrial:
+        report = self.runner.evaluate(request, suite, source)
+        comparison = compare_candidate(
+            baseline, report, minimum_quality_delta=minimum_quality_delta
+        )
+        event = self.ledger.append(ResearchEvent(
+            event_type="evolution.candidate.compared",
+            payload={
+                "candidate_sha256": report.request.candidate_sha256,
+                "parent_sha256": parent.candidate_sha256,
+                "experiment_id": experiment_id,
+                "accepted": comparison.accepted,
+                "reasons": list(comparison.reasons),
+                "quality_delta": comparison.quality_delta
+                if math.isfinite(comparison.quality_delta) else None,
+                "candidate_status": report.status,
+                "candidate_metrics": report.metrics,
+                "baseline_metrics": baseline.metrics,
+                "protected_suite_version": request.protected_suite_version,
+            },
+        ))
+        archived = None
+        if comparison.accepted:
+            archived = self.archive.register(
+                source,
+                parent_sha256=parent.candidate_sha256,
+                quality=report.metrics["accuracy"],
+                descriptor=descriptor,
+                experiment_id=experiment_id,
+            )
+        return EvolutionTrial(report, comparison, archived, event["seq"])
