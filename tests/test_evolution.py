@@ -460,3 +460,40 @@ def test_bounded_trial_batch_rejects_excess_budget_before_execution(tmp_path) ->
     assert not any(
         event["event_type"] == "evolution.batch.started" for event in ledger.events()
     )
+
+
+
+def test_versioned_evaluation_policy_enforces_capability_hard_floors() -> None:
+    from aether_genesis.evaluation import EvaluationPolicy
+
+    baseline_request = EvaluationRequest("a" * 64, "suite", "1", 5, "1", 10)
+    candidate_request = EvaluationRequest("b" * 64, "suite", "1", 5, "1", 10)
+    baseline = EvaluationReport(
+        "evaluator", "1", baseline_request, "completed",
+        {"accuracy": 0.5, "transfer": 0.4}, (),
+    )
+    candidate = EvaluationReport(
+        "evaluator", "1", candidate_request, "passed",
+        {"accuracy": 0.9, "transfer": 0.45}, (),
+    )
+    policy = EvaluationPolicy(
+        policy_id="protected-capability-gates",
+        version="2",
+        metric_floors={"accuracy": 0.7, "transfer": 0.6},
+    )
+    comparison = compare_candidate(baseline, candidate, policy=policy)
+    assert not comparison.accepted
+    assert any("transfer" in reason for reason in comparison.reasons)
+
+
+def test_evaluation_policy_rejects_missing_metric_and_invalid_floor() -> None:
+    from aether_genesis.evaluation import EvaluationPolicy
+
+    with pytest.raises(ValueError, match="normalized"):
+        EvaluationPolicy("policy", "1", {"accuracy": 1.5})
+    policy = EvaluationPolicy("policy", "1", {"transfer": 0.5})
+    request = EvaluationRequest("a" * 64, "suite", "1", 1, "1", 5)
+    report = EvaluationReport("evaluator", "1", request, "completed", {"accuracy": 1.0}, ())
+    assert policy.rejection_reasons(report) == (
+        "required capability metric is missing: transfer",
+    )
