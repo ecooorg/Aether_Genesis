@@ -458,14 +458,14 @@ def test_real_rootless_worker_rejects_control_plane_file_access(path: str) -> No
     source = ("def solve(value):\n    return open(" + repr(path) + ", 'rb')\n").encode()
     result = _configured_rootless_runner().run(source, [None])
     assert result.status == "failed"
-    assert "allowlisted" in (result.error or "").lower()
+    assert "rejected or failed" in (result.error or "").lower()
 
 
 def test_real_rootless_worker_rejects_environment_introspection() -> None:
     source = b"def solve(value):\n    return os.environ\n"
     result = _configured_rootless_runner().run(source, [None])
     assert result.status == "failed"
-    assert "non-allowlisted" in (result.error or "").lower()
+    assert "rejected or failed" in (result.error or "").lower()
 
 
 def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
