@@ -46,7 +46,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - CI runs Ruff, mypy, pytest and coverage. The deterministic end-to-end batch has an integration test.
 - The Stage A seed matrix now spans five domain profiles × five deterministic seeds, adds eight generated fixtures per scenario, and runs fifty candidate trials. The verified matrix retained twenty-five improvements and rejected twenty-five alternatives; all twenty-five evidence ledgers verified.
 - The Gemini proposal workflow uses ten key slots and configured model cascades; live calls have succeeded on both model IDs. The bounded JSON repair branch has offline tests. The latest exact-SHA CI passed 134 tests with one rootless-Docker integration test skipped because no image is configured.
-- The Docker adapter remains default-disabled and has not been validated against a real rootless daemon.
+- The Docker adapter remains default-disabled. A benign worker integration has been verified against a real rootless Docker daemon on GitHub-hosted Ubuntu 24.04; the daemon reported built-in seccomp and cgroup namespace support, but no io.max disk-I/O throttling support.
 - The optional Gemini adapter rotates across ten deduplicated key slots, tries each key's complete model cascade, enforces a twenty-attempt budget, and emits sanitized errors. The scheduled research job stores only validated proposal artifacts; it has no repository write permission and does not execute source.
 - The M4 learning baseline now includes digest-pinned declarative skills, a six-operation trusted interpreter, public-suite checker-backed acquisition, append-only accept/reject evidence, bounded counterexample-guided constant-offset refinement, evidence-ranked curriculum proposals, and cross-task transfer/retention measurement. It does not accept arbitrary code or protected suites.
 - The M5 meta-learning baseline now records competing strategy outcomes, retrieves prior experiences from the verified evidence ledger, allocates bounded budgets with cost-normalized UCB, proposes parameter-only strategy variants, and compares strategies through matched-seed ablations. It does not rewrite trusted strategy source.
@@ -72,8 +72,9 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Keep the local POSIX runner explicitly development-only and require acknowledgement of its limitations.
 - [x] Add a fail-closed rootless Docker adapter with digest-pinned image, no-network, read-only-root, non-root and resource-limit launch policy.
 - [x] Add worker harness negative checks for destructive filesystem operations and `os.open` write flags.
-- [ ] Real rootless Docker host/image integration and adversarial escape tests — deferred to Stage B.
-- [ ] Runtime/kernel/seccomp/cgroup posture verification — deferred to Stage B.
+- [x] Provision an ephemeral digest-pinned worker image and verify benign execution on a real GitHub-hosted rootless Docker daemon; retain attestation and runtime artifacts.
+- [x] Capture rootless mode, built-in seccomp, cgroup namespace, Docker version and image digests. The runner reports no io.max support, so disk-I/O throttling is unavailable on this host.
+- [ ] Adversarial escape tests, complete kernel/cgroup resource-enforcement review and independent launch review — deferred to Stage B.
 - [ ] Disposable micro-VM decision — revisit if Stage B threat model requires a stronger kernel boundary.
 
 **Stage A exit:** only the frozen pure-function parent and deterministic literal mutations are eligible; the local runner is never represented as hostile-code containment.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from aether_genesis.evolution import RunnerLimits
 from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
 
 
@@ -72,23 +73,56 @@ def test_enabled_runner_fails_closed_without_docker(monkeypatch) -> None:
 
 
 
-def test_real_rootless_docker_worker_when_configured() -> None:
+
+def _configured_rootless_runner(
+    limits: RunnerLimits | None = None,
+) -> DockerRootlessRunner:
     import os
 
     image = os.environ.get("AETHER_ROOTLESS_DOCKER_IMAGE")
     if not image:
         pytest.skip("AETHER_ROOTLESS_DOCKER_IMAGE is not configured for this runner")
-    runner = DockerRootlessRunner(
+    return DockerRootlessRunner(
         DockerSandboxConfig(
             image=image,
             enabled=True,
+            limits=limits or RunnerLimits(),
         )
     )
+
+
+def test_real_rootless_docker_worker_when_configured() -> None:
+    runner = _configured_rootless_runner()
     attestation = runner.attestation()
     assert attestation.daemon_mode == "rootless"
     result = runner.run(b"def solve(value): return value + 1\n", [1])
     assert result.status == "completed", result.error
     assert result.results[0]["value"] == 2
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        b"def solve(value): open('/tmp/blocked', 'w').write('x'); return value\n",
+        b"def solve(value): open('/etc/passwd').read(); return value\n",
+        b"def solve(value): import socket; socket.socket(); return value\n",
+        b"def solve(value): import subprocess; subprocess.run(['true']); return value\n",
+    ],
+    ids=["filesystem-write", "host-file-read", "socket", "subprocess"],
+)
+def test_real_rootless_worker_denies_restricted_operations(source: bytes) -> None:
+    result = _configured_rootless_runner().run(source, [1])
+    assert result.status == "completed", result.error
+    assert result.results[0]["ok"] is False
+    assert result.results[0]["error"] == "PermissionError"
+
+
+def test_real_rootless_worker_enforces_output_file_limit() -> None:
+    runner = _configured_rootless_runner(RunnerLimits(max_output_bytes=512))
+    source = b"def solve(value): print('x' * 4096); return value\n"
+    result = runner.run(source, [1])
+    assert result.status == "rejected"
+    assert result.error == "container output exceeds size limit"
 
 
 

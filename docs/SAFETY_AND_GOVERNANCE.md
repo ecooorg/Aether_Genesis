@@ -13,7 +13,7 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 - Enforce CPU, memory, wall-clock, disk, output and process-count limits at the OS/container/VM layer. Python audit hooks are defense-in-depth only and do not establish isolation.
 - The current POSIX local runner is suitable only for controlled development mutations of a frozen, reviewed, pure-function parent in a disposable environment without secrets. It is not suitable for arbitrary model-generated or hostile code and is not a substitute for a rootless container or disposable VM with syscall, filesystem and network policy.
 - The Docker adapter requests `--network=none`, `--read-only`, no host mounts, non-root UID/GID, dropped capabilities, no-new-privileges, Docker's default seccomp profile (no custom profile override), private IPC/cgroup namespaces, bounded PIDs, memory, CPU, tmpfs and output. It never pulls an image at runtime.
-- Rootless Docker still shares the host kernel. Use a disposable micro-VM if kernel isolation is required. Real target-host tests are mandatory before enabling untrusted candidates.
+- Rootless Docker still shares the host kernel. A benign integration workflow now verifies the rootless daemon, built-in seccomp profile, cgroup namespace and worker behavior on ephemeral GitHub-hosted Ubuntu 24.04; this is not an adversarial escape test. That runner reports no io.max support for disk-I/O throttling. Use a disposable micro-VM if kernel isolation is required. Independent security review and adversarial tests remain mandatory before enabling untrusted candidates.
 - Terminate and record timed-out or resource-exhausting runs.
 
 ## Evaluation integrity

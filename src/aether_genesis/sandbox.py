@@ -23,6 +23,13 @@ from .evaluation import EvaluationReport, EvaluationRequest, json_values_equal
 from .evolution import CandidateRun, RunnerLimits
 
 _IMAGE_DIGEST = re.compile(r"^(?:[^@]+@sha256:[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
+def _set_child_output_file_limit(limit: int) -> None:
+    """Bound the Docker CLI's inherited regular-file output descriptor on Linux."""
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
+
+
 _CONTAINER_HARNESS = r"""
 import base64, json, os, pathlib, random, sys
 payload = json.load(sys.stdin)
@@ -216,6 +223,9 @@ class DockerRootlessRunner:
                     stdin=subprocess.PIPE,
                     stdout=output,
                     stderr=subprocess.STDOUT,
+                    preexec_fn=lambda: _set_child_output_file_limit(
+                        self.config.limits.max_output_bytes + 1
+                    ),
                 )
                 try:
                     process.communicate(encoded, timeout=self.config.limits.wall_seconds)

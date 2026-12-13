@@ -59,8 +59,9 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Automatic optional report feedback into SelfObservation.
 - [x] Archive-write kill switch.
 - [x] Add a minimal non-root worker image build recipe and provisioning guide.
-- [ ] Provision and verify a trusted immutable worker image on a cloud rootless runtime — deferred to Stage B.
-- [ ] Run real container integration and adversarial escape tests — deferred to Stage B; policy unit tests are not containment evidence.
+- [x] Build an ephemeral worker image from a digest-pinned Python base on GitHub-hosted rootless Docker; retain worker digest and runtime attestation artifacts.
+- [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
+- [ ] Adversarial escape tests and independent launch review — deferred to Stage B; benign integration is not hostile-code containment evidence.
 - [ ] Implement a concrete model/provider candidate generator — Gemini text proposals are not candidate source and do not satisfy this item.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
@@ -95,7 +96,7 @@ This baseline changes strategy parameters and allocations only. It does not auto
 ## M6 — Governed integrations
 - [x] Read-only adapters for predecessor repositories — exact repository allowlist, immutable commit pins, bounded text files and no credentials or write methods.
 - [x] Reproducible import manifests and content-addressed staging for explicitly reviewed components — staged artifacts are not copied into trusted source.
-- [ ] Sandbox hardening and rollback drills — requires a verified cloud rootless runtime, immutable worker image and adversarial integration evidence.
+- [ ] Sandbox hardening and rollback drills — rootless cloud integration is verified; adversarial escape tests, disk-I/O enforcement alternatives and recovery drills remain open.
 - [ ] Optional canary integration with explicit human approval — no canary or deployment is authorized by this implementation.
 
 ## Project-wide operating rules

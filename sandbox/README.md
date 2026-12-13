@@ -40,3 +40,8 @@ The public GitHub CI runner does not currently have a configured rootless daemon
 approved image digest. The integration test is therefore skipped there. Do not
 enable untrusted candidate execution until the target-host checks in
 `docs/PRE_EVOLUTION_PLAN.md` pass.
+
+
+## Cloud integration verification
+
+The `.github/workflows/rootless-docker-integration.yml` workflow provisions a rootless Docker daemon on an ephemeral GitHub-hosted Ubuntu 24.04 runner, resolves the Python base image to a digest, builds a local worker image and pins execution by its image ID. It verifies the daemon's rootless, built-in seccomp and cgroup namespace security options, then runs benign worker integration and policy-negative tests. The workflow retains runtime and image attestations for 30 days. The hosted runner reports no `io.max` disk-I/O throttling support; this limitation is recorded. This workflow does not authorize arbitrary model-generated code or replace adversarial review.
