@@ -237,3 +237,32 @@ def test_holdout_suites_are_excluded_from_acquisition_but_allowed_for_transfer(t
     report = learner.evaluate_transfer(skill, source, holdout)
     assert report.target_accuracy == 1.0
     assert report.retention_accuracy == 1.0
+
+
+
+@pytest.mark.parametrize(
+    ("operation", "value", "expected"),
+    [
+        ("ace_count_above_2", [3, 2, -4, 9], 2),
+        ("ace_sorted_unique", [2, -1, 2, 0], [-1, 0, 2]),
+        ("ace_sum_even", [-4, 3, 2, 2], 0),
+        ("ace_sum_top3_unique", [4, 4, -2, 9, 7], 20),
+        ("ace_top3_desc", [4, 4, -2, 9, 7], [9, 7, 4]),
+        ("ace_value_span", [-9, 4, 1], 13),
+    ],
+)
+def test_ace_skill_operations_are_allowlisted_and_bounded(
+    operation: str, value: list[int], expected: object
+) -> None:
+    skill = SkillDefinition(
+        skill_id=operation,
+        version="1",
+        capability="ace-list-operations",
+        operation=operation,
+        description="Bounded allowlisted ACE task implementation",
+    )
+    assert skill.apply(value) == expected
+    with pytest.raises(TypeError, match="ACE list skill"):
+        skill.apply([10])
+    with pytest.raises(TypeError, match="ACE list skill"):
+        skill.apply([])
