@@ -9,12 +9,12 @@ from pathlib import Path
 from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
+from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.evolution import (
     CandidateTrialSpec,
     EvolutionEngine,
     PopulationArchive,
 )
-from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.experiment_queue import ExperimentQueue
 
 

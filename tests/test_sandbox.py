@@ -5,7 +5,11 @@ import pytest
 from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.evaluation import EvaluationRequest
 from aether_genesis.evolution import CandidateRun, RunnerLimits, WorkerCleanupError
-from aether_genesis.sandbox import (\n    DockerRootlessRunner,\n    DockerSandboxConfig,\n    _EVALUATOR_SOURCE,\n)
+from aether_genesis.sandbox import (
+    DockerRootlessRunner,
+    DockerSandboxConfig,
+    _EVALUATOR_SOURCE,
+)
 
 
 def test_container_image_must_be_pinned_by_digest() -> None:
@@ -239,7 +243,6 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
             limits=RunnerLimits(wall_seconds=10, cpu_seconds=5),
         )
     )
-    from aether_genesis.sandbox import _EVALUATOR_SOURCE
 
     calls: list[tuple[int, bytes, list[object]]] = []
 
@@ -363,7 +366,6 @@ def test_container_cleanup_accepts_confirmed_absence(monkeypatch) -> None:
 
 def test_evaluator_runs_in_distinct_unprivileged_container(monkeypatch) -> None:
     import hashlib
-    from aether_genesis.sandbox import _EVALUATOR_SOURCE
 
     source = b"def solve(value): return value + 1\\n"
     digest = hashlib.sha256(source).hexdigest()
@@ -399,7 +401,6 @@ def test_evaluator_runs_in_distinct_unprivileged_container(monkeypatch) -> None:
 
 def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
     import hashlib
-    from aether_genesis.sandbox import _EVALUATOR_SOURCE
 
     source = b"def solve(value): return value\\n"
     digest = hashlib.sha256(source).hexdigest()
@@ -413,7 +414,9 @@ def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
         if candidate == source:
             return CandidateRun(digest, "completed", ({"ok": True, "value": 1},))
         assert candidate == _EVALUATOR_SOURCE
-        return CandidateRun(\n            hashlib.sha256(candidate).hexdigest(), "failed", error="evaluator failed"\n        )
+        return CandidateRun(
+            hashlib.sha256(candidate).hexdigest(), "failed", error="evaluator failed"
+        )
 
     monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
     suite = TaskSuite("evaluator-failure", "v1", (TaskCase("one", 1, 1),), protected=True)
