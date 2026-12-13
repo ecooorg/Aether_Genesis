@@ -430,7 +430,7 @@ def compare_candidate(
         reasons.append("candidate does not meet minimum quality improvement")
     new_failures = set(candidate.failures) - set(baseline.failures)
     if new_failures:
-        reasons.append("candidate introduces protected or previously unseen failures")
+        reasons.append("candidate introduces new failures in protected or previously unseen cases")
     return CandidateComparison(not reasons, tuple(reasons), delta)
 
  
