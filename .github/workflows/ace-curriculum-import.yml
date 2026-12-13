@@ -1,0 +1,50 @@
+name: Import ACE Curriculum Snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Immutable Cognitive_Lab commit SHA
+        required: true
+        default: 3054c3f06f6e8c12279bfe0967e0002baf537d61
+        type: string
+      partition:
+        description: Genesis partition for the imported examples
+        required: true
+        default: train
+        type: choice
+        options:
+          - train
+          - holdout
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ace-curriculum-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import pinned ACE skill examples
+        env:
+          ACE_COMMIT_SHA: ${{ inputs.commit_sha }}
+          GENESIS_PARTITION: ${{ inputs.partition }}
+        run: |
+          python scripts/import_ace_curriculum.py \
+            --commit "$ACE_COMMIT_SHA" \
+            --partition "$GENESIS_PARTITION"
+      - name: Preserve imported suites and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: ace-curriculum-snapshot
+          path: artifacts/ace-curriculum/
+          if-no-files-found: error
+          retention-days: 30
