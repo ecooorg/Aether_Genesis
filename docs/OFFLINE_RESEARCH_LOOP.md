@@ -81,3 +81,8 @@ python scripts/manage_research_proposals.py --ledger proposal-evidence.sqlite3 s
 ```
 
 The registry reads status, evaluator version, metrics and artifact digest from the experiment's immutable `experiment.finished` event. It does not accept a manually typed success score. The review workflow produces a new immutable artifact snapshot; the rolling cache remains workflow-managed state, not an independent backup. Proposal review does not execute an experiment or promote candidate code.
+
+
+## Inert Gemini candidate review
+
+The manual `Gemini Inert Candidate Proposal` workflow produces one untrusted Python source artifact and never executes it. The separate manual `Review Gemini Candidate Artifact` workflow downloads a selected proposal run, verifies the candidate SHA-256 and parent-source digest, checks the source remains under the reviewed module namespace, and reruns the AST allowlist checks without importing or executing the candidate. Its report is labelled `ready_for_human_review`, not approved or safe to execute. Both the original candidate and static report are retained in a 90-day artifact. A parent digest mismatch or forbidden syntax rejects the static review. This is a screening step, not a sandbox, code audit or execution authorization.
