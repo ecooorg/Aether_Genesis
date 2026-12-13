@@ -1,5 +1,6 @@
 """Content-addressed artifact storage for reproducible experiments."""
 from __future__ import annotations
+
 import hashlib
 import os
 import tempfile
@@ -12,7 +13,11 @@ class ArtifactRef:
     size_bytes: int
     relative_path: str
     def to_dict(self) -> dict[str, str | int]:
-        return {"sha256": self.sha256, "size_bytes": self.size_bytes, "relative_path": self.relative_path}
+        return {
+            "sha256": self.sha256,
+            "size_bytes": self.size_bytes,
+            "relative_path": self.relative_path,
+        }
 
 class ArtifactStore:
     """Store immutable artifacts under paths derived from their SHA-256 digest."""
