@@ -88,3 +88,24 @@ def test_repeated_evaluation_rejects_mixed_candidate_or_failed_report() -> None:
     )
     with pytest.raises(ValueError, match="incomplete or failed"):
         aggregate_repeated_evaluations([*reports, failed])
+
+
+
+def test_evaluation_request_rejects_negative_seed() -> None:
+    with pytest.raises(ValueError, match="non-negative"):
+        EvaluationRequest("a" * 64, "suite", "1", -1, "protected", 5)
+
+
+def test_repeated_evaluation_rejects_unnormalized_accuracy() -> None:
+    from aether_genesis.evaluation import aggregate_repeated_evaluations
+
+    reports = [
+        EvaluationReport(
+            "evaluator", "1",
+            EvaluationRequest("a" * 64, "suite", "1", seed, "protected", 5),
+            "passed", {"accuracy": value}, (),
+        )
+        for seed, value in ((1, 1.1), (2, 0.8), (3, 0.9))
+    ]
+    with pytest.raises(ValueError, match="normalized"):
+        aggregate_repeated_evaluations(reports)
