@@ -199,3 +199,40 @@ def test_evolution_engine_records_rejected_candidate_without_archiving(tmp_path)
     assert trial.archived_candidate is None
     assert any(event["event_type"] == "evolution.candidate.compared"
                for event in ledger.events())
+
+ 
+def test_evaluator_rejects_unpinned_suite_version(tmp_path) -> None:
+    source = b"def solve(value): return value\n"
+    suite = TaskSuite("identity", "2", (TaskCase("one", 1, 1),), protected=True)
+    request = EvaluationRequest(
+        hashlib.sha256(source).hexdigest(), "identity", "1", 1, "1", 5
+    )
+    runner = CandidateRunner(enabled=False)
+    with pytest.raises(ValueError, match="task suite"):
+        runner.evaluate(request, suite, source)
+
+
+def test_rejected_candidate_artifact_is_preserved(tmp_path) -> None:
+    from aether_genesis.evolution import EvolutionEngine
+
+    ledger = EvidenceLedger(tmp_path / "events.db")
+    artifacts = ArtifactStore(tmp_path / "artifacts")
+    archive = PopulationArchive(ledger, artifacts)
+    parent = archive.register(b"parent", parent_sha256=None, quality=1.0,
+                              descriptor=(0.1,), experiment_id="parent")
+    source = b"candidate rejected"
+    suite = TaskSuite("suite", "1", (TaskCase("x", 1, 1),), protected=True)
+    request = EvaluationRequest(hashlib.sha256(source).hexdigest(), "suite", "1", 1, "1", 5)
+    baseline = EvaluationReport(
+        "genesis.local-restricted-runner", "0.1",
+        EvaluationRequest(parent.candidate_sha256, "suite", "1", 1, "1", 5),
+        "passed", {"accuracy": 1.0}, (),
+    )
+    trial = EvolutionEngine(ledger, archive, CandidateRunner(enabled=False)).trial(
+        source, parent=parent, request=request, suite=suite, baseline=baseline,
+        experiment_id="rejected", descriptor=(0.2,),
+    )
+    assert trial.archived_candidate is None
+    event = next(item for item in ledger.events()
+                 if item["event_type"] == "evolution.candidate.compared")
+    assert artifacts.get(event["payload"]["artifact_sha256"]) == source
