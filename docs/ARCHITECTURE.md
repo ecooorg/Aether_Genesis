@@ -89,7 +89,7 @@ The initial evidence implementation is local and provider-neutral:
 - EvaluationRequest pins candidate, task-suite and protected-suite versions plus a seed and budget.
 - IndependentEvaluator is an interface only; evaluator implementations and hidden benchmark suites remain separate from candidate code.
 
-The hash chain detects accidental or partial tampering, but a party able to rewrite the entire database can recompute it. Later milestones should export signed checkpoints to an independently controlled destination. The ledger does not establish truth; it establishes provenance and integrity.
+The hash chain detects accidental or partial tampering, but a party able to rewrite the entire database can recompute it. `EvidenceLedger.checkpoint()` and `export_checkpoint()` now create immutable local checkpoint files after verifying the chain. These are not signed or independently anchored; a separately controlled signing/storage service remains required. The ledger does not establish truth; it establishes provenance and integrity.
 
 ## 10. Offline research loop implementation
 
@@ -101,7 +101,7 @@ The current offline loop is implemented as separate modules:
 - `research.py`: orchestration and immutable event recording.
 - `benchmark.py` / `fixtures.py`: deterministic fixture evaluation.
 
-This is autonomous research planning and budget allocation. The fixture evaluator accepts trusted in-process test callables and is not a security sandbox. `evolution.py` adds a default-disabled local candidate runner, content-addressed lineage archive, parent selector, novelty scoring, MAP-Elites grid and fail-closed comparison/archiving engine. The local runner uses temporary workspaces, POSIX resource limits and Python audit restrictions, but it is not a security boundary. A separately maintained container/VM worker, protected holdouts, automatic worker-to-observation feedback and adversarial isolation validation are still mandatory before untrusted candidate evolution. See `docs/PRE_EVOLUTION_PLAN.md`.
+This is autonomous research planning and budget allocation. The fixture evaluator accepts trusted in-process test callables and is not a security sandbox. `evolution.py` adds a default-disabled local candidate runner, content-addressed lineage archive, parent selector, novelty scoring, MAP-Elites grid and fail-closed comparison/archiving engine. The local runner uses temporary workspaces, POSIX resource limits and Python audit restrictions, but it is not a security boundary. `sandbox.py` adds a fail-closed rootless Docker adapter requiring Linux, a rootless daemon and an immutable image digest. It requests no network, a read-only root, no host mounts, non-root execution, dropped capabilities, seccomp, resource limits and bounded I/O. `generation.py` validates bounded provider-neutral proposals; `manifests.py` pins replay inputs; `EvolutionEngine` can automatically feed reports into SelfObservation and has an archive-write kill switch. A provisioned image, actual rootless-host integration, protected holdouts and adversarial isolation validation are still mandatory before untrusted evolution. See `docs/PRE_EVOLUTION_PLAN.md`.
 
 ## 11. Initial non-goals
 
