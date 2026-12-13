@@ -616,7 +616,7 @@ def test_evolution_trial_binds_baseline_to_parent_and_request_to_source(tmp_path
 
 
 def test_local_evaluator_uses_type_sensitive_json_comparison() -> None:
-    source = b"def solve(value): return True\\n"
+    source = b"def solve(value): return True\n"
     suite = TaskSuite("typed", "1", (TaskCase("boolean-is-not-integer", 0, 1),))
     request = EvaluationRequest(
         hashlib.sha256(source).hexdigest(), "typed", "1", 1, "1", 5,
