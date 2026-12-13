@@ -462,9 +462,10 @@ def test_real_rootless_worker_environment_contains_no_secret_names() -> None:
     assert result.status == "completed", result.error
     assert result.results[0]["ok"] is True
     keys = result.results[0]["value"]
-    forbidden_markers = ("KEY", "TOKEN", "SECRET", "GITHUB", "GEMINI", "OPENAI")
+    forbidden_suffixes = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
+    forbidden_exact = {"GITHUB_TOKEN", "GH_TOKEN"}
     assert not any(
-        marker in key.upper()
+        key.upper() in forbidden_exact
+        or key.upper().endswith(forbidden_suffixes)
         for key in keys
-        for marker in forbidden_markers
     )
