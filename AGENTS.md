@@ -1,0 +1,103 @@
+# AGENTS.md — Aether Genesis
+
+## Mission and operating model
+
+Aether Genesis is a standalone research system for evidence-driven cognitive improvement and controlled candidate evolution. Its core loop is observe → identify a capability gap → formulate falsifiable goals → propose experiments → execute isolated candidates → independently evaluate → retain or reject evidence-backed results. It is not currently an autonomous production self-modification system.
+
+The three predecessor repositories are read-only references:
+- `ecooorg/Aether_Reverse`
+- `ecooorg/Evolution_Lab`
+- `ecooorg/Cognitive_Lab`
+
+Never modify those repositories as part of Genesis work unless the owner explicitly authorizes a separate task. Genesis must remain independently buildable and must not acquire predecessor runtime dependencies by assumption.
+
+## First steps
+
+Before changing code:
+1. Read `docs/ROADMAP.md` and `docs/PRE_EVOLUTION_PLAN.md`; use them as the authoritative ordered plan and P0–P6 gate definitions.
+2. Read `docs/ARCHITECTURE.md`, `docs/PROJECT_PROFILE.md`, `docs/THREAT_MODEL.md` and `docs/SAFETY_AND_GOVERNANCE.md` for the relevant trust boundary.
+3. Inspect the actual implementation, tests, CI workflows and current `main` SHA. Documentation and checkpoints are not proof of current state.
+4. For a specialized change, read the linked focused document before editing that area.
+
+## Verified development commands
+
+Python target: **3.12+**. Core and tests must work offline and without API keys.
+
+```bash
+python -m pip install -e ".[dev]"
+ruff check .
+mypy
+pytest --cov=aether_genesis --cov-report=term-missing --cov-fail-under=75
+python scripts/check_english_artifacts.py
+```
+
+Run the narrowest relevant test first, then the full checks above for changes affecting shared behavior, safety, evaluation, configuration or release. CI is authoritative for the exact pushed SHA. Do not claim a check passed unless its result was observed.
+
+## Product invariants
+
+- Evidence precedes adoption. Model output, generated hypotheses, candidate claims and self-reported confidence are untrusted proposals, not facts.
+- Preserve provenance: candidate/source digests, parent lineage, evaluator identity/version, suite identity/version, seeds, budgets, configuration and worker policy must remain bound to results.
+- Candidate generation, candidate execution, evaluation, evidence storage and release/promotion are separate trust responsibilities.
+- Inconclusive, incomplete, timed-out, malformed or evaluator-error results are never passes and must not enter success-rate denominators.
+- Compare candidates with a pinned parent and baseline; enforce protected capability floors and fail closed on missing required metrics or identity mismatches.
+- Preserve diversity and lineage, but novelty never bypasses correctness, regression or governance gates.
+- Keep interfaces provider-neutral. Add a provider only behind a bounded contract; do not make core correctness depend on a live model or network service.
+- Keep the trusted runtime immutable to candidate code. Archive acceptance is not promotion; promotion/deployment requires a separate human-governed process.
+- Prefer the smallest evidence-backed change. Do not add parallel subsystems when an existing bounded context can be extended.
+
+## Safety and authorization boundaries
+
+- Candidate execution, network access and the Docker backend remain disabled unless explicitly configured. Preserve safe defaults.
+- The local POSIX runner and Python audit hooks are development conveniences, **not** security sandboxes. Never use them to execute hostile candidates or claim containment.
+- The Docker worker is acceptable for untrusted code only after a real target-host check confirms Linux, rootless daemon mode, immutable image digest, runtime/kernel posture, resource enforcement and adversarial integration tests. Docker shares the host kernel; use a disposable micro-VM if the threat model requires a stronger boundary.
+- Never pass secrets, Git credentials, cloud credentials, model-provider keys, deployment tokens, host mounts or protected evaluation data to a candidate worker.
+- Candidate workers must have no permission to write repository refs, releases, deployments, evaluator policy, protected suites or predecessor repositories.
+- Never enable network access for a candidate as a workaround. Keep evaluator and protected holdout assets outside candidate-readable paths.
+- Preserve kill switches, resource limits, digest checks, immutable manifests and evidence integrity checks. Never weaken or bypass them to make tests or a trial pass.
+- Do not start an untrusted evolution batch until every applicable P0–P6 exit criterion has objective evidence, independent launch review is complete, and the owner explicitly authorizes the first isolated batch. The authorization to implement the plan is not authorization to launch candidates.
+
+## P0–P6 execution discipline
+
+When the owner authorizes a multi-step plan, continue through all authorized, executable tasks without asking whether to proceed or stopping at an intermediate milestone.
+
+1. Work from the next incomplete task in `docs/PRE_EVOLUTION_PLAN.md`; respect dependencies and preserve the P0–P6 order.
+2. Implement, test, document and record evidence for each task. Continue independent work while another check or external task is pending.
+3. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
+4. If a task needs unavailable infrastructure, credentials, independent review or owner authorization, record it as externally blocked with exact evidence and the minimum required owner action. Continue every other unblocked task; do not mark the gate complete.
+5. Do not stop after a commit, release, successful subtask or progress update while authorized work remains. Stop only when the authorized scope is verified or all remaining work is genuinely blocked by external prerequisites or a platform/tool limit.
+6. Keep roadmap and plan checkboxes synchronized with implementation and observed CI evidence. A unit test of a policy builder is not proof of real host isolation.
+
+## Git and release workflow
+
+- Make authorized product changes directly on `main`; do not create branches or pull requests unless the owner changes this instruction.
+- Before each write, inspect the current `main` SHA. Use expected-SHA/fast-forward updates; never force-push, rewrite history or overwrite concurrent work.
+- Keep commits small, atomic and descriptive. Commit messages and all repository-authored text are English.
+- Never commit secrets, credentials, private keys, access tokens or protected evaluation assets. Use GitHub-managed secrets only where a workflow explicitly requires them; never print their values.
+- Update relevant tests and documentation with the implementation. Do not leave docs claiming a feature is operational when only an interface or unit-tested command exists.
+- After a coherent code-and-documentation cycle is complete, update `VERSION_CYCLE` with a unique ASCII `cycle_id` and an allowed `bump` (`patch`, `minor`, or `major`). The version workflow updates package metadata, changelog and annotated tag. Do not manually duplicate its generated release commit or reuse a cycle ID.
+- Never alter predecessor repositories or their release/version metadata.
+
+## Language, locale and artifacts
+
+- Application, source, comments, documentation, configuration descriptions, logs, generated artifacts and commit messages are English.
+- Chat with the owner in Russian or English, matching the owner's language.
+- Project locale is Zurich, Switzerland; use `Europe/Zurich` for user-facing times. Store machine timestamps as timezone-aware ISO 8601, preferably UTC.
+- Keep files UTF-8. Preserve raw external/user data verbatim only when necessary; do not introduce Russian prose into project-authored artifacts.
+
+## Definition of done and reporting
+
+A task is complete only when its implementation, negative/failure behavior, relevant tests, documentation and required CI evidence all agree on the exact final SHA. External prerequisites remain explicitly pending; never imply security certification, hidden-suite independence, production readiness or autonomous evolution without proof.
+
+Report briefly in Russian or English: what changed, exact commit SHA and CI run/result, what remains unverified, and any precise owner action. Do not ask the owner to run shell commands when the repository can encode the check in CI. Ask only for a genuine decision, permission or external action that cannot safely be inferred.
+
+## Focused references
+
+- P0–P6 tasks and first-run limits: `docs/PRE_EVOLUTION_PLAN.md`
+- Architecture and trust zones: `docs/ARCHITECTURE.md`
+- Threats and residual risks: `docs/THREAT_MODEL.md`
+- Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
+- Actual capability/status ledger: `docs/ROADMAP.md`
+- Evidence and evaluation contracts: `docs/EVIDENCE_AND_EVALUATION.md`
+- Offline research loop and its limitations: `docs/OFFLINE_RESEARCH_LOOP.md`
+- Locale and repository conventions: `docs/PROJECT_PROFILE.md`
+- Version automation: `docs/RELEASE_PROCESS.md`
