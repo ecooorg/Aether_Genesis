@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import json
-import urllib.error
 from io import BytesIO
+import json
 from typing import Any
+import urllib.error
 
 import pytest
 
