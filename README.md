@@ -29,13 +29,14 @@ AI assistant operating rules: [AGENTS.md](AGENTS.md).
 
 The evidence, evaluation, offline research-planning and candidate-evolution foundations are implemented, including content-addressed lineage, deterministic mutation, bounded batches, parent-bound comparison, typed result checks, persisted lane stops and local checkpoint-prefix verification. The first development-stage experiment is limited to deterministic integer-literal mutations of a frozen, reviewed pure-function parent against public fixtures. The local runner is not a security sandbox, and the rootless Docker adapter has not been validated on a real runtime.
 
-An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades, with bounded JSON repair and sanitized failover. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. Stage A now runs five task profiles across five deterministic fixture seeds (50 candidate trials). Gemini does not generate or apply source patches, execute model-written code or promote candidates. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent review.
+An optional Gemini research-proposal adapter now supports ten API-key slots and independent light/strong model cascades, with bounded JSON repair and sanitized failover. A scheduled workflow requests bounded falsifiable research hypotheses and retains validated JSON artifacts. Stage A now runs five task profiles across five deterministic fixture seeds (50 candidate trials). Gemini's proposal-only research workflow does not apply source patches or promote candidates. A separate inert code-proposal interface now supports bounded, hash-pinned model-generated candidates; it never executes or applies them. Stage B remains gated on verified isolation, evaluator separation, protected tests and independent review.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Safety and governance](docs/SAFETY_AND_GOVERNANCE.md)
 - [Predecessor reuse map](docs/REUSE_MAP.md)
 - [Evidence and evaluation foundation](docs/EVIDENCE_AND_EVALUATION.md)
+- [Research controls: readiness, global candidate novelty, saturation, ACE import and Gemini code proposals](docs/RESEARCH_CONTROLS.md)
 - [Experiment registry](src/aether_genesis/experiments.py)
 - [Offline research loop](docs/OFFLINE_RESEARCH_LOOP.md)
 - [Detailed plan and gates before first evolution run](docs/PRE_EVOLUTION_PLAN.md)
