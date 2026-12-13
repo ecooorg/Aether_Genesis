@@ -906,6 +906,8 @@ class EvolutionEngine:
     ) -> tuple[EvolutionTrial, ...]:
         """Run a resumable batch through the evidence-backed lease queue."""
         self._assert_lane_running()
+        if direction_id is not None and self.saturation_controller.is_parked(direction_id):
+            raise RuntimeError(f"search direction {direction_id} is parked")
         if queue.ledger is not self.ledger:
             raise ValueError("experiment queue must use the evolution evidence ledger")
         if not batch_id.strip() or len(batch_id) > 128:
@@ -1164,6 +1166,8 @@ class EvolutionEngine:
     ) -> tuple[EvolutionTrial, ...]:
         """Execute a bounded sequential batch with a fresh runner workspace per child."""
         self._assert_lane_running()
+        if direction_id is not None and self.saturation_controller.is_parked(direction_id):
+            raise RuntimeError(f"search direction {direction_id} is parked")
         if not batch_id.strip():
             raise ValueError("batch_id must not be empty")
         if max_candidates <= 0 or max_total_budget_seconds <= 0:
