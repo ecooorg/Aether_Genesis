@@ -118,7 +118,9 @@ class SkillDefinition:
             if self.operation == "ace_top3_desc":
                 return sorted(value, reverse=True)[:3]
             if self.operation == "ace_value_span":
-                return max(value) - min(value) if value else 0
+                if not value:
+                    raise ValueError("ACE value_span requires a non-empty list")
+                return max(value) - min(value)
         raise ValueError("unsupported skill operation")
 
 
