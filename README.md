@@ -25,7 +25,7 @@ These repositories remain independent. Aether Genesis does not require them at r
 
 ## Initial status
 
-The evidence, evaluation and offline research-planning foundations are implemented. The next milestone is a trusted, isolated worker that can execute bounded experiments and return independently evaluated results. Autonomous production self-modification remains out of scope.
+The evidence, evaluation, offline research-planning and first candidate-evolution foundations are implemented: a default-disabled local runner, content-addressed candidate lineage, parent selection, novelty/MAP-Elites interfaces and fail-closed candidate comparison. The local runner is not a security sandbox. A hardened container/VM worker, protected holdouts, automatic end-to-end feedback and operational launch review remain mandatory before the first untrusted evolution run. Autonomous production self-modification remains out of scope.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -34,6 +34,8 @@ The evidence, evaluation and offline research-planning foundations are implement
 - [Evidence and evaluation foundation](docs/EVIDENCE_AND_EVALUATION.md)
 - [Experiment registry](src/aether_genesis/experiments.py)
 - [Offline research loop](docs/OFFLINE_RESEARCH_LOOP.md)
+- [Detailed plan and gates before first evolution run](docs/PRE_EVOLUTION_PLAN.md)
+- [Candidate evolution engine](src/aether_genesis/evolution.py)
 - [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
 
 ## Planned core
