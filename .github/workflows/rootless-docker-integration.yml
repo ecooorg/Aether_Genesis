@@ -2,6 +2,7 @@ name: Rootless Docker Cloud Integration
 # Successful runtime evidence triggers the read-only independent AI security audit.
 # The audit binds the exact source commit to signed runtime and CI evidence.
 # Stage B stays NO-GO until adversarial, recovery, holdout and evaluator evidence exist.
+# The gate accepts only evidence listed in a verified, signed input manifest.
 
 on:
   workflow_dispatch:
