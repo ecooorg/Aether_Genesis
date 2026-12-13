@@ -173,7 +173,7 @@ class EvidenceLedger:
         """Atomically export a checkpoint without overwriting an earlier anchor."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        content = json.dumps(self.checkpoint(), sort_keys=True, indent=2) + "\\n"
+        content = json.dumps(self.checkpoint(), sort_keys=True, indent=2) + "\n"
         descriptor, temporary = tempfile.mkstemp(prefix=".ledger-checkpoint-", dir=target.parent)
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
