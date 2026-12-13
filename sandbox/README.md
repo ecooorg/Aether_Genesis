@@ -1,0 +1,42 @@
+# Rootless Worker Image Provisioning
+
+The worker adapter never builds or pulls an image. Provisioning is a separate,
+reviewed infrastructure operation.
+
+## Build
+
+1. Select a supported Python 3.12 base image.
+2. Resolve and review its immutable SHA-256 digest.
+3. Build the worker image with that digest as the build argument:
+
+```sh
+docker build \
+  --build-arg PYTHON_BASE_IMAGE='python:3.12-slim@sha256:<reviewed-base-digest>' \
+  -f sandbox/Dockerfile \
+  -t registry.example/aether-genesis-worker:reviewed .
+```
+
+4. Push the image to a trusted registry using an administrator-controlled
+   credential. Do not place that credential in a candidate worker.
+5. Record the immutable digest returned by the registry. Do not configure the
+   runner with a mutable tag.
+6. Verify the digest and image contents on the target host, then configure
+   `Settings(sandbox_backend="docker-rootless", candidate_execution_enabled=True)`
+   and pass the full `registry/path@sha256:<digest>` reference to
+   `build_candidate_runner()`.
+
+## Target-host checks
+
+- Use a dedicated unprivileged account and rootless Docker daemon.
+- Verify `docker info --format '{{json .SecurityOptions}}'` reports rootless mode.
+- Verify no host mounts, credentials, network access or sensitive environment
+  variables are exposed to the container.
+- Run the opt-in integration test with
+  `AETHER_ROOTLESS_DOCKER_IMAGE=registry/path@sha256:<digest>`.
+- Preserve the image digest, daemon version, kernel version, worker attestation,
+  denied-operation evidence and cleanup logs.
+
+The public GitHub CI runner does not currently have a configured rootless daemon or
+approved image digest. The integration test is therefore skipped there. Do not
+enable untrusted candidate execution until the target-host checks in
+`docs/PRE_EVOLUTION_PLAN.md` pass.
