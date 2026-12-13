@@ -70,12 +70,21 @@ class EvaluationPolicy:
     version: str
     metric_floors: dict[str, float]
     max_new_failures: int = 0
+    minimum_samples: int = 3
+    minimum_accuracy_lower_bound: float | None = None
 
     def __post_init__(self) -> None:
         if not self.policy_id.strip() or not self.version.strip():
             raise ValueError("evaluation policy identity and version are required")
         if self.max_new_failures < 0:
             raise ValueError("max_new_failures must be non-negative")
+        if self.minimum_samples < 2:
+            raise ValueError("minimum_samples must be at least two")
+        if self.minimum_accuracy_lower_bound is not None and (
+            not math.isfinite(self.minimum_accuracy_lower_bound)
+            or not 0.0 <= self.minimum_accuracy_lower_bound <= 1.0
+        ):
+            raise ValueError("minimum accuracy lower bound must be normalized to [0, 1]")
         if not self.metric_floors:
             raise ValueError("at least one hard metric floor is required")
         for metric, floor in self.metric_floors.items():
@@ -90,6 +99,19 @@ class EvaluationPolicy:
                 reasons.append(f"required capability metric is missing: {metric}")
             elif value < floor:
                 reasons.append(f"capability metric below hard floor: {metric}")
+        return tuple(reasons)
+
+    def repeated_rejection_reasons(
+        self, summary: RepeatedEvaluationSummary
+    ) -> tuple[str, ...]:
+        reasons: list[str] = []
+        if summary.sample_count < self.minimum_samples:
+            reasons.append("repeated evaluation sample count is below policy minimum")
+        if (
+            self.minimum_accuracy_lower_bound is not None
+            and summary.confidence_95[0] < self.minimum_accuracy_lower_bound
+        ):
+            reasons.append("accuracy confidence lower bound is below policy minimum")
         return tuple(reasons)
 
 
