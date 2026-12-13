@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Protocol
 
+
 @dataclass(frozen=True, slots=True)
 class EvaluationRequest:
     candidate_sha256: str
