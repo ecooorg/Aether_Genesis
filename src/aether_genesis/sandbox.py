@@ -262,8 +262,17 @@ class DockerRootlessRunner:
                 digest, "rejected", error="container output exceeds size limit"
             )
         if process.returncode != 0:
+            diagnostic_lines = raw.decode("utf-8", errors="replace").splitlines()
+            diagnostic = diagnostic_lines[-1][:160] if diagnostic_lines else ""
+            safe_diagnostic = "".join(
+                character if character.isprintable() else " "
+                for character in diagnostic
+            )
+            detail = f": {safe_diagnostic}" if safe_diagnostic else ""
             return CandidateRun(
-                digest, "failed", error=f"container exited with code {process.returncode}"
+                digest,
+                "failed",
+                error=f"container exited with code {process.returncode}{detail}",
             )
         marker = b"__AETHER_RESULT__"
         lines = [line for line in raw.splitlines() if line.startswith(marker)]
