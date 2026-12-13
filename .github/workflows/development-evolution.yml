@@ -1,20 +1,29 @@
-name: Stage A Development Evolution
+name: Stage A Development Evolution Matrix
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_development_evolution.py"
+      - ".github/workflows/development-evolution.yml"
+      - "src/aether_genesis/**"
+      - "tests/**"
 
 permissions:
   contents: read
 
 concurrency:
-  group: stage-a-development-evolution
+  group: stage-a-development-evolution-matrix
   cancel-in-progress: false
 
 jobs:
-  development-evolution:
+  development-evolution-matrix:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout source without persisted credentials
         uses: actions/checkout@v4
@@ -27,18 +36,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run bounded deterministic development experiment
+      - name: Run deterministic multi-suite development matrix
         env:
           PYTHONPATH: src
         run: |
           python scripts/run_development_evolution.py \
+            --matrix \
             --output-dir "artifacts/development-evolution/${GITHUB_RUN_ID}"
 
       - name: Preserve run evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage-a-development-evolution-${{ github.run_id }}
+          name: stage-a-development-matrix-${{ github.run_id }}
           path: artifacts/development-evolution/${{ github.run_id }}/
           if-no-files-found: error
           retention-days: 30
