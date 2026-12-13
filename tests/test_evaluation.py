@@ -4,6 +4,7 @@ import pytest
 
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 
+
 def make_request() -> EvaluationRequest:
     return EvaluationRequest(candidate_sha256="a" * 64, task_set_id="core-smoke",
         task_set_version="1", seed=17, protected_suite_version="1", budget_seconds=30)
