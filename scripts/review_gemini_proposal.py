@@ -111,12 +111,19 @@ def run(
             raise ValueError("source proposal evidence ledger failed integrity verification")
         proposal = _proposal_from_evidence(ledger, proposal_ref)
 
-        reviewer_model = os.environ.get("INDEPENDENT_REVIEW_MODEL", "").strip()
-        if not reviewer_model or "," in reviewer_model:
-            raise ValueError("INDEPENDENT_REVIEW_MODEL must name exactly one review model")
-        if reviewer_model == source_model:
-            raise ValueError("independent review model must differ from proposal generator model")
-        os.environ["MODEL_CASCADE_STRONG"] = reviewer_model
+        review_cascade = os.environ.get(
+            "INDEPENDENT_REVIEW_MODEL_CASCADE",
+            "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
+        )
+        configured_models = tuple(
+            dict.fromkeys(item.strip() for item in review_cascade.split(",") if item.strip())
+        )
+        reviewer_models = tuple(model for model in configured_models if model != source_model)
+        if not reviewer_models:
+            raise ValueError(
+                "independent review cascade must contain a model different from the generator"
+            )
+        os.environ["MODEL_CASCADE_STRONG"] = ",".join(reviewer_models)
         client = GeminiClient.from_environment()
         prompt = (
             "You are an independent AI security and research reviewer for Aether Genesis. "
