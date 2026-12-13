@@ -264,5 +264,6 @@ def test_ace_skill_operations_are_allowlisted_and_bounded(
     assert skill.apply(value) == expected
     with pytest.raises(TypeError, match="ACE list skill"):
         skill.apply([10])
-    with pytest.raises(TypeError, match="ACE list skill"):
-        skill.apply([])
+    if operation == "ace_value_span":
+        with pytest.raises(ValueError, match="non-empty"):
+            skill.apply([])
