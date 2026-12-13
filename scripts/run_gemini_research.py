@@ -27,6 +27,7 @@ def _prompt(readme: str, roadmap: str) -> str:
         "id, title, problem, hypothesis, intervention, test_plan, success_metric, "
         "falsification_condition, risk, and prerequisites. "
         "Use 'None specified' when no prerequisite applies. Keep every field concise. "
+        "Every field must be a non-empty string; use 'None specified' only for prerequisites. "
         "Prioritize offline tests, reproducibility, measurement quality, robustness, "
         "and safe provider-independent architecture. Do not propose secret access, "
         "credential changes, bypassing CI, direct writes to main, executing model-written "
@@ -51,11 +52,12 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
         "id", "title", "problem", "hypothesis", "intervention", "test_plan",
         "success_metric", "falsification_condition", "risk", "prerequisites",
     )
-    cleaned: list[dict[str, str]] = []
+    cleaned: list[dict[str, Any]] = []
     for item in proposals:
         if not isinstance(item, dict):
             raise ValueError("each proposal must be an object")
-        proposal: dict[str, str] = {}
+        proposal: dict[str, Any] = {}
+        warnings: list[str] = []
         for key in required:
             field = item.get(key)
             if key == "prerequisites" and (
@@ -63,9 +65,17 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
             ):
                 proposal[key] = "None specified"
                 continue
+            if key != "id" and (field is None or (
+                isinstance(field, str) and not field.strip()
+            )):
+                proposal[key] = "Unspecified; human refinement required"
+                warnings.append(key)
+                continue
             if not isinstance(field, str) or not field.strip() or len(field) > 1200:
                 raise ValueError(f"proposal field {key} must be a non-empty bounded string")
             proposal[key] = field.strip()
+        if warnings:
+            proposal["schema_warnings"] = warnings
         cleaned.append(proposal)
     return {"cycle_summary": summary.strip(), "proposals": cleaned}
 
@@ -114,6 +124,10 @@ def run(
         proposals, updated_history = assess_proposals(
             document["proposals"], history, cycle_id=cycle_id, created_at=timestamp
         )
+        for proposal in proposals:
+            warnings = proposal.get("schema_warnings", [])
+            if warnings:
+                proposal["disposition"] = "novel_needs_refinement"
         source_document = json.dumps(
             document, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode("utf-8")
