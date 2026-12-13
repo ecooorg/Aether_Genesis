@@ -36,6 +36,7 @@ An optional Gemini research-proposal adapter now supports ten API-key slots and 
 - [Independent AI security audit task](docs/INDEPENDENT_AI_SECURITY_AUDIT_TASK.md)
 - [Automated independent AI security auditor](scripts/run_independent_ai_security_audit.py)
 - [Deterministic Stage B launch gate](scripts/evaluate_stage_b_gate.py)
+- [Stage B automated gate requirements](docs/STAGE_B_AUTOMATED_GATE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Safety and governance](docs/SAFETY_AND_GOVERNANCE.md)
