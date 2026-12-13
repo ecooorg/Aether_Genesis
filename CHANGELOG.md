@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.10] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-gemini-workflow-quality-fix-10`.
+
+
 ## [0.1.9] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-gemini-proposal-schema-hardening-09`.
