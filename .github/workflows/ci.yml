@@ -25,4 +25,4 @@ jobs:
       - name: Type check
         run: mypy
       - name: Tests
-        run: pytest --cov=aether_genesis --cov-report=term-missing
+        run: pytest --cov=aether_genesis --cov-report=term-missing --cov-fail-under=75
