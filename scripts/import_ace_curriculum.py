@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -194,7 +195,7 @@ def run(
             temporary_transfer.write_text(
                 json.dumps(
                     transfer_suite_document, ensure_ascii=False, sort_keys=True, indent=2
-                ) + "\\n",
+                ) + "\n",
                 encoding="utf-8",
             )
             temporary_transfer.replace(transfer_suite_path)
@@ -223,7 +224,7 @@ def run(
             raise ValueError(f"ACE evidence ledger failed verification: {ledger_problems[0]}")
         evidence_checkpoint = ledger.checkpoint()
         (output / "evidence-checkpoint.json").write_text(
-            json.dumps(evidence_checkpoint, sort_keys=True, indent=2) + "\\n",
+            json.dumps(evidence_checkpoint, sort_keys=True, indent=2) + "\n",
             encoding="utf-8",
         )
         manifest = {
@@ -240,9 +241,7 @@ def run(
         manifest_canonical = json.dumps(
             manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
-        manifest["manifest_sha256"] = __import__("hashlib").sha256(
-            manifest_canonical
-        ).hexdigest()
+        manifest["manifest_sha256"] = hashlib.sha256(manifest_canonical).hexdigest()
         temporary_manifest = output / "manifest.json.tmp"
         temporary_manifest.write_text(
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
