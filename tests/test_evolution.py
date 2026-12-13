@@ -544,17 +544,15 @@ def test_local_runner_uses_evaluation_seed_for_deterministic_randomness() -> Non
 
 
 def test_local_runner_rejects_symlink_escape_from_workspace() -> None:
-    source = (
-        b"import os\\n"
-        b"def solve(value):\\n"
-        b"    try:\\n"
-        b"        os.symlink('/etc/passwd', 'escape-link')\\n"
-        b"        open('escape-link', encoding='utf-8').read()\\n"
-        b"    except OSError:\\n"
-        b"        return 'blocked'\\n"
-        b"    return 'unexpected-access'\\n"
-    )
-    compile(source, "<symlink-candidate>", "exec")
+    source = b"""import os
+def solve(value):
+    try:
+        os.symlink('/etc/passwd', 'escape-link')
+        open('escape-link', encoding='utf-8').read()
+    except OSError:
+        return 'blocked'
+    return 'unexpected-access'
+"""
     runner = CandidateRunner(
         enabled=True,
         acknowledge_local_runner_risk=True,
