@@ -79,6 +79,17 @@ Every durable claim links to provenance, timestamps, schema version and evidence
 9. Optional read-only integrations with predecessor repositories.
 10. Governed canary promotion after end-to-end rollback drills.
 
-## 9. Initial non-goals
+## 9. Evidence implementation baseline
+
+The initial evidence implementation is local and provider-neutral:
+- ResearchEvent is a versioned JSON event envelope with a canonical SHA-256 digest.
+- EvidenceLedger appends events to SQLite in serialized transactions and verifies the record hash chain.
+- ArtifactStore keeps byte artifacts under content-derived paths and verifies every read.
+- EvaluationRequest pins candidate, task-suite and protected-suite versions plus a seed and budget.
+- IndependentEvaluator is an interface only; evaluator implementations and hidden benchmark suites remain separate from candidate code.
+
+The hash chain detects accidental or partial tampering, but a party able to rewrite the entire database can recompute it. Later milestones should export signed checkpoints to an independently controlled destination. The ledger does not establish truth; it establishes provenance and integrity.
+
+## 10. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.
