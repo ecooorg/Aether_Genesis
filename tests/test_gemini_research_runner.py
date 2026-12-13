@@ -90,3 +90,27 @@ def test_runner_persists_triage_and_deduplicates_across_cycles(
     assert second["triage"]["novel_proposals"] == 0
     assert second["triage"]["duplicates"] == 3
     assert second["execution_policy"]["candidate_code_executed"] is False
+
+
+
+def test_empty_optional_proposal_fields_are_flagged_for_human_refinement() -> None:
+    proposal = _proposal(
+        "incomplete",
+        "Incomplete proposal",
+        "If evidence improves, accuracy increases",
+        "",
+    )
+    document = run_gemini_research._validate_proposal_document({
+        "cycle_summary": "A proposal with an incomplete intervention",
+        "proposals": [proposal, _proposal(
+            "second", "Second proposal", "If tests improve, scores increase",
+            "Run a deterministic benchmark and compare scores",
+        ), _proposal(
+            "third", "Third proposal", "If coverage improves, accuracy increases",
+            "Run an offline coverage evaluation",
+        )],
+    })
+    assert document["proposals"][0]["intervention"] == (
+        "Unspecified; human refinement required"
+    )
+    assert document["proposals"][0]["schema_warnings"] == ["intervention"]
