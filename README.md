@@ -30,6 +30,8 @@ Architecture and foundation phase. The first milestone is a safe, testable resea
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Safety and governance](docs/SAFETY_AND_GOVERNANCE.md)
+- [Predecessor reuse map](docs/REUSE_MAP.md)
+- [Evidence and evaluation foundation](docs/EVIDENCE_AND_EVALUATION.md)
 - [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
 
 ## Planned core
