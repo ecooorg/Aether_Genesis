@@ -132,7 +132,12 @@ class ResearchOrchestrator:
             )
         )
         return ResearchCycleResult(
-            len(gaps), goals_count, hypotheses_count, experiments_count, len(scheduled), tuple(sequences)
+            len(gaps),
+            goals_count,
+            hypotheses_count,
+            experiments_count,
+            len(scheduled),
+            tuple(sequences),
         )
 
 
