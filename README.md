@@ -42,6 +42,7 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 - [Replay manifest contract](src/aether_genesis/manifests.py)
 - [Automatic semantic versioning](.github/workflows/version-cycle.yml)
 - [Project profile, locale and versioning rules](docs/PROJECT_PROFILE.md)
+- [Release and version cycle process](docs/RELEASE_PROCESS.md)
 - [Threat model and security boundaries](docs/THREAT_MODEL.md)
 - [Architecture decision 0001](docs/decisions/0001-project-foundation.md)
 - [Architecture decision 0002: rootless worker](docs/decisions/0002-rootless-worker.md)
