@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.5] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-p5-coordinator-recovery-05`.
+
+
 ## [0.1.4] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-p0-p6-agent-guidance-hardening-04`.
