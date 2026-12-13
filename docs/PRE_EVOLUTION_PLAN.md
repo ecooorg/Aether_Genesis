@@ -46,7 +46,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - CI runs Ruff, mypy, pytest and coverage. The deterministic end-to-end batch has an integration test.
 - The Docker adapter remains default-disabled and has not been validated against a real rootless daemon.
 - The optional Gemini adapter rotates across ten deduplicated key slots, tries each key's complete model cascade, enforces a twenty-attempt budget, and emits sanitized errors. The scheduled research job stores only validated proposal artifacts; it has no repository write permission and does not execute source.
-- The first live Gemini workflow completed successfully, used the primary key slot, fell back to the second configured model, and retained four schema-validated proposals. A later run exposed a model response with blank optional prerequisites; the validator now normalizes that field while keeping falsification and measurement fields mandatory. The next live run must confirm the correction.
+- The first live Gemini workflow completed successfully, used the primary key slot, fell back to the second configured model, and retained four schema-validated proposals. A later run exposed a model response with blank optional prerequisites; the validator now normalizes that field while keeping falsification and measurement fields mandatory. The subsequent live Gemini run succeeded after this normalization, again through the configured cascade. The same run exposed one Ruff line-length issue in the updated prompt, which is corrected in this increment.
 
 ## P0 — Scope, threat model and trust boundaries
 
