@@ -226,8 +226,8 @@ def test_non_linux_host_is_rejected_before_docker_access(monkeypatch) -> None:
 
 
 def test_evaluator_program_is_inside_the_candidate_allowlisted_language() -> None:
-    from scripts.validate_gemini_candidate import _static_source_checks
     from aether_genesis.sandbox import _EVALUATOR_SOURCE
+    from scripts.validate_gemini_candidate import _static_source_checks
 
     assert _static_source_checks(_EVALUATOR_SOURCE.decode("utf-8")) == []
 
