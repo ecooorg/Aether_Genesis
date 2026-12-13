@@ -87,7 +87,7 @@ def test_real_rootless_docker_worker_when_configured() -> None:
     attestation = runner.attestation()
     assert attestation.daemon_mode == "rootless"
     result = runner.run(b"def solve(value): return value + 1\n", [1])
-    assert result.status == "completed"
+    assert result.status == "completed", result.error
     assert result.results[0]["value"] == 2
 
 
