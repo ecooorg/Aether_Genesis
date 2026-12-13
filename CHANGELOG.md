@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.15] - 2026-12-13
+
+- Completed change cycle: `2026-12-13-m5-meta-learning-strategy-ablation-14`.
+
+
 ## [0.1.14] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-m4-declarative-skill-learning-13`.
