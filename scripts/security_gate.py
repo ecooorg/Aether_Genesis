@@ -69,6 +69,16 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     require("rootless-checkout-no-token", rootless, (
         "permissions:", "contents: read", "persist-credentials: false"
     ))
+    require("signed-ci-security-report", ci, (
+        "attestations: write", "id-token: write", "artifact-metadata: write",
+        "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "gh attestation verify", "attest-security-review",
+    ))
+    require("signed-rootless-runtime-evidence", rootless, (
+        "attestations: write", "id-token: write", "artifact-metadata: write",
+        "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "build_runtime_evidence_manifest.py", "gh attestation verify",
+    ))
     require("rootless-runtime-policy", sandbox, (
         '"--pull=never"', '"--network=none"', '"--read-only"',
         '"--cap-drop=ALL"', '"--security-opt=no-new-privileges:true"',

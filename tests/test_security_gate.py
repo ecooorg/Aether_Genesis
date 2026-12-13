@@ -15,7 +15,6 @@ def _minimal_repository(root: Path) -> None:
     _write(root, "src/aether_genesis/sandbox.py", """
 enabled: bool = False
 class WorkerCleanupError(RuntimeError): pass
-class WorkerCleanupError(RuntimeError): pass
 def _remove_container_and_verify(): pass
 def evaluate(): pass
 _EVALUATOR_SOURCE = b"trusted"
@@ -41,11 +40,23 @@ permissions:
 ruff check .
 mypy
 pytest
+attestations: write
+id-token: write
+artifact-metadata: write
+actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+gh attestation verify
+attest-security-review
 """)
     _write(root, ".github/workflows/rootless-docker-integration.yml", """
 permissions:
   contents: read
 persist-credentials: false
+attestations: write
+id-token: write
+artifact-metadata: write
+actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+build_runtime_evidence_manifest.py
+gh attestation verify
 """)
     _write(root, ".github/workflows/gemini-research.yml", """
 permissions:
