@@ -1,0 +1,44 @@
+name: Stage A Development Evolution
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage-a-development-evolution
+  cancel-in-progress: false
+
+jobs:
+  development-evolution:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run bounded deterministic development experiment
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/run_development_evolution.py \
+            --output-dir "artifacts/development-evolution/${GITHUB_RUN_ID}"
+
+      - name: Preserve run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-a-development-evolution-${{ github.run_id }}
+          path: artifacts/development-evolution/${{ github.run_id }}/
+          if-no-files-found: error
+          retention-days: 30
