@@ -339,8 +339,9 @@ def run(
         if verified_high or unverified_high:
             decision = "NO-GO"
         else:
-            # One model's source review cannot authorize Stage B; a second-model critique is mandatory.
-            decision = "CONDITIONAL GO" if all_findings else "CONDITIONAL GO"
+            # One model's source review cannot authorize Stage B.
+            # A second-model critique is mandatory.
+            decision = "CONDITIONAL GO"
         report_body = {
             "schema_version": 1,
             "status": "independent_ai_security_audit_completed",
