@@ -104,7 +104,9 @@ class ProposalRegistry:
                 ) or not isinstance(reviewer_actor, str) or not _REVIEWER_ACTOR.fullmatch(
                     reviewer_actor
                 ):
-                    raise ValueError("proposal review event lacks a valid AI reviewer identity or report digest")
+                    raise ValueError(
+                        "proposal review event lacks a valid AI reviewer identity or report digest"
+                    )
                 state["decision"] = decision
                 state["reviewer_reference"] = reviewer_reference
                 state["reviewer_actor"] = reviewer_actor
