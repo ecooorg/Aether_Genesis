@@ -315,7 +315,8 @@ def run(
                 or len(raw) != metadata.get("size_bytes")
             ):
                 raise ValueError(f"runtime evidence digest mismatch: {name}")
-        if ci_report.get("commit_sha") not in {None, source_commit}:
+        ci_report_commit = ci_report.get("commit_sha", ci_report.get("commit"))
+        if ci_report_commit != source_commit:
             raise ValueError("CI security report commit does not match audited source")
 
         generator_model = os.environ.get(
