@@ -28,7 +28,7 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 
 - Research workers cannot merge, release or deploy.
 - Promotion requires a complete evidence bundle, passing automated gates, an independent AI security audit and a second-model critique. A separate automated policy gate must authorize the exact commit and worker image; no model may self-approve its own changes.
-- Predecessor components are staged as content-addressed inert artifacts only; copying staged bytes into trusted source requires a separately reviewed and tested implementation change.
+- Predecessor components are staged as content-addressed inert artifacts only; copying staged bytes into trusted source requires a separate independent-AI-reviewed and tested implementation change.
 - Canary and rollback must be tested before production integration.
 - Preserve the previous known-good version and a verified recovery path.
 
@@ -58,6 +58,6 @@ promotion or a substitute for adequate sample counts and held-out evaluation.
 
 ## Development-stage evolution boundary
 
-Stage A is limited to a frozen pure-function parent and deterministic integer-literal mutations. Public fixtures are used, the candidate subprocess receives no intentionally supplied credentials, and no model-generated source or arbitrary patch is executed. The local runner remains a best-effort development harness, not a security boundary. A first batch must run in a disposable cloud CI job with no secrets or write permissions and requires explicit owner authorization.
+Stage A is limited to a frozen pure-function parent and deterministic integer-literal mutations. Public fixtures are used, the candidate subprocess receives no intentionally supplied credentials, and no model-generated source or arbitrary patch is executed. The local runner remains a best-effort development harness, not a security boundary. A first batch must run in a disposable cloud CI job with no secrets or write permissions and requires a GO from the automated Stage B gate for the exact commit and worker image. Human approval is not required.
 
 Switching to Gemini-generated source, arbitrary patch application, native extensions, network-enabled agents or recursive self-modification automatically moves the project into Stage B and requires a separate independent AI security audit, second-model critique and automated launch gate. Human approval is not a prerequisite.
