@@ -751,8 +751,18 @@ class EvolutionEngine:
                 if len(observation_events) > 1:
                     raise ValueError("experiment has multiple research observations")
                 if observation_event is None:
+                    feedback_report = report
+                    if suite.protected and report.failures:
+                        feedback_report = EvaluationReport(
+                            evaluator_id=report.evaluator_id,
+                            evaluator_version=report.evaluator_version,
+                            request=report.request,
+                            status=report.status,
+                            metrics=dict(report.metrics),
+                            failures=("protected suite case-level failures withheld",),
+                        )
                     observation = self.research_orchestrator.ingest_evaluation(
-                        self.capability, experiment_id, report
+                        self.capability, experiment_id, feedback_report
                     )
                     observation_sequence = int(observation["seq"])
                 else:
