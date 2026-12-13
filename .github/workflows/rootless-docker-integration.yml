@@ -8,6 +8,8 @@ on:
       - "sandbox/**"
       - "src/aether_genesis/sandbox.py"
       - "tests/test_sandbox.py"
+      - "scripts/probe_rootless_runtime.py"
+      - "tests/test_rootless_probe.py"
       - ".github/workflows/rootless-docker-integration.yml"
 
 permissions:
