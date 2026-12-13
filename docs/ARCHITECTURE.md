@@ -127,6 +127,12 @@ The scheduled Gemini workflow is a proposal-only research job. It has read-only 
 
 `ComponentImportManifest` binds source repository, commit, path, SHA-256, target namespace and explicit review reference. `ComponentImportStager` requires approved review status, fetches the pinned source, verifies its digest and stores the bytes in the content-addressed artifact store. It records provenance in the evidence ledger and verifies artifact read-back. It does not copy source into the trusted checkout, alter a predecessor repository or make the staged component executable.
 
-## 15. Initial non-goals
+## 15. Durable experiment queue
+
+`experiment_queue.py` implements a queue as events in the existing append-only evidence ledger; it creates no parallel mutable state database. Enqueue is idempotent by task ID and payload digest. Claims use optimistic ledger-head checks, bounded leases and hashed lease tokens. Workers can renew live leases, complete tasks or report retryable/permanent failure. Expired leases are recovered on claim or explicitly; attempts are bounded and exhausted tasks enter a dead-letter state. Task payloads and results have strict JSON size limits.
+
+The queue is at-least-once, not exactly-once. A worker may continue running after its lease expires, although a stale worker cannot acknowledge the task after another lease is issued. Queue consumers must therefore be idempotent and must not perform irreversible external side effects without their own idempotency/fencing mechanism. The queue is generic infrastructure; wiring it into `EvolutionEngine.trial_batch` and end-to-end worker restart recovery remains open.
+
+## 16. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.

@@ -69,7 +69,8 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add a scheduled and push-triggered Stage A multi-suite GitHub Actions workflow with no persisted checkout credentials and retained run artifacts.
 - [x] Expand Stage A to five data profiles × five deterministic fixture seeds, adding eight seeded inputs per scenario for 50 candidate trials per matrix run; latest verified result: 25 accepted, 25 rejected, all 25 ledgers verified.
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
-- [ ] Implement resumable multi-candidate batch execution and worker queue recovery — deferred.
+- [x] Add an append-only, lease-based experiment queue with idempotent enqueue, bounded retries, lease renewal, stale-lease recovery and optimistic concurrency.
+- [ ] Integrate the queue with EvolutionEngine.trial_batch for resumable candidate execution and full worker crash/restart recovery.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
 - [ ] Complete host recovery drills, external checkpoint signing and independent security review — deferred to Stage B.
 
