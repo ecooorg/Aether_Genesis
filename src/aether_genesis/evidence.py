@@ -85,7 +85,9 @@ class EvidenceLedger:
                 BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
             """)
 
-    def append(self, event: ResearchEvent) -> dict[str, Any]:
+    def append(
+        self, event: ResearchEvent, *, expected_head_seq: int | None = None
+    ) -> dict[str, Any]:
         data = event.to_dict()
         event_json = _canonical(data)
         event_hash = _event_digest(data)
@@ -96,8 +98,11 @@ class EvidenceLedger:
             row = connection.execute(
                 "SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1"
             ).fetchone()
+            current_seq = int(row["seq"]) if row is not None else 0
+            if expected_head_seq is not None and current_seq != expected_head_seq:
+                raise ValueError("evidence ledger head changed; retry the state transition")
             previous = str(row["record_hash"]) if row is not None else self.GENESIS_HASH
-            seq = int(row["seq"]) + 1 if row is not None else 1
+            seq = current_seq + 1
             record_hash = _record_digest(seq, event.event_id, event_hash, previous)
             connection.execute(
                 """INSERT INTO evidence_events
@@ -147,12 +152,17 @@ class EvidenceLedger:
             expected_seq = seq + 1
         return problems
 
-    def events(self) -> list[dict[str, Any]]:
+    def snapshot(self) -> tuple[list[dict[str, Any]], int]:
+        """Read a consistent event list and head sequence in one SQLite snapshot."""
         with self._connection() as connection:
             rows = connection.execute(
                 "SELECT event_json FROM evidence_events ORDER BY seq"
             ).fetchall()
-        return [json.loads(str(row["event_json"])) for row in rows]
+        events = [json.loads(str(row["event_json"])) for row in rows]
+        return events, len(events)
+
+    def events(self) -> list[dict[str, Any]]:
+        return self.snapshot()[0]
 
     def __len__(self) -> int:
         with self._connection() as connection:
