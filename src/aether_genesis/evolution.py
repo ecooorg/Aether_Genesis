@@ -783,7 +783,15 @@ class EvolutionEngine:
                 report, comparison, archived, existing_sequence, observation_sequence
             )
         if any(record.candidate_sha256 == candidate_digest for record in archive_records):
-            raise ValueError("candidate is already registered")
+            self.ledger.append(ResearchEvent(
+                event_type="evolution.candidate.attempt.duplicate_rejected",
+                payload={
+                    "candidate_sha256": candidate_digest,
+                    "experiment_id": experiment_id,
+                    "previous_status": "archived",
+                },
+            ))
+            raise ValueError("candidate is already registered; archived source is not reusable")
         self.candidate_attempts.begin(
             source,
             experiment_id=experiment_id,
