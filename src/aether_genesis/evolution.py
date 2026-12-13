@@ -549,6 +549,7 @@ class EvolutionEngine:
         capability: str | None = None,
         archive_writes_enabled: bool = True,
         evaluation_policy: EvaluationPolicy | None = None,
+        stop_file: str | Path | None = None,
     ) -> None:
         if (research_orchestrator is None) != (capability is None):
             raise ValueError("research_orchestrator and capability must be configured together")
@@ -559,6 +560,51 @@ class EvolutionEngine:
         self.capability = capability
         self.archive_writes_enabled = archive_writes_enabled
         self.evaluation_policy = evaluation_policy
+        self.stop_file = Path(stop_file) if stop_file is not None else None
+
+    def _last_lane_event(self) -> dict[str, Any] | None:
+        for event in reversed(self.ledger.events()):
+            if event.get("event_type") in {
+                "evolution.lane.stopped", "evolution.lane.resumed",
+            }:
+                return event
+        return None
+
+    @property
+    def lane_stopped(self) -> bool:
+        event = self._last_lane_event()
+        return event is not None and event.get("event_type") == "evolution.lane.stopped"
+
+    def stop_lane(self, reason: str) -> None:
+        if not reason.strip():
+            raise ValueError("lane stop reason must not be empty")
+        if self.lane_stopped:
+            return
+        self.ledger.append(ResearchEvent(
+            event_type="evolution.lane.stopped",
+            payload={"reason": reason},
+        ))
+
+    def resume_lane(self, *, owner_authorized: bool = False, reason: str = "") -> None:
+        if not owner_authorized:
+            raise PermissionError("resuming a stopped evolution lane requires owner authorization")
+        if not self.lane_stopped:
+            raise ValueError("evolution lane is not stopped")
+        if not reason.strip():
+            raise ValueError("lane resume reason must not be empty")
+        self.ledger.append(ResearchEvent(
+            event_type="evolution.lane.resumed",
+            payload={"reason": reason},
+        ))
+
+    def _assert_lane_running(self) -> None:
+        event = self._last_lane_event()
+        if event is not None and event.get("event_type") == "evolution.lane.stopped":
+            reason = event.get("payload", {}).get("reason", "unspecified")
+            raise RuntimeError(f"evolution lane is stopped: {reason}")
+        if self.stop_file is not None and self.stop_file.exists():
+            self.stop_lane("out-of-band stop file detected")
+            raise RuntimeError("evolution lane stopped by out-of-band stop file")
 
     def trial(
         self,
@@ -572,6 +618,7 @@ class EvolutionEngine:
         descriptor: tuple[float, ...],
         minimum_quality_delta: float = 0.0,
     ) -> EvolutionTrial:
+        self._assert_lane_running()
         integrity_problems = self.ledger.verify()
         if integrity_problems:
             raise ValueError(
@@ -688,6 +735,7 @@ class EvolutionEngine:
         max_total_budget_seconds: int = 30,
     ) -> tuple[EvolutionTrial, ...]:
         """Execute a bounded sequential batch with a fresh runner workspace per child."""
+        self._assert_lane_running()
         if not batch_id.strip():
             raise ValueError("batch_id must not be empty")
         if max_candidates <= 0 or max_total_budget_seconds <= 0:
@@ -718,6 +766,7 @@ class EvolutionEngine:
         results: list[EvolutionTrial] = []
         try:
             for spec in specs:
+                self._assert_lane_running()
                 results.append(self.trial(
                     spec.source,
                     parent=parent,
@@ -737,6 +786,7 @@ class EvolutionEngine:
                     "error_type": type(exc).__name__,
                 },
             ))
+            self.stop_lane(f"batch {batch_id} stopped after {type(exc).__name__}")
             raise
         self.ledger.append(ResearchEvent(
             event_type="evolution.batch.completed",
