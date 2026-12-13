@@ -111,3 +111,24 @@ def test_stage_b_gate_rejects_commit_mismatch() -> None:
     )
     assert report["decision"] == "NO-GO"
     assert any(item.startswith("commit_binding:") for item in report["blockers"])
+
+def test_stage_b_gate_rejects_unresolved_medium_findings() -> None:
+    audit, ci, runtime, adversarial, recovery, holdout, evaluator = _valid_inputs()
+    audit["findings"] = [{
+        "severity": "MEDIUM",
+        "evidence_verified": True,
+        "title": "unresolved policy gap",
+    }]
+    report = evaluate(
+        audit=audit,
+        ci=ci,
+        runtime=runtime,
+        adversarial=adversarial,
+        recovery=recovery,
+        holdout=holdout,
+        evaluator=evaluator,
+        input_digests={},
+    )
+    assert report["decision"] == "NO-GO"
+    assert any(item.startswith("medium_findings_resolved:") for item in report["blockers"])
+
