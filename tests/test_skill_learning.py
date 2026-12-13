@@ -267,3 +267,32 @@ def test_ace_skill_operations_are_allowlisted_and_bounded(
     if operation == "ace_value_span":
         with pytest.raises(ValueError, match="non-empty"):
             skill.apply([])
+
+
+
+@pytest.mark.parametrize(
+    ("operation", "examples"),
+    [
+        ("ace_count_above_2", [([3, 6, 9], 3), ([6], 1), ([-9], 0)]),
+        ("ace_sorted_unique", [([5, -9, 6, 0, -2, 9, 7, 7], [-9, -2, 0, 5, 6, 7, 9])]),
+        ("ace_sum_even", [([-7, 6, -5, 7, 3, -9, -1, -6, -9, -2, 3], -2),
+                          ([9, -6, 2, 2], -2), ([-2, -7, -1], -2)]),
+        ("ace_sum_top3_unique", [([-2, -7], -9), ([-6, -8, 7, -5, 1, 0], 8),
+                                ([4, 4, -2, -3, 8], 10)]),
+        ("ace_top3_desc", [([-6, 6, 5, -4, 9, -5, 0, 7], [9, 7, 6]),
+                           ([1, 6, 1, 7, 6, -3], [7, 6, 6])]),
+        ("ace_value_span", [([5, 3, 5, -6, -9, 9], 18), ([8, -7], 15), ([6, -2, -1], 8)]),
+    ],
+)
+def test_ace_skill_operations_reproduce_predecessor_training_examples(
+    operation: str, examples: list[tuple[list[int], object]]
+) -> None:
+    skill = SkillDefinition(
+        skill_id=operation,
+        version="1",
+        capability="ace-list-operations",
+        operation=operation,
+        description="Reproduce published ACE examples with a bounded Genesis operator",
+    )
+    for input_value, expected in examples:
+        assert skill.apply(input_value) == expected
