@@ -12,6 +12,8 @@ from .contracts import ResearchEvent
 from .evidence import EvidenceLedger
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_REVIEWER_ACTOR = re.compile(r"^ai-model:[A-Za-z0-9._-]{1,120}$")
+_REVIEW_REFERENCE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$")
 _REQUIRED_FIELDS = (
     "id", "title", "problem", "hypothesis", "intervention", "test_plan",
@@ -27,7 +29,7 @@ def _canonical(value: Mapping[str, Any]) -> str:
 
 
 class ProposalRegistry:
-    """Record human decisions and measured experiment outcomes against proposal identities."""
+    """Record independent AI review decisions and measured experiment outcomes."""
 
     def __init__(self, ledger: EvidenceLedger) -> None:
         self.ledger = ledger
@@ -97,19 +99,12 @@ class ProposalRegistry:
                 reviewer_actor = payload.get("reviewer_actor")
                 if not isinstance(decision, str) or decision not in {
                     "approved", "rejected"
-                } or (
-                    not isinstance(reviewer_reference, str)
-                    or not reviewer_reference.strip()
-                    or len(reviewer_reference) > 300
-                ) or (
-                    reviewer_actor is not None
-                    and (
-                        not isinstance(reviewer_actor, str)
-                        or not reviewer_actor.strip()
-                        or len(reviewer_actor) > 100
-                    )
+                } or not isinstance(reviewer_reference, str) or not _REVIEW_REFERENCE.fullmatch(
+                    reviewer_reference
+                ) or not isinstance(reviewer_actor, str) or not _REVIEWER_ACTOR.fullmatch(
+                    reviewer_actor
                 ):
-                    raise ValueError("proposal review event is malformed")
+                    raise ValueError("proposal review event lacks a valid AI reviewer identity or report digest")
                 state["decision"] = decision
                 state["reviewer_reference"] = reviewer_reference
                 state["reviewer_actor"] = reviewer_actor
@@ -233,24 +228,20 @@ class ProposalRegistry:
 
     def review(
         self, proposal_ref: str, *, decision: str, reviewer_reference: str,
-        reviewer_actor: str | None = None,
+        reviewer_actor: str,
     ) -> dict[str, Any]:
         if not isinstance(proposal_ref, str) or not 1 <= len(proposal_ref) <= 240:
             raise ValueError("proposal reference is malformed")
         if not isinstance(decision, str) or decision not in {"approved", "rejected"}:
             raise ValueError("proposal decision must be approved or rejected")
-        if (
-            not isinstance(reviewer_reference, str)
-            or not reviewer_reference.strip()
-            or len(reviewer_reference) > 300
+        if not isinstance(reviewer_reference, str) or not _REVIEW_REFERENCE.fullmatch(
+            reviewer_reference
         ):
-            raise ValueError("reviewer reference is required and bounded")
-        if reviewer_actor is not None and (
-            not isinstance(reviewer_actor, str)
-            or not reviewer_actor.strip()
-            or len(reviewer_actor) > 100
+            raise ValueError("reviewer reference must be a SHA-256 digest of the AI review report")
+        if not isinstance(reviewer_actor, str) or not _REVIEWER_ACTOR.fullmatch(
+            reviewer_actor
         ):
-            raise ValueError("reviewer actor is malformed")
+            raise ValueError("reviewer actor must identify an independent AI model")
         states, _, head_seq = self._snapshot()
         state = states.get(proposal_ref)
         if state is None:
