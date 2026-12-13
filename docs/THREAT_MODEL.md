@@ -1,10 +1,10 @@
 # Threat Model and Security Boundaries
 
-**Status:** development-stage threat model documented. The AI-assisted static audit is archived at `archive/Aether_Genesis_Security_Audit_2026-12-13.md`. Independent human review remains a Stage B prerequisite before arbitrary model-generated or otherwise untrusted code is enabled.
+**Status:** development-stage threat model documented. A deterministic automated repository security policy gate runs in CI and its report is Sigstore-attested. Independent human review remains a Stage B prerequisite before arbitrary model-generated or otherwise untrusted code is enabled; the automated gate is not represented as a human audit.
 
 ## Scope and development profile
 
-Aether Genesis currently combines candidate generation, execution orchestration, evaluation and evidence recording within one repository and coordinator process. The evaluator is a logical component, not a separately deployed trust domain. Public deterministic fixtures are used; no hidden benchmark confidentiality or independent evaluator deployment is claimed.
+Aether Genesis keeps candidate generation, orchestration and suite custody in a trusted coordinator. Candidate execution and per-case typed comparison now run in separate fresh rootless containers with distinct non-root UIDs. The evaluator container receives only one expected value and one candidate result, never candidate source or other suite cases. Both containers still share the same daemon, host kernel and pinned image; this is not a separately operated evaluator service. Ephemeral differential holdouts can be generated from a frozen parent and stored in coordinator-only content-addressed storage; no long-lived confidential benchmark corpus is configured.
 
 Stage A permits only a frozen, reviewed, pure-function parent and deterministic integer-literal ±1 mutations. Model-generated source, arbitrary patches, native extensions, network-enabled agents and recursive self-modification are outside the current execution envelope. The optional Gemini research workflow generates text-only hypotheses; it does not execute model output or apply source changes. Its adapter enforces a ten-slot key carousel, ordered light/strong model cascades, sanitized errors and cumulative per-cycle call/token budgets.
 
@@ -32,7 +32,7 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 | Frozen Stage A parent and deterministic mutation configuration | Trusted input | Pinned by SHA-256; parent is a reviewed pure function |
 | Candidate source and outputs | Untrusted proposal/result | Digest-checked; deterministic mutation only in Stage A |
 | Public fixtures and case inputs | Non-secret | Used for development evaluation; individual inputs are visible to the candidate |
-| Future protected/held-out suites | Confidential evaluation assets | Not configured in Stage A; require evaluator-only storage in Stage B |
+| Ephemeral differential holdout artifacts | Regression inputs and frozen-parent outputs | Stored in coordinator-only artifact storage; no candidate mount/network path; not an independent correctness oracle |
 | Evaluator code and policy | Trusted critical | Currently in the coordinator process; not independently deployed |
 | GitHub, model and cloud credentials | Secret | Must not be placed in candidate environment; Stage A workflow must not expose secrets |
 | Host filesystem and sockets | Trusted critical | Local runner audit hooks do not guarantee isolation |
@@ -77,9 +77,9 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 - Rootless container or disposable VM with a verified immutable worker image and measured runtime posture. The current rootless job verifies read-only root and bounded 16 MiB /tmp and /dev/shm tmpfs mounts.
 - No network, host mounts or secrets; OS-enforced CPU, memory, PID, disk, output and wall-clock limits.
 - Fresh worker per candidate, Docker json-file logs capped at 1 MiB with one rotated file, parent-side output file-size limits, verified container absence after cleanup, and lane-stop on cleanup uncertainty.
-- Separate evaluator process/identity and protected-suite storage outside candidate-readable paths (still outstanding; one-case-per-container dispatch is only an interim reduction in candidate-visible data).
+- Per-case evaluator container with a distinct non-root UID and coordinator-only holdout artifact storage are implemented. A separately operated evaluator service/identity and independently controlled secret corpus remain outstanding.
 - Authenticated or independently recomputed result handling; worker-supplied telemetry remains untrusted.
-- Independent human security review and operational adversarial tests.
+- Automated repository policy review is enforced in CI and CI evidence is Sigstore-attested. Independent human security review and adversarial escape tests remain outstanding.
 - Externally controlled checkpoint anchoring and complete recovery drills where the deployment model requires them.
 - Infrastructure-enforced identities with no repository, release, deployment or predecessor-repository write permissions.
 
@@ -100,7 +100,7 @@ Preserve the run manifest, candidate source, bounded diagnostic output, evaluato
 
 ## Residual risks and limitations
 
-The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has passed benign worker and policy-negative integration tests on an ephemeral GitHub-hosted rootless daemon, but no adversarial escape suite or independent security review has been completed. That host reported no io.max block-device throttling support. The worker root is read-only and its general-purpose writable /tmp and /dev/shm are bounded 16 MiB tmpfs mounts, so candidate writes do not target persistent block-backed filesystems under the current policy. Effective memory, CPU and PID limits are verified from inside the worker container. The Docker evaluator now dispatches one case to each fresh worker container, withholding expected outputs and all other suite cases from that worker. Protected-suite case identifiers and failure details are redacted from SelfObservation feedback; detailed results remain in the coordinator evidence ledger. This narrows candidate-visible test data but does not establish a separately deployed evaluator identity or make repository-resident/public fixtures confidential. The current evaluator is not independently deployed, and no operational secret holdout is configured. The AI-assisted audit is a preliminary static review, not a human security certification.
+The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has passed benign worker and policy-negative integration tests on an ephemeral GitHub-hosted rootless daemon, but no adversarial escape suite or independent security review has been completed. That host reported no io.max block-device throttling support. The worker root is read-only and its general-purpose writable /tmp and /dev/shm are bounded 16 MiB tmpfs mounts, so candidate writes do not target persistent block-backed filesystems under the current policy. Effective memory, CPU and PID limits are verified from inside the worker container. The Docker evaluator dispatches one case to each fresh candidate container, withholding expected outputs and all other suite cases. A second container with UID 65533 performs only typed comparison of that result against the expected value. `EphemeralHoldoutStore` generates per-run random differential inputs from a frozen parent and stores the suite in the coordinator's content-addressed artifact store; only one input reaches each candidate container. This is regression detection, not an independent correctness oracle. Both containers share a rootless daemon and host kernel; a separately operated evaluator service and durable secret benchmark corpus remain absent. CI enforces a deterministic repository security policy gate and signs its evidence through GitHub artifact attestations. These controls do not constitute an independent human audit or adversarial container-escape certification.
 
 ## Operational ownership
 

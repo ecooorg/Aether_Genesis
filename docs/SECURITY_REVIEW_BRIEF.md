@@ -22,11 +22,14 @@ At minimum, inspect:
 
 1. Rootless Docker worker with digest-pinned image, no network, read-only root, non-root UID/GID, dropped capabilities, no-new-privileges, private IPC/cgroup namespaces, and bounded PID/memory/CPU limits.
 2. Container-side runtime probe for cgroup v2 limits, read-only root, and bounded 16 MiB /tmp and /dev/shm tmpfs mounts.
-3. One protected test case per fresh worker container. Expected outputs and remaining suite cases are not sent to that worker.
-4. Protected-suite case identifiers/failure details are redacted from research-observation feedback.
-5. Event-sourced experiment queue with scoped leases, bounded retries, deterministic task identities, and crash-after-evaluation-before-ack recovery using ledger comparison records.
-6. Worker cleanup checks container absence with docker inspect; uncertainty raises a dedicated error and stops the evolution lane.
-7. Main CI and a separate rootless Docker cloud job are required evidence. Verify both against the exact reviewed SHA.
+3. One protected test case per fresh candidate container (UID 65532). Expected outputs and remaining suite cases are not sent to that worker.
+4. A second fresh evaluator container (UID 65533) runs only a fixed typed-comparison program and receives no candidate source or other suite cases.
+5. Ephemeral differential holdouts can be generated from a frozen parent and stored in coordinator-only content-addressed artifacts.
+6. Protected-suite case identifiers/failure details are redacted from research-observation feedback.
+7. Event-sourced experiment queue with scoped leases, bounded retries, deterministic task identities, and crash-after-evaluation-before-ack recovery using ledger comparison records.
+8. Worker cleanup checks container absence with docker inspect; uncertainty raises a dedicated error and stops the evolution lane.
+9. Automated repository security policy review is enforced by CI; its report explicitly states it is not a human review.
+10. GitHub artifact attestations sign CI security and rootless runtime evidence using OIDC/Sigstore; verification is constrained to the repository workflow identity.
 
 ## Mandatory review questions
 
@@ -57,12 +60,12 @@ At minimum, inspect:
 
 ## Known residual risks and explicit limitations
 
-- The evaluator is still part of the trusted coordinator; a separately deployed evaluator identity/service has not been completed.
-- No operational secret holdout store is configured. One-case dispatch and feedback redaction reduce exposure but do not constitute full evaluator/holdout separation.
+- Candidate and evaluator run in separate rootless containers with distinct non-root UIDs, but share the same Docker daemon, host kernel and pinned image; there is no separately operated evaluator service.
+- Ephemeral differential holdouts are generated from the frozen parent and stored in the coordinator artifact store. There is no durable external secret benchmark corpus; differential holdouts are regression oracles, not independent correctness oracles. One-case dispatch and feedback redaction reduce exposure but do not constitute full evaluator/holdout separation.
 - Rootless Docker shares the host kernel. No adversarial container-escape suite or disposable micro-VM boundary has been independently validated.
 - The hosted runner does not expose cgroup v2 io.max. The current mitigation is a read-only root plus bounded tmpfs-only general-purpose writable storage; this is not I/O throughput throttling.
-- Host-level power-loss, disk-full, daemon-restart, and clean-machine recovery drills remain outstanding.
-- The repository owner's standing instruction requires direct work on main; branch protection and independent approval enforcement are not established by this review brief.
+- Actual coordinator process-death recovery, SQLite FULL synchronous commits, artifact directory fsync and SQLite disk-full fault injection are covered by tests. Physical host power-loss, daemon-restart and clean-machine recovery drills remain outstanding.
+- GitHub Sigstore attestations bind CI evidence artifacts to the repository workflow and source commit; they attest provenance, not security correctness. The repository owner's standing instruction requires direct work on main; branch protection and independent approval enforcement are not established by this review brief.
 - Historical AI-assisted review is not a substitute for an independent human review.
 
 ## Required reviewer deliverable

@@ -29,7 +29,7 @@ This stage tests whether the core observe → generate → execute → evaluate 
 
 ### Stage B — model-generated or otherwise untrusted candidate execution (deferred)
 
-Before switching to Gemini-generated source, arbitrary patch application, native code, network-enabled agents or a wider trust scope, revisit the threat model and complete the applicable controls: verified cloud isolation (rootless container or disposable micro-VM), evaluator/holdout separation, stronger result-channel integrity, output and cleanup enforcement, independent human security review (handoff brief: docs/SECURITY_REVIEW_BRIEF.md), host-level recovery drills and externally anchored checkpoints. These are later-stage controls, not prerequisites for Stage A.
+Before switching to Gemini-generated source, arbitrary patch application, native code, network-enabled agents or a wider trust scope, revisit the threat model and complete the applicable controls: verified cloud isolation (rootless container or disposable micro-VM), per-case evaluator/holdout separation, stronger result-channel integrity, output and cleanup enforcement, automated security policy review, independent human security review (handoff brief: docs/SECURITY_REVIEW_BRIEF.md), host-level recovery drills and externally anchored CI evidence. These are later-stage controls, not prerequisites for Stage A.
 
 An optional Gemini research-proposal adapter is now implemented with ten API-key slots and configurable light/strong model cascades. It generates validated text hypotheses in a separate read-only workflow; keys never enter candidate execution, and model output is not applied or executed. Live runs confirmed both configured model IDs, key-first fallback and artifact retention. The latest successful call used `gemini-3.5-flash-lite` in one attempt and produced four validated proposals. One malformed JSON response caused a fail-closed artifact; a single repair request capped at four attempts is now implemented and covered by offline tests. This does not authorize Gemini-generated candidate source or arbitrary patches.
 
@@ -100,8 +100,9 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Enforce normalized accuracy and type-sensitive JSON output equality.
 - [x] Provide repeated-seed aggregation and versioned capability floors.
 - [x] Dispatch one protected evaluation case per fresh worker and redact case-level failure identifiers from research-observation feedback.
-- [ ] Protected hidden suites and operational benchmark secrecy — deferred to Stage B; these are interim data-minimization controls, not a secret-holdout guarantee.
-- [ ] Independently deployed evaluator and independent evaluator review — deferred to Stage B.
+- [x] Generate per-run ephemeral differential holdout suites from a frozen parent; persist suite data only in coordinator-only content-addressed artifacts.
+- [x] Evaluate each candidate case in UID 65532 worker container, then compare in a separate UID 65533 evaluator container that receives only expected value and worker result.
+- [ ] Separately operated evaluator service and durable confidential benchmark corpus — still requires external infrastructure; ephemeral differential tests are regression oracles, not independent correctness oracles.
 - [ ] Fully automated repeated-seed scheduling and resource-efficiency aggregation — later enhancement; not required for the first deterministic smoke batch.
 
 **Stage A exit:** the public baseline and deterministic child candidates are compared against the same versioned fixture suite; no claim of hidden-test independence is made.
@@ -132,8 +133,12 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Persist evolution lane stop/resume events and block subsequent trials while stopped.
 - [x] Require an explicit owner-authorization argument to resume a stopped lane.
 - [x] Test ledger reopen, chain continuation, checkpoint verification and digest-verified artifact restore.
-- [ ] External checkpoint signing/storage — deferred to Stage B; no signing infrastructure is required for current development.
-- [ ] Full host-level crash, disk-full and clean-machine recovery drills — deferred until a persistent cloud worker or external runtime exists.
+- [x] Sign CI security-review and rootless-runtime evidence artifacts with GitHub artifact attestations using OIDC/Sigstore; verify signer workflow identity.
+- [x] Use SQLite synchronous=FULL and fsync artifact-store directory entries after durable links/replaces.
+- [x] Exercise actual coordinator process death between comparison commit and queue acknowledgement; recover without rerunning the trial.
+- [x] Simulate SQLite disk-full and verify the existing ledger checkpoint remains unchanged.
+- [ ] Physical host power-loss, Docker daemon-loss and clean-machine restore drills remain unverified on the ephemeral hosted runner.
+- [ ] External local-ledger checkpoint anchoring outside GitHub Actions remains a residual limitation.
 - [ ] Infrastructure-enforced worker identities — deferred until separate workers and credentials exist.
 
 **Stage A exit:** local evidence and stop-state checks pass; the limitations of local anchors and runtime state are documented.
@@ -149,7 +154,9 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Test evidence checkpoint anchors and deterministic bounded end-to-end evolution.
 - [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow is configured for owner-triggered, push-triggered and scheduled runs every six hours.
 - [x] Expand the Stage A matrix to five input-domain profiles × five deterministic random seeds, with eight additional generated fixtures per profile/seed (50 candidate trials per matrix run).
-- [ ] Real Docker adversarial suite and independent launch review — deferred to Stage B.
+- [x] Add a deterministic automated repository security policy gate to CI; report explicitly disclaims human-audit status.
+- [x] Retain and Sigstore-attest security review and rootless runtime evidence with workflow/source identity.
+- [ ] Real Docker adversarial escape suite and independent human launch review — deferred to Stage B.
 
 **Stage A exit:** exact commit passes CI, the development batch is fixed and reproducible, run artifacts are retained, and the owner explicitly authorizes execution.
 

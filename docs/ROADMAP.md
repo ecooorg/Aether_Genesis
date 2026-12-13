@@ -23,8 +23,11 @@ Exit: clean install and deterministic offline tests.
 - [x] SQLite evidence-ledger schema migration policy with legacy preservation and forward-version refusal.
 - [x] Statistical promotion policy with configurable minimum samples and confidence lower-bound requirements.
 - [x] Local checkpoint prefix verification detects ledger-tail truncation.
-- [ ] Signed checkpoints in independently controlled storage — deferred to Stage B.
-- [ ] Protected hidden evaluation suites and separately deployed evaluation — deferred to Stage B.
+- [x] GitHub Sigstore attestations bind CI security-review and rootless-runtime evidence to workflow identity and source commit.
+- [ ] Signed checkpoints in independently controlled storage — local ledger checkpoints are still not externally anchored.
+- [x] Per-run ephemeral differential holdouts generated from a frozen parent and stored in coordinator-only content-addressed artifacts.
+- [x] Per-case evaluator container (UID 65533) separated from the candidate worker (UID 65532).
+- [ ] Separately operated evaluator service and independently controlled confidential benchmark corpus — not available without external infrastructure.
 
 Exit: experiments are reproducible and independently auditable.
 
@@ -63,7 +66,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Verify effective memory, CPU and PID cgroup v2 limits, read-only root filesystem, and 16 MiB /tmp and /dev/shm tmpfs limits from inside the real worker container; io.max throughput throttling remains unavailable, but candidate writable storage is memory-backed and bounded.
 - [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
 - [x] Dispatch one evaluation case per fresh worker container; never send expected outputs or the remaining suite cases to a candidate worker.
-- [ ] Adversarial escape tests and independent launch review — deferred to Stage B; benign integration is not hostile-code containment evidence.
+- [ ] Adversarial container-escape tests and independent launch review — deferred to Stage B; policy checks and benign integrations are not hostile-code containment evidence.
 - [ ] Implement a concrete model/provider candidate generator — Gemini text proposals are not candidate source and do not satisfy this item.
 - [x] Add deterministic bounded Python source mutation operators with pinned provenance and limits.
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
@@ -73,9 +76,13 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
 - [x] Add an append-only, lease-based experiment queue with idempotent enqueue, bounded retries, lease renewal, stale-lease recovery and optimistic concurrency.
 - [x] Integrate the queue with EvolutionEngine.trial_batch_queued for resumable candidate execution, digest-backed task payloads and crash-after-evaluation-before-ack recovery. Execution remains at-least-once; the ledger comparison event makes trial decision recovery idempotent.
-- [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.
-- [ ] Complete host power-loss/disk-full recovery drills and external checkpoint signing.
-- [ ] Independent human security review — review brief prepared in docs/SECURITY_REVIEW_BRIEF.md; review and sign-off remain external prerequisites for Stage B.
+- [x] Add ephemeral differential holdouts and a separate per-case evaluator container; expected outputs remain outside candidate containers.
+- [ ] Add a separately operated evaluator service and externally controlled secret benchmark corpus — residual Stage B limitation.
+- [x] Add abrupt coordinator-process termination recovery, SQLite FULL synchronous mode, artifact-directory fsync and disk-full fault-injection tests.
+- [x] Sign CI security and rootless-runtime evidence with GitHub artifact attestations.
+- [ ] Physical host power-loss/daemon-loss drills and an independently controlled checkpoint store remain unverified.
+- [x] Add an automated repository security policy review gate with retained, signed CI evidence; this is not a human audit.
+- [ ] Independent human security review — handoff brief prepared in docs/SECURITY_REVIEW_BRIEF.md; remains an external prerequisite for unrestricted Stage B.
 
 Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. Stage B adds hostile-code isolation and independent protected evaluation.
 
@@ -102,7 +109,8 @@ This baseline changes strategy parameters and allocations only. It does not auto
 - [x] Reproducible import manifests and content-addressed staging for explicitly reviewed components — staged artifacts are not copied into trusted source.
 - [x] Fail closed and stop the evolution lane when Docker worker termination or container absence cannot be verified; cleanup checks use docker inspect after removal.
 - [x] Bound Docker daemon json-file logs to 1 MiB per worker and parent-side captured output with RLIMIT_FSIZE.
-- [ ] Sandbox hardening and rollback drills — adversarial escape tests, host-level disk-full/power-loss recovery drills and independent human review remain open.
+- [x] Automated repository policy review, per-case evaluator container, ephemeral differential holdout, process-crash and disk-full fault injection, and Sigstore evidence attestation.
+- [ ] Adversarial escape tests, physical host power-loss/daemon-loss drills and independent human review remain open.
 - [ ] Optional canary integration with explicit human approval — no canary or deployment is authorized by this implementation.
 
 ## Project-wide operating rules
