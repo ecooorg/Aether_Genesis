@@ -340,3 +340,55 @@ def test_ace_holdout_import_is_marked_transfer_only(tmp_path) -> None:
     })
     assert imported.suite.holdout
     assert not imported.suite.protected
+
+
+
+def test_ace_skill_file_import_uses_immutable_source_and_verified_examples(
+    tmp_path, monkeypatch
+) -> None:
+    adapter = AceCurriculumAdapter(EvidenceLedger(tmp_path / "ace-skill.db"))
+    skill = {
+        "skill_id": "sum_even",
+        "task_name": "sum_even",
+        "task_family": "aggregate",
+        "version": 1,
+        "status": "verified",
+        "program": "(sum (filter_even x))",
+        "evidence": {"learn_status": "converged"},
+        "holdout": {"accuracy": 1.0, "size": 100},
+        "training_examples": [
+            {"input": [2, 4], "output": 6},
+            {"input": [1, 3], "output": 0},
+            {"input": [-2, 5], "output": -2},
+        ],
+    }
+    raw = json.dumps(skill, separators=(",", ":")).encode()
+    source = SimpleNamespace(
+        content=raw,
+        sha256=hashlib.sha256(raw).hexdigest(),
+    )
+    monkeypatch.setattr(
+        adapter.github,
+        "fetch_file",
+        lambda repository, path, commit: source,
+    )
+    imported = adapter.import_skill_file(
+        "state/examples/ledger/skills/sum_even.json",
+        "d" * 40,
+        partition="train",
+    )
+    assert imported.suite.suite_id == "ace.train.sum_even"
+    assert len(imported.suite.cases) == 3
+    assert not imported.suite.holdout
+    heldout = adapter.import_skill_file(
+        "state/examples/ledger/skills/sum_even.json",
+        "d" * 40,
+        partition="holdout",
+    )
+    assert heldout.suite.holdout
+    events = adapter.ledger.events()
+    assert all(
+        event["payload"]["source_code_executed"] is False
+        for event in events
+        if event["event_type"] == "integration.ace.skill_imported"
+    )
