@@ -73,3 +73,29 @@ def test_research_cycle_is_idempotent_until_new_evidence_arrives(tmp_path) -> No
     observer.record(Observation("memory", "failure", 0.2, "exp-new", {}))
     changed = orchestrator.run_cycle(["memory"])
     assert changed.goals_created == 1
+
+def test_successful_report_without_accuracy_is_not_observation(tmp_path) -> None:
+    from aether_genesis.evaluation import EvaluationReport
+
+    ledger = EvidenceLedger(tmp_path / "events.sqlite3")
+    orchestrator = ResearchOrchestrator(ledger)
+    request = EvaluationRequest(
+        candidate_sha256="a" * 64,
+        task_set_id="fixture",
+        task_set_version="1",
+        seed=1,
+        protected_suite_version="1",
+        budget_seconds=5,
+    )
+    report = EvaluationReport(
+        evaluator_id="independent",
+        evaluator_version="1",
+        request=request,
+        status="passed",
+    )
+    try:
+        orchestrator.ingest_evaluation("reasoning", "exp-no-score", report)
+    except ValueError as exc:
+        assert "accuracy" in str(exc)
+    else:
+        raise AssertionError("unmeasured success must not enter observations")
