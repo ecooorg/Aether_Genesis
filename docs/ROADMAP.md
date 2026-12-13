@@ -20,8 +20,10 @@ Exit: clean install and deterministic offline tests.
 - [x] Versioned capability hard-floor policies and repeated-seed summary statistics.
 - [x] Local evidence checkpoint export with tamper refusal.
 - [x] Schema-versioned replay manifests and configurable per-capability evaluation hard floors.
+- [x] SQLite evidence-ledger schema migration policy with legacy preservation and forward-version refusal.
+- [x] Statistical promotion policy with configurable minimum samples and confidence lower-bound requirements.
 - [ ] Signed checkpoints in independently controlled storage.
-- [ ] Protected hidden evaluation suites and statistical evaluation.
+- [ ] Protected hidden evaluation suites and independent statistical evaluation.
 
 Exit: experiments are reproducible and independently auditable.
 
