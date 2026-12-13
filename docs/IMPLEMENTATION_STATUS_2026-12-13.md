@@ -144,6 +144,17 @@ The general CI job skips rootless-only tests when no rootless image is configure
 
 The latest documentation/workflow-only updates are later than the tested code revision. Re-run CI on the current HEAD before treating the current HEAD as fully verified.
 
+### Independent AI proposal-review evidence
+
+- Source research run: 49167878864.
+- AI review run: 49167948191 (SUCCESS).
+- Reviewer model: gemini-3.5-flash-lite; generator model: gemini-3.1-flash-lite.
+- Four proposals reviewed; four rejected under the fail-closed rule because each had one or more risk flags.
+- Report SHA-256: 6da96bb9caba90d35bde52443fff1dee7e9827e6c7ed35a42cd08c6e8fc4ba64.
+- Artifact ID: 16699115202; artifact SHA-256: 5dd7cfdff83346a95a78c02e8a955ad87b0b185788b38b28f757d77bbdf3c9a3.
+- Source proposal and ledger attestations were verified before review; the resulting review report attestation was generated and verified.
+- This is a model-level proposal review, not a security audit or authorization to execute candidate code.
+
 ## 4. Outstanding security risks
 
 These items are not represented as fixed:
@@ -154,7 +165,7 @@ These items are not represented as fixed:
 4. Physical host power-loss, daemon-restart and clean-machine recovery drills remain outstanding.
 5. No durable external secret benchmark corpus exists. Differential holdouts remain regression oracles only.
 6. HMAC-signed local checkpoints are available but not enabled by repository secret configuration; unsigned local checkpoints are not independent trust anchors.
-7. The first automatic AI proposal review attempt failed with HTTP 429 on the single configured reviewer key/model. The workflow now includes all configured Gemini key slots; a fresh successful review run is still required to verify this failover.
+7. The first automatic AI proposal review attempt failed with HTTP 429 when only one reviewer key was passed. After adding all configured Gemini key slots, review run 49167948191 succeeded. It reviewed four proposals with gemini-3.5-flash-lite, distinct from the generator gemini-3.1-flash-lite. All four were rejected because the model reported risk flags; no candidate code was executed and no experiment was authorized.
 8. The new AI review model uses the same provider as the generator by default. Provider-level independence has not been established.
 9. The remediation has not yet received a fresh adversarial review from a different AI model.
 10. Direct-main development remains enabled by project policy; no branch-protection or mandatory cross-model status gate has been established.
