@@ -135,7 +135,7 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 - [x] Test candidate provenance, baseline binding, evaluation report binding and normalized metrics.
 - [x] Test persisted lane stop and owner-authorized resume.
 - [x] Test evidence checkpoint anchors and deterministic bounded end-to-end evolution.
-- [ ] Manual cloud CI dispatch for the first development batch and retention of its run artifacts — prepare and review before owner authorization.
+- [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow has not been dispatched; owner authorization is still required.
 - [ ] Real Docker adversarial suite and independent launch review — deferred to Stage B.
 
 **Stage A exit:** exact commit passes CI, the development batch is fixed and reproducible, run artifacts are retained, and the owner explicitly authorizes execution.
