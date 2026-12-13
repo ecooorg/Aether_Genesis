@@ -56,6 +56,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
         root, ".github/workflows/independent-ai-security-audit.yml"
     )
     versioning = _read(root, ".github/workflows/version-cycle.yml")
+    stage_b_gate = _read(root, "scripts/evaluate_stage_b_gate.py")
     dockerfile = _read(root, "sandbox/Dockerfile")
     workflow_text = "\n".join(
         path.read_text(encoding="utf-8")
@@ -139,6 +140,11 @@ def evaluate_repository(root: Path) -> dict[str, object]:
         path.read_text(encoding="utf-8")
         for path in sorted((root / ".github/workflows").glob("*.yml"))
     ), ("pull_request_target:", "permissions: write-all"))
+    require("human-free-stage-b-authorization-gate", stage_b_gate, (
+        "REQUIRED_ADVERSARIAL_TESTS", "REQUIRED_RECOVERY_DRILLS",
+        "secret_benchmark_corpus", "candidate_and_evaluator_share_kernel",
+        "human_approval_required", "stage_b_authorized",
+    ))
     require("candidate-child-process-isolation", sandbox, (
         "candidate_child = r'''", "subprocess.run(", "SAFE_BUILTINS",
         "ALLOWED_NODES", "candidate child rejected or failed",
