@@ -1,6 +1,8 @@
 """Conservative capability-gap detection over repeated evidence-backed observations."""
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 
 from .observation import SelfObservation
@@ -13,6 +15,7 @@ class CapabilityGap:
     failure_rate: float
     mean_score: float
     reason: str
+    evidence_fingerprint: str
 
 
 class CapabilityGapDetector:
@@ -43,6 +46,10 @@ class CapabilityGapDetector:
             failures = int(summary["failures"])
             failure_rate = failures / count
             score = float(summary["mean_score"])
+            evidence = self.observations.observations(capability)
+            evidence_fingerprint = hashlib.sha256(
+                json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
             enough_scores = int(summary["scored_observations"]) >= self.minimum_samples
             low_score = enough_scores and score < self.score_threshold
             if failure_rate >= self.failure_rate_threshold or low_score:
@@ -58,6 +65,7 @@ class CapabilityGapDetector:
                         failure_rate,
                         score,
                         "; ".join(reasons),
+                        evidence_fingerprint,
                     )
                 )
         return gaps
