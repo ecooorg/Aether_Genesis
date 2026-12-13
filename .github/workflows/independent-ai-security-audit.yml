@@ -90,8 +90,10 @@ jobs:
           gh attestation verify "$CI_REPORT" \
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml"
+          RUNTIME_EVIDENCE_DIR="$(dirname "$RUNTIME_MANIFEST")"
           echo "CI_REPORT=$CI_REPORT" >> "$GITHUB_ENV"
           echo "RUNTIME_MANIFEST=$RUNTIME_MANIFEST" >> "$GITHUB_ENV"
+          echo "RUNTIME_EVIDENCE_DIR=$RUNTIME_EVIDENCE_DIR" >> "$GITHUB_ENV"
 
       - name: Run independent AI source and evidence audit
         env:
@@ -113,7 +115,7 @@ jobs:
           python -m pip install -e .
           python scripts/run_independent_ai_security_audit.py \
             --repo-root . \
-            --runtime-evidence-dir artifacts/security-audit/runtime \
+            --runtime-evidence-dir "$RUNTIME_EVIDENCE_DIR" \
             --ci-report "$CI_REPORT" \
             --rootless-run-id "$ROOTLESS_RUN_ID" \
             --ci-run-id "$CI_RUN_ID" \
