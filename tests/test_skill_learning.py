@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+import pytest
+
+from aether_genesis.benchmark import TaskCase, TaskSuite
+from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.fixtures import identity_suite, increment_suite
+from aether_genesis.skill_learning import (
+    ConstantOffsetRefiner,
+    CurriculumPlanner,
+    SkillDefinition,
+    SkillLearningEngine,
+)
+
+
+def test_skill_definition_is_a_bounded_declarative_program() -> None:
+    skill = SkillDefinition(
+        skill_id="string-lowercase",
+        version="1",
+        capability="text-normalization",
+        operation="lowercase",
+        description="Normalize a string to lowercase",
+    )
+    assert skill.apply("AeThEr") == "aether"
+    assert len(skill.digest) == 64
+    with pytest.raises(ValueError, match="allowlist"):
+        SkillDefinition(
+            skill_id="unsafe",
+            version="1",
+            capability="unsafe",
+            operation="python-eval",
+            description="Must be rejected",
+        )
+    with pytest.raises(ValueError, match="numeric parameter"):
+        SkillDefinition(
+            skill_id="bad-offset",
+            version="1",
+            capability="arithmetic",
+            operation="add_constant",
+            description="Invalid offset",
+            parameter=True,
+        )
+
+
+def test_checker_backed_skill_acquisition_records_verified_evidence(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "skills.sqlite3")
+    learner = SkillLearningEngine(ledger)
+    suite = increment_suite()
+    skill = SkillDefinition(
+        skill_id="increment",
+        version="1",
+        capability="arithmetic",
+        operation="increment",
+        description="Add one to a number",
+    )
+    report = learner.acquire(skill, suite)
+    assert report.verified
+    assert report.accuracy == 1.0
+    assert learner.is_verified(skill, suite)
+    assert ledger.verify() == []
+
+
+def test_failed_skill_is_rejected_with_counterexamples(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "skills.sqlite3")
+    learner = SkillLearningEngine(ledger)
+    suite = increment_suite()
+    skill = SkillDefinition(
+        skill_id="wrong-offset",
+        version="1",
+        capability="arithmetic",
+        operation="add_constant",
+        description="Add two",
+        parameter=2,
+    )
+    report = learner.acquire(skill, suite)
+    assert not report.verified
+    assert len(report.counterexamples) == len(suite.cases)
+    assert not learner.is_verified(skill, suite)
+    assert any(
+        event["event_type"] == "learning.skill.rejected"
+        for event in ledger.events()
+    )
+
+
+def test_counterexample_guided_refinement_derives_correct_offset(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "skills.sqlite3")
+    learner = SkillLearningEngine(ledger)
+    suite = TaskSuite(
+        suite_id="genesis.add-two",
+        version="1",
+        cases=(
+            TaskCase("zero", 0, 2),
+            TaskCase("positive", 5, 7),
+            TaskCase("negative", -3, -1),
+        ),
+    )
+    initial = SkillDefinition(
+        skill_id="add-two",
+        version="1",
+        capability="arithmetic",
+        operation="increment",
+        description="Initial hypothesis: add one",
+    )
+    result = learner.refine(initial, suite, ConstantOffsetRefiner(), max_iterations=2)
+    assert result.status == "verified"
+    assert result.iterations == 1
+    assert result.skill.operation == "add_constant"
+    assert result.skill.parameter == 2
+    assert result.report.accuracy == 1.0
+    assert learner.is_verified(result.skill, suite)
+    assert ledger.verify() == []
+
+
+def test_refinement_stops_when_counterexamples_are_inconsistent(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "skills.sqlite3")
+    learner = SkillLearningEngine(ledger)
+    suite = TaskSuite(
+        suite_id="genesis.inconsistent",
+        version="1",
+        cases=(
+            TaskCase("first", 0, 1),
+            TaskCase("second", 2, 9),
+        ),
+    )
+    initial = SkillDefinition(
+        skill_id="increment",
+        version="1",
+        capability="arithmetic",
+        operation="add_constant",
+        description="Wrong constant offset",
+        parameter=1,
+    )
+    result = learner.refine(initial, suite, max_iterations=3)
+    assert result.status == "stalled"
+    assert result.iterations == 0
+    assert result.report.accuracy == 0.5
+
+
+def test_cross_task_transfer_and_retention_require_verified_source_skill(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "skills.sqlite3")
+    learner = SkillLearningEngine(ledger)
+    source = increment_suite()
+    target = TaskSuite(
+        suite_id="genesis.increment-transfer",
+        version="1",
+        cases=(
+            TaskCase("other-positive", 9, 10),
+            TaskCase("other-negative", -9, -8),
+        ),
+    )
+    skill = SkillDefinition(
+        skill_id="increment",
+        version="1",
+        capability="arithmetic",
+        operation="increment",
+        description="Increment any numeric input",
+    )
+    with pytest.raises(ValueError, match="verified"):
+        learner.evaluate_transfer(skill, source, target)
+    learner.acquire(skill, source)
+    report = learner.evaluate_transfer(skill, source, target)
+    assert report.source_accuracy == 1.0
+    assert report.target_accuracy == 1.0
+    assert report.retention_accuracy == 1.0
+    assert report.transfer_gap == 0.0
+    assert report.retention_delta == 0.0
+    assert any(
+        event["event_type"] == "learning.skill.transfer_evaluated"
+        for event in ledger.events()
+    )
+
+
+def test_curriculum_prioritizes_weak_and_unmeasured_task_families(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "skills.sqlite3")
+    planner = CurriculumPlanner(ledger)
+    weak = increment_suite()
+    strong = identity_suite()
+    reports = [
+        SkillLearningEngine(ledger).checker.evaluate(
+            SkillDefinition(
+                skill_id="weak",
+                version="1",
+                capability="arithmetic",
+                operation="identity",
+                description="Wrong arithmetic hypothesis",
+            ),
+            weak,
+        )
+    ]
+    proposals = planner.propose([weak, strong], reports)
+    assert len(proposals) == 2
+    assert proposals[0].suite_id == weak.suite_id
+    assert proposals[0].priority > proposals[1].priority
+    assert any(
+        event["event_type"] == "learning.curriculum.proposed"
+        for event in ledger.events()
+    )
+
+
+def test_skill_checker_rejects_protected_suites(tmp_path) -> None:
+    learner = SkillLearningEngine(EvidenceLedger(tmp_path / "skills.sqlite3"))
+    skill = SkillDefinition(
+        skill_id="identity",
+        version="1",
+        capability="identity",
+        operation="identity",
+        description="Return input unchanged",
+    )
+    with pytest.raises(ValueError, match="public"):
+        learner.acquire(skill, identity_suite(protected=True))

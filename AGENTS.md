@@ -100,5 +100,6 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Actual capability/status ledger: `docs/ROADMAP.md`
 - Evidence and evaluation contracts: `docs/EVIDENCE_AND_EVALUATION.md`
 - Offline research loop and its limitations: `docs/OFFLINE_RESEARCH_LOOP.md`
+- Declarative skill learning, refinement and transfer limits: `docs/LEARNING_AND_TRANSFER.md`
 - Locale and repository conventions: `docs/PROJECT_PROFILE.md`
 - Version automation: `docs/RELEASE_PROCESS.md`

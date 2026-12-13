@@ -1,0 +1,36 @@
+# Declarative Skill Learning and Transfer
+
+## Scope
+
+The first learning engine is a bounded, provider-neutral research baseline. A skill is a versioned declarative operation, not arbitrary Python, a prompt, a generated patch or a claim of general intelligence. The trusted interpreter accepts only six operations: identity, increment, constant addition, lowercase, reverse and numeric sorting.
+
+## Acquisition and verification
+
+1. Define a `SkillDefinition` with an identity, capability, operation, optional numeric parameter and explicit pre/postconditions.
+2. Pin a public `TaskSuite` by its content digest and evaluate it with `DeterministicSkillChecker`.
+3. Compare outputs with type-sensitive JSON equality. Every mismatch or execution error becomes a counterexample.
+4. `SkillLearningEngine.acquire()` records checker identity/version, skill digest, suite digest, accuracy and counterexamples in the append-only evidence ledger.
+5. A skill is marked verified only when every public task case passes. Partial accuracy is rejected and cannot be used for transfer.
+
+The checker is trusted in-process code over public fixtures. It is not an independent hidden evaluator or a sandbox. Protected suites are explicitly refused.
+
+## Counterexample-guided refinement
+
+`SkillLearningEngine.refine()` repeats checker evaluation and passes observed counterexamples to a trusted `SkillRefiner`. The included `ConstantOffsetRefiner` derives an `add_constant` parameter only when every numeric counterexample implies the same offset. The loop is bounded to five refinement iterations. It reports `verified`, `stalled` or `unresolved`; no failed or incomplete result is promoted.
+
+The refiner is trusted orchestration code. This baseline does not ask Gemini to write or execute skill programs.
+
+## Curriculum and transfer
+
+`CurriculumPlanner` creates deterministic proposals for weak or unmeasured public task families. Observed suite accuracy drives priority; an unmeasured family receives a bounded exploratory priority. Proposals are recorded in the evidence ledger.
+
+`SkillLearningEngine.evaluate_transfer()` requires an exact skill digest already verified against the declared source suite. It evaluates a different target task family, re-evaluates the source suite afterwards and records transfer gap and retention delta. This is a basic reproducible transfer/retention benchmark; broader generalization requires more task families, repeated seeds and independent holdouts.
+
+## Current limits
+
+- The operation set is intentionally small and deterministic.
+- The interpreter never evaluates source strings or imports candidate modules.
+- Task fixtures and expected answers are public and visible to the checker.
+- A hash-linked ledger provides provenance and integrity, not independent truth.
+- No skill is automatically promoted into the cognitive runtime or trusted repository code.
+- Model-generated executable skills, protected-suite evaluation and autonomous deployment remain out of scope.

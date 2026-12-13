@@ -74,12 +74,14 @@ Exit: offline research planning remains deterministic; optional model proposals 
 
 Stage A exit: frozen pure-function parent → deterministic literal mutations → bounded development runner → public-fixture evaluation → parent-bound comparison → archive/reject → evidence feedback. Stage B adds hostile-code isolation and independent protected evaluation.
 
-## M4 — Learning and transfer
-- [ ] Verifiable skill representation.
-- [ ] Checker/oracle-backed skill acquisition.
-- [ ] Counterexample-guided refinement.
-- [ ] Autonomous curriculum proposal.
-- [ ] Cross-task transfer and retention benchmarks.
+## M4 — Learning and transfer (bounded declarative baseline implemented)
+- [x] Verifiable skill representation — immutable digest-pinned declarative skills with a six-operation allowlist; no source execution.
+- [x] Checker/oracle-backed skill acquisition — public deterministic suites, exact typed output comparison and append-only evidence.
+- [x] Counterexample-guided refinement — bounded constant-offset CEGIS with a five-iteration maximum and explicit stalled/unresolved outcomes.
+- [x] Autonomous curriculum proposal — deterministic evidence-ranked proposals for weak or unmeasured public task families.
+- [x] Cross-task transfer and retention benchmarks — verified source skill, distinct target suite and source re-evaluation after transfer.
+
+The M4 baseline is intentionally a small trusted DSL, not general program learning or model-generated executable skills.
 
 ## M5 — Meta-learning and meta-evolution
 - [ ] Competing learning-strategy experiments.

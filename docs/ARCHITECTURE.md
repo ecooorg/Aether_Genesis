@@ -109,6 +109,12 @@ This is autonomous research planning and budget allocation. The fixture evaluato
 
 The scheduled Gemini workflow is a proposal-only research job. It has read-only repository permissions, no persisted checkout token, and stores validated hypotheses as artifacts. It does not generate or apply source patches, execute model-written code, or have permission to update branches. Model output is untrusted and requires independent evidence and human review before it can influence candidate execution.
 
-## 12. Initial non-goals
+## 12. Learning and transfer baseline
+
+`skill_learning.py` provides a small immutable declarative skill representation with six allowlisted operations: identity, increment, constant addition, lowercase, reverse and numeric sorting. The interpreter accepts no source text, imports or dynamic evaluation. `DeterministicSkillChecker` evaluates skills only against public `TaskSuite` fixtures and uses type-sensitive JSON comparison. Accepted and rejected results, counterexamples and suite/checker digests are appended to the evidence ledger.
+
+`SkillLearningEngine.refine()` implements bounded counterexample-guided refinement through a trusted strategy interface; the included constant-offset strategy derives a numeric parameter only when observed counterexamples agree. `CurriculumPlanner` prioritizes public task families by observed accuracy or lack of evidence. Cross-task transfer requires a skill already verified against its source suite, measures a distinct target suite, then rechecks the source suite to report retention. This is a deterministic research baseline, not general skill synthesis, proof of semantic correctness or a security sandbox. Protected suites and arbitrary model-generated skill code are not accepted.
+
+## 13. Initial non-goals
 
 Unrestricted self-modification; autonomous changes to production repositories; self-granted credentials or permissions; treating self-reported confidence as evidence; dependence on one model vendor, agent framework or database.
