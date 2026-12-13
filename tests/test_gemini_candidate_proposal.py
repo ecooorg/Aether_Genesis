@@ -27,8 +27,9 @@ def test_proposal_runner_writes_inert_artifact_without_modifying_parent(
     )
 
     class FakeGenerator:
-        def __init__(self, client) -> None:
+        def __init__(self, client, *, ledger) -> None:
             assert client == "configured"
+            assert ledger is not None
 
         def generate(self, **kwargs):
             assert kwargs["objective"] == "increment values"
