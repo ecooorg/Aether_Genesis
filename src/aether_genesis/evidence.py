@@ -67,25 +67,44 @@ class EvidenceLedger:
         finally:
             connection.close()
 
+    SCHEMA_VERSION = 1
+
     def _initialize(self) -> None:
         with self._connection() as connection:
+            current_version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+            if current_version > self.SCHEMA_VERSION:
+                raise RuntimeError(
+                    f"evidence database schema {current_version} is newer than "
+                    f"supported schema {self.SCHEMA_VERSION}"
+                )
             connection.execute("PRAGMA journal_mode = WAL")
-            connection.executescript("""
-                CREATE TABLE IF NOT EXISTS evidence_events (
-                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
-                    event_id TEXT NOT NULL UNIQUE,
-                    event_json TEXT NOT NULL,
-                    event_sha256 TEXT NOT NULL,
-                    previous_hash TEXT NOT NULL,
-                    record_hash TEXT NOT NULL
-                );
-                CREATE TRIGGER IF NOT EXISTS evidence_events_no_update
-                BEFORE UPDATE ON evidence_events
-                BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
-                CREATE TRIGGER IF NOT EXISTS evidence_events_no_delete
-                BEFORE DELETE ON evidence_events
-                BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
-            """)
+            if current_version == 0:
+                connection.executescript("""
+                    CREATE TABLE IF NOT EXISTS evidence_events (
+                        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                        event_id TEXT NOT NULL UNIQUE,
+                        event_json TEXT NOT NULL,
+                        event_sha256 TEXT NOT NULL,
+                        previous_hash TEXT NOT NULL,
+                        record_hash TEXT NOT NULL
+                    );
+                    CREATE TRIGGER IF NOT EXISTS evidence_events_no_update
+                    BEFORE UPDATE ON evidence_events
+                    BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
+                    CREATE TRIGGER IF NOT EXISTS evidence_events_no_delete
+                    BEFORE DELETE ON evidence_events
+                    BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
+                """)
+                connection.execute(f"PRAGMA user_version = {self.SCHEMA_VERSION}")
+            elif current_version == self.SCHEMA_VERSION:
+                connection.executescript("""
+                    CREATE TRIGGER IF NOT EXISTS evidence_events_no_update
+                    BEFORE UPDATE ON evidence_events
+                    BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
+                    CREATE TRIGGER IF NOT EXISTS evidence_events_no_delete
+                    BEFORE DELETE ON evidence_events
+                    BEGIN SELECT RAISE(ABORT, 'evidence ledger is append-only'); END;
+                """)
 
     def append(
         self, event: ResearchEvent, *, expected_head_seq: int | None = None
