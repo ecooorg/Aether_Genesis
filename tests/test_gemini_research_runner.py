@@ -81,6 +81,9 @@ def test_runner_persists_triage_and_deduplicates_across_cycles(
     first = json.loads(first_output.read_text(encoding="utf-8"))
     assert first["triage"]["novel_proposals"] == 3
     assert first["triage"]["duplicates"] == 0
+    assert first["proposal_registry"]["summary"]["registered_count"] == 3
+    assert all(item["proposal_ref"].startswith("run-one/") for item in first["proposals"])
+    assert (first_output.parent / "proposal-evidence.sqlite3").is_file()
 
     assert run_gemini_research.run(second_output, repository, history_file) == 0
     second = json.loads(second_output.read_text(encoding="utf-8"))
