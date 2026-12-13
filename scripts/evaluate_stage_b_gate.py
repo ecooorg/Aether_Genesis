@@ -110,6 +110,11 @@ def evaluate(
         "holdout_manifest": input_digests.get("holdout"),
         "evaluator_isolation_report": input_digests.get("evaluator"),
     }
+    expected_signers = {
+        "ci_policy_report": ".github/workflows/ci.yml",
+        "rootless_runtime_manifest": ".github/workflows/rootless-docker-integration.yml",
+        "independent_ai_audit_report": ".github/workflows/independent-ai-security-audit.yml",
+    }
     attestation_checks: list[bool] = []
     for role, digest in {**required_attestations, **optional_attestations}.items():
         if digest is None:
