@@ -6,16 +6,22 @@ from aether_genesis.fixtures import identity_suite, increment_suite
 
 
 class IdentityCandidate:
+    candidate_sha256 = "a" * 64
+
     def solve(self, value):
         return value
 
 
 class IncrementCandidate:
+    candidate_sha256 = "a" * 64
+
     def solve(self, value):
         return value + 1
 
 
 class BrokenCandidate:
+    candidate_sha256 = "a" * 64
+
     def solve(self, value):
         raise RuntimeError("expected test failure")
 
@@ -49,3 +55,18 @@ def test_deterministic_evaluator_reports_candidate_errors() -> None:
     report = DeterministicEvaluator().evaluate(request(suite), BrokenCandidate(), suite)
     assert report.status == "failed"
     assert len(report.failures) == 3
+
+def test_evaluator_rejects_candidate_digest_mismatch() -> None:
+    class DifferentCandidate:
+        candidate_sha256 = "b" * 64
+
+        def solve(self, value):
+            return value
+
+    suite = identity_suite()
+    try:
+        DeterministicEvaluator().evaluate(request(suite), DifferentCandidate(), suite)
+    except ValueError as exc:
+        assert "candidate" in str(exc)
+    else:
+        raise AssertionError("candidate digest mismatch must be rejected")
