@@ -27,7 +27,6 @@ from aether_genesis.evolution import (
 )
 from aether_genesis.mutations import DeterministicPythonMutator
 
-
 PARENT_SOURCE = b"def solve(value): return value + 2\n"
 MAX_CANDIDATES = 3
 SEED = 7
