@@ -51,7 +51,11 @@ class RunManifest:
         )
         if any(not _digest(value) for value in digests):
             raise ValueError("all code, configuration and candidate identities must be SHA-256")
-        if not self.run_id.strip() or not self.evaluator_id.strip() or not self.evaluator_version.strip():
+        if (
+            not self.run_id.strip()
+            or not self.evaluator_id.strip()
+            or not self.evaluator_version.strip()
+        ):
             raise ValueError("run and evaluator identities must not be empty")
         if not self.task_suite_id.strip() or not self.task_suite_version.strip():
             raise ValueError("task suite identity and version are required")
@@ -59,7 +63,10 @@ class RunManifest:
             raise ValueError("protected suite and worker policy versions are required")
         if not self.worker_image.strip() or "@sha256:" not in self.worker_image:
             raise ValueError("worker image must be immutable and digest-pinned")
-        if not self.candidate_sha256 or len(set(self.candidate_sha256)) != len(self.candidate_sha256):
+        if (
+            not self.candidate_sha256
+            or len(set(self.candidate_sha256)) != len(self.candidate_sha256)
+        ):
             raise ValueError("candidate list must be non-empty and unique")
         if len(self.seeds) != len(self.budgets_seconds) or len(self.seeds) != len(
             self.candidate_sha256
