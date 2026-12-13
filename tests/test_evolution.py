@@ -340,3 +340,30 @@ def test_archive_write_kill_switch_preserves_comparison_evidence(tmp_path) -> No
         if item["event_type"] == "evolution.candidate.compared"
     )
     assert event["payload"]["archive_writes_enabled"] is False
+
+
+
+def test_local_runner_denies_host_file_reads_and_subprocesses() -> None:
+    source = (
+        b"def solve(value):\n"
+        b"    import pathlib\n"
+        b"    return pathlib.Path('/etc/passwd').read_text()\n"
+    )
+    runner = CandidateRunner(
+        enabled=True,
+        acknowledge_local_runner_risk=True,
+        limits=RunnerLimits(wall_seconds=5, memory_mb=512, cpu_seconds=3),
+    )
+    result = runner.run(source, [1])
+    assert result.status == "completed"
+    assert result.results[0]["ok"] is False
+    assert result.results[0]["error"] == "PermissionError"
+
+    process_source = (
+        b"def solve(value):\n"
+        b"    import subprocess\n"
+        b"    return subprocess.run(['id'])\n"
+    )
+    blocked = runner.run(process_source, [1])
+    assert blocked.results[0]["ok"] is False
+    assert blocked.results[0]["error"] == "PermissionError"
