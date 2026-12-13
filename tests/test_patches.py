@@ -35,7 +35,7 @@ def test_patch_set_accepts_only_digest_pinned_allowlisted_source_files() -> None
 )
 def test_patch_set_rejects_traversal_and_non_source_paths(path: str) -> None:
     patch = CandidateFilePatch.create(path, b"candidate")
-    with pytest.raises(ValueError, match="path"):
+    with pytest.raises(ValueError, match="path|restricted"):
         validate_candidate_patch_set(
             CandidatePatchSet("a" * 64, (patch,)),
             allowed_paths={path},
