@@ -43,9 +43,16 @@ jobs:
         run: |
           SOURCE_SHA="${{ github.event.workflow_run.head_sha }}"
           ROOTLESS_RUN_ID="${{ github.event.workflow_run.id }}"
-          CI_RUN_ID="$(gh run list --workflow "CI" --commit "$SOURCE_SHA" \
-            --json databaseId,conclusion \
-            --jq '[.[] | select(.conclusion == "success")][0].databaseId')"
+          CI_RUN_ID=""
+          for attempt in $(seq 1 20); do
+            CI_RUN_ID="$(gh run list --workflow "CI" --commit "$SOURCE_SHA" \
+              --json databaseId,conclusion \
+              --jq '[.[] | select(.conclusion == "success")][0].databaseId')"
+            if test -n "$CI_RUN_ID" && test "$CI_RUN_ID" != "null"; then
+              break
+            fi
+            sleep 15
+          done
           test -n "$CI_RUN_ID"
           test "$CI_RUN_ID" != "null"
           echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
