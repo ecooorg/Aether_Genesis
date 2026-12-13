@@ -36,12 +36,14 @@ agent execution.
 - Population archive: content-addressed candidate artifacts, immutable lineage,
   deterministic parent selection, novelty scoring and MAP-Elites.
 - Candidate contracts: provider-neutral bounded proposal interface, parent/source
-  digest validation and duplicate/size limits.
+  digest validation and duplicate/size limits; deterministic integer-literal mutation
+  and path-allowlisted multi-file patch validation with protected critical paths.
 - Evaluation: pinned candidate/suite/seed/budget, fail-closed comparison, regression
-  reasons and preservation of rejected candidate artifacts.
+  reasons, capability floors, minimum repeated samples and confidence lower-bound gates;
+  preserve rejected candidate artifacts.
 - Feedback: optional automatic report ingestion into SelfObservation.
-- Governance: archive-write kill switch, immutable run manifest and local evidence
-  checkpoint export.
+- Governance: archive-write kill switch, immutable run manifest, versioned SQLite
+  ledger schema and local evidence checkpoints; digest-verified atomic artifact restore.
 - Versioning: semantic version update and annotated tag workflow, triggered only by
   the completed-cycle marker.
 
