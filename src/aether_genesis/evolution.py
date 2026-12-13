@@ -21,7 +21,7 @@ from typing import Any
 from .artifacts import ArtifactStore
 from .benchmark import TaskSuite
 from .contracts import ResearchEvent
-from .evaluation import EvaluationReport, EvaluationRequest
+from .evaluation import EvaluationPolicy, EvaluationReport, EvaluationRequest
 from .evidence import EvidenceLedger
 from .research import ResearchOrchestrator
 
@@ -416,6 +416,7 @@ def compare_candidate(
     candidate: EvaluationReport,
     *,
     minimum_quality_delta: float = 0.0,
+    policy: EvaluationPolicy | None = None,
 ) -> CandidateComparison:
     """Reject incomplete reports, failed protected tests, and quality regressions."""
     if not math.isfinite(minimum_quality_delta):
@@ -450,6 +451,10 @@ def compare_candidate(
     new_failures = set(candidate.failures) - set(baseline.failures)
     if new_failures:
         reasons.append("candidate introduces new failures in protected or previously unseen cases")
+    if policy is not None:
+        reasons.extend(policy.rejection_reasons(candidate))
+        if len(new_failures) > policy.max_new_failures:
+            reasons.append("candidate exceeds evaluation policy new-failure allowance")
     return CandidateComparison(not reasons, tuple(reasons), delta)
 
  
@@ -512,6 +517,7 @@ class EvolutionEngine:
         research_orchestrator: ResearchOrchestrator | None = None,
         capability: str | None = None,
         archive_writes_enabled: bool = True,
+        evaluation_policy: EvaluationPolicy | None = None,
     ) -> None:
         if (research_orchestrator is None) != (capability is None):
             raise ValueError("research_orchestrator and capability must be configured together")
@@ -521,6 +527,7 @@ class EvolutionEngine:
         self.research_orchestrator = research_orchestrator
         self.capability = capability
         self.archive_writes_enabled = archive_writes_enabled
+        self.evaluation_policy = evaluation_policy
 
     def trial(
         self,
@@ -555,7 +562,10 @@ class EvolutionEngine:
         artifact = self.archive.artifacts.put(source)
         report = self.runner.evaluate(request, suite, source)
         comparison = compare_candidate(
-            baseline, report, minimum_quality_delta=minimum_quality_delta
+            baseline,
+            report,
+            minimum_quality_delta=minimum_quality_delta,
+            policy=self.evaluation_policy,
         )
         event = self.ledger.append(ResearchEvent(
             event_type="evolution.candidate.compared",
@@ -579,6 +589,12 @@ class EvolutionEngine:
                 "seed": request.seed,
                 "protected_suite_version": request.protected_suite_version,
                 "archive_writes_enabled": self.archive_writes_enabled,
+                "evaluation_policy_id": (
+                    self.evaluation_policy.policy_id if self.evaluation_policy else None
+                ),
+                "evaluation_policy_version": (
+                    self.evaluation_policy.version if self.evaluation_policy else None
+                ),
             },
         ))
         archived = None
