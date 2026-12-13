@@ -199,7 +199,9 @@ def test_rootless_daemon_detection_fails_closed(monkeypatch) -> None:
     )
     monkeypatch.setattr(
         "aether_genesis.sandbox.subprocess.run",
-        lambda *args, **kwargs: SimpleNamespace(stdout='["name=rootless","name=seccomp,profile=builtin"]'),
+        lambda *args, **kwargs: SimpleNamespace(
+            stdout='["name=rootless","name=seccomp,profile=builtin"]'
+        ),
     )
     assert runner._rootless_daemon("docker")
     monkeypatch.setattr(
