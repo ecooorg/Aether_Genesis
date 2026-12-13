@@ -64,6 +64,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add path-allowlisted, digest-verified multi-file candidate patch contracts that exclude evaluator, governance, evidence and worker-policy paths (validation only).
 - [x] Add a bounded deterministic end-to-end mutation → execution → evaluation → comparison → archive/reject test.
 - [x] Add a scheduled and push-triggered Stage A multi-suite GitHub Actions workflow with no persisted checkout credentials and retained run artifacts.
+- [x] Expand Stage A to five data profiles × five deterministic fixture seeds, adding eight seeded inputs per scenario for 50 candidate trials per matrix run.
 - [x] Add persisted lane stop/resume events and checkpoint-prefix verification.
 - [ ] Implement resumable multi-candidate batch execution and worker queue recovery — deferred.
 - [ ] Add protected hidden holdouts and separately deployed evaluation — deferred to Stage B.

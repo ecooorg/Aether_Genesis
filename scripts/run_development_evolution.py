@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import platform
+import random
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,11 +41,34 @@ def _write_json(path: Path, value: object) -> None:
     )
 
 
+
+def _seeded_values(
+    base_values: tuple[int, ...],
+    *,
+    seed: int,
+    minimum: int,
+    maximum: int,
+    extra_count: int = 8,
+) -> tuple[int, ...]:
+    """Add reproducible, domain-bounded integer fixtures to a fixed profile."""
+    if minimum > maximum or extra_count < 0:
+        raise ValueError("fixture range and count are invalid")
+    values = set(base_values)
+    if any(value < minimum or value > maximum for value in values):
+        raise ValueError("base fixtures must lie inside the configured range")
+    generator = random.Random(seed)
+    target_count = len(values) + extra_count
+    while len(values) < target_count:
+        values.add(generator.randint(minimum, maximum))
+    return tuple(sorted(values))
+
+
 def run(
     output_dir: Path,
     profile_id: str = "core",
     values: tuple[int, ...] = (0, 1, 2, 3),
     target_offset: int = 1,
+    seed: int = SEED,
 ) -> dict[str, object]:
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=False)
@@ -89,7 +113,7 @@ def run(
         parent_digest,
         suite.suite_id,
         suite.version,
-        SEED,
+        seed,
         suite.version,
         BUDGET_SECONDS,
     )
@@ -105,7 +129,7 @@ def run(
         PARENT_SOURCE,
         parent_sha256=parent_digest,
         max_candidates=MAX_CANDIDATES,
-        seed=SEED,
+        seed=seed,
     )
     if len(proposals) != 2:
         raise RuntimeError("Stage A parent must produce exactly two literal mutations")
@@ -143,7 +167,7 @@ def run(
         parent=parent,
         suite=suite,
         baseline=baseline,
-        batch_id=f"stage-a-{profile_id}-{run_id}",
+        batch_id=f"stage-a-{profile_id}-seed-{seed}-{run_id}",
         max_candidates=MAX_CANDIDATES,
         max_total_budget_seconds=MAX_CANDIDATES * BUDGET_SECONDS,
     )
@@ -175,7 +199,7 @@ def run(
         "generator_id": mutator.generator_id,
         "generator_version": mutator.generator_version,
         "generator_configuration_sha256": mutator.configuration_sha256,
-        "seed": SEED,
+        "seed": seed,
         "suite_id": suite.suite_id,
         "suite_version": suite.version,
         "suite_sha256": suite.digest,
@@ -245,18 +269,36 @@ def main() -> int:
     args = parser.parse_args()
     if args.matrix:
         profiles = {
-            "small-positive": ((0, 1, 2, 3), 1),
-            "negative-zero": ((-5, -1, 0, 1, 5), 3),
-            "wide-range": ((-1000, -17, 17, 1000), 1),
-            "sparse-extremes": ((-9999, -100, 100, 9999), 3),
-            "mixed-regression": ((-42, -7, 7, 42, 2026), 1),
+            "small-positive": ((0, 1, 2, 3), 1, 0, 100),
+            "negative-zero": ((-5, -1, 0, 1, 5), 3, -100, 100),
+            "wide-range": ((-1000, -17, 17, 1000), 1, -1_000_000, 1_000_000),
+            "sparse-extremes": ((-9999, -100, 100, 9999), 3, -100_000_000, 100_000_000),
+            "mixed-regression": ((-42, -7, 7, 42, 2026), 1, -2026, 2026),
         }
+        seeds = tuple(range(5))
         args.output_dir.mkdir(parents=True, exist_ok=False)
-        runs = [
-            run(args.output_dir / profile_id, profile_id, values, target_offset)
-            for profile_id, (values, target_offset) in profiles.items()
-        ]
+        runs = []
+        for profile_id, (base_values, target_offset, minimum, maximum) in profiles.items():
+            for seed in seeds:
+                values = _seeded_values(
+                    base_values,
+                    seed=seed,
+                    minimum=minimum,
+                    maximum=maximum,
+                )
+                scenario_id = f"{profile_id}-seed-{seed}"
+                runs.append(
+                    run(
+                        args.output_dir / profile_id / f"seed-{seed}",
+                        scenario_id,
+                        values,
+                        target_offset,
+                        seed,
+                    )
+                )
         matrix = {
+            "base_profile_count": len(profiles),
+            "seed_count": len(seeds),
             "profile_count": len(runs),
             "candidate_trials": sum(int(item["candidate_count"]) for item in runs),
             "accepted_count": sum(int(item["accepted_count"]) for item in runs),

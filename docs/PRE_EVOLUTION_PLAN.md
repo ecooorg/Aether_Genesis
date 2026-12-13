@@ -31,7 +31,7 @@ This stage tests whether the core observe → generate → execute → evaluate 
 
 Before switching to Gemini-generated source, arbitrary patch application, native code, network-enabled agents or a wider trust scope, revisit the threat model and complete the applicable controls: verified cloud isolation (rootless container or disposable micro-VM), evaluator/holdout separation, stronger result-channel integrity, output and cleanup enforcement, independent human security review, recovery drills and externally anchored checkpoints. These are later-stage controls, not prerequisites for Stage A.
 
-Gemini integration is intentionally not a prerequisite for the deterministic first experiment. Provider model identifiers and API credentials will be configured only when the provider adapter is ready; credentials must be stored in GitHub Secrets and never enter candidate execution.
+An optional Gemini research-proposal adapter is now implemented with ten API-key slots and configurable light/strong model cascades. It generates validated text hypotheses in a separate read-only workflow; keys never enter candidate execution, and model output is not applied or executed. A live workflow run confirmed model fallback and artifact retention. This does not authorize Gemini-generated candidate source or arbitrary patches.
 
 ## Current implementation summary
 
@@ -45,6 +45,8 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 - Local evidence checkpoints can be verified against the ledger prefix to detect truncation; they are not signed or independently protected.
 - CI runs Ruff, mypy, pytest and coverage. The deterministic end-to-end batch has an integration test.
 - The Docker adapter remains default-disabled and has not been validated against a real rootless daemon.
+- The optional Gemini adapter rotates across ten deduplicated key slots, tries each key's complete model cascade, enforces a twenty-attempt budget, and emits sanitized errors. The scheduled research job stores only validated proposal artifacts; it has no repository write permission and does not execute source.
+- The live Gemini workflow completed successfully on the integration commit, used the primary key slot, fell back to the second configured model, and retained four schema-validated proposals.
 
 ## P0 — Scope, threat model and trust boundaries
 
@@ -105,7 +107,7 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 - [x] Add optional evaluation-to-observation feedback.
 - [x] Add deterministic integer-literal mutation.
 - [x] Add an end-to-end test for parent → mutation batch → evaluation → comparison → archive/reject → ledger verification.
-- [ ] Gemini provider adapter — deferred until the provider contract, current model IDs and API credential handling are ready.
+- [x] Add an optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, bounded retries and sanitized errors; source generation and execution remain out of scope.
 - [ ] Durable queue, automatic retries and restart-resumable batches — deferred; Stage A uses a small sequential batch.
 - [ ] Selection ablations against quality-only and random baselines — follow-up research task, not a launch blocker for the smoke batch.
 
@@ -135,7 +137,8 @@ Gemini integration is intentionally not a prerequisite for the deterministic fir
 - [x] Test candidate provenance, baseline binding, evaluation report binding and normalized metrics.
 - [x] Test persisted lane stop and owner-authorized resume.
 - [x] Test evidence checkpoint anchors and deterministic bounded end-to-end evolution.
-- [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow is configured for owner-triggered, push-triggered and scheduled runs every six hours. It executes five deterministic public-fixture profiles; artifacts are retained for 30 days.
+- [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow is configured for owner-triggered, push-triggered and scheduled runs every six hours.
+- [x] Expand the Stage A matrix to five input-domain profiles × five deterministic random seeds, with eight additional generated fixtures per profile/seed (50 candidate trials per matrix run).
 - [ ] Real Docker adversarial suite and independent launch review — deferred to Stage B.
 
 **Stage A exit:** exact commit passes CI, the development batch is fixed and reproducible, run artifacts are retained, and the owner explicitly authorizes execution.

@@ -45,3 +45,33 @@ def test_stage_a_profiles_cover_distinct_input_domains(tmp_path: Path) -> None:
         "integer-literal-0-minus-one",
         "integer-literal-0-plus-one",
     ]
+
+
+
+def test_seeded_fixture_generation_is_reproducible_and_domain_bounded() -> None:
+    script = Path(__file__).parents[1] / "scripts" / "run_development_evolution.py"
+    namespace = run_path(str(script))
+    generate = namespace["_seeded_values"]
+    base = (-5, 0, 5)
+    first = generate(base, seed=13, minimum=-100, maximum=100)
+    second = generate(base, seed=13, minimum=-100, maximum=100)
+    third = generate(base, seed=14, minimum=-100, maximum=100)
+
+    assert first == second
+    assert first != third
+    assert set(base).issubset(first)
+    assert len(first) == len(base) + 8
+    assert all(-100 <= value <= 100 for value in first)
+
+
+def test_seeded_fixture_generation_rejects_invalid_ranges() -> None:
+    script = Path(__file__).parents[1] / "scripts" / "run_development_evolution.py"
+    namespace = run_path(str(script))
+    generate = namespace["_seeded_values"]
+
+    import pytest
+
+    with pytest.raises(ValueError, match="range and count"):
+        generate((0,), seed=1, minimum=2, maximum=1)
+    with pytest.raises(ValueError, match="inside the configured range"):
+        generate((9,), seed=1, minimum=0, maximum=5)
