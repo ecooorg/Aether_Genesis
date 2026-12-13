@@ -12,7 +12,7 @@ Aether Genesis is a standalone research and engineering project for building an 
 
 These repositories remain independent. Aether Genesis does not require them at runtime.
 
-## Foundational principles
+AI assistant operating rules: [AGENTS.md](AGENTS.md).\n\n## Foundational principles
 
 1. Evidence before adoption: generated changes are proposals, never trusted facts.
 2. Independent evaluation: candidate generation and acceptance are separate responsibilities.
@@ -40,7 +40,7 @@ The evidence, evaluation, offline research-planning and candidate-evolution foun
 - [Rootless Docker worker adapter](src/aether_genesis/sandbox.py)
 - [Worker image build recipe](sandbox/Dockerfile)
 - [Worker image provisioning guide](sandbox/README.md)
-- [Candidate generation contract](src/aether_genesis/generation.py)
+- [Candidate generation contract](src/aether_genesis/generation.py)\n- [Deterministic mutation baseline](src/aether_genesis/mutations.py)
 - [Replay manifest contract](src/aether_genesis/manifests.py)
 - [Automatic semantic versioning](.github/workflows/version-cycle.yml)
 - [Project profile, locale and versioning rules](docs/PROJECT_PROFILE.md)
