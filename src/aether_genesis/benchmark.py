@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -84,8 +83,6 @@ class DeterministicEvaluator:
                 failures.append(f"{case.task_id}: {type(exc).__name__}")
         accuracy = passed / len(suite.cases)
         status = "passed" if not failures else "failed"
-        if suite.protected and failures:
-            status = "failed"
         return EvaluationReport(
             evaluator_id=self.evaluator_id,
             evaluator_version=self.evaluator_version,
