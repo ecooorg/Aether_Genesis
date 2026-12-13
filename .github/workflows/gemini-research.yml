@@ -9,6 +9,9 @@ on:
     paths:
       - "scripts/run_gemini_research.py"
       - "tests/test_gemini_provider.py"
+      - "tests/test_research_quality.py"
+      - "tests/test_gemini_research_runner.py"
+      - "src/aether_genesis/research_quality.py"
       - "src/aether_genesis/providers/**"
       - ".github/workflows/gemini-research.yml"
       - "docs/ROADMAP.md"
@@ -38,7 +41,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate bounded research proposals
+      - name: Restore bounded proposal history
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/gemini-research
+          key: gemini-proposal-history-main-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            gemini-proposal-history-main-
+
+      - name: Generate, score and deduplicate research proposals
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
@@ -55,7 +66,15 @@ jobs:
         run: |
           PYTHONPATH=src python scripts/run_gemini_research.py \
             --repository-root . \
+            --history-file .cache/gemini-research/history.json \
             --output "artifacts/gemini-research/${GITHUB_RUN_ID}/proposals.json"
+
+      - name: Save updated proposal history
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/gemini-research
+          key: gemini-proposal-history-main-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Preserve proposal and failure evidence
         if: always()

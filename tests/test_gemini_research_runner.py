@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+from scripts import run_gemini_research
+
+
+def _proposal(proposal_id: str, title: str, hypothesis: str, intervention: str) -> dict[str, str]:
+    return {
+        "id": proposal_id,
+        "title": title,
+        "problem": f"The {title.lower()} baseline has not been measured across task families",
+        "hypothesis": hypothesis,
+        "intervention": intervention,
+        "test_plan": "Run 20 independent seeds, measure accuracy, compare variance and record latency",
+        "success_metric": "Accuracy improves by 5 percent and latency does not regress",
+        "falsification_condition": "Reject if accuracy does not improve or latency increases",
+        "risk": "Additional measurements consume runtime and may overfit the public fixture distribution",
+        "prerequisites": "A pinned suite, seed schedule, evaluator version and baseline report",
+    }
+
+
+def test_runner_persists_triage_and_deduplicates_across_cycles(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    repository = tmp_path / "repo"
+    (repository / "docs").mkdir(parents=True)
+    (repository / "README.md").write_text("Aether Genesis research system", encoding="utf-8")
+    (repository / "docs" / "ROADMAP.md").write_text("Research roadmap", encoding="utf-8")
+    proposals = [
+        _proposal(
+            "seed",
+            "Seed robustness evaluation",
+            "If repeated seeds reduce noise, accuracy improves",
+            "Run repeated seed sweeps and compare confidence intervals",
+        ),
+        _proposal(
+            "archive",
+            "Archive diversity measurement",
+            "If lineage diversity increases, coverage improves",
+            "Measure archive occupancy and compare transfer coverage",
+        ),
+        _proposal(
+            "scheduler",
+            "Budget scheduler ablation",
+            "If adaptive budgets reduce waste, throughput improves",
+            "Compare fixed and adaptive allocations across tasks",
+        ),
+    ]
+    response = json.dumps({"cycle_summary": "Three bounded proposals", "proposals": proposals})
+
+    class FakeClient:
+        def generate(self, prompt: str, *, attempt_budget: int | None = None) -> Any:
+            return SimpleNamespace(
+                text=response,
+                model="gemini-test",
+                key_slot="GEMINI_API_KEY_1",
+                attempts=1,
+                total_tokens=42,
+            )
+
+    monkeypatch.setattr(
+        run_gemini_research,
+        "GeminiClient",
+        SimpleNamespace(from_environment=lambda: FakeClient()),
+    )
+    history_file = tmp_path / "cache" / "history.json"
+    first_output = tmp_path / "run-one" / "proposals.json"
+    second_output = tmp_path / "run-two" / "proposals.json"
+
+    assert run_gemini_research.run(first_output, repository, history_file) == 0
+    first = json.loads(first_output.read_text(encoding="utf-8"))
+    assert first["triage"]["novel_proposals"] == 3
+    assert first["triage"]["duplicates"] == 0
+
+    assert run_gemini_research.run(second_output, repository, history_file) == 0
+    second = json.loads(second_output.read_text(encoding="utf-8"))
+    assert second["triage"]["novel_proposals"] == 0
+    assert second["triage"]["duplicates"] == 3
+    assert second["execution_policy"]["candidate_code_executed"] is False

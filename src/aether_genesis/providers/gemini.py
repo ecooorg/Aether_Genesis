@@ -71,7 +71,7 @@ class GeminiClient:
         strong_models: Sequence[str] = DEFAULT_MODEL_CASCADE,
         *,
         max_attempts: int = 20,
-        timeout_seconds: float = 45.0,
+        timeout_seconds: float = 25.0,
         max_output_tokens: int = 2048,
     ) -> None:
         if not api_keys:

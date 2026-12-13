@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from aether_genesis.providers import GeminiClient, GeminiRequestError, GeminiResult
+from aether_genesis.research_quality import assess_proposals, load_history, save_history
 
 MAX_CONTEXT_CHARS = 14_000
 MAX_PROPOSALS = 5
@@ -91,17 +92,28 @@ def _generate_valid_document(
         return document, repaired, initial.attempts + repaired.attempts, True
 
 
-def run(output_path: Path, repository_root: Path) -> int:
+def run(
+    output_path: Path,
+    repository_root: Path,
+    history_file: Path | None = None,
+) -> int:
     timestamp = datetime.now(UTC).isoformat()
     try:
         readme = (repository_root / "README.md").read_text(encoding="utf-8")
         roadmap = (repository_root / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+        history = load_history(history_file) if history_file is not None else []
         client = GeminiClient.from_environment()
         document, result, total_attempts, repair_attempted = _generate_valid_document(
             client, _prompt(readme, roadmap)
         )
+        cycle_id = output_path.parent.name or timestamp
+        proposals, updated_history = assess_proposals(
+            document["proposals"], history, cycle_id=cycle_id, created_at=timestamp
+        )
+        duplicate_count = sum(item["disposition"] == "duplicate" for item in proposals)
+        novel_count = len(proposals) - duplicate_count
         artifact = {
-            "schema_version": 1,
+            "schema_version": 2,
             "status": "proposal_only",
             "created_at": timestamp,
             "provider": "google-gemini",
@@ -111,7 +123,18 @@ def run(output_path: Path, repository_root: Path) -> int:
             "repair_attempted": repair_attempted,
             "total_tokens": result.total_tokens,
             "cycle_summary": document["cycle_summary"],
-            "proposals": document["proposals"],
+            "proposals": proposals,
+            "triage": {
+                "history_entries_before": len(history),
+                "history_entries_after": len(updated_history),
+                "novel_proposals": novel_count,
+                "duplicates": duplicate_count,
+                "mean_quality_score": round(
+                    sum(item["quality_score"] for item in proposals) / len(proposals), 2
+                ),
+                "quality_rubric_is_heuristic": True,
+                "similarity_method": "weighted-token-jaccard-v1",
+            },
             "execution_policy": {
                 "model_output_is_untrusted": True,
                 "source_patches_applied": False,
@@ -124,9 +147,12 @@ def run(output_path: Path, repository_root: Path) -> int:
         output_path.write_text(
             json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+        if history_file is not None:
+            save_history(history_file, updated_history)
         print(
-            f"Saved {len(document['proposals'])} proposal(s) using {result.model}; "
-            f"key slot {result.key_slot}; attempts {result.attempts}."
+            f"Saved {len(proposals)} proposal(s) using {result.model}; "
+            f"{novel_count} novel, {duplicate_count} duplicate; "
+            f"key slot {result.key_slot}; attempts {total_attempts}."
         )
         return 0
     except (OSError, ValueError, GeminiRequestError, json.JSONDecodeError) as exc:
@@ -155,8 +181,9 @@ def main() -> int:
         default=Path("artifacts/gemini-research/proposals.json"),
     )
     parser.add_argument("--repository-root", type=Path, default=Path("."))
+    parser.add_argument("--history-file", type=Path, default=None)
     args = parser.parse_args()
-    return run(args.output, args.repository_root)
+    return run(args.output, args.repository_root, args.history_file)
 
 
 if __name__ == "__main__":

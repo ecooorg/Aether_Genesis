@@ -110,8 +110,10 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Add deterministic integer-literal mutation.
 - [x] Add an end-to-end test for parent → mutation batch → evaluation → comparison → archive/reject → ledger verification.
 - [x] Add an optional Gemini research-proposal adapter with ten-key rotation, configurable model cascades, bounded retries and sanitized errors; source generation and execution remain out of scope.
+- [x] Add deterministic proposal quality triage and bounded cross-cycle near-duplicate detection with persisted Actions cache history.
 - [ ] Durable queue, automatic retries and restart-resumable batches — deferred; Stage A uses a small sequential batch.
 - [ ] Selection ablations against quality-only and random baselines — follow-up research task, not a launch blocker for the smoke batch.
+- [ ] Outcome-calibrated proposal scoring and semantic critique — requires linking selected proposal IDs to later measured experiment outcomes.
 
 **Stage A exit:** the bounded deterministic loop completes in CI tests and retains evidence for accepted and rejected candidates.
 
