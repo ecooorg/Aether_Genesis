@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from aether_genesis.benchmark import DeterministicEvaluator
+from aether_genesis.evaluation import EvaluationRequest
+from aether_genesis.fixtures import identity_suite
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.observation import Observation, SelfObservation
 from aether_genesis.research import ResearchOrchestrator
@@ -29,3 +32,29 @@ def test_research_cycle_does_not_propose_without_evidence(tmp_path) -> None:
     assert result.gaps_detected == 0
     assert result.experiments_proposed == 0
     assert result.experiments_scheduled == 0
+
+def test_independent_evaluation_becomes_next_cycle_observation(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "events.sqlite3")
+    orchestrator = ResearchOrchestrator(ledger)
+    suite = identity_suite()
+    request = EvaluationRequest(
+        candidate_sha256="a" * 64,
+        task_set_id=suite.suite_id,
+        task_set_version=suite.version,
+        seed=11,
+        protected_suite_version="1",
+        budget_seconds=5,
+    )
+
+    class Candidate:
+        candidate_sha256 = "a" * 64
+
+        def solve(self, value):
+            return value
+
+    report = DeterministicEvaluator().evaluate(request, Candidate(), suite)
+    orchestrator.ingest_evaluation("identity", "exp-feedback-1", report)
+    summary = orchestrator.observations.summary("identity")
+    assert summary["observations"] == 1
+    assert summary["successes"] == 1
+    assert summary["mean_score"] == 1.0
