@@ -151,6 +151,18 @@ class DeterministicSkillChecker:
             raise ValueError("skill acquisition only accepts public task suites")
         if suite.holdout:
             raise ValueError("holdout task suites are reserved for transfer evaluation")
+        return self._evaluate_suite(skill, suite)
+
+    def evaluate_holdout(
+        self, skill: SkillDefinition, suite: TaskSuite
+    ) -> SkillEvaluationReport:
+        if suite.protected or not suite.holdout:
+            raise ValueError("transfer evaluation requires a non-protected holdout suite")
+        return self._evaluate_suite(skill, suite)
+
+    def _evaluate_suite(
+        self, skill: SkillDefinition, suite: TaskSuite
+    ) -> SkillEvaluationReport:
         counterexamples: list[SkillCounterexample] = []
         passed = 0
         for case in suite.cases:
@@ -411,8 +423,14 @@ class SkillLearningEngine:
             raise ValueError("transfer benchmark requires a different target task family")
         if not self.is_verified(skill, source_suite):
             raise ValueError("skill must be verified against the source suite first")
+        if target_suite.holdout:
+            evaluate_holdout = getattr(self.checker, "evaluate_holdout", None)
+            if not callable(evaluate_holdout):
+                raise ValueError("configured checker does not support transfer-only holdout suites")
+            target = evaluate_holdout(skill, target_suite)
+        else:
+            target = self.checker.evaluate(skill, target_suite)
         source_before = self.checker.evaluate(skill, source_suite)
-        target = self.checker.evaluate(skill, target_suite)
         source_after = self.checker.evaluate(skill, source_suite)
         report = TransferReport(
             skill_sha256=skill.digest,
