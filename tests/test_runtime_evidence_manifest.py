@@ -17,7 +17,7 @@ def _bundle(directory) -> None:
         "resource-limits.json": {"memory_max_bytes": 268435456},
         "worker-attestation.json": {"backend": "docker-rootless"},
     }
-    directory.mkdir(parents=True)
+    directory.mkdir(parents=True, exist_ok=True)
     for name, document in documents.items():
         (directory / name).write_text(json.dumps(document), encoding="utf-8")
 
