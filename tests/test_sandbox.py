@@ -41,6 +41,7 @@ def test_rootless_container_command_is_fail_closed() -> None:
         "65532:65532",
         "--ipc=private",
         "--cgroupns=private",
+        "--shm-size=16m",
         "--tmpfs",
         "--ulimit",
     ]

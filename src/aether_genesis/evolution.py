@@ -910,7 +910,7 @@ class EvolutionEngine:
             ):
                 raise ValueError("queued trial identity and finite descriptor are required")
             artifact = self.archive.artifacts.put(spec.source)
-            task_id = hashlib.sha256(f"{batch_id}:{digest}".encode("utf-8")).hexdigest()
+            task_id = hashlib.sha256(f"{batch_id}:{digest}".encode()).hexdigest()
             payload = {
                 "batch_id": batch_id,
                 "candidate_sha256": digest,

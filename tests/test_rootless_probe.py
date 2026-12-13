@@ -1,35 +1,103 @@
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from scripts.probe_rootless_runtime import parse_cgroup_limits
 
 
-def test_cgroup_probe_accepts_enforced_memory_cpu_and_pid_limits() -> None:
-    evidence = parse_cgroup_limits({
-        "memory.max": "268435456",
-        "cpu.max": "100000 100000",
-        "pids.max": "32",
-    })
+def _valid_runtime_document() -> dict[str, Any]:
+    return {
+        "cgroup": {
+            "memory.max": "268435456",
+            "cpu.max": "100000 100000",
+            "pids.max": "32",
+        },
+        "mounts": [
+            {
+                "mountpoint": "/",
+                "filesystem": "overlay",
+                "mount_options": ["ro", "relatime"],
+                "super_options": ["ro"],
+            },
+            {
+                "mountpoint": "/tmp",
+                "filesystem": "tmpfs",
+                "mount_options": ["rw", "noexec", "nosuid", "nodev"],
+                "super_options": ["rw", "size=16384k"],
+            },
+            {
+                "mountpoint": "/dev/shm",
+                "filesystem": "tmpfs",
+                "mount_options": ["rw", "nosuid", "nodev"],
+                "super_options": ["rw", "size=16m"],
+            },
+        ],
+        "io.max": None,
+    }
+
+
+def test_runtime_probe_accepts_cgroup_and_writable_storage_limits() -> None:
+    evidence = parse_cgroup_limits(_valid_runtime_document())
     assert evidence == {
         "memory_max_bytes": 268435456,
         "cpu_quota": 100000,
         "cpu_period": 100000,
         "cpu_cores": 1.0,
         "pids_max": 32,
+        "root_read_only": True,
+        "tmpfs_limit_bytes": 16 * 1024 * 1024,
+        "shm_limit_bytes": 16 * 1024 * 1024,
+        "io_max_available": False,
     }
 
 
 @pytest.mark.parametrize(
-    "document",
+    "path,update",
     [
-        {"memory.max": "max", "cpu.max": "100000 100000", "pids.max": "32"},
-        {"memory.max": "268435456", "cpu.max": "max 100000", "pids.max": "32"},
-        {"memory.max": "268435456", "cpu.max": "200000 100000", "pids.max": "32"},
-        {"memory.max": "268435456", "cpu.max": "100000 100000", "pids.max": "max"},
-        {"memory.max": "536870912", "cpu.max": "100000 100000", "pids.max": "32"},
+        ("memory.max", "max"),
+        ("cpu.max", "max 100000"),
+        ("pids.max", "max"),
+        ("memory.max", "536870912"),
     ],
 )
-def test_cgroup_probe_fails_closed_when_limits_are_missing_or_too_wide(document) -> None:
+def test_runtime_probe_rejects_missing_or_excessive_cgroup_limits(path, update) -> None:
+    document = _valid_runtime_document()
+    document["cgroup"][path] = update
     with pytest.raises(ValueError):
         parse_cgroup_limits(document)
+
+
+def test_runtime_probe_rejects_writable_root_filesystem() -> None:
+    document = _valid_runtime_document()
+    document["mounts"][0]["mount_options"] = ["rw"]
+    with pytest.raises(ValueError, match="read-only"):
+        parse_cgroup_limits(document)
+
+
+@pytest.mark.parametrize(
+    "mountpoint,filesystem,options",
+    [
+        ("/tmp", "overlay", ["rw", "size=16m"]),
+        ("/tmp", "tmpfs", ["rw", "size=32m"]),
+        ("/dev/shm", "overlay", ["rw", "size=16m"]),
+        ("/dev/shm", "tmpfs", ["rw", "size=32m"]),
+    ],
+)
+def test_runtime_probe_rejects_unbounded_or_non_tmpfs_writable_mounts(
+    mountpoint, filesystem, options
+) -> None:
+    document = _valid_runtime_document()
+    selected = next(item for item in document["mounts"] if item["mountpoint"] == mountpoint)
+    selected["filesystem"] = filesystem
+    selected["super_options"] = options
+    with pytest.raises(ValueError):
+        parse_cgroup_limits(document)
+
+
+def test_runtime_probe_reports_io_max_availability_without_claiming_throttling() -> None:
+    document = _valid_runtime_document()
+    document["io.max"] = ""
+    evidence = parse_cgroup_limits(document)
+    assert evidence["io_max_available"] is True

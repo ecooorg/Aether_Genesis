@@ -74,7 +74,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Add a fail-closed rootless Docker adapter with digest-pinned image, no-network, read-only-root, non-root and resource-limit launch policy.
 - [x] Add worker harness negative checks for destructive filesystem operations and `os.open` write flags.
 - [x] Provision an ephemeral digest-pinned worker image and verify benign execution on a real GitHub-hosted rootless Docker daemon; retain attestation and runtime artifacts.
-- [x] Capture rootless mode, built-in seccomp, cgroup namespace, Docker version and image digests; a container-side probe verifies effective memory, CPU and PID cgroup v2 limits. The runner reports no io.max support, so disk-I/O throttling is unavailable on this host.
+- [x] Capture rootless mode, built-in seccomp, cgroup namespace, Docker version and image digests; a container-side probe verifies effective memory, CPU and PID cgroup v2 limits. The runner reports no io.max support, so block-device throughput throttling is unavailable. The worker probe now verifies a read-only root and 16 MiB memory-backed /tmp and /dev/shm mounts; candidate writes therefore remain bounded in tmpfs charged to the 256 MiB memory cgroup, without claiming I/O throughput throttling.
 - [ ] Adversarial escape tests, complete kernel/cgroup resource-enforcement review and independent launch review — deferred to Stage B.
 - [ ] Disposable micro-VM decision — revisit if Stage B threat model requires a stronger kernel boundary.
 

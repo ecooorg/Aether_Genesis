@@ -45,3 +45,11 @@ enable untrusted candidate execution until the target-host checks in
 ## Cloud integration verification
 
 The `.github/workflows/rootless-docker-integration.yml` workflow provisions a rootless Docker daemon on an ephemeral GitHub-hosted Ubuntu 24.04 runner, resolves the Python base image to a digest, builds a local worker image and pins execution by its image ID. It verifies the daemon's rootless, built-in seccomp and cgroup namespace security options, then runs benign worker integration and policy-negative tests. The workflow retains runtime and image attestations for 30 days. The workflow runs `scripts/probe_rootless_runtime.py` inside a container to verify effective memory, CPU and PID cgroup v2 limits. The hosted runner reports no `io.max` disk-I/O throttling support; this limitation is recorded. This workflow does not authorize arbitrary model-generated code or replace adversarial review.
+
+
+The worker root filesystem is read-only. Its only general-purpose writable filesystems
+are bounded memory-backed tmpfs mounts at /tmp and /dev/shm (16 MiB each); tmpfs
+consumption is included in the 256 MiB memory cgroup. The hosted runner does not expose
+cgroup v2 io.max, so block-device throughput throttling is not claimed. The read-only
+root and absence of host mounts prevent candidate writes to persistent block-backed
+filesystems under this worker policy.

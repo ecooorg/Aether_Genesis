@@ -74,7 +74,7 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 
 ## Stage B controls required before arbitrary untrusted code
 
-- Rootless container or disposable VM with a verified immutable worker image and measured runtime posture.
+- Rootless container or disposable VM with a verified immutable worker image and measured runtime posture. The current rootless job verifies read-only root and bounded 16 MiB /tmp and /dev/shm tmpfs mounts.
 - No network, host mounts or secrets; OS-enforced CPU, memory, PID, disk, output and wall-clock limits.
 - Fresh worker per candidate, bounded streaming output, verified termination/cleanup and evidence preservation.
 - Separate evaluator process/identity and protected-suite storage outside candidate-readable paths (still outstanding; one-case-per-container dispatch is only an interim reduction in candidate-visible data).
@@ -100,7 +100,7 @@ Preserve the run manifest, candidate source, bounded diagnostic output, evaluato
 
 ## Residual risks and limitations
 
-The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has passed benign worker and policy-negative integration tests on an ephemeral GitHub-hosted rootless daemon, but no adversarial escape suite or independent security review has been completed. That host reported no io.max disk-I/O throttling support; effective memory, CPU and PID limits are verified from inside the worker container. The Docker evaluator now dispatches one case to each fresh worker container, withholding expected outputs and all other suite cases from that worker. This narrows candidate-visible test data but does not establish a separately deployed evaluator identity or make repository-resident/public fixtures confidential. The current evaluator is not independently deployed, and no operational secret holdout is configured. The AI-assisted audit is a preliminary static review, not a human security certification.
+The local POSIX runner and Python audit hook do not guarantee containment against native code, interpreter/runtime vulnerabilities, audit-hook bypasses or kernel attacks. The Docker backend has passed benign worker and policy-negative integration tests on an ephemeral GitHub-hosted rootless daemon, but no adversarial escape suite or independent security review has been completed. That host reported no io.max block-device throttling support. The worker root is read-only and its general-purpose writable /tmp and /dev/shm are bounded 16 MiB tmpfs mounts, so candidate writes do not target persistent block-backed filesystems under the current policy. Effective memory, CPU and PID limits are verified from inside the worker container. The Docker evaluator now dispatches one case to each fresh worker container, withholding expected outputs and all other suite cases from that worker. This narrows candidate-visible test data but does not establish a separately deployed evaluator identity or make repository-resident/public fixtures confidential. The current evaluator is not independently deployed, and no operational secret holdout is configured. The AI-assisted audit is a preliminary static review, not a human security certification.
 
 ## Operational ownership
 

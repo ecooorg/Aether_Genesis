@@ -169,7 +169,7 @@ class DockerRootlessRunner:
             docker, "run", "--rm", "--pull=never", "--interactive",
             "--name", name, "--network=none", "--read-only",
             "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
-            "--ipc=private", "--cgroupns=private",
+            "--ipc=private", "--cgroupns=private", "--shm-size=16m",
             "--pids-limit", str(self.config.max_processes),
             "--memory", f"{limits.memory_mb}m",
             "--memory-swap", f"{limits.memory_mb}m",

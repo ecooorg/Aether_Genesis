@@ -21,7 +21,7 @@ Each candidate runs in a disposable container with:
 - non-root UID/GID, all capabilities dropped and no-new-privileges;
 - default seccomp policy, private IPC/cgroup namespaces and bounded PID count;
 - cgroup memory/CPU limits, process CPU ulimit and wall-clock termination;
-- bounded tmpfs, file descriptors, input and output sizes;
+- 16 MiB /tmp and /dev/shm tmpfs mounts, file descriptors, input and output sizes;
 - a minimal container environment and no credentials.
 
 The evaluator remains in the trusted coordinator and receives only the bounded
@@ -36,5 +36,8 @@ version and resource limits.
   a trusted image digest separately.
 - Rootless Docker still shares the host kernel. A disposable micro-VM is required
   where the threat model demands a stronger kernel boundary.
-- Real host integration, adversarial escape tests and recovery drills remain
-  mandatory before untrusted candidate execution is enabled.
+- Real host integration verifies cgroup v2 memory/CPU/PID limits, read-only root and
+  bounded writable tmpfs mounts. The hosted runner does not expose io.max; the current
+  policy removes persistent writable candidate filesystems and charges tmpfs to the
+  memory cgroup. Adversarial escape tests and recovery drills remain mandatory before
+  untrusted candidate execution is enabled.

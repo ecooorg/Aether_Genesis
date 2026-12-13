@@ -60,7 +60,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Archive-write kill switch.
 - [x] Add a minimal non-root worker image build recipe and provisioning guide.
 - [x] Build an ephemeral worker image from a digest-pinned Python base on GitHub-hosted rootless Docker; retain worker digest and runtime attestation artifacts.
-- [x] Verify effective memory, CPU and PID cgroup v2 limits from inside the real worker container; disk-I/O throttling remains unavailable on the hosted runner.
+- [x] Verify effective memory, CPU and PID cgroup v2 limits, read-only root filesystem, and 16 MiB /tmp and /dev/shm tmpfs limits from inside the real worker container; io.max throughput throttling remains unavailable, but candidate writable storage is memory-backed and bounded.
 - [x] Run benign end-to-end container integration and worker-policy negative checks on the real rootless cloud runtime.
 - [x] Dispatch one evaluation case per fresh worker container; never send expected outputs or the remaining suite cases to a candidate worker.
 - [ ] Adversarial escape tests and independent launch review — deferred to Stage B; benign integration is not hostile-code containment evidence.
