@@ -33,7 +33,7 @@ jobs:
             echo "No version changes required."
             exit 0
           fi
-          VERSION="$(python -c 'import re; print(re.search(r\'^version = "([^"]+)"$\', open("pyproject.toml").read(), re.M).group(1))')"
+          VERSION="$(grep -E '^version = "' pyproject.toml | head -n 1 | cut -d '"' -f 2)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json CHANGELOG.md
