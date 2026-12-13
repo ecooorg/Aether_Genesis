@@ -234,7 +234,9 @@ def test_proposal_schema_is_bounded_and_requires_falsification() -> None:
         ],
     })
     assert repaired["proposals"][0]["schema_warnings"] == ["falsification_condition"]
-    assert repaired["proposals"][0]["disposition"] if "disposition" in repaired["proposals"][0] else True
+    assert repaired["proposals"][0]["falsification_condition"] == (
+        "Unspecified; human refinement required"
+    )
 
 
 
