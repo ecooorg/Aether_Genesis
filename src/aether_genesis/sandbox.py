@@ -168,9 +168,13 @@ class DockerRootlessRunner:
     def run(self, source: bytes, inputs: list[Any]) -> CandidateRun:
         digest = hashlib.sha256(source).hexdigest()
         if not self.config.enabled:
-            return CandidateRun(digest, "disabled", error="container candidate execution is disabled")
+            return CandidateRun(
+                digest, "disabled", error="container candidate execution is disabled"
+            )
         if not sys_platform_linux():
-            return CandidateRun(digest, "blocked", error="rootless Docker worker requires Linux")
+            return CandidateRun(
+                digest, "blocked", error="rootless Docker worker requires Linux"
+            )
         if len(source) > self.config.limits.max_input_bytes:
             return CandidateRun(digest, "rejected", error="candidate source exceeds input limit")
         try:
@@ -215,7 +219,9 @@ class DockerRootlessRunner:
                 output.seek(0)
                 raw = output.read(self.config.limits.max_output_bytes + 1)
         except (OSError, subprocess.SubprocessError) as exc:
-            return CandidateRun(digest, "failed", error=f"container launch failed: {type(exc).__name__}")
+            return CandidateRun(
+                digest, "failed", error=f"container launch failed: {type(exc).__name__}"
+            )
         finally:
             try:
                 subprocess.run(
@@ -224,9 +230,13 @@ class DockerRootlessRunner:
             except subprocess.SubprocessError:
                 pass
         if len(raw) > self.config.limits.max_output_bytes:
-            return CandidateRun(digest, "rejected", error="container output exceeds size limit")
+            return CandidateRun(
+                digest, "rejected", error="container output exceeds size limit"
+            )
         if process.returncode != 0:
-            return CandidateRun(digest, "failed", error=f"container exited with code {process.returncode}")
+            return CandidateRun(
+                digest, "failed", error=f"container exited with code {process.returncode}"
+            )
         marker = b"__AETHER_RESULT__"
         lines = [line for line in raw.splitlines() if line.startswith(marker)]
         if not lines:
