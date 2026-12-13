@@ -1,7 +1,7 @@
 # Implementation status — 2026-12-13
 
 **Repository:** ecooorg/Aether_Genesis  
-**Code revision covered by the latest verified CI:** de4316f952d0bc30474ef2467088fab6beb2492e. Later commits in this handoff update documentation only.
+**Latest main revision:** 89b12580f1cd230aeba85ec4ff705f04b9e194b5
 
 This note records the implementation and the latest verified workflow evidence. Artifacts are retained by GitHub Actions; they are not committed into the trusted source tree.
 
@@ -9,10 +9,10 @@ This note records the implementation and the latest verified workflow evidence. 
 
 ### CI and security evidence
 
-- [CI run 49154976479](https://github.com/ecooorg/Aether_Genesis/actions/runs/49154976479)
+- [CI run 49155234150](https://github.com/ecooorg/Aether_Genesis/actions/runs/49155234150)
 - Result: **273 passed, 12 skipped**.
 - English artifact check, automated security policy review, Ruff, mypy and pytest all passed.
-- The security-review report was signed with GitHub artifact attestations and its provenance verification succeeded.
+- The security-review report was signed with GitHub artifact attestations and its provenance verification succeeded.\n- [Security-review artifact 16693203943](https://github.com/ecooorg/Aether_Genesis/actions/runs/49155234150/artifacts/16693203943) — SHA-256: 1a77e838f2bb9f833591d77af6bfcc6be8edac699b4470d3f3cb9bf9c53426b9.
 - The 12 skips are rootless-sandbox tests skipped by the generic CI job because AETHER_ROOTLESS_DOCKER_IMAGE is not configured in that runner. They are not counted as passed tests.
 
 ### Stage A development matrix
