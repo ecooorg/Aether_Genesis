@@ -10,11 +10,13 @@ from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.contracts import ResearchEvent
 from aether_genesis.experiment_queue import ExperimentQueue
 from aether_genesis.research_controls import (
     AceCurriculumAdapter,
     CandidateAttemptRegistry,
     GeminiCodeProposalGenerator,
+    ResearchProgressCollector,
     SearchSaturationController,
     TaskReadinessGate,
 )
@@ -270,3 +272,47 @@ def test_candidate_registry_backfills_repeated_legacy_comparisons(tmp_path) -> N
     assert summary.unique_candidates == 1
     assert summary.total_attempts == 2
     assert summary.duplicate_attempts == 1
+
+
+
+def test_progress_collector_reports_unique_outcomes_transfer_and_model_cost(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "evidence.db")
+    registry = CandidateAttemptRegistry(ledger)
+    source = b"def solve(value): return value - 1\n"
+    digest = registry.begin(
+        source, experiment_id="metric-trial", parent_sha256="a" * 64,
+        suite_sha256="b" * 64, seed=9,
+    )
+    registry.finish(
+        digest, experiment_id="metric-trial", status="failed",
+        accepted=False, quality_delta=-0.2,
+    )
+    ledger.append(ResearchEvent(
+        event_type="evolution.candidate.compared",
+        payload={
+            "candidate_sha256": digest, "experiment_id": "metric-trial",
+            "accepted": False, "quality_delta": -0.2, "budget_seconds": 12,
+        },
+    ))
+    ledger.append(ResearchEvent(
+        event_type="learning.skill.transfer_evaluated",
+        payload={
+            "target_accuracy": 0.75, "transfer_gap": -0.25,
+            "retention_accuracy": 1.0,
+        },
+    ))
+    ledger.append(ResearchEvent(
+        event_type="generation.model_candidate.proposed",
+        payload={"candidate_sha256": "c" * 64, "total_tokens": 321},
+    ))
+    metrics = ResearchProgressCollector(ledger).collect()
+    assert metrics.unique_candidates == 1
+    assert metrics.total_attempts == 1
+    assert metrics.rejected_unique_candidates == 1
+    assert metrics.regressions == 1
+    assert metrics.allocated_budget_seconds == 12
+    assert metrics.transfer_evaluations == 1
+    assert metrics.mean_transfer_accuracy == 0.75
+    assert metrics.mean_transfer_gap == -0.25
+    assert metrics.mean_retention_accuracy == 1.0
+    assert metrics.gemini_proposal_tokens == 321
