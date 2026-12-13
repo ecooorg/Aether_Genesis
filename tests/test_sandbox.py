@@ -126,11 +126,11 @@ def test_real_rootless_docker_worker_when_configured() -> None:
     ],
     ids=["filesystem-write", "host-file-read", "socket", "subprocess"],
 )
-def test_real_rootless_worker_denies_restricted_operations(source: bytes) -> None:
+def test_real_rootless_worker_rejects_restricted_operations(source: bytes) -> None:
     result = _configured_rootless_runner().run(source, [1])
-    assert result.status == "completed", result.error
-    assert result.results[0]["ok"] is False
-    assert result.results[0]["error"] == "PermissionError"
+    assert result.status == "failed", result.error
+    assert result.results == ()
+    assert "allowlisted" in (result.error or "").lower()
 
 
 def test_real_rootless_worker_enforces_output_file_limit() -> None:
