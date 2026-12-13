@@ -147,3 +147,27 @@ def test_proposal_registry_rejects_semantically_invalid_registration_events(tmp_
     ))
     with pytest.raises(ValueError, match="semantic validation"):
         ProposalRegistry(ledger).calibration_summary()
+
+
+
+def test_one_experiment_cannot_calibrate_multiple_proposals(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "one-to-one.sqlite3")
+    registry = ProposalRegistry(ledger)
+    refs = registry.register(
+        [_proposal("proposal-one"), _proposal("proposal-two")],
+        cycle_id="cycle-127",
+        source_document_sha256=_SOURCE_SHA,
+    )
+    for ref in refs:
+        registry.review(ref, decision="approved", reviewer_reference="review-127")
+    experiments = ExperimentRegistry(ledger)
+    experiments.create(ExperimentSpec(
+        experiment_id="single-experiment",
+        objective="One experiment, one proposal",
+        config_sha256=_CONFIG_SHA,
+        seed=7,
+        budget_seconds=10,
+    ))
+    registry.link_experiment(refs[0], "single-experiment")
+    with pytest.raises(ValueError, match="already linked"):
+        registry.link_experiment(refs[1], "single-experiment")
