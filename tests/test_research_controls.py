@@ -10,6 +10,7 @@ from aether_genesis.benchmark import TaskCase, TaskSuite
 from aether_genesis.contracts import ResearchEvent
 from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
 from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.experiment_queue import ExperimentQueue
 from aether_genesis.research_controls import (
     AceCurriculumAdapter,
     CandidateAttemptRegistry,
@@ -210,4 +211,33 @@ def test_gemini_code_generator_rejects_obvious_unsafe_or_ambiguous_source(source
     with pytest.raises(ValueError):
         GeminiCodeProposalGenerator(client).generate(
             objective="test", parent_source="def solve(value): return value"
+        )
+
+
+
+def test_readiness_gate_is_required_to_enqueue_and_binds_proof(tmp_path) -> None:
+    ledger = EvidenceLedger(tmp_path / "evidence.db")
+    queue = ExperimentQueue(ledger)
+    gate = TaskReadinessGate(ledger)
+    suite = _suite()
+    report, task = gate.enqueue_if_ready(
+        queue,
+        "ready-task",
+        {"objective": "improve identity transfer"},
+        suite=suite,
+        baseline=_baseline(suite),
+        reference=_Identity(),
+        priority=4,
+    )
+    assert report.ready
+    assert task.payload["_aether_readiness"]["suite_sha256"] == suite.digest
+    assert ledger.events()[-1]["event_type"] == "research.task.enqueued_after_readiness"
+    with pytest.raises(ValueError, match="share one evidence ledger"):
+        TaskReadinessGate(EvidenceLedger(tmp_path / "other.db")).enqueue_if_ready(
+            queue,
+            "wrong-ledger",
+            {},
+            suite=suite,
+            baseline=_baseline(suite),
+            reference=_Identity(),
         )
