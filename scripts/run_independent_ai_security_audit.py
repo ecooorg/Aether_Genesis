@@ -119,7 +119,10 @@ def _parse_group_response(text: str, allowed_files: set[str], sources: dict[str,
         start = finding["line_start"]
         end = finding["line_end"]
         confidence = finding["confidence"]
-        if file not in allowed_files or severity not in SEVERITIES:
+        if (
+            not isinstance(file, str) or file not in allowed_files
+            or not isinstance(severity, str) or severity not in SEVERITIES
+        ):
             raise ValueError("AI auditor finding has an invalid file or severity")
         if any(
             not isinstance(item, str) or not item.strip() or len(item) > 2000
