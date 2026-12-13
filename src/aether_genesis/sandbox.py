@@ -49,7 +49,7 @@ SAFE_BUILTINS = {
 }
 ALLOWED_NODES = (
     ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return,
-    ast.Assign, ast.AnnAssign, ast.AugAssign, ast.If, ast.For, ast.While,
+    ast.Assign, ast.AugAssign, ast.If, ast.For, ast.While,
     ast.Break, ast.Continue, ast.Pass, ast.Expr, ast.Name, ast.Load, ast.Store,
     ast.Constant, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
@@ -73,6 +73,7 @@ if (
     or tree.body[0].args.vararg is not None
     or tree.body[0].args.kwarg is not None
     or tree.body[0].args.defaults
+    or any(arg.annotation is not None for arg in tree.body[0].args.args)
     or any(item is not None for item in tree.body[0].args.kw_defaults)
 ):
     raise ValueError("candidate must be one undecorated solve function with simple arguments")
