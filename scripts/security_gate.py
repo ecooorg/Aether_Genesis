@@ -44,6 +44,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     ci = _read(root, ".github/workflows/ci.yml")
     rootless = _read(root, ".github/workflows/rootless-docker-integration.yml")
     gemini = _read(root, ".github/workflows/gemini-research.yml")
+    development = _read(root, ".github/workflows/development-evolution.yml")
     agents = _read(root, "AGENTS.md")
     safety = _read(root, "docs/SAFETY_AND_GOVERNANCE.md")
 
@@ -73,6 +74,12 @@ def evaluate_repository(root: Path) -> dict[str, object]:
         "attestations: write", "id-token: write", "artifact-metadata: write",
         "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
         "gh attestation verify", "attest-security-review",
+    ))
+    require("signed-stage-a-ledger-evidence", development, (
+        "build_stage_a_evidence_manifest.py", "attest-stage-a-evidence",
+        "attestations: write", "id-token: write", "artifact-metadata: write",
+        "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "gh attestation verify",
     ))
     require("signed-rootless-runtime-evidence", rootless, (
         "attestations: write", "id-token: write", "artifact-metadata: write",

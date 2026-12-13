@@ -44,6 +44,14 @@ jobs:
             --matrix \
             --output-dir "artifacts/development-evolution/${GITHUB_RUN_ID}"
 
+      - name: Verify and build signed evidence manifest
+        env:
+          PYTHONPATH: src
+        run: >-
+          python scripts/build_stage_a_evidence_manifest.py
+          --directory "artifacts/development-evolution/${GITHUB_RUN_ID}"
+          --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+
       - name: Preserve run evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -52,3 +60,35 @@ jobs:
           path: artifacts/development-evolution/${{ github.run_id }}/
           if-no-files-found: error
           retention-days: 30
+
+  attest-stage-a-evidence:
+    needs: development-evolution-matrix
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download Stage A evidence bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: stage-a-development-matrix-${{ github.run_id }}
+          path: artifacts/stage-a
+      - name: Locate Stage A evidence manifest
+        run: |
+          MANIFEST="$(find artifacts/stage-a -type f -name stage-a-evidence-manifest.json -print -quit)"
+          test -n "$MANIFEST"
+          echo "STAGE_A_EVIDENCE_MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+      - name: Sign Stage A ledger and artifact evidence
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ env.STAGE_A_EVIDENCE_MANIFEST }}
+      - name: Verify Stage A evidence attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "$STAGE_A_EVIDENCE_MANIFEST" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/development-evolution.yml"
