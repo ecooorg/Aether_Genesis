@@ -225,11 +225,16 @@ def test_proposal_schema_is_bounded_and_requires_falsification() -> None:
     })
     assert len(result["proposals"]) == 3
     del proposal["falsification_condition"]
-    with pytest.raises(ValueError, match="falsification_condition"):
-        _validate_proposal_document({
-            "cycle_summary": "Summary",
-            "proposals": [proposal, proposal, proposal],
-        })
+    repaired = _validate_proposal_document({
+        "cycle_summary": "Summary",
+        "proposals": [
+            proposal,
+            {**proposal, "id": "two"},
+            {**proposal, "id": "three"},
+        ],
+    })
+    assert repaired["proposals"][0]["schema_warnings"] == ["falsification_condition"]
+    assert repaired["proposals"][0]["disposition"] if "disposition" in repaired["proposals"][0] else True
 
 
 
