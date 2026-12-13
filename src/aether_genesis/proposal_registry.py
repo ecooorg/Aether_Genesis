@@ -115,7 +115,9 @@ class ProposalRegistry:
                 raise ValueError("proposal id is malformed")
             score = item.get("quality_score", 0)
             if isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= 100:
-                raise ValueError("proposal quality score must be an integer from zero to one hundred")
+                raise ValueError(
+                    "proposal quality score must be an integer from zero to one hundred"
+                )
             proposal["quality_score"] = score
             ref = f"{cycle_id}/{proposal_id}"
             if len(ref) > 240:
