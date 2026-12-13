@@ -99,7 +99,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Reject incomplete outcomes, missing metrics and new regression failures.
 - [x] Enforce normalized accuracy and type-sensitive JSON output equality.
 - [x] Provide repeated-seed aggregation and versioned capability floors.
-- [ ] Protected hidden suites and operational benchmark secrecy — deferred to Stage B.
+- [ ] Protected hidden suites and operational benchmark secrecy — deferred to Stage B; one-case-per-container dispatch is an interim data-minimization control, not a secret-holdout guarantee.
 - [ ] Independently deployed evaluator and independent evaluator review — deferred to Stage B.
 - [ ] Fully automated repeated-seed scheduling and resource-efficiency aggregation — later enhancement; not required for the first deterministic smoke batch.
 

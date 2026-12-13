@@ -13,6 +13,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
+import math
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -285,48 +287,59 @@ class DockerRootlessRunner:
         digest = hashlib.sha256(source).hexdigest()
         if request.candidate_sha256 != digest:
             raise ValueError("evaluation request does not pin candidate source")
-        if request.budget_seconds < self.config.limits.wall_seconds:
-            bounded = DockerSandboxConfig(
-                image=self.config.image,
-                enabled=self.config.enabled,
-                limits=RunnerLimits(
-                    wall_seconds=request.budget_seconds,
-                    memory_mb=self.config.limits.memory_mb,
-                    cpu_seconds=min(self.config.limits.cpu_seconds, request.budget_seconds),
-                    max_input_bytes=self.config.limits.max_input_bytes,
-                    max_output_bytes=self.config.limits.max_output_bytes,
-                ),
-                max_processes=self.config.max_processes,
-                tmpfs_mb=self.config.tmpfs_mb,
-            )
-            runner = DockerRootlessRunner(bounded)
-        else:
-            runner = self
-        run = runner.run(
-            source, [case.input_value for case in suite.cases], seed=request.seed
-        )
+        wall_budget = min(self.config.limits.wall_seconds, request.budget_seconds)
+        deadline = time.monotonic() + request.budget_seconds
         failures: list[str] = []
         passed = 0
-        if run.status == "completed":
-            for case, result in zip(suite.cases, run.results, strict=True):
-                if (
-                    isinstance(result, dict)
-                    and result.get("ok") is True
-                    and json_values_equal(result.get("value"), case.expected_value)
-                ):
-                    passed += 1
+        status = "passed"
+        for case in suite.cases:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                status = "timed_out"
+                failures.append(f"{case.task_id}: total evaluation wall-clock budget exceeded")
+                break
+            case_limits = RunnerLimits(
+                wall_seconds=min(wall_budget, max(1, math.ceil(remaining))),
+                memory_mb=self.config.limits.memory_mb,
+                cpu_seconds=min(self.config.limits.cpu_seconds, request.budget_seconds),
+                max_input_bytes=self.config.limits.max_input_bytes,
+                max_output_bytes=self.config.limits.max_output_bytes,
+            )
+            case_runner = DockerRootlessRunner(DockerSandboxConfig(
+                image=self.config.image,
+                enabled=self.config.enabled,
+                limits=case_limits,
+                max_processes=self.config.max_processes,
+                tmpfs_mb=self.config.tmpfs_mb,
+            ))
+            # A fresh container receives exactly one case input. The evaluator keeps
+            # expected values and all other cases in the coordinator process.
+            run = case_runner.run(source, [case.input_value], seed=request.seed)
+            if run.status != "completed":
+                failures.append(f"{case.task_id}: {run.error or run.status}")
+                if run.status == "timed_out":
+                    status = "timed_out"
+                elif run.status in {"disabled", "blocked", "rejected"}:
+                    status = "inconclusive"
                 else:
-                    failures.append(f"{case.task_id}: candidate error or output mismatch")
-            status = "passed" if not failures else "completed"
-        elif run.status == "timed_out":
-            status = "timed_out"
-            failures.append(run.error or "container timed out")
-        elif run.status in {"disabled", "blocked", "rejected"}:
-            status = "inconclusive"
-            failures.append(run.error or run.status)
-        else:
-            status = "failed"
-            failures.append(run.error or "container execution failed")
+                    status = "failed"
+                break
+            if len(run.results) != 1:
+                status = "failed"
+                failures.append(f"{case.task_id}: worker result count mismatch")
+                break
+            result = run.results[0]
+            if (
+                isinstance(result, dict)
+                and result.get("ok") is True
+                and json_values_equal(result.get("value"), case.expected_value)
+            ):
+                passed += 1
+            else:
+                failures.append(f"{case.task_id}: candidate error or output mismatch")
+                status = "completed"
+        if status == "passed" and failures:
+            status = "completed"
         return EvaluationReport(
             evaluator_id="genesis.docker-rootless",
             evaluator_version=f"{self.policy_version}:{self.config.image.rsplit(':', 1)[-1]}",

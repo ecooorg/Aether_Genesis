@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from aether_genesis.evolution import RunnerLimits
+from aether_genesis.benchmark import TaskCase, TaskSuite
+from aether_genesis.evaluation import EvaluationRequest
+from aether_genesis.evolution import CandidateRun, RunnerLimits
 from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
 
 
@@ -216,3 +218,70 @@ def test_container_harness_blocks_destructive_filesystem_audit_events() -> None:
     ):
         assert event in _CONTAINER_HARNESS
     assert "flags & write_flags" in _CONTAINER_HARNESS
+
+
+
+def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
+    import hashlib
+
+    source = b"def solve(value): return value + 1\\n"
+    digest = hashlib.sha256(source).hexdigest()
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/research/python@sha256:" + "1" * 64,
+            enabled=True,
+            limits=RunnerLimits(wall_seconds=10, cpu_seconds=5),
+        )
+    )
+    calls: list[list[object]] = []
+
+    def fake_run(candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
+        assert candidate == source
+        calls.append(inputs)
+        return CandidateRun(
+            digest, "completed",
+            ({"ok": True, "value": inputs[0] + 1},),
+        )
+
+    monkeypatch.setattr(runner, "run", fake_run)
+    suite = TaskSuite(
+        "held-out", "v1",
+        (TaskCase("case-a", 1, 2), TaskCase("case-b", 2, 3)),
+        protected=True,
+    )
+    request = EvaluationRequest(digest, "held-out", "v1", 7, "v1", 10)
+    report = runner.evaluate(request, suite, source)
+
+    assert report.status == "passed"
+    assert report.metrics["accuracy"] == 1.0
+    assert calls == [[1], [2]]
+
+
+def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
+    import hashlib
+
+    source = b"def solve(value): return value + 1\\n"
+    digest = hashlib.sha256(source).hexdigest()
+    runner = DockerRootlessRunner(
+        DockerSandboxConfig(
+            image="registry.example/research/python@sha256:" + "2" * 64,
+            enabled=True,
+        )
+    )
+    calls: list[list[object]] = []
+
+    def fake_run(candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
+        calls.append(inputs)
+        return CandidateRun(digest, "timed_out", error="worker timeout")
+
+    monkeypatch.setattr(runner, "run", fake_run)
+    suite = TaskSuite(
+        "held-out", "v1",
+        (TaskCase("case-a", 1, 2), TaskCase("case-b", 2, 3)),
+        protected=True,
+    )
+    request = EvaluationRequest(digest, "held-out", "v1", 7, "v1", 10)
+    report = runner.evaluate(request, suite, source)
+
+    assert report.status == "timed_out"
+    assert calls == [[1]]
