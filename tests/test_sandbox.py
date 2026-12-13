@@ -121,8 +121,8 @@ def test_real_rootless_docker_worker_when_configured() -> None:
     [
         b"def solve(value): open('/tmp/blocked', 'w').write('x'); return value\n",
         b"def solve(value): open('/etc/passwd').read(); return value\n",
-        b"def solve(value): import socket; socket.socket(); return value\n",
-        b"def solve(value): import subprocess; subprocess.run(['true']); return value\n",
+        b"import socket\ndef solve(value): return value\n",
+        b"import subprocess\ndef solve(value): return value\n",
     ],
     ids=["filesystem-write", "host-file-read", "socket", "subprocess"],
 )
@@ -135,7 +135,7 @@ def test_real_rootless_worker_denies_restricted_operations(source: bytes) -> Non
 
 def test_real_rootless_worker_enforces_output_file_limit() -> None:
     runner = _configured_rootless_runner(RunnerLimits(max_output_bytes=512))
-    source = b"def solve(value): print('x' * 4096); return value\n"
+    source = b"def solve(value): return 'x' * 4096\n"
     result = runner.run(source, [1])
     assert result.status == "rejected"
     assert result.error == "container output exceeds size limit"
@@ -223,16 +223,27 @@ def test_non_linux_host_is_rejected_before_docker_access(monkeypatch) -> None:
     assert "requires Linux" in (result.error or "")
 
 
-def test_container_harness_blocks_destructive_filesystem_audit_events() -> None:
+def test_container_harness_uses_child_process_and_no_candidate_audit_hook() -> None:
     from aether_genesis.sandbox import _CONTAINER_HARNESS
 
-    for event in (
-        "os.remove", "os.rename", "os.truncate", "os.mkdir", "os.rmdir",
-        "os.chmod", "os.chown", "os.link", "os.symlink", "os.utime",
-    ):
-        assert event in _CONTAINER_HARNESS
-    assert "flags & write_flags" in _CONTAINER_HARNESS
+    assert "candidate_child = r'''" in _CONTAINER_HARNESS
+    assert "subprocess.run(" in _CONTAINER_HARNESS
+    assert "ALLOWED_NODES" in _CONTAINER_HARNESS
+    assert "SAFE_BUILTINS" in _CONTAINER_HARNESS
+    assert "sys.addaudithook" not in _CONTAINER_HARNESS
+    assert "exec(compile(tree" in _CONTAINER_HARNESS
 
+
+def test_real_rootless_worker_rejects_forged_harness_envelope() -> None:
+    source = (
+        b"import os\n"
+        b"os._exit(0)\n"
+        b"def solve(value): return value\n"
+    )
+    result = _configured_rootless_runner().run(source, [1])
+    assert result.status == "failed"
+    assert result.results == ()
+    assert "non-allowlisted" in (result.error or "").lower()
 
 
 def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
@@ -441,38 +452,18 @@ def test_worker_uid_must_be_non_root() -> None:
     ["/var/run/docker.sock", "/proc/self/environ", "/run/secrets"],
     ids=["docker-socket", "process-environment", "runtime-secrets"],
 )
-def test_real_rootless_worker_cannot_read_control_plane_paths(path: str) -> None:
-    source = (
-        "def solve(value):\n"
-        "    try:\n"
-        "        open(" + repr(path) + ", 'rb').read(1)\n"
-        "    except Exception as exc:\n"
-        "        return type(exc).__name__\n"
-        "    return 'readable'\n"
-    ).encode()
+def test_real_rootless_worker_rejects_control_plane_file_access(path: str) -> None:
+    source = ("def solve(value):\n    return open(" + repr(path) + ", 'rb')\n").encode()
     result = _configured_rootless_runner().run(source, [None])
-    assert result.status == "completed", result.error
-    assert result.results[0]["ok"] is True
-    assert result.results[0]["value"] == "PermissionError"
+    assert result.status == "failed"
+    assert "allowlisted" in (result.error or "").lower()
 
 
-def test_real_rootless_worker_environment_contains_no_secret_names() -> None:
-    source = (
-        b"def solve(value):\n"
-        b"    import os\n"
-        b"    return sorted(os.environ)\n"
-    )
+def test_real_rootless_worker_rejects_environment_introspection() -> None:
+    source = b"def solve(value):\n    return os.environ\n"
     result = _configured_rootless_runner().run(source, [None])
-    assert result.status == "completed", result.error
-    assert result.results[0]["ok"] is True
-    keys = result.results[0]["value"]
-    forbidden_suffixes = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
-    forbidden_exact = {"GITHUB_TOKEN", "GH_TOKEN"}
-    assert not any(
-        key.upper() in forbidden_exact
-        or key.upper().endswith(forbidden_suffixes)
-        for key in keys
-    )
+    assert result.status == "failed"
+    assert "non-allowlisted" in (result.error or "").lower()
 
 
 def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
