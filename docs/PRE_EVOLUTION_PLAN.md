@@ -133,7 +133,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Verify the ledger against a previously exported checkpoint to detect prefix truncation.
 - [x] Keep execution default-off and retain the archive-write kill switch.
 - [x] Persist evolution lane stop/resume events and block subsequent trials while stopped.
-- [x] Require an explicit owner-authorization argument to resume a stopped lane.
+- [x] Require a configured machine recovery verifier to resume a stopped lane; verify ledger/checkpoint integrity and stop-signal clearance before cause-specific recovery checks.
 - [x] Test ledger reopen, chain continuation, checkpoint verification and digest-verified artifact restore.
 - [x] Sign CI security-review and rootless-runtime evidence artifacts with GitHub artifact attestations using OIDC/Sigstore; verify signer workflow identity.
 - [x] Use SQLite synchronous=FULL and fsync artifact-store directory entries after durable links/replaces.
@@ -153,7 +153,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Test destructive filesystem operation denial and typed result comparison.
 - [x] Test Docker launch policy construction and fail-closed behavior without Docker.
 - [x] Test candidate provenance, baseline binding, evaluation report binding and normalized metrics.
-- [x] Test persisted lane stop and owner-authorized resume.
+- [x] Test persisted lane stop, missing/rejecting recovery verifier, and successful machine-verified resume.
 - [x] Test evidence checkpoint anchors and deterministic bounded end-to-end evolution.
 - [x] Add a manual cloud CI workflow that runs the fixed Stage A script without persisted checkout credentials and retains run artifacts for 30 days. The workflow is configured for owner-triggered, push-triggered and scheduled runs every six hours.
 - [x] Expand the Stage A matrix to five input-domain profiles × five deterministic random seeds, with eight additional generated fixtures per profile/seed (50 candidate trials per matrix run).
