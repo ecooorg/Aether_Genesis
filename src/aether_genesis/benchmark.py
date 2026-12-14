@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from .evaluation import EvaluationReport, EvaluationRequest
+from .evaluation import EvaluationReport, EvaluationRequest, json_values_equal
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,7 +86,7 @@ class DeterministicEvaluator:
         for case in suite.cases:
             try:
                 actual = candidate.solve(case.input_value)
-                if actual == case.expected_value:
+                if json_values_equal(actual, case.expected_value):
                     passed += 1
                 else:
                     failures.append(f"{case.task_id}: output mismatch")
