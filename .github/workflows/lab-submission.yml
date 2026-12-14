@@ -1,0 +1,86 @@
+name: Aether Lab submissions
+
+# Hourly: Genesis's deterministic call-chain search proposes candidates for the shared Aether_Lab tasks and
+# commits them to the lab-submissions branch, which the lab pulls read-only. Nothing is executed here (no
+# candidate, no baseline, no model output) and no secret is used. Each run dispatches the next one 60 minutes
+# after its slot; the cron is a backstop.
+
+on:
+  workflow_dispatch:
+    inputs:
+      not_before:
+        description: Do not start before this time (UTC ISO 8601); empty means now
+        required: false
+        default: ""
+  schedule:
+    - cron: "29 */3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-lab-submissions
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Checkout source without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Wait for the slot
+        env:
+          NOT_BEFORE: ${{ inputs.not_before }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from datetime import datetime, UTC
+          text = os.environ.get("NOT_BEFORE", "").strip()
+          if text:
+              target = datetime.fromisoformat(text.replace("Z", "+00:00"))
+              while (wait := (target - datetime.now(UTC)).total_seconds()) > 0:
+                  time.sleep(min(wait, 60))
+          PY
+      - name: Search and commit to the lab-submissions branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q branch && cd branch
+          git config user.name "aether-lab-adapter"
+          git config user.email "aether-lab-adapter@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3 4; do
+            if git fetch -q --depth 1 origin lab-submissions; then git reset -q --hard FETCH_HEAD; fi
+            rm -rf ../out
+            python ../scripts/lab_submit.py --out ../out --existing submissions \
+              --project-sha "$GITHUB_SHA" --count 4
+            ls ../out/*.json >/dev/null 2>&1 || { echo "nothing to submit"; exit 0; }
+            mkdir -p submissions && cp ../out/*.json submissions/
+            git add submissions && git commit -qm "lab submissions ${GITHUB_RUN_ID}"
+            git push -q origin HEAD:refs/heads/lab-submissions && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Dispatch the next run
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THIS_SLOT: ${{ inputs.not_before }}
+        run: |
+          base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+          next=$(date -u -d "$base + 60 minutes" +%Y-%m-%dT%H:%M:%SZ)
+          now=$(date -u +%s)
+          if [ "$(date -u -d "$next" +%s)" -lt "$now" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          gh workflow run lab-submission.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" || true

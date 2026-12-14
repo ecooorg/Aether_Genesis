@@ -1,0 +1,93 @@
+"""Aether_Lab adapter of Aether_Genesis: deterministic call-chain search, no execution."""
+
+import hashlib
+import importlib.util
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = next(
+    p for p in Path(__file__).resolve().parents if (p / "scripts" / "lab_submit.py").exists()
+)
+SPEC = importlib.util.spec_from_file_location(
+    "genesis_lab_submit", ROOT / "scripts" / "lab_submit.py"
+)
+assert SPEC and SPEC.loader
+lab = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(lab)
+
+TASKS = {
+    "tasks": {
+        "count_distinct": {
+            "function": "count_distinct",
+            "output": "int",
+            "calls": ["len", "list", "set"],
+        },
+        "unique_sorted": {
+            "function": "unique_sorted",
+            "output": "list",
+            "calls": ["list", "set", "sorted"],
+        },
+    }
+}
+
+
+def test_search_space_is_typed_bounded_and_deterministic():
+    ints = lab.expressions(["len", "list", "set"], "int")
+    assert "len(set(values))" in ints and all(e.startswith("len(") for e in ints)
+    lists = lab.expressions(["list", "set", "sorted"], "list")
+    assert "sorted(set(values))" in lists and "len(values)" not in lists
+    assert "set(set(values))" not in lists
+    assert lab.expressions(["len", "list", "set"], "int") == ints
+
+
+def test_plan_skips_solved_tasks_and_already_judged_expressions():
+    src = lab.source_for("count_distinct", "len(set(values))")
+    judged = {
+        "project": {"id": "aether_genesis"},
+        "task": {"id": "unique_sorted"},
+        "verdict": "rejected",
+        "candidate": {
+            "sha256": hashlib.sha256(
+                lab.source_for("unique_sorted", "list(values)").encode()
+            ).hexdigest()
+        },
+    }
+    solved = {
+        "project": {"id": "aether_genesis"},
+        "task": {"id": "count_distinct"},
+        "verdict": "accepted",
+        "candidate": {"sha256": hashlib.sha256(src.encode()).hexdigest()},
+    }
+    picks = lab.plan(TASKS["tasks"], [judged, solved], set(), 50)
+    assert picks and all(task == "unique_sorted" for task, _ in picks)
+    assert lab.source_for("unique_sorted", "list(values)") not in [s for _, s in picks]
+
+
+def test_run_writes_submissions_that_use_the_search_kind(tmp_path):
+    files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": b""}
+    written = lab.run(
+        tmp_path / "out",
+        tmp_path / "none",
+        "d" * 40,
+        4,
+        datetime(2026, 12, 14, tzinfo=UTC),
+        fetcher=files.get,
+    )
+    assert len(written) == 4 and {d["task"] for d in written} == set(TASKS["tasks"])
+    assert all(
+        d["generator"]["kind"] == "search" and d["project"] == "aether_genesis" for d in written
+    )
+    again = lab.run(
+        tmp_path / "out2",
+        tmp_path / "out",
+        "d" * 40,
+        4,
+        datetime(2026, 12, 14, tzinfo=UTC),
+        fetcher=files.get,
+    )
+    assert not {d["source"] for d in again} & {d["source"] for d in written}
+
+
+def test_nothing_is_written_before_the_lab_publishes_tasks(tmp_path):
+    assert lab.run(tmp_path, tmp_path, "d" * 40, 2, datetime.now(UTC), fetcher=lambda n: None) == []
