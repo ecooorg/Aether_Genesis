@@ -78,6 +78,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] Add an append-only, lease-based experiment queue with idempotent enqueue, bounded retries, lease renewal, stale-lease recovery and optimistic concurrency.
 - [x] Integrate the queue with EvolutionEngine.trial_batch_queued for resumable candidate execution, digest-backed task payloads and crash-after-evaluation-before-ack recovery. Execution remains at-least-once; the ledger comparison event makes trial decision recovery idempotent.
 - [x] Add ephemeral differential holdouts and a separate per-case evaluator container; expected outputs remain outside candidate containers.
+- [x] Add the C5.0 stable-flow cycle: an observation-only 24-hour sampler shared with Aether_Reverse (`docs/C5_STABLE_FLOW.md`); a running cycle is not evidence of Stage B readiness.
 - [ ] Add a separately operated evaluator service and externally controlled secret benchmark corpus — residual Stage B limitation.
 - [x] Add abrupt coordinator-process termination recovery, SQLite FULL synchronous mode, artifact-directory fsync and disk-full fault-injection tests.
 - [x] Verify cold-copy restoration of the checkpointed ledger and content-addressed artifacts into a clean directory.
