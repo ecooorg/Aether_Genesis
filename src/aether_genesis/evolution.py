@@ -13,7 +13,7 @@ import signal
 import subprocess
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -558,6 +558,7 @@ class EvolutionEngine:
         stop_file: str | Path | None = None,
         checkpoint_path: str | Path | None = None,
         saturation_controller: SearchSaturationController | None = None,
+        lane_recovery_check: Callable[[str, str], bool] | None = None,
     ) -> None:
         if (research_orchestrator is None) != (capability is None):
             raise ValueError("research_orchestrator and capability must be configured together")
@@ -574,6 +575,7 @@ class EvolutionEngine:
         self.checkpoint_path = (
             Path(checkpoint_path) if checkpoint_path is not None else None
         )
+        self.lane_recovery_check = lane_recovery_check
 
     def _verify_ledger(self) -> list[str]:
         problems = self.ledger.verify()
@@ -606,16 +608,33 @@ class EvolutionEngine:
             payload={"reason": reason},
         ))
 
-    def resume_lane(self, *, owner_authorized: bool = False, reason: str = "") -> None:
-        if not owner_authorized:
-            raise PermissionError("resuming a stopped evolution lane requires owner authorization")
+    def resume_lane(self, *, reason: str) -> None:
+        """Resume only after machine-verified recovery; never via a human bypass."""
         if not self.lane_stopped:
             raise ValueError("evolution lane is not stopped")
         if not reason.strip():
             raise ValueError("lane resume reason must not be empty")
+        if self.stop_file is not None and self.stop_file.exists():
+            raise PermissionError("automated recovery denied: stop file is still present")
+        if self.lane_recovery_check is None:
+            raise PermissionError("automated lane recovery verifier is not configured")
+        integrity_problems = self._verify_ledger()
+        if integrity_problems:
+            raise PermissionError("automated recovery denied: evidence integrity check failed")
+        stopped_event = self._last_lane_event()
+        stop_reason = str(
+            stopped_event.get("payload", {}).get("reason", "unspecified")
+            if stopped_event is not None else "unspecified"
+        )
+        if not self.lane_recovery_check(stop_reason, reason):
+            raise PermissionError("automated recovery verifier rejected lane resume")
         self.ledger.append(ResearchEvent(
             event_type="evolution.lane.resumed",
-            payload={"reason": reason},
+            payload={
+                "reason": reason,
+                "recovery_verifier": "configured-machine-check",
+                "recovered_stop_reason": stop_reason,
+            },
         ))
 
     def _assert_lane_running(self) -> None:
