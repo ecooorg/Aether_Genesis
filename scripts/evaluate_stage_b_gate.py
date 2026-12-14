@@ -103,8 +103,6 @@ def evaluate(
         "ci_policy_report": input_digests.get("ci"),
         "rootless_runtime_manifest": input_digests.get("runtime"),
         "independent_ai_audit_report": input_digests.get("audit"),
-    }
-    optional_attestations = {
         "adversarial_report": input_digests.get("adversarial"),
         "recovery_report": input_digests.get("recovery"),
         "holdout_manifest": input_digests.get("holdout"),
@@ -116,7 +114,7 @@ def evaluate(
         "independent_ai_audit_report": ".github/workflows/independent-ai-security-audit.yml",
     }
     attestation_checks: list[bool] = []
-    for role, digest in {**required_attestations, **optional_attestations}.items():
+    for role, digest in required_attestations.items():
         if digest is None:
             if role in required_attestations:
                 attestation_checks.append(False)
