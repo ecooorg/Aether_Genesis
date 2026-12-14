@@ -24,3 +24,7 @@ Staging is deliberately not source integration:
 ## Operational limits
 
 The adapter has bounded timeout and response size. It is unauthenticated and subject to GitHub API rate limits. It is an optional integration, not a runtime dependency. Missing, stale or inaccessible predecessor repositories must not block standalone Genesis operation.
+
+## Aether_Lab (shared proving ground)
+
+Owner decision 2026-12-14: Genesis may submit candidates to `ecooorg/Aether_Lab` (`lab-submission@1`) and read its evidence (`lab-evidence@1`). No runtime dependency; lab evidence is untrusted input and never authorizes promotion or a Stage B launch. Model-generated Genesis candidates are refused by the lab until Genesis records Stage B GO. The submission adapter is not implemented yet (Aether_Lab plan phase L3).

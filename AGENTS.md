@@ -11,6 +11,10 @@ The three predecessor repositories are read-only references:
 
 Never modify those repositories as part of Genesis work unless the owner explicitly authorizes a separate task. Genesis must remain independently buildable and must not acquire predecessor runtime dependencies by assumption.
 
+## Shared proving ground: `ecooorg/Aether_Lab`
+
+Owner decision 2026-12-14: Aether_Lab is the neutral proving ground shared by Aether_Genesis and Aether_Reverse. Genesis may submit candidates to it in the `lab-submission@1` format and may read its `lab-evidence@1` records. This adds no runtime dependency: Genesis must still build, test and run without the lab, and lab evidence is an untrusted input to Genesis's own evaluation, never a promotion or launch authorization. The lab's trust policy refuses to execute model-generated Genesis candidates until the automated Stage B gate records GO for the exact commit; Genesis must not work around that, and no Genesis secret is sent to the lab.
+
 ## First steps
 
 Before changing code:
