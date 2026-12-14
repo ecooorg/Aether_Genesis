@@ -44,6 +44,12 @@ Generated hypotheses, plans, patches, tool calls and candidate artifacts are unt
 Unexpected writes outside candidate workspaces, evaluator tampering, secret exposure or unexplained regression stop the affected experiment lane. Preserve bounded logs and artifacts for diagnosis. Local evidence checkpoints remain local hash anchors. CI security-review and rootless-runtime evidence artifacts are additionally signed through GitHub artifact attestations (Sigstore/OIDC) and verified against the expected workflow identity; this attests artifact provenance, not correctness or absence of vulnerabilities.
 
 
+## Autonomous lifecycle authorization
+
+The system may start, stop, resume and advance work without per-run owner approval. A stopped lane can resume only when a configured automated recovery verifier validates ledger/checkpoint integrity, confirms the stop signal is cleared, and passes cause-specific recovery predicates. If no verifier is configured or any predicate is unknown, resume is denied. A stop caused by unresolved cleanup, integrity, isolation or secret-exposure uncertainty remains blocked until machine-verifiable recovery evidence exists.
+
+The active policy envelope is immutable to candidate and research agents. Runtime attempts to change trust roots, allowed execution classes, credential scopes, network access, deployment authority or gate thresholds are denied. Policy changes are separate versioned changes and must pass the repository's automated integrity/security checks before activation. The launch gate cannot be overridden by an agent or by a successful result from the same model that generated a candidate.
+
 ## Evaluation policy
 
 Candidate comparisons may use a versioned `EvaluationPolicy` with normalized
@@ -58,6 +64,6 @@ promotion or a substitute for adequate sample counts and held-out evaluation.
 
 ## Development-stage evolution boundary
 
-Stage A is limited to a frozen pure-function parent and deterministic integer-literal mutations. Public fixtures are used, the candidate subprocess receives no intentionally supplied credentials, and no model-generated source or arbitrary patch is executed. The local runner remains a best-effort development harness, not a security boundary. A first batch must run in a disposable cloud CI job with no secrets or write permissions and requires a GO from the automated Stage B gate for the exact commit and worker image. Human approval is not required.
+Stage A is limited to a frozen pure-function parent and deterministic integer-literal mutations. Public fixtures are used, the candidate subprocess receives no intentionally supplied credentials, and no model-generated source or arbitrary patch is executed. The local runner remains a best-effort development harness, not a security boundary. A first batch runs automatically in a disposable cloud CI job with no secrets or write permissions under the pre-authorized policy envelope. No per-run owner authorization is required. Stage B activation remains controlled by a GO from the automated gate for the exact commit and worker image.
 
-Switching to Gemini-generated source, arbitrary patch application, native extensions, network-enabled agents or recursive self-modification automatically moves the project into Stage B and requires a separate independent AI security audit, second-model critique and automated launch gate. Human approval is not a prerequisite.
+Switching to Gemini-generated source, arbitrary patch application, native extensions, network-enabled agents or recursive self-modification automatically moves the project into Stage B and requires a separate independent AI security audit, second-model critique and automated launch gate. No human approval or manual authorization is part of this transition.
