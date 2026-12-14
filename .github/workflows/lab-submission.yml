@@ -83,4 +83,7 @@ jobs:
           next=$(date -u -d "$base + 60 minutes" +%Y-%m-%dT%H:%M:%SZ)
           now=$(date -u +%s)
           if [ "$(date -u -d "$next" +%s)" -lt "$now" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          others=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-submission.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.status != \\"completed\\" and .id != ${GITHUB_RUN_ID})] | length")
+          [ "$others" = "0" ] || { echo "another run is already queued; not dispatching"; exit 0; }
           gh workflow run lab-submission.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" || true
