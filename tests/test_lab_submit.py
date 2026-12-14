@@ -91,3 +91,17 @@ def test_run_writes_submissions_that_use_the_search_kind(tmp_path):
 
 def test_nothing_is_written_before_the_lab_publishes_tasks(tmp_path):
     assert lab.run(tmp_path, tmp_path, "d" * 40, 2, datetime.now(UTC), fetcher=lambda n: None) == []
+
+
+def test_submissions_carry_a_forecast_and_search_time(tmp_path):
+    files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": b""}
+    written = lab.run(
+        tmp_path / "out",
+        tmp_path / "none",
+        "d" * 40,
+        2,
+        datetime(2026, 12, 14, tzinfo=UTC),
+        fetcher=files.get,
+    )
+    assert all(d["prediction"] == {"p_accept": 0.5} for d in written)
+    assert all(d["generator"]["cost"]["seconds"] >= 0 for d in written)

@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import time
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -91,6 +92,20 @@ def plan(
     return picks
 
 
+def forecast(records: list[dict[str, Any]], task_id: str) -> float:
+    """Genesis's own acceptance forecast for the lab's self-model probe: Laplace rate of its judged
+    candidates on the task."""
+    judged = [
+        r
+        for r in records
+        if r["project"]["id"] == PROJECT
+        and r["task"]["id"] == task_id
+        and r["verdict"] in ("accepted", "rejected")
+    ]
+    accepted = sum(r["verdict"] == "accepted" for r in judged)
+    return round((1 + accepted) / (2 + len(judged)), 4)
+
+
 def run(
     out: Path,
     existing: Path,
@@ -112,17 +127,22 @@ def run(
             tried.add(hashlib.sha256(json.loads(path.read_text())["source"].encode()).hexdigest())
     out.mkdir(parents=True, exist_ok=True)
     written = []
-    for index, (task_id, source) in enumerate(plan(tasks, records, tried, count)):
+    started = time.monotonic()
+    picks = plan(tasks, records, tried, count)
+    seconds = round((time.monotonic() - started) / max(1, len(picks)), 4)
+    for index, (task_id, source) in enumerate(picks):
         document = {
             "schema": "lab-submission@1",
             "project": PROJECT,
             "project_sha": project_sha,
             "task": task_id,
             "source": source,
+            "prediction": {"p_accept": forecast(records, task_id)},
             "generator": {
                 "kind": "search",
                 "name": "genesis-call-chain-search",
                 "max_depth": MAX_DEPTH,
+                "cost": {"seconds": seconds},
             },
         }
         digest = hashlib.sha256(source.encode()).hexdigest()
