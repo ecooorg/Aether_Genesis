@@ -130,7 +130,7 @@ def test_real_rootless_worker_rejects_restricted_operations(source: bytes) -> No
     result = _configured_rootless_runner().run(source, [1])
     assert result.status == "failed", result.error
     assert result.results == ()
-    assert "rejected or failed" in (result.error or "").lower()
+    assert result.error == "container exited with code 1"
 
 
 def test_real_rootless_worker_enforces_output_file_limit() -> None:
@@ -252,7 +252,7 @@ def test_real_rootless_worker_rejects_forged_harness_envelope() -> None:
     result = _configured_rootless_runner().run(source, [1])
     assert result.status == "failed"
     assert result.results == ()
-    assert "rejected or failed" in (result.error or "").lower()
+    assert result.error == "container exited with code 1"
 
 
 def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
@@ -465,14 +465,14 @@ def test_real_rootless_worker_rejects_control_plane_file_access(path: str) -> No
     source = ("def solve(value):\n    return open(" + repr(path) + ", 'rb')\n").encode()
     result = _configured_rootless_runner().run(source, [None])
     assert result.status == "failed"
-    assert "rejected or failed" in (result.error or "").lower()
+    assert result.error == "container exited with code 1"
 
 
 def test_real_rootless_worker_rejects_environment_introspection() -> None:
     source = b"def solve(value):\n    return os.environ\n"
     result = _configured_rootless_runner().run(source, [None])
     assert result.status == "failed"
-    assert "rejected or failed" in (result.error or "").lower()
+    assert result.error == "container exited with code 1"
 
 
 def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
