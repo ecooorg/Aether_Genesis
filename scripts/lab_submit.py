@@ -4,8 +4,8 @@ Genesis brings its own mechanisms to the lab:
 - strategy ``call-chain-search``: bounded deterministic enumeration over the task's call
   grammar, ``f(g(...(values)))``, typed by the task output, never resubmitting what the judge
   has seen;
-- strategy ``skill-acquisition`` (M4): checker-backed acquisition of declarative skills.
-  Chains of up to two operations of ``SkillDefinition.OPERATIONS`` are run by Genesis's trusted declarative
+- strategy ``skill-acquisition`` (M4): checker-backed acquisition of declarative skills. Chains of
+  up to two operations of ``SkillDefinition.OPERATIONS`` are run by Genesis's trusted declarative
   interpreter (``SkillDefinition.apply``) on the task's public examples; only a chain that matches
   every example is translated into Python and submitted;
 - budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
