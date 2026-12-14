@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.4] - 2026-12-14
+
+- Completed change cycle: `2026-12-14-lab-chain-jq-fix-1`.
+
+
 ## [0.2.3] - 2026-12-14
 
 - Completed change cycle: `2026-12-14-mit-license-1`.
