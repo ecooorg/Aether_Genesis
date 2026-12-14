@@ -138,7 +138,7 @@ def test_stage_b_gate_fails_closed_when_required_evidence_is_missing() -> None:
     report = _evaluate(_valid_inputs())
     assert report["decision"] == "NO-GO"
     assert report["stage_b_authorized"] is False
-    assert len(report["blockers"]) == 4
+    assert len(report["blockers"]) == 5
 
 
 def test_stage_b_gate_go_requires_every_independent_evidence_bundle() -> None:
