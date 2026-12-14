@@ -162,13 +162,21 @@ class EphemeralHoldoutStore:
                     break
             if len(generated) >= boundary_budget:
                 break
-        attempts = max(64, sample_count * 8)
-        while len(generated) < attempts:
+        target_count = max(64, sample_count * 8)
+        max_generation_attempts = target_count * 32
+        for _ in range(max_generation_attempts):
+            if len(generated) >= target_count:
+                break
             value = _randomize(templates[rng.randrange(len(templates))], rng)
             encoded = _canonical(value)
             if encoded not in seen:
                 seen.add(encoded)
                 generated.append(value)
+        if len(generated) < target_count:
+            raise ValueError(
+                "public holdout input domain is too small to generate "
+                f"{target_count} unique values (generated {len(generated)})"
+            )
         parent_run = self.parent_runner.run(
             parent_source, generated, seed=actual_seed % (2**32)
         )
