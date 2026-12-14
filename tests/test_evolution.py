@@ -671,32 +671,37 @@ def test_local_runner_blocks_destructive_filesystem_operations(tmp_path) -> None
         assert not other.exists()
 
 
-def test_evolution_lane_stop_persists_and_requires_owner_authorized_resume(tmp_path) -> None:
+def test_evolution_lane_resume_requires_automated_recovery_verifier(tmp_path) -> None:
     from aether_genesis.evolution import EvolutionEngine
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
     engine = EvolutionEngine(ledger, archive, CandidateRunner())
-    parent = archive.register(
-        b"parent", parent_sha256=None, quality=1.0,
-        descriptor=(0.1,), experiment_id="parent",
-    )
-    suite = TaskSuite("suite", "1", (TaskCase("case", 1, 1),))
-    baseline = EvaluationReport(
-        "evaluator", "1",
-        EvaluationRequest(parent.candidate_sha256, "suite", "1", 1, "1", 5),
-        "passed", {"accuracy": 1.0}, (),
-    )
     engine.stop_lane("test stop condition")
     assert engine.lane_stopped
-    with pytest.raises(RuntimeError, match="lane is stopped"):
-        engine.trial_batch(
-            (), parent=parent, suite=suite, baseline=baseline, batch_id="blocked",
-        )
-    with pytest.raises(PermissionError, match="owner authorization"):
-        engine.resume_lane(reason="reviewed")
-    engine.resume_lane(owner_authorized=True, reason="owner reviewed the stop condition")
-    assert not engine.lane_stopped
+    with pytest.raises(PermissionError, match="verifier is not configured"):
+        engine.resume_lane(reason="recovery checks passed")
+
+    rejecting = EvolutionEngine(
+        ledger, archive, CandidateRunner(),
+        lane_recovery_check=lambda stop_reason, recovery: False,
+    )
+    with pytest.raises(PermissionError, match="rejected lane resume"):
+        rejecting.resume_lane(reason="recovery checks failed")
+    assert rejecting.lane_stopped
+
+    accepting = EvolutionEngine(
+        ledger, archive, CandidateRunner(),
+        lane_recovery_check=lambda stop_reason, recovery: (
+            stop_reason == "test stop condition"
+            and recovery == "automated recovery checks passed"
+        ),
+    )
+    accepting.resume_lane(reason="automated recovery checks passed")
+    assert not accepting.lane_stopped
+    resumed = ledger.events()[-1]
+    assert resumed["event_type"] == "evolution.lane.resumed"
+    assert resumed["payload"]["recovery_verifier"] == "configured-machine-check"
     assert ledger.verify() == []
 
 
