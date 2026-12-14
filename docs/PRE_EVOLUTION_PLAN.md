@@ -21,15 +21,17 @@ The first experiment is deliberately narrow:
 - Do not accept model-written source, arbitrary patches, native extensions, plugins or dynamically downloaded code.
 - Use only public deterministic fixtures. There is no claim of hidden-test secrecy or independent evaluator deployment.
 - No API keys, GitHub write credentials, cloud credentials or other secrets are intentionally passed to the candidate process. Network denial is best-effort through the development harness, not OS-enforced isolation.
-- Run only in a disposable cloud CI job with no secrets and no write permissions, after explicit owner authorization. The local POSIX runner remains a development convenience, not a security sandbox.
+- Run only in a disposable cloud CI job with no secrets and no write permissions, automatically under the pre-authorized policy envelope. The local POSIX runner remains a development convenience, not a security sandbox.
 - Record parent/candidate digests, generator configuration, seed, suite digest, evaluator identity, budgets, results, artifacts and a local evidence checkpoint.
 - Archive accepted research candidates only. Never patch the trusted Genesis runtime, predecessor repositories or deployment.
+
+No per-run owner authorization is required; the workflow is triggered by schedule and repository events within its pre-authorized scope.
 
 This stage tests whether the core observe → generate → execute → evaluate → compare → retain/reject → feedback loop works. It does not establish containment for hostile code.
 
 ### Stage B — model-generated or otherwise untrusted candidate execution (deferred)
 
-Before switching to Gemini-generated source, arbitrary patch application, native code, network-enabled agents or a wider trust scope, revisit the threat model and complete the applicable controls: verified cloud isolation (rootless container or disposable micro-VM), per-case evaluator/holdout separation, stronger result-channel integrity, output and cleanup enforcement, automated security policy review, independent human security review (handoff brief: docs/SECURITY_REVIEW_BRIEF.md), host-level recovery drills and externally anchored CI evidence. These are later-stage controls, not prerequisites for Stage A.
+Before switching to Gemini-generated source, arbitrary patch application, native code, network-enabled agents or a wider trust scope, revisit the threat model and complete the applicable controls: verified cloud isolation (rootless container or disposable micro-VM), per-case evaluator/holdout separation, stronger result-channel integrity, output and cleanup enforcement, automated security policy review, independent AI security audit and second-model critique, host-level recovery drills and externally anchored CI evidence. These are later-stage controls, not prerequisites for Stage A.
 
 An optional Gemini research-proposal adapter is now implemented with ten API-key slots and configurable light/strong model cascades. It generates validated text hypotheses in a separate read-only workflow; keys never enter candidate execution, and model output is not applied or executed. Live runs confirmed both configured model IDs, key-first fallback and artifact retention. The latest successful call used `gemini-3.5-flash-lite` in one attempt and produced four validated proposals. One malformed JSON response caused a fail-closed artifact; a single repair request capped at four attempts is now implemented and covered by offline tests. This does not authorize Gemini-generated candidate source or arbitrary patches.
 
@@ -41,7 +43,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - Candidate comparison now binds the baseline to the selected parent and the evaluator report to the submitted request; accuracy is constrained to [0, 1].
 - JSON output comparison preserves types: booleans, integers and floating-point values are not interchangeable.
 - Local and container harnesses deny additional destructive filesystem audit events and inspect write flags for `open`. These checks are defense-in-depth, not a sandbox boundary.
-- Evolution lane stop/resume events are persisted in the evidence ledger; resuming requires an explicit owner-authorization argument.
+- Evolution lane stop/resume events are persisted in the evidence ledger; resuming requires a configured automated recovery-verifier result.
 - Local evidence checkpoints can be verified against the ledger prefix to detect truncation; they are not signed or independently protected.
 - CI runs Ruff, mypy, pytest and coverage. The deterministic end-to-end batch has an integration test.
 - The Stage A seed matrix now spans five domain profiles × five deterministic seeds, adds eight generated fixtures per scenario, and runs fifty candidate trials. The verified matrix retained twenty-five improvements and rejected twenty-five alternatives; all twenty-five evidence ledgers verified.
@@ -63,7 +65,7 @@ An optional Gemini research-proposal adapter is now implemented with ten API-key
 - [x] Define stop conditions and evidence-preservation expectations.
 - [x] Record ADR 0002 for the future rootless-worker boundary.
 - [x] Archive the preliminary AI-assisted static review at `archive/Aether_Genesis_Security_Audit_2026-12-13.md`.
-- [ ] Independent human security review — required before Stage B; the reviewer handoff brief is docs/SECURITY_REVIEW_BRIEF.md.
+- [ ] Independent automated security governance is required before Stage B: AI audit, second-model critique, adversarial evidence and automated launch gate. Human review is not a prerequisite.
 
 **Stage A exit:** threat model and limitations are explicit; the preliminary audit findings relevant to the development loop are tracked. This is not an independent security certification.
 
