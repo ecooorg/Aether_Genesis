@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.2] - 2026-12-14
+
+- Completed change cycle: `2026-12-14-aether-lab-chain-guard-1`.
+
+
 ## [0.2.1] - 2026-12-14
 
 - Completed change cycle: `2026-12-14-aether-lab-forecast-cost-1`.
