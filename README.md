@@ -81,3 +81,7 @@ The initial implementation targets Python 3.12+ with a small dependency footprin
 
     python -m pip install -e ".[dev]"
     pytest
+
+## License
+
+MIT ([LICENSE](LICENSE)), the same for every ecooorg project repository (owner decision 2026-12-14).

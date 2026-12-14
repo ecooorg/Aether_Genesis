@@ -8,7 +8,7 @@ version = "0.2.2"
 description = "Autonomous cognitive evolution research system"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Proprietary" }
+license = { text = "MIT" }
 authors = [{ name = "Aether Genesis contributors" }]
 dependencies = []
 
