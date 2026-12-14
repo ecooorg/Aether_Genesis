@@ -36,3 +36,7 @@ The adapter now applies Genesis's own mechanisms, not only a search: M4 checker-
 ### Review fixes (2026-12-14)
 
 Stage B gate: every evidence role is bound to exactly one trusted producer workflow (`ci.yml`, `rootless-docker-integration.yml`, `independent-ai-security-audit.yml`, and the not yet existing `adversarial.yml`, `recovery.yml`, `holdout.yml`, `evaluator.yml`), and an empty CI check list is not a pass. The independent AI audit now also reviews `evolution.py`, `benchmark.py`, `experiment_queue.py`, `scheduler.py` and `research_controls.py`. The lab submission chain continues after a cron-started run as well.
+
+### Health check (2026-12-14)
+
+`.github/workflows/health-check.yml` runs hourly with the shared `scripts/health_check.py` (byte-identical to Aether_Lab and Aether_Reverse). It alerts through one `health` issue mentioning the owner when the lab submission chain or CI stops, when `lab-submissions` goes stale, or when Aether_Lab's own health check stops. `ignore_red` skips the Independent AI Security Audit (red by design until Stage B evidence exists) and a stale path-named entry of the rootless Docker workflow.

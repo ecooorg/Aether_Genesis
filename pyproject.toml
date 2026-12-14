@@ -35,6 +35,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+"scripts/health_check.py" = ["E501", "I001", "UP017"]  # shared byte-identical copy of the Aether_Lab / Aether_Reverse health check
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
