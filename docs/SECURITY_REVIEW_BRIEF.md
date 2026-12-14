@@ -4,10 +4,10 @@
 
 ## 1. Project operating principle
 
-Aether Genesis uses a human-free development and verification model.
+Aether Genesis uses an autonomous development and verification model governed by a pre-authorized machine-enforced policy.
 
 - Development, testing, security review and technical decisions are performed by AI models and automated controls.
-- Human review, human signatures and external human specialists are not prerequisites.
+- Human review, human signatures, external human specialists and per-run owner authorization are not prerequisites.
 - Security independence is pursued through model separation, isolated execution, reproducible tests, signed evidence and cross-model critique.
 - An AI review is not proof of safety; disagreement and uncertainty must fail closed.
 
@@ -181,4 +181,4 @@ Stage B remains NO-GO until:
 - a second AI model has critiqued the primary audit;
 - the resulting decision is tied to the exact audited commit.
 
-This gate does not require human approval. It requires reproducible evidence and independent AI verification.
+This gate requires reproducible evidence and independent AI verification. It does not require human approval or manual launch authorization.
