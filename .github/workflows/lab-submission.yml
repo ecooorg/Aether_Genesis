@@ -1,9 +1,10 @@
 name: Aether Lab submissions
 
-# Hourly: Genesis's deterministic call-chain search proposes candidates for the shared Aether_Lab tasks and
+# Hourly: Genesis's mechanisms (call-chain search, M4 skill acquisition, M5 allocation) proposes candidates for the shared Aether_Lab tasks and
 # commits them to the lab-submissions branch, which the lab pulls read-only. Nothing is executed here (no
 # candidate, no baseline, no model output) and no secret is used. Each run dispatches the next one 60 minutes
-# after its slot; the cron is a backstop.
+# after its slot, so the cadence is hourly; the 3-hourly cron only restarts a broken chain (GitHub runs schedules
+# unreliably), and a run it starts continues the hourly chain like any other.
 
 on:
   workflow_dispatch:
@@ -74,7 +75,9 @@ jobs:
           done
           exit 1
       - name: Dispatch the next run
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+        # every run, also one started by the cron backstop, continues the hourly chain; the guard below
+        # keeps it to one chain
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           THIS_SLOT: ${{ inputs.not_before }}

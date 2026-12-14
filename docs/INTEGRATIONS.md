@@ -32,3 +32,7 @@ Owner decision 2026-12-14: Genesis may submit candidates to `ecooorg/Aether_Lab`
 ### Genesis mechanisms on the lab (2026-12-14)
 
 The adapter now applies Genesis's own mechanisms, not only a search: M4 checker-backed skill acquisition (chains of at most two `SkillDefinition` operations run by the trusted declarative interpreter on the task's public examples; only a chain matching every example is translated to Python and submitted) and M5 budget allocation (`AdaptiveBudgetAllocator`, cost-normalized UCB) between `call-chain-search` and `skill-acquisition` from their lab outcomes. Nothing model-generated is executed. Limit: the ACE list operations accept at most 12 integers in [-9, 9], so acquisition fails on larger examples; that is a property of the current skill interpreter and part of what the lab measures.
+
+### Review fixes (2026-12-14)
+
+Stage B gate: every evidence role is bound to exactly one trusted producer workflow (`ci.yml`, `rootless-docker-integration.yml`, `independent-ai-security-audit.yml`, and the not yet existing `adversarial.yml`, `recovery.yml`, `holdout.yml`, `evaluator.yml`), and an empty CI check list is not a pass. The independent AI audit now also reviews `evolution.py`, `benchmark.py`, `experiment_queue.py`, `scheduler.py` and `research_controls.py`. The lab submission chain continues after a cron-started run as well.

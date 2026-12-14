@@ -72,6 +72,12 @@ def _passed_items(document: dict[str, Any] | None, key: str) -> set[str]:
     }
 
 
+def _signed_by(signer: str, workflow: str) -> bool:
+    """The signer identity names exactly this workflow file, optionally followed by @ref."""
+    path = signer.split("@", 1)[0]
+    return path == workflow or path.endswith("/" + workflow)
+
+
 def evaluate(
     *,
     audit: dict[str, Any],
@@ -108,10 +114,16 @@ def evaluate(
         "holdout_manifest": input_digests.get("holdout"),
         "evaluator_isolation_report": input_digests.get("evaluator"),
     }
+    # Every evidence role is bound to exactly one trusted producer workflow. The last four
+    # producers do not exist yet (Stage B prerequisites); until they do, their roles cannot pass.
     expected_signers = {
         "ci_policy_report": ".github/workflows/ci.yml",
         "rootless_runtime_manifest": ".github/workflows/rootless-docker-integration.yml",
         "independent_ai_audit_report": ".github/workflows/independent-ai-security-audit.yml",
+        "adversarial_report": ".github/workflows/adversarial.yml",
+        "recovery_report": ".github/workflows/recovery.yml",
+        "holdout_manifest": ".github/workflows/holdout.yml",
+        "evaluator_isolation_report": ".github/workflows/evaluator.yml",
     }
     attestation_checks: list[bool] = []
     for role, digest in required_attestations.items():
@@ -131,11 +143,7 @@ def evaluate(
             and entry.get("attestation_verified") is True
             and entry.get("sha256") == digest
             and isinstance(entry.get("signer_workflow"), str)
-            and (
-                entry["signer_workflow"].endswith(expected_signers[role])
-                if role in expected_signers
-                else ".github/workflows/" in entry["signer_workflow"]
-            )
+            and _signed_by(entry["signer_workflow"], expected_signers[role])
         )
     check(
         "verified_input_attestations",
@@ -156,11 +164,12 @@ def evaluate(
         "ci_policy",
         ci.get("failed") == 0
         and isinstance(ci.get("checks"), list)
+        and len(ci.get("checks", [])) > 0
         and all(
             isinstance(item, dict) and item.get("passed") is True
             for item in ci.get("checks", [])
         ),
-        "all signed CI security-policy checks must pass",
+        "a non-empty list of signed CI security-policy checks must all pass",
     )
     check(
         "runtime_identity",

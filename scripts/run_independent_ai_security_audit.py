@@ -41,6 +41,20 @@ AUDIT_GROUPS = (
         "tests/test_gemini_candidate_validation.py",
     ),
     (
+        "experiment-execution",
+        "src/aether_genesis/evolution.py",
+        "src/aether_genesis/benchmark.py",
+        "tests/test_benchmark.py",
+    ),
+    (
+        "experiment-scheduling-and-controls",
+        "src/aether_genesis/experiment_queue.py",
+        "src/aether_genesis/scheduler.py",
+        "src/aether_genesis/research_controls.py",
+        "tests/test_experiment_queue.py",
+        "tests/test_scheduler.py",
+    ),
+    (
         "ci-and-supply-chain",
         ".github/workflows/gemini-research.yml",
         ".github/workflows/gemini-proposal-review.yml",

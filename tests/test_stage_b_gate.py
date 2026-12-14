@@ -189,3 +189,21 @@ def test_stage_b_gate_rejects_unverified_evidence_manifest() -> None:
         item.startswith("verified_input_attestations:")
         for item in report["blockers"]
     )
+
+
+def test_an_empty_ci_check_list_is_not_a_pass() -> None:
+    values = list(_valid_inputs())
+    values[1] = {**values[1], "checks": []}
+    report = _evaluate(tuple(values))
+    assert {c["id"]: c["passed"] for c in report["checks"]}["ci_policy"] is False
+
+
+def test_each_evidence_role_needs_its_own_trusted_producer() -> None:
+    from scripts.evaluate_stage_b_gate import _signed_by
+
+    assert _signed_by("ecooorg/x/.github/workflows/adversarial.yml@refs/heads/main",
+                      ".github/workflows/adversarial.yml")
+    assert not _signed_by("ecooorg/x/.github/workflows/anything.yml@refs/heads/main",
+                          ".github/workflows/adversarial.yml")
+    assert not _signed_by("ecooorg/x/.github/workflows/not-adversarial.yml",
+                          ".github/workflows/adversarial.yml")
