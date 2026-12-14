@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.6] - 2026-12-14
+
+- Completed change cycle: `2026-12-14-health-check-1`.
+
+
 ## [0.2.5] - 2026-12-14
 
 - Completed change cycle: `2026-12-14-review-stage-b-signers-audit-groups-1`.
