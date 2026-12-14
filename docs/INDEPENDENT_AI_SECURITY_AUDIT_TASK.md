@@ -4,7 +4,7 @@
 
 Act as an independent security auditor of Aether Genesis. You did not implement the remediation being reviewed. Do not modify source code. Your job is to challenge the implementation, reproduce the prior findings and produce a falsifiable report.
 
-The project is human-free: development, testing, auditing and technical decisions are performed by AI models and automated controls. Do not require a human reviewer, human signature or external human specialist. Independence must come from a separate model, separate context, reproducible tests and signed evidence.
+The project uses autonomous development, testing, auditing and technical decisions under a pre-authorized machine-enforced policy envelope. Do not require a human reviewer, human signature, external human specialist or per-run owner authorization. Agents cannot widen their own authority or alter trust roots. Independence must come from a separate model, separate context, reproducible tests and signed evidence.
 
 ## Target
 
