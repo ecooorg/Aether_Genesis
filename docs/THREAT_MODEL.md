@@ -1,6 +1,6 @@
 # Threat Model and Security Boundaries
 
-**Status:** development-stage threat model documented. A deterministic automated repository security policy gate runs in CI and its report is Sigstore-attested. Independent human review remains a Stage B prerequisite before arbitrary model-generated or otherwise untrusted code is enabled; the automated gate is not represented as a human audit.
+**Status:** development-stage threat model documented. A deterministic automated repository security policy gate runs in CI and its report is Sigstore-attested. Governance is fully automated: deterministic policy gates, independent AI review, reproducible tests and signed evidence control lifecycle transitions. Human review and manual approval are not runtime prerequisites. AI review is not proof of safety; unresolved uncertainty fails closed.
 
 ## Scope and development profile
 
@@ -59,7 +59,7 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 - Candidate and parent digests, suite identity/version/digest, seed, budget and evaluator identity are recorded.
 - Baseline is bound to the selected parent; evaluator report is bound to the exact request and candidate digest.
 - Result comparison is type-sensitive and accuracy must be normalized to [0, 1].
-- Lane stop events persist in the evidence ledger; a stopped lane blocks further trials until an owner-authorized resume.
+- Lane stop events persist in the evidence ledger; a stopped lane blocks further trials until an automated recovery verifier confirms the stop cause is resolved.
 - Evidence ledger integrity is checked before and after trials; an optional local checkpoint anchor detects truncation of its saved prefix.
 - These are development controls, not hostile-code containment or independent evaluation.
 
@@ -79,7 +79,7 @@ For future untrusted execution, assume candidate code may be intentionally hosti
 - Fresh worker per candidate, Docker json-file logs capped at 1 MiB with one rotated file, parent-side output file-size limits, verified container absence after cleanup, and lane-stop on cleanup uncertainty.
 - Per-case evaluator container with a distinct non-root UID and coordinator-only holdout artifact storage are implemented. A separately operated evaluator service/identity and independently controlled secret corpus remain outstanding.
 - Authenticated or independently recomputed result handling; worker-supplied telemetry remains untrusted.
-- Automated repository policy review is enforced in CI and CI evidence is Sigstore-attested. Independent human security review and adversarial escape tests remain outstanding.
+- Automated repository policy review is enforced in CI and CI evidence is Sigstore-attested. Independent AI security review and adversarial escape tests remain outstanding; human review is not part of the governance model.
 - Externally controlled checkpoint anchoring and complete recovery drills where the deployment model requires them.
 - Infrastructure-enforced identities with no repository, release, deployment or predecessor-repository write permissions.
 
@@ -96,7 +96,7 @@ Immediately stop the affected experiment lane on:
 - evidence hash-chain or checkpoint-prefix verification failure;
 - unexpected exception in a candidate batch or an explicit stop-file signal.
 
-Preserve the run manifest, candidate source, bounded diagnostic output, evaluator report and evidence checkpoint when available. Do not retry automatically until the cause is classified.
+Preserve the run manifest, candidate source, bounded diagnostic output, evaluator report and evidence checkpoint when available. Do not resume until the configured automated recovery verifier classifies the stop cause and confirms the required recovery predicates.
 
 ## Residual risks and limitations
 
@@ -104,4 +104,6 @@ The local POSIX runner and Python audit hook do not guarantee containment agains
 
 ## Operational ownership
 
-The project owner controls authorization for the first Stage A batch and any later expansion of candidate-generation or execution scope. Automation may prepare and validate a batch, but cannot authorize production promotion or grant itself additional privileges.
+The project operates under a pre-authorized, versioned policy envelope. Within that envelope, automation may start Stage A, schedule and resume lanes after successful machine-verified recovery, evaluate candidates, and advance lifecycle states when all required evidence gates pass. No per-run owner authorization or manual approval is required.
+
+The runtime cannot modify its own trust roots, policy limits, credential scopes, network permissions, deployment permissions or allowed execution classes. Any attempt to expand authority is denied by default. Policy changes must arrive as a separately versioned configuration/source change and pass repository integrity and security gates before activation. Candidate and research agents cannot alter policy or promote themselves.
