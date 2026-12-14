@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.0] - 2026-12-14
+
+- Completed change cycle: `2026-12-14-aether-lab-adapter-1`.
+
+
 ## [0.1.27] - 2026-12-14
 
 - Completed change cycle: `2026-12-14-aether-lab-submission-permission-1`.
