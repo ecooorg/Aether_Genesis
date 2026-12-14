@@ -37,23 +37,36 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Resolve matching successful CI run
+      - name: Resolve matching CI run and require success
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           SOURCE_SHA="${{ github.event.workflow_run.head_sha }}"
           ROOTLESS_RUN_ID="${{ github.event.workflow_run.id }}"
           CI_RUN_ID=""
+          CI_STATUS=""
+          CI_CONCLUSION=""
           for attempt in $(seq 1 20); do
-            CI_RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE_SHA&per_page=100" \
-              --jq '[.workflow_runs[] | select(.name == "CI" and .conclusion == "success")][0].id')"
-            if test -n "$CI_RUN_ID" && test "$CI_RUN_ID" != "null"; then
-              break
+            RUN_INFO="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SOURCE_SHA&per_page=100" \
+              --jq "[.workflow_runs[] | select(.head_sha == \"$SOURCE_SHA\")] | sort_by(.created_at) | last | if . == null then \"\" else [.id, .status, (.conclusion // \"\")] | @tsv end")"
+            if [[ -n "$RUN_INFO" ]]; then
+              IFS=$'\t' read -r CI_RUN_ID CI_STATUS CI_CONCLUSION <<< "$RUN_INFO"
+              if [[ "$CI_STATUS" == "completed" ]]; then
+                if [[ "$CI_CONCLUSION" != "success" ]]; then
+                  echo "::error::Matching CI run $CI_RUN_ID for $SOURCE_SHA completed with conclusion '$CI_CONCLUSION'."
+                  exit 1
+                fi
+                break
+              fi
             fi
             sleep 15
           done
-          test -n "$CI_RUN_ID"
-          test "$CI_RUN_ID" != "null"
+          if [[ -z "$CI_RUN_ID" || "$CI_STATUS" != "completed" || "$CI_CONCLUSION" != "success" ]]; then
+            echo "::error::No successful CI run completed for audited commit $SOURCE_SHA within 5 minutes (run_id='$CI_RUN_ID', status='$CI_STATUS', conclusion='$CI_CONCLUSION')."
+            exit 1
+          fi
+          echo "Resolved successful CI run $CI_RUN_ID for $SOURCE_SHA"
           echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
           echo "ROOTLESS_RUN_ID=$ROOTLESS_RUN_ID" >> "$GITHUB_ENV"
           echo "CI_RUN_ID=$CI_RUN_ID" >> "$GITHUB_ENV"
