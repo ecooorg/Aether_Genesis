@@ -462,7 +462,8 @@ def run(
             f"Primary findings: {_canonical(all_findings)}\n"
             f"Verified Critical/High findings: {_canonical(verified_high)}\n"
             f"Unverified Critical/High findings: {_canonical(unverified_high)}\n"
-            f"Compact verified-evidence index: {_canonical(_runtime_audit_context(runtime_evidence))}"
+            "Compact verified-evidence index: "
+            f"{_canonical(_runtime_audit_context(runtime_evidence))}"
         )
         critic_result = critic_client.generate(
             critic_prompt, strong=True, response_mime_type="application/json"
