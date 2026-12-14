@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stage B is controlled by a deterministic, human-free policy gate. No human signature or manual approval is required. No single AI model may approve its own implementation.
+Stage B is controlled by a deterministic, human-free policy gate. No human signature, manual approval or per-run owner authorization is required. No single AI model may approve its own implementation.
 
 The gate evaluates a signed evidence bundle tied to one exact source commit and worker image. It produces GO or NO-GO and records all blockers.
 
@@ -88,7 +88,7 @@ Two containers on one Docker daemon and host kernel do not satisfy this requirem
 
 The automated gate is implemented and runs after the independent AI security audit. It currently returns NO-GO because the adversarial suite, full recovery drills, secret benchmark corpus and independent evaluator boundary have not yet been evidenced.
 
-This is intentional fail-closed behavior. It does not prevent continued development, static analysis, benign tests or bounded research planning. It prevents Stage B activation and arbitrary candidate-code execution.
+This is intentional fail-closed behavior. No agent may override a NO-GO decision or expand the policy envelope. It does not prevent continued development, static analysis, benign tests or bounded research planning. It prevents Stage B activation and arbitrary candidate-code execution.
 
 ## Output
 
