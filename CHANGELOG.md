@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.26] - 2026-12-14
+
+- Completed change cycle: `2026-12-14-c5-stable-flow-cycle-1`.
+
+
 ## [0.1.25] - 2026-12-13
 
 - Completed change cycle: `2026-12-13-autonomous-stage-a-evidence-attestation-25`.
