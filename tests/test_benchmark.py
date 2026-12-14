@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from aether_genesis.benchmark import DeterministicEvaluator
 from aether_genesis.evaluation import EvaluationRequest
 from aether_genesis.fixtures import identity_suite, increment_suite
