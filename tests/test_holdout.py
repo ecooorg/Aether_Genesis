@@ -101,3 +101,14 @@ def test_boundary_holdout_includes_values_adjacent_to_parent_threshold_literals(
     assert 9 in candidates
     assert 10 in candidates
     assert 11 in candidates
+
+
+@pytest.mark.parametrize(
+    "value",
+    [True, None, {"fixed": None}],
+)
+def test_holdout_rejects_finite_domains_instead_of_looping_forever(tmp_path, value) -> None:
+    suite = TaskSuite("finite-domain", "v1", (TaskCase("sample", value, value),))
+    store = EphemeralHoldoutStore(ArtifactStore(tmp_path / "artifacts"), IntegerParent())
+    with pytest.raises(ValueError, match="domain is too small"):
+        store.create(b"frozen-parent", suite, sample_count=8, seed=11)
