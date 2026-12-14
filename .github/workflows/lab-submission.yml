@@ -74,7 +74,7 @@ jobs:
           done
           exit 1
       - name: Dispatch the next run
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
           THIS_SLOT: ${{ inputs.not_before }}

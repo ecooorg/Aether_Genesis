@@ -1,9 +1,15 @@
-"""Aether_Genesis adapter for the shared Aether_Lab proving ground (lab plan phase L3).
+"""Aether_Genesis adapter for the shared Aether_Lab proving ground (lab plan phases L3 and L6).
 
-Genesis's mechanism for lab tasks is a bounded, deterministic enumerative search over the task's own
-call grammar: expressions ``f(g(...(values)))`` built from the calls a task allows, filtered by the
-task's output type, ordered by size and guided by the judge: an expression is never submitted twice
-and the search stops for a task once it has found an accepted candidate or exhausted its space.
+Genesis brings its own mechanisms to the lab:
+- strategy ``call-chain-search``: bounded deterministic enumeration over the task's call
+  grammar, ``f(g(...(values)))``, typed by the task output, never resubmitting what the judge
+  has seen;
+- strategy ``skill-acquisition`` (M4): checker-backed acquisition of declarative skills.
+  Chains of up to two operations of ``SkillDefinition.OPERATIONS`` are run by Genesis's trusted declarative
+  interpreter (``SkillDefinition.apply``) on the task's public examples; only a chain that matches
+  every example is translated into Python and submitted;
+- budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
+  UCB) over the strategies' lab outcomes (score = novel acceptance, cost = search seconds).
 
 Nothing is executed here: no candidate, no baseline, no model output. The generator kind is
 ``search``, which the lab's trust policy allows for Genesis before Stage B. Submissions are written
@@ -16,12 +22,18 @@ import argparse
 import hashlib
 import itertools
 import json
+import sys
 import time
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from aether_genesis.meta_learning import AdaptiveBudgetAllocator, StrategySummary  # noqa: E402
+from aether_genesis.skill_learning import SkillDefinition  # noqa: E402
 
 LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/lab-ledger/"
 PROJECT = "aether_genesis"
@@ -92,6 +104,93 @@ def plan(
     return picks
 
 
+# Python templates of the declarative operations, inside the lab's solve-task policy.
+SKILL_PYTHON = {
+    "reverse": "({x})[::-1]",
+    "sort_numbers": "sorted({x})",
+    "ace_count_above_2": "sum(1 for v in {x} if v > 2)",
+    "ace_sorted_unique": "sorted(set({x}))",
+    "ace_sum_even": "sum(v for v in {x} if v % 2 == 0)",
+    "ace_sum_top3_unique": "sum(sorted(set({x}))[::-1][:3])",
+    "ace_top3_desc": "sorted({x})[::-1][:3]",
+    "ace_value_span": "(max({x}) - min({x}))",
+}
+STRATEGIES = ("call-chain-search", "skill-acquisition")
+
+
+def _skill(operation: str) -> SkillDefinition:
+    return SkillDefinition(
+        skill_id=f"lab-{operation}",
+        version="1",
+        capability="lab-list-function",
+        operation=operation,
+        description=f"declarative {operation}",
+    )
+
+
+def acquire(task: dict[str, Any]) -> list[str]:
+    """Expressions of operation chains (length 1 or 2) that match every public example."""
+    examples = task.get("examples") or []
+    if not examples:
+        return []
+    found = []
+    for length in (1, 2):
+        for chain in itertools.product(sorted(SKILL_PYTHON), repeat=length):
+            skills = [_skill(op) for op in chain]
+            try:
+                ok = True
+                for example in examples:
+                    value: Any = list(example["input"])
+                    for skill in skills:
+                        value = skill.apply(value)
+                    if value != example["output"]:
+                        ok = False
+                        break
+            except (TypeError, ValueError):
+                ok = False
+            if ok:
+                text = "values"
+                for op in chain:
+                    text = SKILL_PYTHON[op].format(x=text)
+                found.append(text)
+    return found
+
+
+def allocate(records: list[dict[str, Any]], count: int) -> dict[str, int]:
+    """Split this run's submissions between the strategies with Genesis's UCB budget allocator."""
+    summaries = []
+    for strategy in STRATEGIES:
+        name = f"genesis-{strategy}"
+        mine = [
+            r
+            for r in records
+            if r["project"]["id"] == PROJECT
+            and (r.get("generator") or {}).get("name") == name
+            and r["verdict"] in ("accepted", "rejected")
+        ]
+        novel = sum(bool(r["novel"]) for r in mine)
+        seconds = [
+            float(((r.get("generator") or {}).get("cost") or {}).get("seconds", 0.0)) for r in mine
+        ]
+        summaries.append(
+            StrategySummary(
+                strategy_id=strategy,
+                task_family="aether-lab",
+                sample_count=len(mine),
+                mean_score=novel / len(mine) if mine else 0.5,
+                success_rate=novel / len(mine) if mine else 0.5,
+                mean_cost_seconds=max(0.001, sum(seconds) / len(seconds) if seconds else 0.01),
+            )
+        )
+    allocation = AdaptiveBudgetAllocator().allocate(
+        summaries, total_budget_seconds=600.0, max_experiments=count
+    )
+    shares = {strategy: 0 for strategy in STRATEGIES}
+    for item in allocation:
+        shares[item.strategy_id] = item.experiments
+    return shares
+
+
 def forecast(records: list[dict[str, Any]], task_id: str) -> float:
     """Genesis's own acceptance forecast for the lab's self-model probe: Laplace rate of its judged
     candidates on the task."""
@@ -126,11 +225,39 @@ def run(
         for path in existing.glob("*.json"):
             tried.add(hashlib.sha256(json.loads(path.read_text())["source"].encode()).hexdigest())
     out.mkdir(parents=True, exist_ok=True)
-    written = []
+    shares = allocate(records, count)
+    judged = {r["candidate"]["sha256"] for r in records if r["project"]["id"] == PROJECT}
+    solved = {
+        r["task"]["id"]
+        for r in records
+        if r["project"]["id"] == PROJECT and r["verdict"] == "accepted"
+    }
+    picks: list[tuple[str, str, str, float]] = []
     started = time.monotonic()
-    picks = plan(tasks, records, tried, count)
-    seconds = round((time.monotonic() - started) / max(1, len(picks)), 4)
-    for index, (task_id, source) in enumerate(picks):
+    for task_id in sorted(tasks):
+        if len(picks) >= shares["skill-acquisition"]:
+            break
+        if task_id in solved:
+            continue
+        for expression in acquire(tasks[task_id]):
+            source = source_for(tasks[task_id]["function"], expression)
+            digest = hashlib.sha256(source.encode()).hexdigest()
+            if digest not in judged | tried:
+                picks.append((task_id, source, "skill-acquisition", 0.0))
+                tried.add(digest)
+                break
+    acquisition_seconds = time.monotonic() - started
+    picks = [
+        (t, src, st, round(acquisition_seconds / max(1, len(picks)), 4)) for t, src, st, _ in picks
+    ]
+    started = time.monotonic()
+    chain = plan(
+        tasks, records, tried, count - len(picks)
+    )  # the search also fills unused acquisition slots
+    chain_seconds = round((time.monotonic() - started) / max(1, len(chain)), 4)
+    picks += [(t, src, "call-chain-search", chain_seconds) for t, src in chain]
+    written = []
+    for index, (task_id, source, strategy, seconds) in enumerate(picks):
         document = {
             "schema": "lab-submission@1",
             "project": PROJECT,
@@ -140,9 +267,10 @@ def run(
             "prediction": {"p_accept": forecast(records, task_id)},
             "generator": {
                 "kind": "search",
-                "name": "genesis-call-chain-search",
+                "name": f"genesis-{strategy}",
                 "max_depth": MAX_DEPTH,
-                "cost": {"seconds": seconds},
+                "allocation": shares,
+                "cost": {"seconds": max(seconds, 0.0001)},
             },
         }
         digest = hashlib.sha256(source.encode()).hexdigest()

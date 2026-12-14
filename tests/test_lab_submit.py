@@ -105,3 +105,36 @@ def test_submissions_carry_a_forecast_and_search_time(tmp_path):
     )
     assert all(d["prediction"] == {"p_accept": 0.5} for d in written)
     assert all(d["generator"]["cost"]["seconds"] >= 0 for d in written)
+
+
+def test_skill_acquisition_runs_declarative_chains_on_examples_and_translates_them():
+    task = {
+        "function": "f",
+        "output": "list",
+        "calls": ["sorted"],
+        "kind": "solve",
+        "examples": [
+            {"input": [3, 1, 2], "output": [3, 2, 1]},
+            {"input": [5, -1], "output": [5, -1]},
+        ],
+    }
+    found = lab.acquire(task)
+    assert "(sorted(values))[::-1]" in found
+    assert lab.acquire({"examples": []}) == []
+
+
+def test_the_ucb_allocator_splits_the_budget_and_favours_the_strategy_that_finds_novelty():
+    def rec(strategy, novel):
+        return {
+            "project": {"id": "aether_genesis"},
+            "task": {"id": "t"},
+            "verdict": "accepted",
+            "novel": novel,
+            "generator": {"name": f"genesis-{strategy}", "cost": {"seconds": 0.01}},
+        }
+
+    fresh = lab.allocate([], 4)
+    assert sum(fresh.values()) == 4 and all(fresh.values())
+    records = [rec("skill-acquisition", True)] * 6 + [rec("call-chain-search", False)] * 6
+    shares = lab.allocate(records, 6)
+    assert shares["skill-acquisition"] > shares["call-chain-search"]
