@@ -8,6 +8,7 @@ from scripts.run_independent_ai_security_audit import (
     _parse_critic_response,
     _parse_group_response,
     _prompt,
+    _runtime_audit_context,
 )
 
 
@@ -97,3 +98,48 @@ def test_second_ai_critic_rejects_malformed_decision() -> None:
     with pytest.raises(ValueError):
         _parse_critic_response(json.dumps(response))
 
+
+
+
+def test_runtime_audit_context_is_compact_and_preserves_security_facts() -> None:
+    evidence = {
+        "rootless_run_id": "123",
+        "ci_run_id": "456",
+        "runtime_manifest": {
+            "source_commit": "abc",
+            "worker_image_id": "sha256:image",
+            "base_image": "python:3.12",
+            "evidence": {"worker.json": {"sha256": "digest"}},
+            "large_unneeded_payload": "x" * 100_000,
+        },
+        "worker_manifest": {
+            "commit": "abc",
+            "worker_image_id": "sha256:image",
+            "base_image": "python:3.12",
+            "full_build_log": "y" * 100_000,
+        },
+        "worker_attestation": {
+            "image_id": "sha256:image",
+            "observed_security_options": ["rootless", "seccomp"],
+            "limits_are_requested_not_runtime_verified": True,
+            "raw_attestation": "z" * 100_000,
+        },
+        "resource_limits": {"memory": "2g", "cpus": "2", "unneeded": "q" * 100_000},
+        "ci_security_policy_report": {
+            "commit_sha": "abc",
+            "failed": 0,
+            "checks": [{"name": "policy-a", "passed": True}],
+            "full_log": "w" * 100_000,
+        },
+    }
+    compact = _runtime_audit_context(evidence)
+    encoded = json.dumps(compact)
+    assert len(encoded) < 3_000
+    assert compact["worker_attestation"]["observed_security_options"] == [
+        "rootless", "seccomp"
+    ]
+    assert compact["ci_policy"]["check_count"] == 1
+    assert compact["runtime"]["source_commit"] == "abc"
+    assert "large_unneeded_payload" not in encoded
+    assert "full_build_log" not in encoded
+    assert "raw_attestation" not in encoded
