@@ -110,6 +110,8 @@ jobs:
           AETHER_GENERATOR_MODEL: ${{ vars.AETHER_GENERATOR_MODEL || 'gemini-3.1-flash-lite' }}
           INDEPENDENT_SECURITY_AUDITOR_MODEL: ${{ vars.INDEPENDENT_SECURITY_AUDITOR_MODEL || 'gemini-3.5-flash-lite' }}
           INDEPENDENT_SECURITY_CRITIC_MODEL: ${{ vars.INDEPENDENT_SECURITY_CRITIC_MODEL || 'gemini-3.1-flash-lite' }}
+          GEMINI_MAX_TOKENS_PER_CYCLE: "100000"
+          GEMINI_MAX_CALLS_PER_CYCLE: "60"
           PYTHONPATH: src
         run: |
           python -m pip install -e .
