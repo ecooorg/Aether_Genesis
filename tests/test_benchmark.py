@@ -70,3 +70,22 @@ def test_evaluator_rejects_candidate_digest_mismatch() -> None:
         assert "candidate" in str(exc)
     else:
         raise AssertionError("candidate digest mismatch must be rejected")
+
+
+@pytest.mark.parametrize(
+    ("expected", "actual"),
+    [(1, True), (1, 1.0), (False, 0), (0, False)],
+)
+def test_deterministic_evaluator_preserves_json_scalar_types(expected, actual) -> None:
+    from aether_genesis.benchmark import TaskCase, TaskSuite
+
+    class TypedCandidate:
+        candidate_sha256 = "a" * 64
+
+        def solve(self, value):
+            return actual
+
+    suite = TaskSuite("typed-values", "v1", (TaskCase("typed", None, expected),))
+    report = DeterministicEvaluator().evaluate(request(suite), TypedCandidate(), suite)
+    assert report.status == "failed"
+    assert report.metrics["accuracy"] == 0.0
