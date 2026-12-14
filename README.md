@@ -22,7 +22,7 @@ AI assistant operating rules: [AGENTS.md](AGENTS.md).
 4. Capability retention: candidates must demonstrate non-regression on protected capabilities.
 5. Reproducibility: record code revision, configuration, provider identity, budgets and artifacts.
 6. Reversible change: no candidate can modify the trusted runtime directly.
-7. Independent AI-governed promotion: production deployment remains explicitly gated.
+7. Independent AI-governed promotion: production deployment remains gated by machine-verifiable evidence and a deterministic policy gate.
 8. Provider independence: models, tools, storage and evaluators are replaceable through interfaces.
 
 ## Initial status
