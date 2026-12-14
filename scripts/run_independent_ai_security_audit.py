@@ -78,6 +78,63 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
+    """Project signed runtime evidence to compact facts needed by each audit group.
+
+    The full evidence remains hash-verified and is included in the final report
+    digests. Repeating entire manifests and CI reports in every model prompt
+    needlessly multiplies token consumption.
+    """
+    runtime = evidence.get("runtime_manifest", {})
+    worker = evidence.get("worker_manifest", {})
+    attestation = evidence.get("worker_attestation", {})
+    limits = evidence.get("resource_limits", {})
+    ci = evidence.get("ci_security_policy_report", {})
+    evidence_files = runtime.get("evidence", {})
+    checks = ci.get("checks", [])
+    return {
+        "rootless_run_id": evidence.get("rootless_run_id"),
+        "ci_run_id": evidence.get("ci_run_id"),
+        "runtime": {
+            key: runtime.get(key)
+            for key in ("source_commit", "worker_image_id", "base_image")
+            if key in runtime
+        },
+        "runtime_evidence_files": sorted(evidence_files)
+        if isinstance(evidence_files, dict) else [],
+        "worker": {
+            key: worker.get(key)
+            for key in ("commit", "worker_image_id", "base_image")
+            if key in worker
+        },
+        "worker_attestation": {
+            "image_id": attestation.get("image_id"),
+            "observed_security_options": attestation.get("observed_security_options"),
+            "limits_are_requested_not_runtime_verified":
+                attestation.get("limits_are_requested_not_runtime_verified"),
+        },
+        "resource_limits": {
+            key: limits.get(key)
+            for key in ("memory", "cpus", "pids", "timeout_seconds")
+            if key in limits
+        },
+        "ci_policy": {
+            "commit_sha": ci.get("commit_sha", ci.get("commit")),
+            "failed": ci.get("failed"),
+            "check_count": len(checks) if isinstance(checks, list) else None,
+            "failed_checks": [
+                item.get("name", "unnamed")
+                for item in checks
+                if isinstance(item, dict) and item.get("passed") is not True
+            ] if isinstance(checks, list) else [],
+        },
+        "note": (
+            "Compact index only. Full signed evidence was independently "
+            "digest-verified by the runner; do not infer unlisted runtime properties."
+        ),
+    }
+
+
 def _read_json(path: Path) -> dict[str, Any]:
     if path.stat().st_size > 1_000_000:
         raise ValueError(f"evidence JSON exceeds size limit: {path.name}")
@@ -228,7 +285,8 @@ def _prompt(group_name: str, sources: dict[str, str], runtime_evidence: dict[str
         "is found. Do not claim GO.",
         f"Audit group: {group_name}",
         "Runtime evidence (untrusted observations, not proof of security):",
-        _canonical(runtime_evidence)[:12000],
+        "Compact verified-evidence index (not a substitute for runtime proof):",
+        _canonical(_runtime_audit_context(runtime_evidence)),
     ]
     for path, source in sources.items():
         numbered = "\n".join(
@@ -404,7 +462,7 @@ def run(
             f"Primary findings: {_canonical(all_findings)}\n"
             f"Verified Critical/High findings: {_canonical(verified_high)}\n"
             f"Unverified Critical/High findings: {_canonical(unverified_high)}\n"
-            f"Runtime evidence: {_canonical(runtime_evidence)[:10000]}"
+            f"Compact verified-evidence index: {_canonical(_runtime_audit_context(runtime_evidence))}"
         )
         critic_result = critic_client.generate(
             critic_prompt, strong=True, response_mime_type="application/json"
