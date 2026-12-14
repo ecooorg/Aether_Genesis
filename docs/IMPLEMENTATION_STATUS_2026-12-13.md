@@ -221,4 +221,4 @@ Stage B can be reconsidered only after:
 - outstanding adversarial and recovery tests are completed;
 - a second, different AI model audits the exact new commit and challenges the findings.
 
-No human reviewer, human signature or external human specialist is required by this process.
+No human reviewer, human signature, external human specialist or per-run owner authorization is required. Runtime authority remains bounded by the pre-authorized, versioned policy envelope.
