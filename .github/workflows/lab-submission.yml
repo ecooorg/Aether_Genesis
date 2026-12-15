@@ -66,7 +66,7 @@ jobs:
             if git fetch -q --depth 1 origin lab-submissions; then git reset -q --hard FETCH_HEAD; fi
             rm -rf ../out
             python ../scripts/lab_submit.py --out ../out --existing submissions \
-              --project-sha "$GITHUB_SHA" --count 4
+              --project-sha "$GITHUB_SHA" --count 6
             ls ../out/*.json >/dev/null 2>&1 || { echo "nothing to submit"; exit 0; }
             mkdir -p submissions && cp ../out/*.json submissions/
             git add submissions && git commit -qm "lab submissions ${GITHUB_RUN_ID}"
