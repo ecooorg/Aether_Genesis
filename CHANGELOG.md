@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.7] - 2026-12-15
+
+- Completed change cycle: `2026-12-15-health-check-backstop-1`.
+
+
 ## [0.2.6] - 2026-12-14
 
 - Completed change cycle: `2026-12-14-health-check-1`.
