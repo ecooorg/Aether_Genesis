@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.11] - 2026-12-15
+
+- Completed change cycle: `2026-12-15-lab-prefilter-edges-1`.
+
+
 ## [0.2.10] - 2026-12-15
 
 - Completed change cycle: `2026-12-15-lab-count-6-1`.
