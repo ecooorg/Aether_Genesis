@@ -214,5 +214,11 @@
     "version": "0.2.8",
     "date": "2026-12-15",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-15-lab-prefilter-1",
+    "version": "0.2.9",
+    "date": "2026-12-15",
+    "bump": "patch"
   }
 ]
