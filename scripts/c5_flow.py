@@ -11,6 +11,10 @@ Metrics for one window [start, now]:
     (flow stability), longest gap between run starts, median duration;
   * evidence flow: attempts, accepted outcomes and DISTINCT accepted candidate digests
     (replays earn nothing).
+
+Since C5.0 a run counts as a success only if its work job ran: a run whose jobs other than the
+router were all skipped (for example by an actor guard) is counted as skipped, not as flow.
+In C5.0, 30 of the 42 "successful" Aether_Reverse attempt runs were such skipped runs.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "c5-flow-sample@1"
+SCHEMA = "c5-flow-sample@2"
 API = "https://api.github.com"
 WASTED = ("failure", "cancelled", "skipped", "timed_out", "startup_failure")
 
@@ -59,8 +63,22 @@ def iso(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+ROUTER_JOBS = ("route",)
+
+
+def effective_conclusion(run: dict[str, Any]) -> str | None:
+    """Pure: a successful run whose work jobs were all skipped did no work."""
+    jobs = run.get("_jobs")
+    if run.get("conclusion") == "success" and jobs is not None:
+        work = [j for j in jobs if j.get("name") not in ROUTER_JOBS]
+        if work and all(j.get("conclusion") == "skipped" for j in work):
+            return "skipped"
+    return run.get("conclusion")
+
+
 def summarize_runs(runs: list[dict[str, Any]], start: datetime, now: datetime) -> dict[str, Any]:
     """Pure: flow statistics of workflow runs created inside [start, now]."""
+    runs = [{**r, "conclusion": effective_conclusion(r)} for r in runs]
     inside = sorted(
         (r for r in runs if start <= parse_time(r["created_at"]) <= now),
         key=lambda r: r["created_at"],
@@ -155,6 +173,23 @@ def list_runs(repo: str, token: str, workflow: str, since: datetime) -> list[dic
     return runs
 
 
+def with_jobs(
+    repo: str, token: str, runs: list[dict[str, Any]], start: datetime
+) -> list[dict[str, Any]]:
+    """Attach the job list to every successful run in the window (one API call each)."""
+    out = []
+    for run in runs:
+        if run.get("conclusion") == "success" and parse_time(run["created_at"]) >= start:
+            path = f"/repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100"
+            jobs = json.loads(request(path, token)).get("jobs", [])
+            run = {
+                **run,
+                "_jobs": [{"name": j.get("name"), "conclusion": j.get("conclusion")} for j in jobs],
+            }
+        out.append(run)
+    return out
+
+
 def genesis_items(repo: str, token: str, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Stage A matrix: every candidate trial of every successful run (evidence artifact)."""
     items: list[dict[str, Any]] = []
@@ -220,7 +255,7 @@ def reverse_items(repo: str, token: str, runs: list[dict[str, Any]]) -> list[dic
 
 def sample(repo: str, token: str, start: datetime, now: datetime) -> dict[str, Any]:
     lanes = LANES[repo]
-    attempt_runs = list_runs(repo, token, lanes["attempt"], start)
+    attempt_runs = with_jobs(repo, token, list_runs(repo, token, lanes["attempt"], start), start)
     proposal_runs = list_runs(repo, token, lanes["proposal"], start)
     in_window = [r for r in attempt_runs if start <= parse_time(r["created_at"]) <= now]
     items = (
