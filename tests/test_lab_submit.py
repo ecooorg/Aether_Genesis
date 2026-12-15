@@ -191,3 +191,9 @@ def test_tasks_without_a_consistent_chain_get_no_submission(tmp_path):
     files = {"tasks.json": json.dumps(tasks).encode(), "evidence.jsonl": b""}
     now = datetime.now(UTC)
     assert lab.run(tmp_path / "o", tmp_path / "n", "d" * 40, 4, now, fetcher=files.get) == []
+
+
+def test_a_chain_that_fails_on_an_empty_list_is_not_submitted():
+    task = {"examples": [{"input": [3, 1, 2], "output": 3}], "properties": ["permutation"]}
+    assert not lab.consistent(lab.chain_function("max(values)"), task)
+    assert lab.consistent(lab.chain_function("len(values)"), task)

@@ -11,7 +11,8 @@ Genesis brings its own mechanisms to the lab:
 - pre-filter (2026-12-15, C5.0 lesson: 85 of 86 judged chains were wrong): when the lab publishes
   public ``examples`` and metamorphic ``properties`` for a task (``tasks.json``), a search chain is
   submitted only if Python's own builtins (``len``, ``sorted``, ``set``, ``list``) applied in the
-  chain's order reproduce every example and keep every property on the examples. The chain is
+  chain's order reproduce every example, keep every property on the examples and do not fail on
+  an empty or one-element list (C5.1: max/min chains crashed on the lab's empty input). The chain is
   interpreted call by call; no generated source text is executed;
 - budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
   UCB) over the strategies' lab outcomes (score = novel acceptance, cost = search seconds).
@@ -116,7 +117,13 @@ def consistent(function: Callable[[list[int]], Any], task: dict[str, Any]) -> bo
                 for changed in TRANSFORMS.get(prop, lambda v: [])(values):
                     if function(list(changed)) != result:
                         return False
-    except (TypeError, ValueError):
+        if examples:
+            for edge in (
+                [],
+                [0],
+            ):  # the lab's hidden inputs include these; a crash there always fails
+                function(list(edge))
+    except (TypeError, ValueError, IndexError, ZeroDivisionError):
         return False
     return True
 
