@@ -232,5 +232,11 @@
     "version": "0.2.11",
     "date": "2026-12-15",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-15-lab-program-schema-search-1",
+    "version": "0.3.0",
+    "date": "2026-12-15",
+    "bump": "minor"
   }
 ]
