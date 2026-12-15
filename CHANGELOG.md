@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.8] - 2026-12-15
+
+- Completed change cycle: `2026-12-15-c5-guard-skipped-runs-1`.
+
+
 ## [0.2.7] - 2026-12-15
 
 - Completed change cycle: `2026-12-15-health-check-backstop-1`.
