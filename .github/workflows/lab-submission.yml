@@ -90,3 +90,14 @@ jobs:
             --jq '[.workflow_runs[] | select(.status != "completed" and .id != '"$GITHUB_RUN_ID"')] | length')
           [ "$others" = "0" ] || { echo "another run is already queued; not dispatching"; exit 0; }
           gh workflow run lab-submission.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" || true
+      - name: Start the health check when its schedule stalls
+        # GitHub skipped the hourly cron of health-check.yml for 13 hours after it was added (2026-12-15)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/health-check.yml/runs?per_page=1" \
+            --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 50 ]; then
+            gh workflow run health-check.yml -R "$GITHUB_REPOSITORY" --ref main || true
+          fi
