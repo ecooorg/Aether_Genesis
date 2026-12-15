@@ -45,12 +45,15 @@ def test_proposal_runner_writes_inert_artifact_without_modifying_parent(
         "GeminiCodeProposalGenerator",
         FakeGenerator,
     )
-    assert propose_gemini_candidate.run(
-        Path("src/aether_genesis/parent.py"),
-        "increment values",
-        Path("artifacts/candidate-proposals/candidate.json"),
-        repository_root=root,
-    ) == 0
+    assert (
+        propose_gemini_candidate.run(
+            Path("src/aether_genesis/parent.py"),
+            "increment values",
+            Path("artifacts/candidate-proposals/candidate.json"),
+            repository_root=root,
+        )
+        == 0
+    )
     document = json.loads(output.read_text(encoding="utf-8"))
     assert document["candidate_sha256"] == proposal.candidate_sha256
     assert document["execution_performed"] is False
@@ -61,9 +64,12 @@ def test_proposal_runner_writes_inert_artifact_without_modifying_parent(
 def test_proposal_runner_rejects_paths_outside_trusted_source_tree(tmp_path: Path) -> None:
     outside = tmp_path / "outside.py"
     outside.write_text("def solve(value): return value\n", encoding="utf-8")
-    assert propose_gemini_candidate.run(
-        outside,
-        "objective",
-        tmp_path / "artifacts" / "candidate-proposals" / "candidate.json",
-        repository_root=tmp_path,
-    ) == 2
+    assert (
+        propose_gemini_candidate.run(
+            outside,
+            "objective",
+            tmp_path / "artifacts" / "candidate-proposals" / "candidate.json",
+            repository_root=tmp_path,
+        )
+        == 2
+    )

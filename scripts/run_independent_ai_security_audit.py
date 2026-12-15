@@ -1,4 +1,5 @@
 """Run a read-only independent AI security review of the current repository snapshot."""
+
 from __future__ import annotations
 
 import argparse
@@ -115,7 +116,8 @@ def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
             if key in runtime
         },
         "runtime_evidence_files": sorted(evidence_files)
-        if isinstance(evidence_files, dict) else [],
+        if isinstance(evidence_files, dict)
+        else [],
         "worker": {
             key: worker.get(key)
             for key in ("commit", "worker_image_id", "base_image")
@@ -124,8 +126,9 @@ def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
         "worker_attestation": {
             "image_id": attestation.get("image_id"),
             "observed_security_options": attestation.get("observed_security_options"),
-            "limits_are_requested_not_runtime_verified":
-                attestation.get("limits_are_requested_not_runtime_verified"),
+            "limits_are_requested_not_runtime_verified": attestation.get(
+                "limits_are_requested_not_runtime_verified"
+            ),
         },
         "resource_limits": {
             key: limits.get(key)
@@ -140,7 +143,9 @@ def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
                 item.get("name", "unnamed")
                 for item in checks
                 if isinstance(item, dict) and item.get("passed") is not True
-            ] if isinstance(checks, list) else [],
+            ]
+            if isinstance(checks, list)
+            else [],
         },
         "note": (
             "Compact index only. Full signed evidence was independently "
@@ -174,15 +179,26 @@ def _parse_group_response(
         raise ValueError("AI auditor summary is missing or oversized")
     if not isinstance(findings, list) or len(findings) > 12:
         raise ValueError("AI auditor findings must be a bounded list")
-    if not isinstance(not_tested, list) or len(not_tested) > 20 or any(
-        not isinstance(item, str) or not item.strip() or len(item) > 300
-        for item in not_tested
+    if (
+        not isinstance(not_tested, list)
+        or len(not_tested) > 20
+        or any(
+            not isinstance(item, str) or not item.strip() or len(item) > 300 for item in not_tested
+        )
     ):
         raise ValueError("AI auditor not_tested must be a bounded string list")
     normalized: list[dict[str, Any]] = []
     required = {
-        "file", "severity", "title", "line_start", "line_end",
-        "evidence_quote", "attack_path", "impact", "confidence", "recommendation",
+        "file",
+        "severity",
+        "title",
+        "line_start",
+        "line_end",
+        "evidence_quote",
+        "attack_path",
+        "impact",
+        "confidence",
+        "recommendation",
     }
     for finding in findings:
         if not isinstance(finding, dict) or set(finding) != required:
@@ -198,8 +214,10 @@ def _parse_group_response(
         end = finding["line_end"]
         confidence = finding["confidence"]
         if (
-            not isinstance(file, str) or file not in allowed_files
-            or not isinstance(severity, str) or severity not in SEVERITIES
+            not isinstance(file, str)
+            or file not in allowed_files
+            or not isinstance(severity, str)
+            or severity not in SEVERITIES
         ):
             raise ValueError("AI auditor finding has an invalid file or severity")
         if any(
@@ -208,9 +226,12 @@ def _parse_group_response(
         ):
             raise ValueError("AI auditor finding contains missing or oversized text")
         if (
-            isinstance(start, bool) or not isinstance(start, int)
-            or isinstance(end, bool) or not isinstance(end, int)
-            or start < 1 or end < start
+            isinstance(start, bool)
+            or not isinstance(start, int)
+            or isinstance(end, bool)
+            or not isinstance(end, int)
+            or start < 1
+            or end < start
             or isinstance(confidence, bool)
             or not isinstance(confidence, (int, float))
             or not 0 <= confidence <= 1
@@ -218,20 +239,21 @@ def _parse_group_response(
             raise ValueError("AI auditor finding has invalid line numbers or confidence")
         source_lines = sources[file].splitlines()
         line_range_valid = end <= len(source_lines)
-        line_fragment = "\n".join(source_lines[start - 1:end]) if line_range_valid else ""
+        line_fragment = "\n".join(source_lines[start - 1 : end]) if line_range_valid else ""
         quote_verified = quote in line_fragment
-        normalized.append({
-            **finding,
-            "confidence": float(confidence),
-            "evidence_verified": quote_verified and line_range_valid,
-            "line_range_valid": line_range_valid,
-        })
+        normalized.append(
+            {
+                **finding,
+                "confidence": float(confidence),
+                "evidence_verified": quote_verified and line_range_valid,
+                "line_range_valid": line_range_valid,
+            }
+        )
     return {
         "summary": summary.strip(),
         "findings": normalized,
         "not_tested": list(dict.fromkeys(item.strip() for item in not_tested)),
     }
-
 
 
 def _parse_critic_response(text: str) -> dict[str, Any]:
@@ -240,15 +262,20 @@ def _parse_critic_response(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         raise ValueError("second AI model returned invalid critique JSON") from None
     required = {
-        "decision", "rationale", "confidence", "missed_threats",
-        "challenged_findings", "unsupported_claims",
+        "decision",
+        "rationale",
+        "confidence",
+        "missed_threats",
+        "challenged_findings",
+        "unsupported_claims",
     }
     if not isinstance(value, dict) or set(value) != required:
         raise ValueError("second AI model critique does not match the required schema")
-    if (
-        not isinstance(value["decision"], str)
-        or value["decision"] not in {"GO", "CONDITIONAL GO", "NO-GO"}
-    ):
+    if not isinstance(value["decision"], str) or value["decision"] not in {
+        "GO",
+        "CONDITIONAL GO",
+        "NO-GO",
+    }:
         raise ValueError("second AI model returned an invalid decision")
     if (
         not isinstance(value["rationale"], str)
@@ -268,8 +295,9 @@ def _parse_critic_response(text: str) -> dict[str, Any]:
         if (
             not isinstance(items, list)
             or len(items) > 20
-            or any(not isinstance(item, str) or not item.strip() or len(item) > 1000
-                   for item in items)
+            or any(
+                not isinstance(item, str) or not item.strip() or len(item) > 1000 for item in items
+            )
         ):
             raise ValueError(f"second AI model critique field is invalid: {key}")
     return {**value, "confidence": float(confidence)}
@@ -369,8 +397,7 @@ def run(
             ci_report.get("failed") != 0
             or not isinstance(policy_checks, list)
             or not all(
-                isinstance(item, dict) and item.get("passed") is True
-                for item in policy_checks
+                isinstance(item, dict) and item.get("passed") is True for item in policy_checks
             )
         ):
             raise ValueError("signed CI policy report contains failed or missing checks")
@@ -378,24 +405,21 @@ def run(
         if not isinstance(evidence_files, dict):
             raise ValueError("runtime evidence manifest lacks its file digest map")
         for name, metadata in evidence_files.items():
-            if not isinstance(name, str) or Path(name).name != name or not isinstance(
-                metadata, dict
+            if (
+                not isinstance(name, str)
+                or Path(name).name != name
+                or not isinstance(metadata, dict)
             ):
                 raise ValueError("runtime evidence manifest contains an unsafe file entry")
             evidence_path = runtime_evidence_dir / name
             raw = evidence_path.read_bytes()
-            if (
-                _sha256(raw) != metadata.get("sha256")
-                or len(raw) != metadata.get("size_bytes")
-            ):
+            if _sha256(raw) != metadata.get("sha256") or len(raw) != metadata.get("size_bytes"):
                 raise ValueError(f"runtime evidence digest mismatch: {name}")
         ci_report_commit = ci_report.get("commit_sha", ci_report.get("commit"))
         if ci_report_commit != source_commit:
             raise ValueError("CI security report commit does not match audited source")
 
-        generator_model = os.environ.get(
-            "AETHER_GENERATOR_MODEL", "gemini-3.1-flash-lite"
-        ).strip()
+        generator_model = os.environ.get("AETHER_GENERATOR_MODEL", "gemini-3.1-flash-lite").strip()
         auditor_model = os.environ.get(
             "INDEPENDENT_SECURITY_AUDITOR_MODEL", "gemini-3.5-flash-lite"
         ).strip()
@@ -421,36 +445,38 @@ def run(
                 sources[relative] = source
                 source_hashes[relative] = _sha256(raw)
             prompt = _prompt(group_name, sources, runtime_evidence)
-            result = client.generate(
-                prompt, strong=True, response_mime_type="application/json"
-            )
+            result = client.generate(prompt, strong=True, response_mime_type="application/json")
             auditor_models.add(result.model)
             provider_attempts += result.attempts
-            parsed = _parse_group_response(
-                result.text, set(sources), sources
-            )
+            parsed = _parse_group_response(result.text, set(sources), sources)
             for finding in parsed["findings"]:
-                all_findings.append({
-                    **finding,
-                    "audit_group": group_name,
+                all_findings.append(
+                    {
+                        **finding,
+                        "audit_group": group_name,
+                        "auditor_model": result.model,
+                    }
+                )
+            group_reports.append(
+                {
+                    "group": group_name,
+                    "summary": parsed["summary"],
+                    "not_tested": parsed["not_tested"],
+                    "finding_count": len(parsed["findings"]),
                     "auditor_model": result.model,
-                })
-            group_reports.append({
-                "group": group_name,
-                "summary": parsed["summary"],
-                "not_tested": parsed["not_tested"],
-                "finding_count": len(parsed["findings"]),
-                "auditor_model": result.model,
-                "key_slot": result.key_slot,
-                "provider_attempts": result.attempts,
-            })
+                    "key_slot": result.key_slot,
+                    "provider_attempts": result.attempts,
+                }
+            )
 
         verified_high = [
-            item for item in all_findings
+            item
+            for item in all_findings
             if item["evidence_verified"] and item["severity"] in {"CRITICAL", "HIGH"}
         ]
         unverified_high = [
-            item for item in all_findings
+            item
+            for item in all_findings
             if not item["evidence_verified"] and item["severity"] in {"CRITICAL", "HIGH"}
         ]
         critic_model = os.environ.get(
@@ -538,15 +564,21 @@ def run(
             encoding="utf-8",
         )
         evidence_path.write_text(
-            json.dumps({
-                "source_commit": source_commit,
-                "report_sha256": report_digest,
-                "source_file_sha256": source_hashes,
-                "runtime_evidence_sha256": report_body["runtime_evidence_sha256"],
-                "ci_report_sha256": report_body["ci_report_sha256"],
-                "rootless_run_id": rootless_run_id,
-                "ci_run_id": ci_run_id,
-            }, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+            json.dumps(
+                {
+                    "source_commit": source_commit,
+                    "report_sha256": report_digest,
+                    "source_file_sha256": source_hashes,
+                    "runtime_evidence_sha256": report_body["runtime_evidence_sha256"],
+                    "ci_report_sha256": report_body["ci_report_sha256"],
+                    "rootless_run_id": rootless_run_id,
+                    "ci_run_id": ci_run_id,
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+                indent=2,
+            )
+            + "\n",
             encoding="utf-8",
         )
         lines = [
@@ -566,29 +598,39 @@ def run(
             "## Findings",
         ]
         for finding in all_findings:
-            lines.extend([
-                "",
-                f"### {finding['severity']}: {finding['title']}",
-                f"- File: {finding['file']}:{finding['line_start']}-{finding['line_end']}",
-                f"- Evidence verified: {finding['evidence_verified']}",
-                f"- Confidence: {finding['confidence']}",
-                f"- Attack path: {finding['attack_path']}",
-                f"- Impact: {finding['impact']}",
-                f"- Recommendation: {finding['recommendation']}",
-            ])
+            lines.extend(
+                [
+                    "",
+                    f"### {finding['severity']}: {finding['title']}",
+                    f"- File: {finding['file']}:{finding['line_start']}-{finding['line_end']}",
+                    f"- Evidence verified: {finding['evidence_verified']}",
+                    f"- Confidence: {finding['confidence']}",
+                    f"- Attack path: {finding['attack_path']}",
+                    f"- Impact: {finding['impact']}",
+                    f"- Recommendation: {finding['recommendation']}",
+                ]
+            )
         markdown_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(json.dumps({
-            "source_commit": source_commit,
-            "decision": decision,
-            "finding_count": len(all_findings),
-            "auditor_models": sorted(auditor_models),
-            "report_sha256": report_digest,
-            "stage_b_authorized": False,
-        }, sort_keys=True))
+        print(
+            json.dumps(
+                {
+                    "source_commit": source_commit,
+                    "decision": decision,
+                    "finding_count": len(all_findings),
+                    "auditor_models": sorted(auditor_models),
+                    "report_sha256": report_digest,
+                    "stage_b_authorized": False,
+                },
+                sort_keys=True,
+            )
+        )
         return 0
     except (
-        OSError, ValueError, GeminiRequestError,
-        subprocess.SubprocessError, json.JSONDecodeError,
+        OSError,
+        ValueError,
+        GeminiRequestError,
+        subprocess.SubprocessError,
+        json.JSONDecodeError,
     ) as exc:
         print(
             f"Independent AI security audit failed closed: {type(exc).__name__}: {str(exc)[:500]}",

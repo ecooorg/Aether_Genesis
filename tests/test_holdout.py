@@ -33,9 +33,7 @@ def _public_suite() -> TaskSuite:
 
 
 def test_ephemeral_holdout_is_randomized_parent_bound_and_reloadable(tmp_path) -> None:
-    store = EphemeralHoldoutStore(
-        ArtifactStore(tmp_path / "artifacts"), IntegerParent()
-    )
+    store = EphemeralHoldoutStore(ArtifactStore(tmp_path / "artifacts"), IntegerParent())
     first = store.create(b"frozen-parent", _public_suite(), sample_count=12, seed=41)
     second = store.create(b"frozen-parent", _public_suite(), sample_count=12, seed=42)
 
@@ -66,9 +64,7 @@ def test_ephemeral_holdout_never_accepts_parent_execution_errors(tmp_path) -> No
 
 
 def test_ephemeral_holdout_requires_bounded_sample_count(tmp_path) -> None:
-    store = EphemeralHoldoutStore(
-        ArtifactStore(tmp_path / "artifacts"), IntegerParent()
-    )
+    store = EphemeralHoldoutStore(ArtifactStore(tmp_path / "artifacts"), IntegerParent())
     with pytest.raises(ValueError, match="between one and 256"):
         store.create(b"frozen-parent", _public_suite(), sample_count=257, seed=1)
 
@@ -83,11 +79,8 @@ def test_ephemeral_holdout_rejects_tampered_artifact(tmp_path) -> None:
         store.load(holdout.artifact_sha256)
 
 
-
 def test_ephemeral_holdout_rejects_default_disabled_parent_runner(tmp_path) -> None:
-    runner = DockerRootlessRunner(
-        DockerSandboxConfig(image="sha256:" + "c" * 64)
-    )
+    runner = DockerRootlessRunner(DockerSandboxConfig(image="sha256:" + "c" * 64))
     with pytest.raises(ValueError, match="must be enabled"):
         EphemeralHoldoutStore(ArtifactStore(tmp_path / "artifacts"), runner)
 

@@ -1,4 +1,5 @@
 """Evaluate the deterministic, human-free Stage B launch policy."""
+
 from __future__ import annotations
 
 import argparse
@@ -66,9 +67,9 @@ def _passed_items(document: dict[str, Any] | None, key: str) -> set[str]:
     if not isinstance(items, list):
         return set()
     return {
-        item.get("id") for item in items
-        if isinstance(item, dict) and item.get("passed") is True
-        and isinstance(item.get("id"), str)
+        item.get("id")
+        for item in items
+        if isinstance(item, dict) and item.get("passed") is True and isinstance(item.get("id"), str)
     }
 
 
@@ -100,11 +101,15 @@ def evaluate(
 
     commit = audit.get("source_commit")
     evidence_entries = verified_evidence.get("artifacts")
-    entries_by_role = {
-        item.get("role"): item
-        for item in evidence_entries
-        if isinstance(item, dict) and isinstance(item.get("role"), str)
-    } if isinstance(evidence_entries, list) else {}
+    entries_by_role = (
+        {
+            item.get("role"): item
+            for item in evidence_entries
+            if isinstance(item, dict) and isinstance(item.get("role"), str)
+        }
+        if isinstance(evidence_entries, list)
+        else {}
+    )
     required_attestations = {
         "ci_policy_report": input_digests.get("ci"),
         "rootless_runtime_manifest": input_digests.get("runtime"),
@@ -166,8 +171,7 @@ def evaluate(
         and isinstance(ci.get("checks"), list)
         and len(ci.get("checks", [])) > 0
         and all(
-            isinstance(item, dict) and item.get("passed") is True
-            for item in ci.get("checks", [])
+            isinstance(item, dict) and item.get("passed") is True for item in ci.get("checks", [])
         ),
         "a non-empty list of signed CI security-policy checks must all pass",
     )
@@ -181,24 +185,39 @@ def evaluate(
     critic = audit.get("critic_report")
     models = audit.get("auditor_models")
     findings = audit.get("findings")
-    verified_high = [
-        item for item in findings
-        if isinstance(item, dict)
-        and item.get("severity") in {"CRITICAL", "HIGH"}
-        and item.get("evidence_verified") is True
-    ] if isinstance(findings, list) else []
-    unverified_high = [
-        item for item in findings
-        if isinstance(item, dict)
-        and item.get("severity") in {"CRITICAL", "HIGH"}
-        and item.get("evidence_verified") is not True
-    ] if isinstance(findings, list) else []
-    unresolved_medium = [
-        item for item in findings
-        if isinstance(item, dict)
-        and item.get("severity") == "MEDIUM"
-        and item.get("accepted_risk") is not True
-    ] if isinstance(findings, list) else []
+    verified_high = (
+        [
+            item
+            for item in findings
+            if isinstance(item, dict)
+            and item.get("severity") in {"CRITICAL", "HIGH"}
+            and item.get("evidence_verified") is True
+        ]
+        if isinstance(findings, list)
+        else []
+    )
+    unverified_high = (
+        [
+            item
+            for item in findings
+            if isinstance(item, dict)
+            and item.get("severity") in {"CRITICAL", "HIGH"}
+            and item.get("evidence_verified") is not True
+        ]
+        if isinstance(findings, list)
+        else []
+    )
+    unresolved_medium = (
+        [
+            item
+            for item in findings
+            if isinstance(item, dict)
+            and item.get("severity") == "MEDIUM"
+            and item.get("accepted_risk") is not True
+        ]
+        if isinstance(findings, list)
+        else []
+    )
     check(
         "two_model_audit",
         audit.get("second_model_critique_completed") is True
@@ -297,17 +316,12 @@ def run(
             "evaluator": evaluator_path,
             "verified_evidence": verified_evidence_path,
         }
-        documents = {
-            name: _read_json(path) for name, path in paths.items()
-        }
+        documents = {name: _read_json(path) for name, path in paths.items()}
         audit = documents["audit"]
         ci = documents["ci"]
         runtime = documents["runtime"]
         verified_evidence = documents["verified_evidence"]
-        if (
-            audit is None or ci is None or runtime is None
-            or verified_evidence is None
-        ):
+        if audit is None or ci is None or runtime is None or verified_evidence is None:
             raise ValueError("audit, CI and runtime evidence are mandatory gate inputs")
         report = evaluate(
             audit=audit,
@@ -327,12 +341,17 @@ def run(
             encoding="utf-8",
         )
         temporary.replace(output_path)
-        print(json.dumps({
-            "decision": report["decision"],
-            "stage_b_authorized": report["stage_b_authorized"],
-            "blocker_count": len(report["blockers"]),
-            "source_commit": report["source_commit"],
-        }, sort_keys=True))
+        print(
+            json.dumps(
+                {
+                    "decision": report["decision"],
+                    "stage_b_authorized": report["stage_b_authorized"],
+                    "blocker_count": len(report["blockers"]),
+                    "source_commit": report["source_commit"],
+                },
+                sort_keys=True,
+            )
+        )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         message = f"Stage B gate failed closed: {type(exc).__name__}: {str(exc)[:500]}"

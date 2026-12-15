@@ -21,6 +21,7 @@ def test_scheduler_respects_total_budget_and_is_deterministic(tmp_path) -> None:
     assert sum(item.budget_seconds for item in first) <= 8
     assert ledger.verify() == []
 
+
 def test_scheduler_rejects_non_finite_priority() -> None:
     with pytest.raises(ValueError, match="finite"):
         ScheduledExperiment("bad", priority=math.nan, budget_seconds=1)

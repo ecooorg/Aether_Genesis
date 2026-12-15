@@ -26,8 +26,6 @@ def test_checkpoint_refuses_invalid_ledger(tmp_path) -> None:
     ledger.append(ResearchEvent(event_type="test.event", payload={"value": 1}))
     with ledger._connection() as connection:
         connection.execute("DROP TRIGGER evidence_events_no_update")
-        connection.execute(
-            "UPDATE evidence_events SET record_hash = ? WHERE seq = 1", ("f" * 64,)
-        )
+        connection.execute("UPDATE evidence_events SET record_hash = ? WHERE seq = 1", ("f" * 64,))
     with pytest.raises(ValueError, match="invalid evidence ledger"):
         ledger.checkpoint()

@@ -1,4 +1,5 @@
 """Build a digest manifest for the rootless runtime evidence bundle."""
+
 from __future__ import annotations
 
 import argparse
@@ -54,9 +55,7 @@ def main() -> int:
     args = parser.parse_args()
     manifest = build_manifest(args.directory, commit=args.commit, run_id=args.run_id)
     output = args.directory / "evidence-manifest.json"
-    output.write_text(
-        json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8"
-    )
+    output.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(manifest, sort_keys=True))
     return 0
 

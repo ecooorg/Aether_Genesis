@@ -36,20 +36,24 @@ def _fixture(directory, commit: str) -> None:
         json.dumps(run_manifest, sort_keys=True, indent=2), encoding="utf-8"
     )
     (run_dir / "results.json").write_text(
-        json.dumps({
-            "ledger_verified": True,
-            "candidate_count": 0,
-            "accepted_count": 0,
-        }),
+        json.dumps(
+            {
+                "ledger_verified": True,
+                "candidate_count": 0,
+                "accepted_count": 0,
+            }
+        ),
         encoding="utf-8",
     )
     (directory / "matrix-summary.json").write_text(
-        json.dumps({
-            "profile_count": 1,
-            "candidate_trials": 0,
-            "accepted_count": 0,
-            "all_ledgers_verified": True,
-        }),
+        json.dumps(
+            {
+                "profile_count": 1,
+                "candidate_trials": 0,
+                "accepted_count": 0,
+                "all_ledgers_verified": True,
+            }
+        ),
         encoding="utf-8",
     )
 

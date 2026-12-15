@@ -26,14 +26,12 @@ def _proposal(
         "hypothesis": hypothesis,
         "intervention": intervention,
         "test_plan": (
-            "Run 30 seeds, measure accuracy, compare confidence intervals "
-            "and record variance"
+            "Run 30 seeds, measure accuracy, compare confidence intervals and record variance"
         ),
         "success_metric": "Accuracy improves by at least 5 percent with lower variance",
         "falsification_condition": "Reject if accuracy does not improve or variance increases",
         "risk": (
-            "The larger sample budget increases runtime and may expose "
-            "fixture-specific overfitting"
+            "The larger sample budget increases runtime and may expose fixture-specific overfitting"
         ),
         "prerequisites": "A fixed benchmark suite, deterministic seed list and baseline report",
     }

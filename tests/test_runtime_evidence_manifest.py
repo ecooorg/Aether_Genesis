@@ -28,9 +28,7 @@ def test_runtime_manifest_binds_each_evidence_digest_and_source_commit(tmp_path)
     assert manifest["source_commit"] == "a" * 40
     assert manifest["workflow_run_id"] == 123
     assert manifest["worker_image_id"] == "sha256:" + "b" * 64
-    for name in (
-        "worker-manifest.json", "resource-limits.json", "worker-attestation.json"
-    ):
+    for name in ("worker-manifest.json", "resource-limits.json", "worker-attestation.json"):
         raw = (tmp_path / name).read_bytes()
         assert manifest["evidence"][name]["sha256"] == hashlib.sha256(raw).hexdigest()
 

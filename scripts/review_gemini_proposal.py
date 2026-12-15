@@ -2,6 +2,7 @@
 
 The review is advisory evidence only: approval does not authorize code execution or promotion.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -30,7 +31,10 @@ def _parse_review_response(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         raise ValueError("independent reviewer returned invalid JSON") from None
     if not isinstance(value, dict) or set(value) != {
-        "decision", "rationale", "confidence", "risk_flags"
+        "decision",
+        "rationale",
+        "confidence",
+        "risk_flags",
     }:
         raise ValueError("independent review response must contain exactly the required fields")
     decision = value.get("decision")
@@ -47,9 +51,10 @@ def _parse_review_response(text: str) -> dict[str, Any]:
         or not 0 <= confidence <= 1
     ):
         raise ValueError("independent review confidence must be between zero and one")
-    if not isinstance(flags, list) or len(flags) > 20 or any(
-        not isinstance(flag, str) or not flag.strip() or len(flag) > 300
-        for flag in flags
+    if (
+        not isinstance(flags, list)
+        or len(flags) > 20
+        or any(not isinstance(flag, str) or not flag.strip() or len(flag) > 300 for flag in flags)
     ):
         raise ValueError("independent review risk_flags must be a bounded string list")
     normalized_flags = list(dict.fromkeys(flag.strip() for flag in flags))
@@ -69,7 +74,8 @@ def _parse_review_response(text: str) -> dict[str, Any]:
 
 def _proposal_from_evidence(ledger: EvidenceLedger, proposal_ref: str) -> dict[str, Any]:
     matches = [
-        event for event in ledger.events()
+        event
+        for event in ledger.events()
         if event.get("event_type") == "research.model_proposal.registered"
         and event.get("payload", {}).get("proposal_ref") == proposal_ref
     ]
@@ -103,7 +109,8 @@ def run(
         if not isinstance(proposals, list):
             raise ValueError("source proposal artifact has no proposal list")
         artifact_refs = [
-            item.get("proposal_ref") for item in proposals
+            item.get("proposal_ref")
+            for item in proposals
             if isinstance(item, dict) and isinstance(item.get("proposal_ref"), str)
         ]
         selected_refs = [proposal_ref] if proposal_ref else artifact_refs
@@ -140,13 +147,15 @@ def run(
             if state is None:
                 raise ValueError("proposal reference has no validated ledger registration")
             if state["decision"] is not None:
-                reviews.append({
-                    "proposal_ref": ref,
-                    "status": "already_reviewed",
-                    "decision": state["decision"],
-                    "reviewer_actor": state["reviewer_actor"],
-                    "reviewer_reference": state["reviewer_reference"],
-                })
+                reviews.append(
+                    {
+                        "proposal_ref": ref,
+                        "status": "already_reviewed",
+                        "decision": state["decision"],
+                        "reviewer_actor": state["reviewer_actor"],
+                        "reviewer_reference": state["reviewer_reference"],
+                    }
+                )
                 continue
             proposal = _proposal_from_evidence(ledger, ref)
             prompt = (
@@ -168,23 +177,25 @@ def run(
                 f"Proposal reference: {ref}\n"
                 f"Proposal JSON:\n{_canonical(proposal)}"
             )
-            result = client.generate(
-                prompt, strong=True, response_mime_type="application/json"
-            )
+            result = client.generate(prompt, strong=True, response_mime_type="application/json")
             review = _parse_review_response(result.text)
-            pending.append({
-                "proposal_ref": ref,
-                "decision": review["decision"],
-                "reviewer_actor": f"ai-model:{result.model}",
-            })
-            reviews.append({
-                "proposal_ref": ref,
-                "status": "reviewed",
-                "review": review,
-                "reviewer_model": result.model,
-                "reviewer_key_slot": result.key_slot,
-                "provider_attempts": result.attempts,
-            })
+            pending.append(
+                {
+                    "proposal_ref": ref,
+                    "decision": review["decision"],
+                    "reviewer_actor": f"ai-model:{result.model}",
+                }
+            )
+            reviews.append(
+                {
+                    "proposal_ref": ref,
+                    "status": "reviewed",
+                    "review": review,
+                    "reviewer_model": result.model,
+                    "reviewer_key_slot": result.key_slot,
+                    "provider_attempts": result.attempts,
+                }
+            )
 
         source_digest = hashlib.sha256(raw_artifact).hexdigest()
         report_body = {
@@ -216,17 +227,25 @@ def run(
                 reviewer_reference=f"sha256:{report_digest}",
                 reviewer_actor=item["reviewer_actor"],
             )
-        print(json.dumps({
-            "reviewed_count": len(pending),
-            "already_reviewed_count": len(reviews) - len(pending),
-            "source_run_id": source_run_id,
-            "reviewer_models": sorted({
-                item["reviewer_model"] for item in reviews
-                if item.get("status") == "reviewed"
-            }),
-            "report_sha256": report_digest,
-            "execution_authorized": False,
-        }, sort_keys=True))
+        print(
+            json.dumps(
+                {
+                    "reviewed_count": len(pending),
+                    "already_reviewed_count": len(reviews) - len(pending),
+                    "source_run_id": source_run_id,
+                    "reviewer_models": sorted(
+                        {
+                            item["reviewer_model"]
+                            for item in reviews
+                            if item.get("status") == "reviewed"
+                        }
+                    ),
+                    "report_sha256": report_digest,
+                    "execution_authorized": False,
+                },
+                sort_keys=True,
+            )
+        )
         return 0
     except (OSError, ValueError, GeminiRequestError, json.JSONDecodeError) as exc:
         print(
@@ -234,6 +253,7 @@ def run(
             file=sys.stderr,
         )
         return 1
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)

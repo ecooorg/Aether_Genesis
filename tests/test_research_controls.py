@@ -41,9 +41,7 @@ class _Identity:
 
 def _baseline(suite: TaskSuite, accuracy: float = 0.5) -> EvaluationReport:
     request = EvaluationRequest("a" * 64, suite.suite_id, suite.version, 7, "1", 10)
-    return EvaluationReport(
-        "test.baseline", "1", request, "completed", {"accuracy": accuracy}, ()
-    )
+    return EvaluationReport("test.baseline", "1", request, "completed", {"accuracy": accuracy}, ())
 
 
 def test_readiness_gate_requires_ground_truth_and_improvement_headroom(tmp_path) -> None:
@@ -74,17 +72,26 @@ def test_global_candidate_registry_blocks_rejected_source_retries(tmp_path) -> N
     registry = CandidateAttemptRegistry(ledger)
     source = b"def solve(value): return value + 1\n"
     digest = registry.begin(
-        source, experiment_id="trial-1", parent_sha256="a" * 64,
-        suite_sha256="b" * 64, seed=1,
+        source,
+        experiment_id="trial-1",
+        parent_sha256="a" * 64,
+        suite_sha256="b" * 64,
+        seed=1,
     )
     registry.finish(
-        digest, experiment_id="trial-1", status="failed",
-        accepted=False, quality_delta=-0.25,
+        digest,
+        experiment_id="trial-1",
+        status="failed",
+        accepted=False,
+        quality_delta=-0.25,
     )
     with pytest.raises(ValueError, match="already attempted globally"):
         registry.begin(
-            source, experiment_id="trial-2", parent_sha256="a" * 64,
-            suite_sha256="b" * 64, seed=2,
+            source,
+            experiment_id="trial-2",
+            parent_sha256="a" * 64,
+            suite_sha256="b" * 64,
+            seed=2,
         )
     summary = registry.summary()
     assert summary.unique_candidates == 1
@@ -99,14 +106,20 @@ def test_unfinished_candidate_attempt_survives_restart_and_fails_closed(tmp_path
     first = CandidateAttemptRegistry(EvidenceLedger(path))
     source = b"def solve(value): return value\n"
     first.begin(
-        source, experiment_id="crashed-trial", parent_sha256="a" * 64,
-        suite_sha256="b" * 64, seed=3,
+        source,
+        experiment_id="crashed-trial",
+        parent_sha256="a" * 64,
+        suite_sha256="b" * 64,
+        seed=3,
     )
     restarted = CandidateAttemptRegistry(EvidenceLedger(path))
     with pytest.raises(ValueError, match="status=running"):
         restarted.begin(
-            source, experiment_id="retry", parent_sha256="a" * 64,
-            suite_sha256="b" * 64, seed=3,
+            source,
+            experiment_id="retry",
+            parent_sha256="a" * 64,
+            suite_sha256="b" * 64,
+            seed=3,
         )
 
 
@@ -156,9 +169,9 @@ def test_ace_adapter_pins_source_and_imports_only_bounded_json(tmp_path) -> None
         },
     }
     raw = json.dumps(document, separators=(",", ":"))
-    imported = adapter.import_document(raw, expected_sha256=hashlib.sha256(
-        raw.encode()
-    ).hexdigest())
+    imported = adapter.import_document(
+        raw, expected_sha256=hashlib.sha256(raw.encode()).hexdigest()
+    )
     assert imported.suite.suite_id == "ace.train.arithmetic"
     assert imported.source_commit_sha == "a" * 40
     assert ledger.events()[-1]["event_type"] == "integration.ace.curriculum.imported"
@@ -189,10 +202,14 @@ def test_ace_split_is_deterministic_and_input_disjoint() -> None:
 
 def test_gemini_code_generator_returns_inert_hashed_proposal(tmp_path) -> None:
     source = "def solve(value):\n    return value + 1\n"
-    client = SimpleNamespace(generate=lambda *args, **kwargs: SimpleNamespace(
-        text=json.dumps({"candidate_source": source, "rationale": "Increment the input."}),
-        model="gemini-test", key_slot="GEMINI_API_KEY_1", total_tokens=32,
-    ))
+    client = SimpleNamespace(
+        generate=lambda *args, **kwargs: SimpleNamespace(
+            text=json.dumps({"candidate_source": source, "rationale": "Increment the input."}),
+            model="gemini-test",
+            key_slot="GEMINI_API_KEY_1",
+            total_tokens=32,
+        )
+    )
     ledger = EvidenceLedger(tmp_path / "model-proposals.db")
     proposal = GeminiCodeProposalGenerator(client, ledger=ledger).generate(
         objective="Increment integers", parent_source="def solve(value): return value"
@@ -206,22 +223,28 @@ def test_gemini_code_generator_returns_inert_hashed_proposal(tmp_path) -> None:
     assert event["payload"]["execution_performed"] is False
 
 
-@pytest.mark.parametrize("source", [
-    "import os\ndef solve(value): return value\n",
-    "def solve(value): return eval(value)\n",
-    "def solve(value):\n    return value.__class__\n",
-    "def solve(value): return value\n\ndef helper(): return 1\n",
-])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import os\ndef solve(value): return value\n",
+        "def solve(value): return eval(value)\n",
+        "def solve(value):\n    return value.__class__\n",
+        "def solve(value): return value\n\ndef helper(): return 1\n",
+    ],
+)
 def test_gemini_code_generator_rejects_obvious_unsafe_or_ambiguous_source(source: str) -> None:
-    client = SimpleNamespace(generate=lambda *args, **kwargs: SimpleNamespace(
-        text=json.dumps({"candidate_source": source, "rationale": "test"}),
-        model="gemini-test", key_slot="slot", total_tokens=1,
-    ))
+    client = SimpleNamespace(
+        generate=lambda *args, **kwargs: SimpleNamespace(
+            text=json.dumps({"candidate_source": source, "rationale": "test"}),
+            model="gemini-test",
+            key_slot="slot",
+            total_tokens=1,
+        )
+    )
     with pytest.raises(ValueError):
         GeminiCodeProposalGenerator(client).generate(
             objective="test", parent_source="def solve(value): return value"
         )
-
 
 
 def test_readiness_gate_is_required_to_enqueue_and_binds_proof(tmp_path) -> None:
@@ -252,7 +275,6 @@ def test_readiness_gate_is_required_to_enqueue_and_binds_proof(tmp_path) -> None
         )
 
 
-
 def test_saturation_window_replay_is_idempotent_even_after_parking(tmp_path) -> None:
     controller = SearchSaturationController(
         EvidenceLedger(tmp_path / "evidence.db"), stale_window_limit=1
@@ -267,19 +289,20 @@ def test_candidate_registry_backfills_repeated_legacy_comparisons(tmp_path) -> N
     ledger = EvidenceLedger(tmp_path / "evidence.db")
     digest = hashlib.sha256(b"legacy").hexdigest()
     for index in range(2):
-        ledger.append(ResearchEvent(
-            event_type="evolution.candidate.compared",
-            payload={
-                "candidate_sha256": digest,
-                "experiment_id": f"legacy-{index}",
-                "candidate_status": "failed",
-            },
-        ))
+        ledger.append(
+            ResearchEvent(
+                event_type="evolution.candidate.compared",
+                payload={
+                    "candidate_sha256": digest,
+                    "experiment_id": f"legacy-{index}",
+                    "candidate_status": "failed",
+                },
+            )
+        )
     summary = CandidateAttemptRegistry(ledger).summary()
     assert summary.unique_candidates == 1
     assert summary.total_attempts == 2
     assert summary.duplicate_attempts == 1
-
 
 
 def test_progress_collector_reports_unique_outcomes_transfer_and_model_cost(tmp_path) -> None:
@@ -287,31 +310,47 @@ def test_progress_collector_reports_unique_outcomes_transfer_and_model_cost(tmp_
     registry = CandidateAttemptRegistry(ledger)
     source = b"def solve(value): return value - 1\n"
     digest = registry.begin(
-        source, experiment_id="metric-trial", parent_sha256="a" * 64,
-        suite_sha256="b" * 64, seed=9,
+        source,
+        experiment_id="metric-trial",
+        parent_sha256="a" * 64,
+        suite_sha256="b" * 64,
+        seed=9,
     )
     registry.finish(
-        digest, experiment_id="metric-trial", status="failed",
-        accepted=False, quality_delta=-0.2,
+        digest,
+        experiment_id="metric-trial",
+        status="failed",
+        accepted=False,
+        quality_delta=-0.2,
     )
-    ledger.append(ResearchEvent(
-        event_type="evolution.candidate.compared",
-        payload={
-            "candidate_sha256": digest, "experiment_id": "metric-trial",
-            "accepted": False, "quality_delta": -0.2, "budget_seconds": 12,
-        },
-    ))
-    ledger.append(ResearchEvent(
-        event_type="learning.skill.transfer_evaluated",
-        payload={
-            "target_accuracy": 0.75, "transfer_gap": -0.25,
-            "retention_accuracy": 1.0,
-        },
-    ))
-    ledger.append(ResearchEvent(
-        event_type="generation.model_candidate.proposed",
-        payload={"candidate_sha256": "c" * 64, "total_tokens": 321},
-    ))
+    ledger.append(
+        ResearchEvent(
+            event_type="evolution.candidate.compared",
+            payload={
+                "candidate_sha256": digest,
+                "experiment_id": "metric-trial",
+                "accepted": False,
+                "quality_delta": -0.2,
+                "budget_seconds": 12,
+            },
+        )
+    )
+    ledger.append(
+        ResearchEvent(
+            event_type="learning.skill.transfer_evaluated",
+            payload={
+                "target_accuracy": 0.75,
+                "transfer_gap": -0.25,
+                "retention_accuracy": 1.0,
+            },
+        )
+    )
+    ledger.append(
+        ResearchEvent(
+            event_type="generation.model_candidate.proposed",
+            payload={"candidate_sha256": "c" * 64, "total_tokens": 321},
+        )
+    )
     metrics = ResearchProgressCollector(ledger).collect()
     assert metrics.unique_candidates == 1
     assert metrics.total_attempts == 1
@@ -325,23 +364,23 @@ def test_progress_collector_reports_unique_outcomes_transfer_and_model_cost(tmp_
     assert metrics.gemini_proposal_tokens == 321
 
 
-
 def test_ace_holdout_import_is_marked_transfer_only(tmp_path) -> None:
     adapter = AceCurriculumAdapter(EvidenceLedger(tmp_path / "ace-holdout.db"))
-    imported = adapter.import_document({
-        "schema_version": 1,
-        "source_repository": "ecooorg/Cognitive_Lab",
-        "source_commit_sha": "b" * 40,
-        "partition": "holdout",
-        "suite": {
-            "suite_id": "world-model",
-            "version": "2",
-            "cases": [{"task_id": "held-1", "input": 3, "expected": 4}],
-        },
-    })
+    imported = adapter.import_document(
+        {
+            "schema_version": 1,
+            "source_repository": "ecooorg/Cognitive_Lab",
+            "source_commit_sha": "b" * 40,
+            "partition": "holdout",
+            "suite": {
+                "suite_id": "world-model",
+                "version": "2",
+                "cases": [{"task_id": "held-1", "input": 3, "expected": 4}],
+            },
+        }
+    )
     assert imported.suite.holdout
     assert not imported.suite.protected
-
 
 
 def test_ace_skill_file_import_uses_immutable_source_and_verified_examples(
@@ -395,7 +434,6 @@ def test_ace_skill_file_import_uses_immutable_source_and_verified_examples(
     )
 
 
-
 def test_readiness_gate_accepts_an_imperfect_but_completed_baseline(tmp_path) -> None:
     suite = _suite()
     baseline = _baseline(suite)
@@ -421,9 +459,7 @@ def test_readiness_gate_rejects_constant_expected_outputs(tmp_path) -> None:
             TaskCase("three", 3, 0),
         ),
     )
-    report = TaskReadinessGate().assess(
-        suite, _baseline(suite), SimpleNamespace(solve=lambda _: 0)
-    )
+    report = TaskReadinessGate().assess(suite, _baseline(suite), SimpleNamespace(solve=lambda _: 0))
     assert not report.ready
     assert "task suite lacks expected-output diversity" in report.reasons
 
@@ -435,10 +471,12 @@ def test_candidate_registry_rejects_stale_head_race(tmp_path, monkeypatch) -> No
 
     def racing_snapshot():
         events, head_seq = original_snapshot()
-        ledger.append(ResearchEvent(
-            event_type="test.concurrent_writer",
-            payload={"writer": "racing"},
-        ))
+        ledger.append(
+            ResearchEvent(
+                event_type="test.concurrent_writer",
+                payload={"writer": "racing"},
+            )
+        )
         return events, head_seq
 
     monkeypatch.setattr(ledger, "snapshot", racing_snapshot)
@@ -451,6 +489,5 @@ def test_candidate_registry_rejects_stale_head_race(tmp_path, monkeypatch) -> No
             seed=1,
         )
     assert not any(
-        event["event_type"] == "evolution.candidate.attempt.started"
-        for event in ledger.events()
+        event["event_type"] == "evolution.candidate.attempt.started" for event in ledger.events()
     )

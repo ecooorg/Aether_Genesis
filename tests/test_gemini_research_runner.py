@@ -16,8 +16,7 @@ def _proposal(proposal_id: str, title: str, hypothesis: str, intervention: str) 
         "hypothesis": hypothesis,
         "intervention": intervention,
         "test_plan": (
-            "Run 20 independent seeds, measure accuracy, compare variance "
-            "and record latency"
+            "Run 20 independent seeds, measure accuracy, compare variance and record latency"
         ),
         "success_metric": "Accuracy improves by 5 percent and latency does not regress",
         "falsification_condition": "Reject if accuracy does not improve or latency increases",
@@ -92,7 +91,6 @@ def test_runner_persists_triage_and_deduplicates_across_cycles(
     assert second["execution_policy"]["candidate_code_executed"] is False
 
 
-
 def test_empty_optional_proposal_fields_are_flagged_for_human_refinement() -> None:
     proposal = _proposal(
         "incomplete",
@@ -100,17 +98,25 @@ def test_empty_optional_proposal_fields_are_flagged_for_human_refinement() -> No
         "If evidence improves, accuracy increases",
         "",
     )
-    document = run_gemini_research._validate_proposal_document({
-        "cycle_summary": "A proposal with an incomplete intervention",
-        "proposals": [proposal, _proposal(
-            "second", "Second proposal", "If tests improve, scores increase",
-            "Run a deterministic benchmark and compare scores",
-        ), _proposal(
-            "third", "Third proposal", "If coverage improves, accuracy increases",
-            "Run an offline coverage evaluation",
-        )],
-    })
-    assert document["proposals"][0]["intervention"] == (
-        "Unspecified; human refinement required"
+    document = run_gemini_research._validate_proposal_document(
+        {
+            "cycle_summary": "A proposal with an incomplete intervention",
+            "proposals": [
+                proposal,
+                _proposal(
+                    "second",
+                    "Second proposal",
+                    "If tests improve, scores increase",
+                    "Run a deterministic benchmark and compare scores",
+                ),
+                _proposal(
+                    "third",
+                    "Third proposal",
+                    "If coverage improves, accuracy increases",
+                    "Run an offline coverage evaluation",
+                ),
+            ],
+        }
     )
+    assert document["proposals"][0]["intervention"] == ("Unspecified; human refinement required")
     assert document["proposals"][0]["schema_warnings"] == ["intervention"]

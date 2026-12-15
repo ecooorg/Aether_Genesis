@@ -37,13 +37,15 @@ def _github_file_response(content: bytes) -> bytes:
     blob_sha = hashlib.sha1(
         b"blob " + str(len(content)).encode("ascii") + b"\0" + content
     ).hexdigest()
-    return json.dumps({
-        "type": "file",
-        "path": SOURCE_PATH,
-        "encoding": "base64",
-        "content": base64.b64encode(content).decode("ascii"),
-        "sha": blob_sha,
-    }).encode("utf-8")
+    return json.dumps(
+        {
+            "type": "file",
+            "path": SOURCE_PATH,
+            "encoding": "base64",
+            "content": base64.b64encode(content).decode("ascii"),
+            "sha": blob_sha,
+        }
+    ).encode("utf-8")
 
 
 def test_read_only_adapter_fetches_a_commit_pinned_file() -> None:
@@ -76,21 +78,27 @@ def test_read_only_adapter_rejects_unapproved_repositories_refs_and_paths() -> N
 
 
 def test_adapter_rejects_symlinks_and_invalid_git_blob_hashes() -> None:
-    adapter = GitHubReadOnlyAdapter(lambda *args, **kwargs: FakeResponse(
-        json.dumps({"type": "symlink", "encoding": "base64", "content": ""}).encode()
-    ))
+    adapter = GitHubReadOnlyAdapter(
+        lambda *args, **kwargs: FakeResponse(
+            json.dumps({"type": "symlink", "encoding": "base64", "content": ""}).encode()
+        )
+    )
     with pytest.raises(ValueError, match="regular file"):
         adapter.fetch_file(REPOSITORY, SOURCE_PATH, COMMIT)
 
-    adapter = GitHubReadOnlyAdapter(lambda *args, **kwargs: FakeResponse(
-        json.dumps({
-            "type": "file",
-            "path": SOURCE_PATH,
-            "encoding": "base64",
-            "content": base64.b64encode(b"content").decode(),
-            "sha": "0" * 40,
-        }).encode()
-    ))
+    adapter = GitHubReadOnlyAdapter(
+        lambda *args, **kwargs: FakeResponse(
+            json.dumps(
+                {
+                    "type": "file",
+                    "path": SOURCE_PATH,
+                    "encoding": "base64",
+                    "content": base64.b64encode(b"content").decode(),
+                    "sha": "0" * 40,
+                }
+            ).encode()
+        )
+    )
     with pytest.raises(ValueError, match="blob SHA"):
         adapter.fetch_file(REPOSITORY, SOURCE_PATH, COMMIT)
 
@@ -98,6 +106,7 @@ def test_adapter_rejects_symlinks_and_invalid_git_blob_hashes() -> None:
 def test_adapter_sanitizes_github_http_errors() -> None:
     def opener(request: object, timeout: float) -> FakeResponse:
         raise OSError("private transport details")
+
     adapter = GitHubReadOnlyAdapter(opener)
     with pytest.raises(RuntimeError, match="OSError") as caught:
         adapter.fetch_file(REPOSITORY, SOURCE_PATH, COMMIT)
@@ -170,7 +179,6 @@ def test_import_manifest_rejects_targets_outside_reviewed_namespace() -> None:
             review_status="approved",
             review_reference="ADR-0009",
         )
-
 
 
 def test_read_only_adapter_sends_optional_scoped_token() -> None:

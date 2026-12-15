@@ -13,6 +13,7 @@ def test_artifacts_are_content_addressed_and_deduplicated(tmp_path) -> None:
     assert store.get(first.sha256) == b"candidate source"
     assert store.verify(first.sha256)
 
+
 def test_artifact_corruption_is_detected(tmp_path) -> None:
     store = ArtifactStore(tmp_path / "artifacts")
     reference = store.put(b"original")
@@ -20,6 +21,7 @@ def test_artifact_corruption_is_detected(tmp_path) -> None:
     assert not store.verify(reference.sha256)
     with pytest.raises(ValueError, match="SHA-256"):
         store.get(reference.sha256)
+
 
 def test_put_refuses_to_trust_corrupt_existing_object(tmp_path) -> None:
     store = ArtifactStore(tmp_path / "artifacts")
@@ -56,13 +58,13 @@ def test_restore_refuses_overwrite_and_verifies_before_writing(tmp_path) -> None
     assert not (tmp_path / "recovery" / "must-not-exist.bin").exists()
 
 
-
 def test_artifact_put_and_restore_fsync_directory_entries(tmp_path, monkeypatch) -> None:
     import aether_genesis.artifacts as artifact_module
 
     synced: list[str] = []
     monkeypatch.setattr(
-        artifact_module, "_fsync_directory",
+        artifact_module,
+        "_fsync_directory",
         lambda path: synced.append(str(path)),
     )
     store = ArtifactStore(tmp_path / "artifacts")

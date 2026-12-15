@@ -16,6 +16,7 @@ def test_ledger_appends_and_verifies_hash_chain(tmp_path) -> None:
     assert ledger.verify() == []
     assert [item["event_id"] for item in ledger.events()] == [first.event_id, second.event_id]
 
+
 def test_ledger_rejects_duplicate_event_id(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "evidence.sqlite3")
     event = ResearchEvent(event_type="observation", payload={})
@@ -27,15 +28,19 @@ def test_ledger_rejects_duplicate_event_id(tmp_path) -> None:
     else:
         raise AssertionError("duplicate event IDs must be rejected")
 
+
 def test_ledger_detects_offline_tampering(tmp_path) -> None:
     path = tmp_path / "evidence.sqlite3"
     ledger = EvidenceLedger(path)
     ledger.append(ResearchEvent(event_type="observation", payload={"score": 0.4}))
     with sqlite3.connect(path) as connection:
         connection.execute("DROP TRIGGER evidence_events_no_update")
-        connection.execute("UPDATE evidence_events SET event_json = ? WHERE seq = 1",
-                           ('{"event_id":"forged","content_sha256":"bad"}',))
+        connection.execute(
+            "UPDATE evidence_events SET event_json = ? WHERE seq = 1",
+            ('{"event_id":"forged","content_sha256":"bad"}',),
+        )
     assert any("digest" in issue or "ID mismatch" in issue for issue in ledger.verify())
+
 
 def test_ledger_rejects_updates_and_deletes(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "evidence.sqlite3")
@@ -131,7 +136,6 @@ def test_checkpoint_anchor_rejects_modified_checkpoint_digest(tmp_path) -> None:
     assert ledger.verify_against_checkpoint(checkpoint) == ["checkpoint digest mismatch"]
 
 
-
 def test_sqlite_connections_use_full_synchronous_durability(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "durable.sqlite3")
     connection = ledger._connect()
@@ -157,10 +161,12 @@ def test_disk_full_append_is_atomic_and_preserves_existing_ledger(tmp_path) -> N
     ledger._connect = limited_connection
     before = ledger.checkpoint()
     try:
-        ledger.append(ResearchEvent(
-            event_type="disk-full",
-            payload={"value": "x" * 500_000},
-        ))
+        ledger.append(
+            ResearchEvent(
+                event_type="disk-full",
+                payload={"value": "x" * 500_000},
+            )
+        )
     except sqlite3.OperationalError as exc:
         assert "full" in str(exc).lower() or "disk" in str(exc).lower()
     else:
@@ -186,15 +192,15 @@ def test_signed_checkpoint_detects_forged_local_replacement(tmp_path, monkeypatc
         "sequence": signed["sequence"],
         "head_record_sha256": "f" * 64,
     }
-    forged["checkpoint_sha256"] = __import__("hashlib").sha256(
-        json.dumps(forged, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    forged["checkpoint_sha256"] = (
+        __import__("hashlib")
+        .sha256(json.dumps(forged, sort_keys=True, separators=(",", ":")).encode())
+        .hexdigest()
+    )
     forged["signature_algorithm"] = "hmac-sha256"
     forged["signature_hmac_sha256"] = "0" * 64
     checkpoint_path.write_text(json.dumps(forged), encoding="utf-8")
-    assert ledger.verify_against_checkpoint(checkpoint_path) == [
-        "checkpoint signature mismatch"
-    ]
+    assert ledger.verify_against_checkpoint(checkpoint_path) == ["checkpoint signature mismatch"]
 
 
 def test_strict_checkpoint_mode_rejects_unsigned_anchor(tmp_path, monkeypatch) -> None:

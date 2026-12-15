@@ -48,20 +48,15 @@ def test_plaintext_lease_token_is_never_written_to_the_ledger(tmp_path) -> None:
     assert queue.get("task-1").status == "leased"
 
 
-
 def test_worker_can_renew_a_live_lease_before_expiry(tmp_path) -> None:
     queue, _ = _queue(tmp_path, token="renew-token")
     queue.enqueue("task-1", {"work": "long-running"}, max_attempts=2, now=0)
     lease = queue.claim("worker-a", lease_seconds=5, now=1)
     assert lease is not None
-    renewed = queue.renew(
-        "task-1", "worker-a", lease.lease_token, lease_seconds=20, now=4
-    )
+    renewed = queue.renew("task-1", "worker-a", lease.lease_token, lease_seconds=20, now=4)
     assert renewed.lease_expires_at == 24
     assert queue.recover_expired(now=6) == ()
-    completed = queue.complete(
-        "task-1", "worker-a", lease.lease_token, {"ok": True}, now=23
-    )
+    completed = queue.complete("task-1", "worker-a", lease.lease_token, {"ok": True}, now=23)
     assert completed.status == "completed"
 
 
@@ -77,11 +72,8 @@ def test_stale_worker_cannot_complete_after_lease_recovery(tmp_path) -> None:
     assert second is not None
     with pytest.raises(ValueError, match="not owned"):
         queue.complete("task-1", "worker-a", first.lease_token, {"ok": True})
-    completed = queue.complete(
-        "task-1", "worker-b", second.lease_token, {"ok": True}, now=9
-    )
+    completed = queue.complete("task-1", "worker-b", second.lease_token, {"ok": True}, now=9)
     assert completed.status == "completed"
-
 
 
 def test_expired_worker_lease_cannot_complete(tmp_path) -> None:
@@ -102,8 +94,13 @@ def test_retryable_failure_respects_delay_and_dead_letter_budget(tmp_path) -> No
     first = queue.claim("worker-a", now=0)
     assert first is not None
     failed = queue.fail(
-        "task-1", "worker-a", first.lease_token, "temporary", retryable=True,
-        retry_delay_seconds=3, now=1,
+        "task-1",
+        "worker-a",
+        first.lease_token,
+        "temporary",
+        retryable=True,
+        retry_delay_seconds=3,
+        now=1,
     )
     assert failed.status == "pending"
     assert queue.claim("worker-b", now=2) is None
@@ -167,7 +164,6 @@ def test_queue_fails_closed_if_evidence_chain_is_corrupted(tmp_path) -> None:
         connection.close()
     with pytest.raises(ValueError, match="integrity check"):
         queue.claim("worker-a", now=1)
-
 
 
 def test_claim_can_be_scoped_to_a_selected_task_set(tmp_path) -> None:

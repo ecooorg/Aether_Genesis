@@ -18,10 +18,12 @@ from scripts.run_gemini_research import _validate_proposal_document
 
 
 def _success(text: str = "ok") -> bytes:
-    return json.dumps({
-        "candidates": [{"content": {"parts": [{"text": text}]}}],
-        "usageMetadata": {"totalTokenCount": 17},
-    }).encode()
+    return json.dumps(
+        {
+            "candidates": [{"content": {"parts": [{"text": text}]}}],
+            "usageMetadata": {"totalTokenCount": 17},
+        }
+    ).encode()
 
 
 class _Response:
@@ -39,9 +41,12 @@ class _Response:
 
 
 def test_ten_key_slots_are_ordered_and_duplicate_values_are_removed() -> None:
-    values = {name: f"secret-{index}" for index, name in enumerate(
-        ("GEMINI_API_KEY",) + tuple(f"GEMINI_API_KEY_{i}" for i in range(1, 10))
-    )}
+    values = {
+        name: f"secret-{index}"
+        for index, name in enumerate(
+            ("GEMINI_API_KEY",) + tuple(f"GEMINI_API_KEY_{i}" for i in range(1, 10))
+        )
+    }
     values["GEMINI_API_KEY_7"] = values["GEMINI_API_KEY_2"]
     keys = _api_keys(values)
     assert len(keys) == 9
@@ -64,9 +69,12 @@ def test_missing_credentials_fail_closed() -> None:
 def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    keys = {name: f"private-{index}" for index, name in enumerate(
-        ("GEMINI_API_KEY",) + tuple(f"GEMINI_API_KEY_{i}" for i in range(1, 10))
-    )}
+    keys = {
+        name: f"private-{index}"
+        for index, name in enumerate(
+            ("GEMINI_API_KEY",) + tuple(f"GEMINI_API_KEY_{i}" for i in range(1, 10))
+        )
+    }
     env = {
         **keys,
         "MODEL_CASCADE_LIGHT": "model-a,model-b",
@@ -95,16 +103,17 @@ def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     assert seen[-2:] == [("private-9", "model-a"), ("private-9", "model-b")]
 
 
-
 def test_research_cycle_call_budget_persists_across_generate_calls(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    client = GeminiClient.from_environment({
-        "GEMINI_API_KEY": "cycle-key",
-        "MODEL_CASCADE_LIGHT": "model-a",
-        "GEMINI_MAX_CALLS_PER_CYCLE": "1",
-        "GEMINI_MAX_TOKENS_PER_CYCLE": "100",
-    })
+    client = GeminiClient.from_environment(
+        {
+            "GEMINI_API_KEY": "cycle-key",
+            "MODEL_CASCADE_LIGHT": "model-a",
+            "GEMINI_MAX_CALLS_PER_CYCLE": "1",
+            "GEMINI_MAX_TOKENS_PER_CYCLE": "100",
+        }
+    )
     monkeypatch.setattr(
         "urllib.request.urlopen",
         lambda request, timeout: _Response(_success("one")),
@@ -123,11 +132,13 @@ def test_research_cycle_call_budget_persists_across_generate_calls(
 def test_research_cycle_token_budget_caps_requested_output_tokens(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    client = GeminiClient.from_environment({
-        "GEMINI_API_KEY": "token-key",
-        "MODEL_CASCADE_LIGHT": "model-a",
-        "GEMINI_MAX_TOKENS_PER_CYCLE": "23",
-    })
+    client = GeminiClient.from_environment(
+        {
+            "GEMINI_API_KEY": "token-key",
+            "MODEL_CASCADE_LIGHT": "model-a",
+            "GEMINI_MAX_TOKENS_PER_CYCLE": "23",
+        }
+    )
     requested: list[int] = []
 
     def fake_urlopen(request: Any, timeout: float) -> _Response:
@@ -142,10 +153,12 @@ def test_research_cycle_token_budget_caps_requested_output_tokens(
 
 def test_invalid_research_cycle_budgets_fail_closed() -> None:
     with pytest.raises(ValueError, match="positive integer"):
-        GeminiClient.from_environment({
-            "GEMINI_API_KEY": "key",
-            "GEMINI_MAX_CALLS_PER_CYCLE": "0",
-        })
+        GeminiClient.from_environment(
+            {
+                "GEMINI_API_KEY": "key",
+                "GEMINI_MAX_CALLS_PER_CYCLE": "0",
+            }
+        )
 
 
 def test_auth_failure_skips_remaining_models_for_that_key(
@@ -178,10 +191,12 @@ def test_auth_failure_skips_remaining_models_for_that_key(
 def test_error_messages_never_include_key_or_provider_body(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    client = GeminiClient.from_environment({
-        "GEMINI_API_KEY": "do-not-leak-this",
-        "MODEL_CASCADE_LIGHT": "model-a",
-    })
+    client = GeminiClient.from_environment(
+        {
+            "GEMINI_API_KEY": "do-not-leak-this",
+            "MODEL_CASCADE_LIGHT": "model-a",
+        }
+    )
 
     def fake_urlopen(request: Any, timeout: float) -> _Response:
         raise urllib.error.HTTPError(
@@ -196,11 +211,13 @@ def test_error_messages_never_include_key_or_provider_body(
 
 
 def test_strong_requests_use_strong_cascade(monkeypatch: pytest.MonkeyPatch) -> None:
-    client = GeminiClient.from_environment({
-        "GEMINI_API_KEY": "key",
-        "MODEL_CASCADE_LIGHT": "light-model",
-        "MODEL_CASCADE_STRONG": "strong-model",
-    })
+    client = GeminiClient.from_environment(
+        {
+            "GEMINI_API_KEY": "key",
+            "MODEL_CASCADE_LIGHT": "light-model",
+            "MODEL_CASCADE_STRONG": "strong-model",
+        }
+    )
     seen: list[str] = []
 
     def fake_urlopen(request: Any, timeout: float) -> _Response:
@@ -215,49 +232,70 @@ def test_strong_requests_use_strong_cascade(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_proposal_schema_is_bounded_and_requires_falsification() -> None:
     fields = (
-        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
-        "success_metric", "falsification_condition", "risk", "prerequisites",
+        "id",
+        "title",
+        "problem",
+        "hypothesis",
+        "intervention",
+        "test_plan",
+        "success_metric",
+        "falsification_condition",
+        "risk",
+        "prerequisites",
     )
     proposal = {field: field for field in fields}
-    result = _validate_proposal_document({
-        "cycle_summary": "Three independent ideas.",
-        "proposals": [proposal, {**proposal, "id": "two"}, {**proposal, "id": "three"}],
-    })
+    result = _validate_proposal_document(
+        {
+            "cycle_summary": "Three independent ideas.",
+            "proposals": [proposal, {**proposal, "id": "two"}, {**proposal, "id": "three"}],
+        }
+    )
     assert len(result["proposals"]) == 3
     del proposal["falsification_condition"]
-    repaired = _validate_proposal_document({
-        "cycle_summary": "Summary",
-        "proposals": [
-            proposal,
-            {**proposal, "id": "two"},
-            {**proposal, "id": "three"},
-        ],
-    })
+    repaired = _validate_proposal_document(
+        {
+            "cycle_summary": "Summary",
+            "proposals": [
+                proposal,
+                {**proposal, "id": "two"},
+                {**proposal, "id": "three"},
+            ],
+        }
+    )
     assert repaired["proposals"][0]["schema_warnings"] == ["falsification_condition"]
     assert repaired["proposals"][0]["falsification_condition"] == (
         "Unspecified; human refinement required"
     )
 
 
-
 def test_proposal_schema_normalizes_optional_empty_prerequisites() -> None:
     fields = (
-        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
-        "success_metric", "falsification_condition", "risk",
+        "id",
+        "title",
+        "problem",
+        "hypothesis",
+        "intervention",
+        "test_plan",
+        "success_metric",
+        "falsification_condition",
+        "risk",
     )
     proposal = {field: field for field in fields}
-    result = _validate_proposal_document({
-        "cycle_summary": "A bounded proposal cycle.",
-        "proposals": [
-            {**proposal, "prerequisites": ""},
-            {**proposal, "id": "two", "prerequisites": None},
-            {**proposal, "id": "three"},
-        ],
-    })
+    result = _validate_proposal_document(
+        {
+            "cycle_summary": "A bounded proposal cycle.",
+            "proposals": [
+                {**proposal, "prerequisites": ""},
+                {**proposal, "id": "two", "prerequisites": None},
+                {**proposal, "id": "three"},
+            ],
+        }
+    )
     assert [item["prerequisites"] for item in result["proposals"]] == [
-        "None specified", "None specified", "None specified"
+        "None specified",
+        "None specified",
+        "None specified",
     ]
-
 
 
 def test_model_json_repair_is_bounded_to_four_attempts() -> None:
@@ -265,18 +303,28 @@ def test_model_json_repair_is_bounded_to_four_attempts() -> None:
     from scripts.run_gemini_research import _generate_valid_document
 
     fields = (
-        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
-        "success_metric", "falsification_condition", "risk", "prerequisites",
+        "id",
+        "title",
+        "problem",
+        "hypothesis",
+        "intervention",
+        "test_plan",
+        "success_metric",
+        "falsification_condition",
+        "risk",
+        "prerequisites",
     )
     proposal = {field: field for field in fields}
-    valid_response = json.dumps({
-        "cycle_summary": "Repaired response",
-        "proposals": [
-            proposal,
-            {**proposal, "id": "two"},
-            {**proposal, "id": "three"},
-        ],
-    })
+    valid_response = json.dumps(
+        {
+            "cycle_summary": "Repaired response",
+            "proposals": [
+                proposal,
+                {**proposal, "id": "two"},
+                {**proposal, "id": "three"},
+            ],
+        }
+    )
 
     class RepairClient:
         def __init__(self) -> None:
@@ -296,24 +344,31 @@ def test_model_json_repair_is_bounded_to_four_attempts() -> None:
     assert client.budgets == [None, 4]
 
 
-
 def test_proposal_schema_normalizes_and_deduplicates_model_ids() -> None:
     fields = (
-        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
-        "success_metric", "falsification_condition", "risk", "prerequisites",
+        "id",
+        "title",
+        "problem",
+        "hypothesis",
+        "intervention",
+        "test_plan",
+        "success_metric",
+        "falsification_condition",
+        "risk",
+        "prerequisites",
     )
     proposal = {field: field for field in fields}
-    result = _validate_proposal_document({
-        "cycle_summary": "Model IDs are normalized.",
-        "proposals": [
-            {**proposal, "id": "Seed study"},
-            {**proposal, "id": "Seed study"},
-            {**proposal, "id": "!!!"},
-        ],
-    })
+    result = _validate_proposal_document(
+        {
+            "cycle_summary": "Model IDs are normalized.",
+            "proposals": [
+                {**proposal, "id": "Seed study"},
+                {**proposal, "id": "Seed study"},
+                {**proposal, "id": "!!!"},
+            ],
+        }
+    )
     ids = [item["id"] for item in result["proposals"]]
     assert ids == ["Seed-study", "Seed-study-2", "proposal-3"]
     assert result["proposals"][0]["schema_warnings"] == ["id_normalized"]
-    assert result["proposals"][1]["schema_warnings"] == [
-        "id_normalized", "id_deduplicated"
-    ]
+    assert result["proposals"][1]["schema_warnings"] == ["id_normalized", "id_deduplicated"]

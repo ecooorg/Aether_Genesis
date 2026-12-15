@@ -1,4 +1,5 @@
 """Create an inert, hash-pinned Gemini candidate proposal artifact; never execute it."""
+
 from __future__ import annotations
 
 import argparse
@@ -64,9 +65,7 @@ def run(
                 "key_slot": proposal.key_slot,
                 "total_tokens": proposal.total_tokens,
                 "parent_path": parent.relative_to(root).as_posix(),
-                "parent_sha256": hashlib.sha256(
-                    parent_source.encode("utf-8")
-                ).hexdigest(),
+                "parent_sha256": hashlib.sha256(parent_source.encode("utf-8")).hexdigest(),
             },
             "execution_performed": False,
             "trusted_tree_modified": False,
@@ -99,9 +98,7 @@ def main() -> int:
         default=Path("artifacts/candidate-proposals/latest.json"),
     )
     args = parser.parse_args()
-    return run(
-        args.parent, args.objective, args.output, task_context=args.task_context
-    )
+    return run(args.parent, args.objective, args.output, task_context=args.task_context)
 
 
 if __name__ == "__main__":

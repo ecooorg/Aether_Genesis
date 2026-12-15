@@ -53,13 +53,15 @@ def test_proposal_registry_links_ai_review_to_measured_experiment_outcome(
         reviewer_actor=_REVIEW_ACTOR,
     )
     experiments = ExperimentRegistry(ledger)
-    experiments.create(ExperimentSpec(
-        experiment_id="seed-experiment-1",
-        objective="Measure transfer robustness across seeds",
-        config_sha256=_CONFIG_SHA,
-        seed=7,
-        budget_seconds=60,
-    ))
+    experiments.create(
+        ExperimentSpec(
+            experiment_id="seed-experiment-1",
+            objective="Measure transfer robustness across seeds",
+            config_sha256=_CONFIG_SHA,
+            seed=7,
+            budget_seconds=60,
+        )
+    )
     experiments.start("seed-experiment-1")
     experiments.finish(
         "seed-experiment-1",
@@ -78,7 +80,8 @@ def test_proposal_registry_links_ai_review_to_measured_experiment_outcome(
     assert summary["outcome_count"] == 1
     assert summary["calibration_ready"] is True
     review_event = next(
-        event for event in ledger.events()
+        event
+        for event in ledger.events()
         if event["event_type"] == "research.model_proposal.reviewed"
     )
     assert review_event["payload"]["reviewer_actor"] == _REVIEW_ACTOR
@@ -99,7 +102,9 @@ def test_proposal_registry_requires_approval_and_a_finished_experiment(tmp_path)
     with pytest.raises(ValueError, match="approved"):
         registry.link_experiment(proposal_ref, "experiment-1")
     registry.review(
-        proposal_ref, decision="rejected", reviewer_reference="sha256:" + _REVIEW_SHA,
+        proposal_ref,
+        decision="rejected",
+        reviewer_reference="sha256:" + _REVIEW_SHA,
         reviewer_actor=_REVIEW_ACTOR,
     )
     with pytest.raises(ValueError, match="approved"):
@@ -115,20 +120,24 @@ def test_proposal_registry_refuses_unregistered_or_unfinished_experiments(tmp_pa
         source_document_sha256=_SOURCE_SHA,
     )
     registry.review(
-        proposal_ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA,
+        proposal_ref,
+        decision="approved",
+        reviewer_reference="sha256:" + _REVIEW_SHA,
         reviewer_actor=_REVIEW_ACTOR,
     )
     with pytest.raises(ValueError, match="already exist"):
         registry.link_experiment(proposal_ref, "missing-experiment")
 
     experiments = ExperimentRegistry(ledger)
-    experiments.create(ExperimentSpec(
-        experiment_id="unfinished-experiment",
-        objective="Unfinished experiment",
-        config_sha256=_CONFIG_SHA,
-        seed=1,
-        budget_seconds=30,
-    ))
+    experiments.create(
+        ExperimentSpec(
+            experiment_id="unfinished-experiment",
+            objective="Unfinished experiment",
+            config_sha256=_CONFIG_SHA,
+            seed=1,
+            budget_seconds=30,
+        )
+    )
     registry.link_experiment(proposal_ref, "unfinished-experiment")
     with pytest.raises(ValueError, match="finished event"):
         registry.record_experiment_outcome(proposal_ref)
@@ -150,16 +159,16 @@ def test_proposal_registry_rejects_invalid_proposal_identity_and_duplicate_ids(t
         )
 
 
-
 def test_proposal_registry_rejects_semantically_invalid_registration_events(tmp_path) -> None:
     ledger = EvidenceLedger(tmp_path / "malformed-ledger.sqlite3")
-    ledger.append(ResearchEvent(
-        event_type="research.model_proposal.registered",
-        payload={"proposal_ref": "cycle-1/proposal-1"},
-    ))
+    ledger.append(
+        ResearchEvent(
+            event_type="research.model_proposal.registered",
+            payload={"proposal_ref": "cycle-1/proposal-1"},
+        )
+    )
     with pytest.raises(ValueError, match="semantic validation"):
         ProposalRegistry(ledger).calibration_summary()
-
 
 
 def test_one_experiment_cannot_calibrate_multiple_proposals(tmp_path) -> None:
@@ -172,17 +181,21 @@ def test_one_experiment_cannot_calibrate_multiple_proposals(tmp_path) -> None:
     )
     for ref in refs:
         registry.review(
-            ref, decision="approved", reviewer_reference="sha256:" + _REVIEW_SHA,
+            ref,
+            decision="approved",
+            reviewer_reference="sha256:" + _REVIEW_SHA,
             reviewer_actor=_REVIEW_ACTOR,
         )
     experiments = ExperimentRegistry(ledger)
-    experiments.create(ExperimentSpec(
-        experiment_id="single-experiment",
-        objective="One experiment, one proposal",
-        config_sha256=_CONFIG_SHA,
-        seed=7,
-        budget_seconds=10,
-    ))
+    experiments.create(
+        ExperimentSpec(
+            experiment_id="single-experiment",
+            objective="One experiment, one proposal",
+            config_sha256=_CONFIG_SHA,
+            seed=7,
+            budget_seconds=10,
+        )
+    )
     registry.link_experiment(refs[0], "single-experiment")
     with pytest.raises(ValueError, match="already linked"):
         registry.link_experiment(refs[1], "single-experiment")

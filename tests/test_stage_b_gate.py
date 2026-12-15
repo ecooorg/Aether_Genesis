@@ -12,10 +12,15 @@ from scripts.evaluate_stage_b_gate import (
 def _valid_inputs(
     *, include_optional: bool = False
 ) -> tuple[
-    dict[str, Any], dict[str, Any], dict[str, Any],
-    dict[str, Any] | None, dict[str, Any] | None,
-    dict[str, Any] | None, dict[str, Any] | None,
-    dict[str, Any], dict[str, str | None],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any] | None,
+    dict[str, Any] | None,
+    dict[str, Any] | None,
+    dict[str, Any] | None,
+    dict[str, Any],
+    dict[str, str | None],
 ]:
     commit = "a" * 40
     image = "sha256:" + "b" * 64
@@ -76,17 +81,11 @@ def _valid_inputs(
     if include_optional:
         adversarial = {
             "status": "passed",
-            "tests": [
-                {"id": item, "passed": True}
-                for item in sorted(REQUIRED_ADVERSARIAL_TESTS)
-            ],
+            "tests": [{"id": item, "passed": True} for item in sorted(REQUIRED_ADVERSARIAL_TESTS)],
         }
         recovery = {
             "status": "passed",
-            "drills": [
-                {"id": item, "passed": True}
-                for item in sorted(REQUIRED_RECOVERY_DRILLS)
-            ],
+            "drills": [{"id": item, "passed": True} for item in sorted(REQUIRED_RECOVERY_DRILLS)],
         }
         holdout = {"secret_benchmark_corpus": True, "externally_attested": True}
         evaluator = {
@@ -100,26 +99,42 @@ def _valid_inputs(
             ("evaluator_isolation_report", "7" * 64, ".github/workflows/evaluator.yml"),
         ):
             digests[role.removesuffix("_report").replace("_manifest", "")] = digest
-            artifacts.append({
-                "role": role,
-                "sha256": digest,
-                "attestation_verified": True,
-                "signer_workflow": signer,
-            })
+            artifacts.append(
+                {
+                    "role": role,
+                    "sha256": digest,
+                    "attestation_verified": True,
+                    "signer_workflow": signer,
+                }
+            )
         digests["adversarial"] = "4" * 64
         digests["recovery"] = "5" * 64
         digests["holdout"] = "6" * 64
         digests["evaluator"] = "7" * 64
     return (
-        audit, ci, runtime, adversarial, recovery, holdout, evaluator,
-        verified, digests,
+        audit,
+        ci,
+        runtime,
+        adversarial,
+        recovery,
+        holdout,
+        evaluator,
+        verified,
+        digests,
     )
 
 
 def _evaluate(values: tuple[Any, ...]) -> dict[str, Any]:
     (
-        audit, ci, runtime, adversarial, recovery, holdout, evaluator,
-        verified, digests,
+        audit,
+        ci,
+        runtime,
+        adversarial,
+        recovery,
+        holdout,
+        evaluator,
+        verified,
+        digests,
     ) = values
     return evaluate(
         audit=audit,
@@ -150,11 +165,13 @@ def test_stage_b_gate_go_requires_every_independent_evidence_bundle() -> None:
 
 def test_stage_b_gate_rejects_critical_or_high_ai_findings() -> None:
     values = list(_valid_inputs(include_optional=True))
-    values[0]["findings"] = [{
-        "severity": "HIGH",
-        "evidence_verified": True,
-        "title": "candidate escape",
-    }]
+    values[0]["findings"] = [
+        {
+            "severity": "HIGH",
+            "evidence_verified": True,
+            "title": "candidate escape",
+        }
+    ]
     report = _evaluate(tuple(values))
     assert report["decision"] == "NO-GO"
     assert report["stage_b_authorized"] is False
@@ -170,11 +187,13 @@ def test_stage_b_gate_rejects_commit_mismatch() -> None:
 
 def test_stage_b_gate_rejects_unresolved_medium_findings() -> None:
     values = list(_valid_inputs(include_optional=True))
-    values[0]["findings"] = [{
-        "severity": "MEDIUM",
-        "evidence_verified": True,
-        "title": "unresolved policy gap",
-    }]
+    values[0]["findings"] = [
+        {
+            "severity": "MEDIUM",
+            "evidence_verified": True,
+            "title": "unresolved policy gap",
+        }
+    ]
     report = _evaluate(tuple(values))
     assert report["decision"] == "NO-GO"
     assert any(item.startswith("medium_findings_resolved:") for item in report["blockers"])
@@ -185,10 +204,7 @@ def test_stage_b_gate_rejects_unverified_evidence_manifest() -> None:
     values[7]["verification_status"] = "unverified"
     report = _evaluate(tuple(values))
     assert report["decision"] == "NO-GO"
-    assert any(
-        item.startswith("verified_input_attestations:")
-        for item in report["blockers"]
-    )
+    assert any(item.startswith("verified_input_attestations:") for item in report["blockers"])
 
 
 def test_an_empty_ci_check_list_is_not_a_pass() -> None:
@@ -201,9 +217,14 @@ def test_an_empty_ci_check_list_is_not_a_pass() -> None:
 def test_each_evidence_role_needs_its_own_trusted_producer() -> None:
     from scripts.evaluate_stage_b_gate import _signed_by
 
-    assert _signed_by("ecooorg/x/.github/workflows/adversarial.yml@refs/heads/main",
-                      ".github/workflows/adversarial.yml")
-    assert not _signed_by("ecooorg/x/.github/workflows/anything.yml@refs/heads/main",
-                          ".github/workflows/adversarial.yml")
-    assert not _signed_by("ecooorg/x/.github/workflows/not-adversarial.yml",
-                          ".github/workflows/adversarial.yml")
+    assert _signed_by(
+        "ecooorg/x/.github/workflows/adversarial.yml@refs/heads/main",
+        ".github/workflows/adversarial.yml",
+    )
+    assert not _signed_by(
+        "ecooorg/x/.github/workflows/anything.yml@refs/heads/main",
+        ".github/workflows/adversarial.yml",
+    )
+    assert not _signed_by(
+        "ecooorg/x/.github/workflows/not-adversarial.yml", ".github/workflows/adversarial.yml"
+    )

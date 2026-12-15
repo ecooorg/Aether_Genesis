@@ -183,7 +183,8 @@ def test_tasks_without_a_consistent_chain_get_no_submission(tmp_path):
                 "function": "balanced_brackets",
                 "output": "int",
                 "calls": ["len", "list", "set", "sorted"],
-                "examples": [{"input": [1, 2], "output": 1}, {"input": [2, 1], "output": 0}],
+                # contradictory examples: no chain and no program can match both
+                "examples": [{"input": [1, 2], "output": 1}, {"input": [1, 2], "output": 0}],
                 "properties": [],
             }
         }

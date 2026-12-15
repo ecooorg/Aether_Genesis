@@ -76,10 +76,7 @@ def test_failed_skill_is_rejected_with_counterexamples(tmp_path) -> None:
     assert not report.verified
     assert len(report.counterexamples) == len(suite.cases)
     assert not learner.is_verified(skill, suite)
-    assert any(
-        event["event_type"] == "learning.skill.rejected"
-        for event in ledger.events()
-    )
+    assert any(event["event_type"] == "learning.skill.rejected" for event in ledger.events())
 
 
 def test_counterexample_guided_refinement_derives_correct_offset(tmp_path) -> None:
@@ -165,8 +162,7 @@ def test_cross_task_transfer_and_retention_require_verified_source_skill(tmp_pat
     assert report.transfer_gap == 0.0
     assert report.retention_delta == 0.0
     assert any(
-        event["event_type"] == "learning.skill.transfer_evaluated"
-        for event in ledger.events()
+        event["event_type"] == "learning.skill.transfer_evaluated" for event in ledger.events()
     )
 
 
@@ -191,10 +187,7 @@ def test_curriculum_prioritizes_weak_and_unmeasured_task_families(tmp_path) -> N
     assert len(proposals) == 2
     assert proposals[0].suite_id == weak.suite_id
     assert proposals[0].priority > proposals[1].priority
-    assert any(
-        event["event_type"] == "learning.curriculum.proposed"
-        for event in ledger.events()
-    )
+    assert any(event["event_type"] == "learning.curriculum.proposed" for event in ledger.events())
 
 
 def test_skill_checker_rejects_protected_suites(tmp_path) -> None:
@@ -208,7 +201,6 @@ def test_skill_checker_rejects_protected_suites(tmp_path) -> None:
     )
     with pytest.raises(ValueError, match="public"):
         learner.acquire(skill, identity_suite(protected=True))
-
 
 
 def test_holdout_suites_are_excluded_from_acquisition_but_allowed_for_transfer(tmp_path) -> None:
@@ -237,7 +229,6 @@ def test_holdout_suites_are_excluded_from_acquisition_but_allowed_for_transfer(t
     report = learner.evaluate_transfer(skill, source, holdout)
     assert report.target_accuracy == 1.0
     assert report.retention_accuracy == 1.0
-
 
 
 @pytest.mark.parametrize(
@@ -269,18 +260,27 @@ def test_ace_skill_operations_are_allowlisted_and_bounded(
             skill.apply([])
 
 
-
 @pytest.mark.parametrize(
     ("operation", "examples"),
     [
         ("ace_count_above_2", [([3, 6, 9], 3), ([6], 1), ([-9], 0)]),
         ("ace_sorted_unique", [([5, -9, 6, 0, -2, 9, 7, 7], [-9, -2, 0, 5, 6, 7, 9])]),
-        ("ace_sum_even", [([-7, 6, -5, 7, 3, -9, -1, -6, -9, -2, 3], -2),
-                          ([9, -6, 2, 2], -2), ([-2, -7, -1], -2)]),
-        ("ace_sum_top3_unique", [([-2, -7], -9), ([-6, -8, 7, -5, 1, 0], 8),
-                                ([4, 4, -2, -3, 8], 10)]),
-        ("ace_top3_desc", [([-6, 6, 5, -4, 9, -5, 0, 7], [9, 7, 6]),
-                           ([1, 6, 1, 7, 6, -3], [7, 6, 6])]),
+        (
+            "ace_sum_even",
+            [
+                ([-7, 6, -5, 7, 3, -9, -1, -6, -9, -2, 3], -2),
+                ([9, -6, 2, 2], -2),
+                ([-2, -7, -1], -2),
+            ],
+        ),
+        (
+            "ace_sum_top3_unique",
+            [([-2, -7], -9), ([-6, -8, 7, -5, 1, 0], 8), ([4, 4, -2, -3, 8], 10)],
+        ),
+        (
+            "ace_top3_desc",
+            [([-6, 6, 5, -4, 9, -5, 0, 7], [9, 7, 6]), ([1, 6, 1, 7, 6, -3], [7, 6, 6])],
+        ),
         ("ace_value_span", [([5, 3, 5, -6, -9, 9], 18), ([8, -7], 15), ([6, -2, -1], 8)]),
     ],
 )

@@ -17,20 +17,21 @@ def test_ace_import_runner_writes_suite_manifest_and_evidence(tmp_path: Path, mo
     )
 
     def fake_import(self, path: str, commit: str, *, partition: str):
-        return ImportedCurriculum(
-            suite, "ecooorg/Cognitive_Lab", commit, "b" * 64, partition, path
-        )
+        return ImportedCurriculum(suite, "ecooorg/Cognitive_Lab", commit, "b" * 64, partition, path)
 
     monkeypatch.setattr(
         import_ace_curriculum.AceCurriculumAdapter, "import_skill_file", fake_import
     )
-    assert import_ace_curriculum.run(
-        "a" * 40,
-        "train",
-        Path("artifacts/ace-curriculum"),
-        skill_paths=["state/examples/ledger/skills/sum_even.json"],
-        repository_root=tmp_path,
-    ) == 0
+    assert (
+        import_ace_curriculum.run(
+            "a" * 40,
+            "train",
+            Path("artifacts/ace-curriculum"),
+            skill_paths=["state/examples/ledger/skills/sum_even.json"],
+            repository_root=tmp_path,
+        )
+        == 0
+    )
     output = tmp_path / "artifacts" / "ace-curriculum"
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     suite_file = output / "ace.train.sum_even.json"
@@ -45,16 +46,18 @@ def test_ace_import_runner_writes_suite_manifest_and_evidence(tmp_path: Path, mo
     )
     transfer_path = output / "transfer.sum_even.json"
     transfer_suite = json.loads(transfer_path.read_text(encoding="utf-8"))
-    assert transfer_suite["suite_sha256"] == (
-        manifest["transfer_benchmarks"][0]["generated_holdout_suite_sha256"]
+    assert (
+        transfer_suite["suite_sha256"]
+        == (manifest["transfer_benchmarks"][0]["generated_holdout_suite_sha256"])
     )
     assert transfer_suite["holdout"] is True
     assert len(transfer_suite["cases"]) == 100
     manifest_digest = manifest.pop("manifest_sha256")
     canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False)
     assert manifest_digest == hashlib.sha256(canonical.encode()).hexdigest()
-    assert json.loads((output / "evidence-checkpoint.json").read_text()) == (
-        manifest["evidence_checkpoint"]
+    assert (
+        json.loads((output / "evidence-checkpoint.json").read_text())
+        == (manifest["evidence_checkpoint"])
     )
     assert (output / "evidence.sqlite3").is_file()
 
@@ -62,25 +65,33 @@ def test_ace_import_runner_writes_suite_manifest_and_evidence(tmp_path: Path, mo
 def test_ace_import_runner_rejects_movable_refs_unsafe_output_and_fake_holdout(
     tmp_path: Path,
 ) -> None:
-    assert import_ace_curriculum.run(
-        "main",
-        "train",
-        Path("artifacts/ace-curriculum"),
-        repository_root=tmp_path,
-    ) == 2
-    assert import_ace_curriculum.run(
-        "a" * 40,
-        "train",
-        Path("outside"),
-        repository_root=tmp_path,
-    ) == 2
-    assert import_ace_curriculum.run(
-        "a" * 40,
-        "holdout",
-        Path("artifacts/ace-curriculum"),
-        repository_root=tmp_path,
-    ) == 2
-
+    assert (
+        import_ace_curriculum.run(
+            "main",
+            "train",
+            Path("artifacts/ace-curriculum"),
+            repository_root=tmp_path,
+        )
+        == 2
+    )
+    assert (
+        import_ace_curriculum.run(
+            "a" * 40,
+            "train",
+            Path("outside"),
+            repository_root=tmp_path,
+        )
+        == 2
+    )
+    assert (
+        import_ace_curriculum.run(
+            "a" * 40,
+            "holdout",
+            Path("artifacts/ace-curriculum"),
+            repository_root=tmp_path,
+        )
+        == 2
+    )
 
 
 def test_generated_ace_transfer_suites_are_seed_reproducible_and_disjoint() -> None:

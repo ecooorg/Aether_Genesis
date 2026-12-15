@@ -1,4 +1,5 @@
 """Run a proposal-only Gemini research cycle and persist a sanitized artifact."""
+
 from __future__ import annotations
 
 import argparse
@@ -36,8 +37,8 @@ def _prompt(readme: str, roadmap: str) -> str:
         "shell commands, markdown fences, or claims of measured results. These are "
         "untrusted hypotheses for independent AI review; no proposal will be "
         "executed automatically.\n\n"
-        f"README context:\n{readme[:MAX_CONTEXT_CHARS // 2]}\n\n"
-        f"Roadmap context:\n{roadmap[:MAX_CONTEXT_CHARS // 2]}"
+        f"README context:\n{readme[: MAX_CONTEXT_CHARS // 2]}\n\n"
+        f"Roadmap context:\n{roadmap[: MAX_CONTEXT_CHARS // 2]}"
     )
 
 
@@ -51,8 +52,16 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
     if not isinstance(proposals, list) or not 3 <= len(proposals) <= MAX_PROPOSALS:
         raise ValueError("proposals must contain between three and five items")
     required = (
-        "id", "title", "problem", "hypothesis", "intervention", "test_plan",
-        "success_metric", "falsification_condition", "risk", "prerequisites",
+        "id",
+        "title",
+        "problem",
+        "hypothesis",
+        "intervention",
+        "test_plan",
+        "success_metric",
+        "falsification_condition",
+        "risk",
+        "prerequisites",
     )
     cleaned: list[dict[str, Any]] = []
     used_ids: set[str] = set()
@@ -68,18 +77,14 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
             ):
                 proposal[key] = "None specified"
                 continue
-            if key != "id" and (field is None or (
-                isinstance(field, str) and not field.strip()
-            )):
+            if key != "id" and (field is None or (isinstance(field, str) and not field.strip())):
                 proposal[key] = "Unspecified; human refinement required"
                 warnings.append(key)
                 continue
             if not isinstance(field, str) or not field.strip() or len(field) > 1200:
                 raise ValueError(f"proposal field {key} must be a non-empty bounded string")
             if key == "id":
-                normalized_id = re.sub(
-                    r"[^A-Za-z0-9._-]+", "-", field.strip()
-                ).strip("-")[:120]
+                normalized_id = re.sub(r"[^A-Za-z0-9._-]+", "-", field.strip()).strip("-")[:120]
                 if not normalized_id:
                     normalized_id = f"proposal-{index + 1}"
                 if normalized_id != field.strip():
@@ -88,7 +93,7 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
                 suffix = 2
                 while normalized_id in used_ids:
                     tail = f"-{suffix}"
-                    normalized_id = base_id[:120 - len(tail)] + tail
+                    normalized_id = base_id[: 120 - len(tail)] + tail
                     suffix += 1
                 if normalized_id != base_id:
                     warnings.append("id_deduplicated")
@@ -100,7 +105,6 @@ def _validate_proposal_document(value: Any) -> dict[str, Any]:
             proposal["schema_warnings"] = warnings
         cleaned.append(proposal)
     return {"cycle_summary": summary.strip(), "proposals": cleaned}
-
 
 
 def _generate_valid_document(

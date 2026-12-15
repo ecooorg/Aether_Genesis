@@ -37,6 +37,9 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import lab_programs  # noqa: E402
 
 from aether_genesis.meta_learning import AdaptiveBudgetAllocator, StrategySummary  # noqa: E402
 from aether_genesis.skill_learning import SkillDefinition  # noqa: E402
@@ -175,6 +178,44 @@ def plan(
     return picks
 
 
+def plan_programs(
+    tasks: dict[str, Any], records: list[dict[str, Any]], tried: set[str], count: int
+) -> list[tuple[str, str, str]]:
+    """(task, source, schema) from ``lab_programs``: unsolved tasks, programs that pass the
+    task's published policy, examples and properties, never judged or tried before; round robin
+    over tasks, simplest schema order first."""
+    solved = {
+        r["task"]["id"]
+        for r in records
+        if r["project"]["id"] == PROJECT
+        and r["verdict"] == "accepted"
+        and r["task"]["id"] in tasks
+        and tasks[r["task"]["id"]].get("kind") != "speed"
+    }
+    judged = {r["candidate"]["sha256"] for r in records if r["project"]["id"] == PROJECT}
+    queues: list[tuple[str, list[tuple[str, str]]]] = []
+    for task_id in sorted(tasks):
+        task = tasks[task_id]
+        if task_id in solved or not task.get("examples"):
+            continue
+        queue = []
+        for schema, (source, function) in lab_programs.programs(task):
+            digest = hashlib.sha256(source.encode()).hexdigest()
+            if digest in judged or digest in tried:
+                continue
+            if lab_programs.policy_ok(source, task) and consistent(function, task):
+                queue.append((source, schema))
+        if queue:
+            queues.append((task_id, queue))
+    picks: list[tuple[str, str, str]] = []
+    while len(picks) < count and any(q for _, q in queues):
+        for task_id, queue in queues:
+            if queue and len(picks) < count:
+                source, schema = queue.pop(0)
+                picks.append((task_id, source, schema))
+    return picks
+
+
 # Python templates of the declarative operations, inside the lab's solve-task policy.
 SKILL_PYTHON = {
     "reverse": "({x})[::-1]",
@@ -186,7 +227,7 @@ SKILL_PYTHON = {
     "ace_top3_desc": "sorted({x})[::-1][:3]",
     "ace_value_span": "(max({x}) - min({x}))",
 }
-STRATEGIES = ("call-chain-search", "skill-acquisition")
+STRATEGIES = ("call-chain-search", "skill-acquisition", "program-schema-search")
 
 
 def _skill(operation: str) -> SkillDefinition:
@@ -331,11 +372,20 @@ def run(
         (t, src, st, round(acquisition_seconds / max(1, len(picks)), 4)) for t, src, st, _ in picks
     ]
     started = time.monotonic()
+    schema_picks = plan_programs(tasks, records, tried, shares["program-schema-search"])
+    schema_seconds = round((time.monotonic() - started) / max(1, len(schema_picks)), 4)
+    picks += [(t, src, "program-schema-search", schema_seconds) for t, src, _ in schema_picks]
+    tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in schema_picks}
+    started = time.monotonic()
     chain = plan(
         tasks, records, tried, count - len(picks)
     )  # the search also fills unused acquisition slots
     chain_seconds = round((time.monotonic() - started) / max(1, len(chain)), 4)
     picks += [(t, src, "call-chain-search", chain_seconds) for t, src in chain]
+    tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src in chain}
+    if len(picks) < count:  # program search fills whatever the other strategies left empty
+        extra = plan_programs(tasks, records, tried, count - len(picks))
+        picks += [(t, src, "program-schema-search", schema_seconds) for t, src, _ in extra]
     written = []
     for index, (task_id, source, strategy, seconds) in enumerate(picks):
         document = {

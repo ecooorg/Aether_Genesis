@@ -2,6 +2,7 @@
 
 This script is intentionally not a general-purpose untrusted-code runner.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,7 +42,6 @@ def _write_json(path: Path, value: object) -> None:
     )
 
 
-
 def _seeded_values(
     base_values: tuple[int, ...],
     *,
@@ -78,17 +78,12 @@ def run(
     suite = TaskSuite(
         f"stage-a-{profile_id}",
         "1",
-        tuple(
-            TaskCase(f"integer-{value}", value, value + target_offset)
-            for value in values
-        ),
+        tuple(TaskCase(f"integer-{value}", value, value + target_offset) for value in values),
         protected=False,
     )
 
     ledger = EvidenceLedger(output_dir / "evidence.sqlite3")
-    archive = PopulationArchive(
-        ledger, ArtifactStore(output_dir / "candidate-artifacts")
-    )
+    archive = PopulationArchive(ledger, ArtifactStore(output_dir / "candidate-artifacts"))
     parent = archive.register(
         PARENT_SOURCE,
         parent_sha256=None,
@@ -152,9 +147,7 @@ def run(
         for proposal in proposals
     )
 
-    pre_batch_checkpoint = ledger.export_checkpoint(
-        output_dir / "pre-batch-checkpoint.json"
-    )
+    pre_batch_checkpoint = ledger.export_checkpoint(output_dir / "pre-batch-checkpoint.json")
     engine = EvolutionEngine(
         ledger,
         archive,
@@ -175,9 +168,7 @@ def run(
     if len(accepted) != 1 or accepted[0].report.metrics.get("accuracy") != 1.0:
         raise RuntimeError("Stage A expected exactly one fully passing improvement")
 
-    final_checkpoint = ledger.export_checkpoint(
-        output_dir / "final-checkpoint.json"
-    )
+    final_checkpoint = ledger.export_checkpoint(output_dir / "final-checkpoint.json")
     if ledger.verify() or ledger.verify_against_checkpoint(pre_batch_checkpoint):
         raise RuntimeError("evidence ledger failed final verification")
     if ledger.verify_against_checkpoint(final_checkpoint):
@@ -219,9 +210,9 @@ def run(
         "pre_batch_checkpoint": pre_batch_checkpoint.name,
         "final_checkpoint": final_checkpoint.name,
     }
-    canonical = json.dumps(
-        manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
-    ).encode("utf-8")
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
     manifest["manifest_sha256"] = hashlib.sha256(canonical).hexdigest()
     _write_json(output_dir / "run-manifest.json", manifest)
 

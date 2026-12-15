@@ -68,7 +68,7 @@ def test_real_process_exit_after_comparison_recovers_without_rerunning_trial(
     )
     suite, baseline, spec = _batch(parent.candidate_sha256)
 
-    child = r'''
+    child = r"""
 import os
 import sys
 from aether_genesis.artifacts import ArtifactStore
@@ -116,7 +116,7 @@ engine.trial_batch_queued(
     batch_id="process-crash-batch", queue=queue, worker_id="crashing-worker",
 )
 os._exit(87)
-'''
+"""
     process = subprocess.run(
         [sys.executable, "-c", child, str(database), str(artifact_root)],
         cwd=Path(__file__).resolve().parents[1],
@@ -129,23 +129,21 @@ os._exit(87)
 
     recovered_ledger = EvidenceLedger(database)
     assert recovered_ledger.verify() == []
-    recovered_archive = PopulationArchive(
-        recovered_ledger, ArtifactStore(artifact_root)
-    )
+    recovered_archive = PopulationArchive(recovered_ledger, ArtifactStore(artifact_root))
     recovered_parent = next(
-        record for record in recovered_archive.records()
+        record
+        for record in recovered_archive.records()
         if record.candidate_sha256 == parent.candidate_sha256
     )
     comparison_events = [
-        event for event in recovered_ledger.events()
+        event
+        for event in recovered_ledger.events()
         if event["event_type"] == "evolution.candidate.compared"
         and event["payload"]["experiment_id"] == spec.experiment_id
     ]
     assert len(comparison_events) == 1
 
-    queue = ExperimentQueue(
-        recovered_ledger, clock=lambda: time.time() + 120.0
-    )
+    queue = ExperimentQueue(recovered_ledger, clock=lambda: time.time() + 120.0)
     assert queue.recover_expired() == (
         hashlib.sha256(f"process-crash-batch:{spec.request.candidate_sha256}".encode()).hexdigest(),
     )
@@ -167,12 +165,17 @@ os._exit(87)
     assert len(resumed) == 1
     assert resumed[0].comparison.accepted
     assert len(queue.list(status="completed")) == 1
-    assert len([
-        event for event in recovered_ledger.events()
-        if event["event_type"] == "evolution.candidate.compared"
-        and event["payload"]["experiment_id"] == spec.experiment_id
-    ]) == 1
-
+    assert (
+        len(
+            [
+                event
+                for event in recovered_ledger.events()
+                if event["event_type"] == "evolution.candidate.compared"
+                and event["payload"]["experiment_id"] == spec.experiment_id
+            ]
+        )
+        == 1
+    )
 
 
 def test_clean_copy_restore_preserves_ledger_and_content_addressed_artifacts(
@@ -185,10 +188,12 @@ def test_clean_copy_restore_preserves_ledger_and_content_addressed_artifacts(
     payload = b"checkpointed candidate evidence"
     reference = artifact_store.put(payload)
     ledger = EvidenceLedger(database)
-    ledger.append(ResearchEvent(
-        event_type="artifact.registered",
-        payload={"artifact_sha256": reference.sha256},
-    ))
+    ledger.append(
+        ResearchEvent(
+            event_type="artifact.registered",
+            payload={"artifact_sha256": reference.sha256},
+        )
+    )
     with sqlite3.connect(database) as connection:
         checkpoint = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
     assert checkpoint is not None and checkpoint[0] == 0

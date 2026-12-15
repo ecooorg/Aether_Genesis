@@ -79,9 +79,7 @@ def test_candidate_artifact_rejects_paths_outside_the_proposal_namespace(
     tmp_path: Path,
 ) -> None:
     with pytest.raises(ValueError, match="under artifacts/candidate-proposals"):
-        validate_gemini_candidate.validate(
-            Path("README.md"), repository_root=tmp_path
-        )
+        validate_gemini_candidate.validate(Path("README.md"), repository_root=tmp_path)
 
 
 @pytest.mark.parametrize(
@@ -94,9 +92,7 @@ def test_candidate_artifact_rejects_paths_outside_the_proposal_namespace(
         "def solve(value):\\n    return (lambda: value)()\\n",
     ],
 )
-def test_candidate_static_policy_rejects_non_allowlisted_ast(
-    tmp_path: Path, source: str
-) -> None:
+def test_candidate_static_policy_rejects_non_allowlisted_ast(tmp_path: Path, source: str) -> None:
     path = _write_fixture(tmp_path, source)
     report = validate_gemini_candidate.validate(path, repository_root=tmp_path)
     assert report["status"] == "rejected_static_review"

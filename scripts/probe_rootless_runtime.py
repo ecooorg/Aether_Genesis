@@ -1,4 +1,5 @@
 """Probe actual cgroup and writable-storage enforcement on the rootless worker."""
+
 from __future__ import annotations
 
 import argparse
@@ -67,9 +68,7 @@ def parse_cgroup_limits(document: dict[str, Any]) -> dict[str, int | float | boo
     try:
         cgroup = document["cgroup"]
         memory_max = int(cgroup["memory.max"])
-        cpu_quota, cpu_period = (
-            int(value) for value in str(cgroup["cpu.max"]).split()
-        )
+        cpu_quota, cpu_period = (int(value) for value in str(cgroup["cpu.max"]).split())
         pids_max = int(cgroup["pids.max"])
     except (KeyError, TypeError, ValueError):
         raise ValueError("rootless worker did not expose numeric cgroup v2 limits") from None
@@ -83,16 +82,9 @@ def parse_cgroup_limits(document: dict[str, Any]) -> dict[str, int | float | boo
     mounts = document.get("mounts")
     if not isinstance(mounts, list):
         raise ValueError("worker mount policy evidence is missing")
-    by_path = {
-        mount.get("mountpoint"): mount
-        for mount in mounts
-        if isinstance(mount, dict)
-    }
+    by_path = {mount.get("mountpoint"): mount for mount in mounts if isinstance(mount, dict)}
     root_mount = by_path.get("/")
-    if (
-        not isinstance(root_mount, dict)
-        or "ro" not in root_mount.get("mount_options", [])
-    ):
+    if not isinstance(root_mount, dict) or "ro" not in root_mount.get("mount_options", []):
         raise ValueError("worker root filesystem is not verified read-only")
 
     bounded_tmpfs: dict[str, int] = {}
@@ -137,20 +129,34 @@ def probe_rootless_limits(image: str, *, docker: str = "docker") -> dict[str, in
     if not (image.startswith("sha256:") or "@sha256:" in image):
         raise ValueError("worker image must be pinned by an immutable SHA-256 digest")
     command = [
-        docker, "run", "--rm", "--pull=never",
-        "--network=none", "--read-only",
-        "--user=65532:65532", "--cap-drop=ALL",
+        docker,
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--user=65532:65532",
+        "--cap-drop=ALL",
         "--security-opt=no-new-privileges:true",
-        "--ipc=private", "--cgroupns=private", "--shm-size=16m",
-        "--pids-limit=32", "--memory=256m", "--memory-swap=256m",
-        "--cpus=1.0", "--workdir=/tmp",
+        "--ipc=private",
+        "--cgroupns=private",
+        "--shm-size=16m",
+        "--pids-limit=32",
+        "--memory=256m",
+        "--memory-swap=256m",
+        "--cpus=1.0",
+        "--workdir=/tmp",
         "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m",
-        "--entrypoint=python", image, "-I", "-S", "-B", "-c", _PROBE_SOURCE,
+        "--entrypoint=python",
+        image,
+        "-I",
+        "-S",
+        "-B",
+        "-c",
+        _PROBE_SOURCE,
     ]
     try:
-        completed = subprocess.run(
-            command, capture_output=True, text=True, timeout=20, check=False
-        )
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=20, check=False)
     except subprocess.TimeoutExpired:
         raise RuntimeError("rootless runtime probe timed out") from None
     if completed.returncode != 0:

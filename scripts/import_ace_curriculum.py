@@ -1,4 +1,5 @@
 """Import verified ACE skill-example records into Genesis without executing predecessor code."""
+
 from __future__ import annotations
 
 import argparse
@@ -54,11 +55,13 @@ def _transfer_suite(task_name: str, *, seed: int, count: int = 100) -> TaskSuite
         if key in seen:
             continue
         seen.add(key)
-        cases.append(TaskCase(
-            f"{task_name}-generated-{len(cases):04d}",
-            values,
-            _reference_output(task_name, values),
-        ))
+        cases.append(
+            TaskCase(
+                f"{task_name}-generated-{len(cases):04d}",
+                values,
+                _reference_output(task_name, values),
+            )
+        )
     return TaskSuite(
         f"ace-transfer.{task_name}.seed-{seed}",
         "1",
@@ -111,8 +114,7 @@ def run(
             ledger, github_token=os.environ.get("COGNITIVE_LAB_READ_TOKEN") or None
         )
         imported = [
-            adapter.import_skill_file(path, commit_sha, partition=partition)
-            for path in skill_paths
+            adapter.import_skill_file(path, commit_sha, partition=partition) for path in skill_paths
         ]
         suites = []
         transfer_reports = []
@@ -147,12 +149,14 @@ def run(
                 encoding="utf-8",
             )
             temporary.replace(output / file_name)
-            suites.append({
-                "suite_id": item.suite.suite_id,
-                "suite_sha256": item.suite.digest,
-                "case_count": len(item.suite.cases),
-                "source_path": item.source_path,
-            })
+            suites.append(
+                {
+                    "suite_id": item.suite.suite_id,
+                    "suite_sha256": item.suite.digest,
+                    "case_count": len(item.suite.cases),
+                    "source_path": item.source_path,
+                }
+            )
             task_name = item.suite.suite_id.removeprefix("ace.train.")
             operation = ACE_OPERATIONS.get(task_name)
             if operation is None:
@@ -193,32 +197,33 @@ def run(
             }
             temporary_transfer = output / f"transfer.{task_name}.json.tmp"
             temporary_transfer.write_text(
-                json.dumps(
-                    transfer_suite_document, ensure_ascii=False, sort_keys=True, indent=2
-                ) + "\n",
+                json.dumps(transfer_suite_document, ensure_ascii=False, sort_keys=True, indent=2)
+                + "\n",
                 encoding="utf-8",
             )
             temporary_transfer.replace(transfer_suite_path)
             transfer = learner.evaluate_transfer(skill, item.suite, transfer_suite)
             if transfer.target_accuracy != 1.0 or transfer.retention_accuracy != 1.0:
                 raise ValueError(f"ACE transfer benchmark failed for {task_name}")
-            transfer_reports.append({
-                "task_name": task_name,
-                "skill_sha256": skill.digest,
-                "training_suite_sha256": item.suite.digest,
-                "generated_holdout_suite_id": transfer_suite.suite_id,
-                "generated_holdout_suite_sha256": transfer_suite.digest,
-                "generated_holdout_cases": len(transfer_suite.cases),
-                "generated_holdout_artifact": transfer_suite_path.name,
-                "seed": 7,
-                "reference_implementation": "genesis.ace-reference.v1",
-                "training_accuracy": acquisition.accuracy,
-                "transfer_accuracy": transfer.target_accuracy,
-                "retention_accuracy": transfer.retention_accuracy,
-                "transfer_gap": transfer.transfer_gap,
-                "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
-                "candidate_code_executed": False,
-            })
+            transfer_reports.append(
+                {
+                    "task_name": task_name,
+                    "skill_sha256": skill.digest,
+                    "training_suite_sha256": item.suite.digest,
+                    "generated_holdout_suite_id": transfer_suite.suite_id,
+                    "generated_holdout_suite_sha256": transfer_suite.digest,
+                    "generated_holdout_cases": len(transfer_suite.cases),
+                    "generated_holdout_artifact": transfer_suite_path.name,
+                    "seed": 7,
+                    "reference_implementation": "genesis.ace-reference.v1",
+                    "training_accuracy": acquisition.accuracy,
+                    "transfer_accuracy": transfer.target_accuracy,
+                    "retention_accuracy": transfer.retention_accuracy,
+                    "transfer_gap": transfer.transfer_gap,
+                    "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+                    "candidate_code_executed": False,
+                }
+            )
         ledger_problems = ledger.verify()
         if ledger_problems:
             raise ValueError(f"ACE evidence ledger failed verification: {ledger_problems[0]}")

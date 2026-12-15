@@ -31,7 +31,6 @@ def test_repository_language_check_reads_docx_paragraphs(tmp_path: Path) -> None
     assert russian in findings[0][1][0]
 
 
-
 def test_repository_language_check_preserves_native_language_source_analyses(
     tmp_path: Path,
 ) -> None:

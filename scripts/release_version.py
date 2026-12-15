@@ -1,4 +1,5 @@
 """Apply one idempotent semantic-version bump for a completed change cycle."""
+
 from __future__ import annotations
 
 import json
@@ -55,35 +56,36 @@ def apply_cycle(root: Path) -> str | None:
         raise ValueError("pyproject and package versions are inconsistent")
     version = bump_semver(current_match.group(1), values["bump"])
     if subprocess.run(
-        ["git", "tag", "--list", f"v{version}"], cwd=root, check=True,
-        capture_output=True, text=True,
+        ["git", "tag", "--list", f"v{version}"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip():
         raise ValueError(f"release tag v{version} already exists")
 
     date = datetime.now(ZoneInfo("Europe/Zurich")).date().isoformat()
     pyproject.write_text(
-        project_text[:current_match.start(1)] + version + project_text[current_match.end(1):],
+        project_text[: current_match.start(1)] + version + project_text[current_match.end(1) :],
         encoding="utf-8",
     )
-    init_text = (
-        init_text[:init_match.start(1)] + version + init_text[init_match.end(1):]
-    )
+    init_text = init_text[: init_match.start(1)] + version + init_text[init_match.end(1) :]
     package_init.write_text(init_text, encoding="utf-8")
-    cycles.append({
-        "cycle_id": values["cycle_id"],
-        "version": version,
-        "date": date,
-        "bump": values["bump"],
-    })
+    cycles.append(
+        {
+            "cycle_id": values["cycle_id"],
+            "version": version,
+            "date": date,
+            "bump": values["bump"],
+        }
+    )
     cycles_path.write_text(json.dumps(cycles, indent=2) + "\n", encoding="utf-8")
     changelog = root / "CHANGELOG.md"
     old_log = changelog.read_text(encoding="utf-8") if changelog.exists() else "# Changelog\n"
-    entry = (
-        f"## [{version}] - {date}\n\n"
-        f"- Completed change cycle: `{values['cycle_id']}`.\n\n"
+    entry = f"## [{version}] - {date}\n\n- Completed change cycle: `{values['cycle_id']}`.\n\n"
+    changelog.write_text(
+        old_log.replace("# Changelog\n", "# Changelog\n\n" + entry, 1), encoding="utf-8"
     )
-    changelog.write_text(old_log.replace("# Changelog\n", "# Changelog\n\n" + entry, 1),
-                         encoding="utf-8")
     return version
 
 

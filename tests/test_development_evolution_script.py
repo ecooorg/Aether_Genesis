@@ -47,7 +47,6 @@ def test_stage_a_profiles_cover_distinct_input_domains(tmp_path: Path) -> None:
     ]
 
 
-
 def test_seeded_fixture_generation_is_reproducible_and_domain_bounded() -> None:
     script = Path(__file__).parents[1] / "scripts" / "run_development_evolution.py"
     namespace = run_path(str(script))

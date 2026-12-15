@@ -1,4 +1,5 @@
 """Reject Cyrillic text in repository text files and archived Word documents."""
+
 from __future__ import annotations
 
 import re
@@ -8,14 +9,30 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 TEXT_SUFFIXES = {
-    ".py", ".md", ".rst", ".txt", ".toml", ".yaml", ".yml", ".json",
-    ".ini", ".cfg", ".sh", ".ps1", ".html", ".css", ".js", ".ts",
+    ".py",
+    ".md",
+    ".rst",
+    ".txt",
+    ".toml",
+    ".yaml",
+    ".yml",
+    ".json",
+    ".ini",
+    ".cfg",
+    ".sh",
+    ".ps1",
+    ".html",
+    ".css",
+    ".js",
+    ".ts",
 }
 CYRILLIC = re.compile(r"[\u0400-\u04FF\u0500-\u052F]")
-ARCHIVED_NATIVE_LANGUAGE_SOURCES = frozenset({
-    "archive/Comparison_ThreeRepos_vs_Genesis_2026-12-13.md",
-    "archive/genesis-analysis-plan.md",
-})
+ARCHIVED_NATIVE_LANGUAGE_SOURCES = frozenset(
+    {
+        "archive/Comparison_ThreeRepos_vs_Genesis_2026-12-13.md",
+        "archive/genesis-analysis-plan.md",
+    }
+)
 
 
 def cyrillic_snippets(text: str) -> list[str]:
@@ -25,7 +42,8 @@ def cyrillic_snippets(text: str) -> list[str]:
 def docx_text(path: Path) -> str:
     with ZipFile(path) as archive:
         parts = [
-            name for name in archive.namelist()
+            name
+            for name in archive.namelist()
             if name.startswith("word/") and name.endswith(".xml")
         ]
         paragraphs: list[str] = []
@@ -34,8 +52,7 @@ def docx_text(path: Path) -> str:
             for paragraph in root.iter():
                 if paragraph.tag.endswith("}p"):
                     value = "".join(
-                        node.text or "" for node in paragraph.iter()
-                        if node.tag.endswith("}t")
+                        node.text or "" for node in paragraph.iter() if node.tag.endswith("}t")
                     )
                     if value:
                         paragraphs.append(value)

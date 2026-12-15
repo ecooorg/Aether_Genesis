@@ -22,9 +22,7 @@ def test_container_image_must_be_pinned_by_digest() -> None:
 
 
 def test_local_worker_image_id_is_an_immutable_digest() -> None:
-    runner = DockerRootlessRunner(
-        DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True)
-    )
+    runner = DockerRootlessRunner(DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True))
     assert runner.config.image.startswith("sha256:")
 
 
@@ -74,7 +72,6 @@ def test_container_runner_is_disabled_by_default() -> None:
     assert result.status == "disabled"
 
 
-
 def test_enabled_runner_fails_closed_without_docker(monkeypatch) -> None:
     runner = DockerRootlessRunner(
         DockerSandboxConfig(
@@ -86,8 +83,6 @@ def test_enabled_runner_fails_closed_without_docker(monkeypatch) -> None:
     result = runner.run(b"def solve(value): return value\n", [1])
     assert result.status == "blocked"
     assert "Docker CLI" in (result.error or "")
-
-
 
 
 def _configured_rootless_runner(
@@ -141,7 +136,6 @@ def test_real_rootless_worker_enforces_output_file_limit() -> None:
     assert result.error == "container output exceeds size limit"
 
 
-
 def test_runner_factory_requires_explicit_backend_and_pinned_image() -> None:
     from aether_genesis.config import Settings
     from aether_genesis.sandbox import build_candidate_runner
@@ -149,9 +143,7 @@ def test_runner_factory_requires_explicit_backend_and_pinned_image() -> None:
     with pytest.raises(ValueError, match="sandbox_backend"):
         build_candidate_runner(Settings())
     with pytest.raises(ValueError, match="image"):
-        build_candidate_runner(
-            Settings(sandbox_backend="docker-rootless")
-        )
+        build_candidate_runner(Settings(sandbox_backend="docker-rootless"))
     runner = build_candidate_runner(
         Settings(
             sandbox_backend="docker-rootless",
@@ -244,11 +236,7 @@ def test_container_harness_uses_child_process_and_no_candidate_audit_hook() -> N
 
 
 def test_real_rootless_worker_rejects_forged_harness_envelope() -> None:
-    source = (
-        b"import os\n"
-        b"os._exit(0)\n"
-        b"def solve(value): return value\n"
-    )
+    source = b"import os\nos._exit(0)\ndef solve(value): return value\n"
     result = _configured_rootless_runner().run(source, [1])
     assert result.status == "failed"
     assert result.results == ()
@@ -274,18 +262,21 @@ def test_evaluator_sends_one_case_per_fresh_worker(monkeypatch) -> None:
         calls.append((self.config.worker_uid, candidate, inputs))
         if candidate == source:
             return CandidateRun(
-                digest, "completed",
+                digest,
+                "completed",
                 ({"ok": True, "value": inputs[0] + 1},),
             )
         assert candidate == _EVALUATOR_SOURCE
         return CandidateRun(
-            hashlib.sha256(candidate).hexdigest(), "completed",
+            hashlib.sha256(candidate).hexdigest(),
+            "completed",
             ({"ok": True, "value": True},),
         )
 
     monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
     suite = TaskSuite(
-        "held-out", "v1",
+        "held-out",
+        "v1",
         (TaskCase("case-a", 1, 2), TaskCase("case-b", 2, 3)),
         protected=True,
     )
@@ -320,7 +311,8 @@ def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
 
     monkeypatch.setattr(DockerRootlessRunner, "run", fake_run)
     suite = TaskSuite(
-        "held-out", "v1",
+        "held-out",
+        "v1",
         (TaskCase("case-a", 1, 2), TaskCase("case-b", 2, 3)),
         protected=True,
     )
@@ -331,14 +323,14 @@ def test_evaluator_stops_after_worker_failure(monkeypatch) -> None:
     assert calls == [[1]]
 
 
-
 def test_real_rootless_evaluator_runs_suite_in_isolated_workers() -> None:
     import hashlib
 
     source = b"def solve(value): return value + 1\n"
     digest = hashlib.sha256(source).hexdigest()
     suite = TaskSuite(
-        "worker-isolation", "v1",
+        "worker-isolation",
+        "v1",
         (TaskCase("first", 10, 11), TaskCase("second", 20, 21)),
         protected=True,
     )
@@ -349,17 +341,18 @@ def test_real_rootless_evaluator_runs_suite_in_isolated_workers() -> None:
     assert report.metrics["accuracy"] == 1.0
 
 
-
 def test_container_cleanup_requires_verified_absence(monkeypatch) -> None:
     from subprocess import CompletedProcess
 
     runner = DockerRootlessRunner(
         DockerSandboxConfig(image="registry.example/worker@sha256:" + "a" * 64)
     )
-    responses = iter([
-        CompletedProcess(["docker", "rm"], 0, "", ""),
-        CompletedProcess(["docker", "inspect"], 0, "[]", ""),
-    ])
+    responses = iter(
+        [
+            CompletedProcess(["docker", "rm"], 0, "", ""),
+            CompletedProcess(["docker", "inspect"], 0, "[]", ""),
+        ]
+    )
     monkeypatch.setattr(
         "aether_genesis.sandbox.subprocess.run",
         lambda *args, **kwargs: next(responses),
@@ -375,17 +368,18 @@ def test_container_cleanup_accepts_confirmed_absence(monkeypatch) -> None:
     runner = DockerRootlessRunner(
         DockerSandboxConfig(image="registry.example/worker@sha256:" + "b" * 64)
     )
-    responses = iter([
-        CompletedProcess(["docker", "rm"], 1, "", "Error: No such object: worker"),
-        CompletedProcess(["docker", "inspect"], 1, "", "Error: No such object: worker"),
-    ])
+    responses = iter(
+        [
+            CompletedProcess(["docker", "rm"], 1, "", "Error: No such object: worker"),
+            CompletedProcess(["docker", "inspect"], 1, "", "Error: No such object: worker"),
+        ]
+    )
     monkeypatch.setattr(
         "aether_genesis.sandbox.subprocess.run",
         lambda *args, **kwargs: next(responses),
     )
 
     runner._remove_container_and_verify("docker", "aether-worker-test")
-
 
 
 def test_evaluator_runs_in_distinct_unprivileged_container(monkeypatch) -> None:
@@ -407,7 +401,8 @@ def test_evaluator_runs_in_distinct_unprivileged_container(monkeypatch) -> None:
             return CandidateRun(digest, "completed", ({"ok": True, "value": 2},))
         assert candidate == _EVALUATOR_SOURCE
         return CandidateRun(
-            hashlib.sha256(candidate).hexdigest(), "completed",
+            hashlib.sha256(candidate).hexdigest(),
+            "completed",
             ({"ok": True, "value": True},),
         )
 
@@ -434,6 +429,7 @@ def test_isolated_evaluator_failure_never_counts_as_a_pass(monkeypatch) -> None:
             enabled=True,
         )
     )
+
     def fake_run(self, candidate: bytes, inputs: list[object], *, seed: int = 0) -> CandidateRun:
         if candidate == source:
             return CandidateRun(digest, "completed", ({"ok": True, "value": 1},))
@@ -479,13 +475,12 @@ def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
     runner = _configured_rootless_runner()
     parent_source = b"def solve(value): return value + 7\n"
     public_suite = TaskSuite(
-        "integer-differential", "v1",
+        "integer-differential",
+        "v1",
         (TaskCase("public-a", 1, 8), TaskCase("public-b", 2, 9)),
     )
     store = EphemeralHoldoutStore(ArtifactStore(tmp_path / "holdout"), runner)
-    holdout = store.create(
-        parent_source, public_suite, sample_count=4, seed=20261213
-    )
+    holdout = store.create(parent_source, public_suite, sample_count=4, seed=20261213)
     restored = store.load(holdout.artifact_sha256)
     assert restored.suite.digest == holdout.suite.digest
 
@@ -502,20 +497,21 @@ def test_real_rootless_differential_holdout_end_to_end(tmp_path) -> None:
     assert report.metrics["accuracy"] == 1.0
 
 
-
 def test_evaluation_rejects_candidate_uid_shared_with_evaluator() -> None:
     runner = DockerRootlessRunner(
-        DockerSandboxConfig(
-            image="sha256:" + "d" * 64, enabled=True, worker_uid=65533
-        )
+        DockerSandboxConfig(image="sha256:" + "d" * 64, enabled=True, worker_uid=65533)
     )
     source = b"def solve(value): return value\n"
     import hashlib
 
     suite = TaskSuite("uid-separation", "v1", (TaskCase("one", 1, 1),), protected=True)
     request = EvaluationRequest(
-        hashlib.sha256(source).hexdigest(), suite.suite_id, suite.version,
-        1, suite.version, 5,
+        hashlib.sha256(source).hexdigest(),
+        suite.suite_id,
+        suite.version,
+        1,
+        suite.version,
+        5,
     )
     with pytest.raises(ValueError, match="distinct from evaluator UID"):
         runner.evaluate(request, suite, source)
@@ -525,19 +521,23 @@ def test_attestation_rejects_unobserved_or_mismatched_image(monkeypatch) -> None
     import json
     from subprocess import CompletedProcess
 
-    runner = DockerRootlessRunner(
-        DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True)
+    runner = DockerRootlessRunner(DockerSandboxConfig(image="sha256:" + "a" * 64, enabled=True))
+    responses = iter(
+        [
+            CompletedProcess(
+                ["docker", "info"],
+                0,
+                json.dumps(["name=rootless", "name=seccomp,profile=builtin"]),
+                "",
+            ),
+            CompletedProcess(
+                ["docker", "image", "inspect"],
+                0,
+                json.dumps([{"Id": "sha256:" + "b" * 64, "RepoDigests": []}]),
+                "",
+            ),
+        ]
     )
-    responses = iter([
-        CompletedProcess(
-            ["docker", "info"], 0,
-            json.dumps(["name=rootless", "name=seccomp,profile=builtin"]), "",
-        ),
-        CompletedProcess(
-            ["docker", "image", "inspect"], 0,
-            json.dumps([{"Id": "sha256:" + "b" * 64, "RepoDigests": []}]), "",
-        ),
-    ])
     monkeypatch.setattr(
         "aether_genesis.sandbox.subprocess.run",
         lambda *args, **kwargs: next(responses),
@@ -545,6 +545,7 @@ def test_attestation_rejects_unobserved_or_mismatched_image(monkeypatch) -> None
     monkeypatch.setattr(runner, "_docker", lambda: "docker")
     with pytest.raises(RuntimeError, match="does not match configured digest"):
         runner.attestation()
+
 
 def test_worker_attestation_distinguishes_requested_limits_from_observed_limits() -> None:
     from dataclasses import asdict
@@ -568,6 +569,7 @@ def test_worker_attestation_distinguishes_requested_limits_from_observed_limits(
     assert attestation.image_id == "sha256:" + "a" * 64
     assert any("rootless" in option for option in attestation.observed_security_options)
     assert any("seccomp" in option for option in attestation.observed_security_options)
+
 
 def test_nonzero_container_output_is_not_relayed_to_reports(monkeypatch) -> None:
     runner = DockerRootlessRunner(
@@ -594,4 +596,3 @@ def test_nonzero_container_output_is_not_relayed_to_reports(monkeypatch) -> None
     assert result.status == "failed"
     assert result.error == "container exited with code 1"
     assert "candidate-controlled" not in (result.error or "")
-

@@ -58,6 +58,7 @@ def test_deterministic_evaluator_reports_candidate_errors() -> None:
     assert report.status == "failed"
     assert len(report.failures) == 3
 
+
 def test_evaluator_rejects_candidate_digest_mismatch() -> None:
     class DifferentCandidate:
         candidate_sha256 = "b" * 64

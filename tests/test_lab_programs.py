@@ -1,0 +1,159 @@
+"""Genesis's lab program schemas: every rendered source means exactly what its closure computes.
+
+The adapter never executes generated text; it evaluates the closures. These tests execute the
+rendered sources (deterministic schema output, never model output) only to prove that each source
+and its closure agree, and that every source passes the lab's published policy for its task."""
+
+import importlib.util
+import json
+import random
+from pathlib import Path
+
+ROOT = next(
+    p for p in Path(__file__).resolve().parents if (p / "scripts" / "lab_programs.py").exists()
+)
+SPEC = importlib.util.spec_from_file_location(
+    "genesis_lab_programs", ROOT / "scripts" / "lab_programs.py"
+)
+assert SPEC and SPEC.loader
+programs = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(programs)
+
+SAFE = {
+    "len": len,
+    "list": list,
+    "set": set,
+    "sorted": sorted,
+    "sum": sum,
+    "max": max,
+    "min": min,
+    "range": range,
+    "abs": abs,
+}
+SPEED = {
+    "dedupe_stable": {
+        "kind": "speed",
+        "function": "dedupe_stable",
+        "output": "list",
+        "names": ["dedupe_stable", "int", "list", "result", "seen", "set", "value", "values"],
+        "calls": ["list", "set"],
+        "methods": [["result", "append"], ["seen", "add"]],
+    },
+    "singles_sorted": {
+        "kind": "speed",
+        "function": "singles_sorted",
+        "output": "list",
+        "names": [
+            "int",
+            "list",
+            "repeated",
+            "result",
+            "seen",
+            "set",
+            "singles_sorted",
+            "sorted",
+            "value",
+            "values",
+        ],
+        "calls": ["list", "set", "sorted"],
+        "methods": [
+            ["repeated", "add"],
+            ["repeated", "append"],
+            ["result", "append"],
+            ["result", "sort"],
+            ["seen", "add"],
+            ["seen", "append"],
+        ],
+    },
+    "first_repeat": {
+        "kind": "speed",
+        "function": "first_repeat",
+        "output": "int",
+        "names": ["first_repeat", "int", "list", "seen", "set", "value", "values"],
+        "calls": ["list", "set"],
+        "methods": [["seen", "add"], ["seen", "append"]],
+    },
+}
+SOLVE = {
+    "kind": "solve",
+    "function": "f",
+    "output": "int",
+    "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum",
+    ],
+}
+
+
+def _inputs(rng):
+    yield []
+    yield [0]
+    for _ in range(25):
+        yield [rng.randint(-6, 6) for _ in range(rng.randint(0, 14))]
+    yield [5, 1, 3, 1, 2, 4, 0]  # a min_coins-shaped input with a positive target
+
+
+def _agree(source, closure, function, rng):
+    namespace = {"__builtins__": SAFE}
+    exec(compile(source, "candidate.py", "exec"), namespace)  # noqa: S102 - schema text, test only
+    for values in _inputs(rng):
+        try:
+            expected = closure(list(values))
+        except (ValueError, IndexError, TypeError):
+            expected = "error"
+        try:
+            got = namespace[function](list(values))
+        except (ValueError, IndexError, TypeError):
+            got = "error"
+        if isinstance(got, set) or isinstance(expected, set):
+            got, expected = sorted(got), sorted(expected)
+        assert got == expected, (source, values, got, expected)
+
+
+def test_speed_programs_mean_what_they_say_and_follow_the_task_policy():
+    rng = random.Random(3)
+    for task in SPEED.values():
+        found = list(programs.speed_programs(task))
+        assert found, task["function"]
+        for source, closure in found:
+            assert programs.policy_ok(source, task), source
+            _agree(source, closure, task["function"], rng)
+
+
+def test_solve_programs_mean_what_they_say_and_follow_the_solve_policy():
+    rng = random.Random(4)
+    count = 0
+    for name, schema in programs.SOLVE_SCHEMAS.items():
+        for source, closure in schema("f"):
+            assert programs.policy_ok(source, SOLVE), (name, source)
+            _agree(source, closure, "f", rng)
+            count += 1
+    assert count > 200
+
+
+def test_the_speed_policy_check_rejects_foreign_names_and_comparisons():
+    task = SPEED["dedupe_stable"]
+    assert not programs.policy_ok("def dedupe_stable(values):\n    x = []\n    return x\n", task)
+    bad = (
+        "def dedupe_stable(values):\n    for value in values:\n"
+        "        if value in values:\n            return values\n"
+    )
+    assert not programs.policy_ok(bad, task)
+    assert not programs.policy_ok("def f(values):\n    import os\n", SOLVE)
+
+
+def test_schema_order_is_deterministic():
+    first = [s for _, (s, _) in programs.programs(dict(SOLVE, examples=[]))]
+    assert first == [s for _, (s, _) in programs.programs(dict(SOLVE, examples=[]))]
+    assert json.dumps(first)  # plain strings

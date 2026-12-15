@@ -1,4 +1,5 @@
 """Verify and hash the full Stage A evidence bundle before external attestation."""
+
 from __future__ import annotations
 
 import argparse
@@ -30,9 +31,9 @@ def _verify_run(run_dir: Path, commit: str) -> dict[str, Any]:
     manifest_path = run_dir / "run-manifest.json"
     manifest = _load_object(manifest_path)
     claimed_digest = manifest.pop("manifest_sha256", None)
-    canonical = json.dumps(
-        manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
-    ).encode("utf-8")
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
     if claimed_digest != hashlib.sha256(canonical).hexdigest():
         raise ValueError(f"run manifest digest mismatch: {run_dir}")
     if manifest.get("code_revision") != commit:
@@ -54,15 +55,11 @@ def _verify_run(run_dir: Path, commit: str) -> dict[str, Any]:
         raise ValueError(f"pre-batch checkpoint mismatch: {run_dir}")
     if ledger.verify_against_checkpoint(final_checkpoint):
         raise ValueError(f"final checkpoint mismatch: {run_dir}")
-    archive = PopulationArchive(
-        ledger, ArtifactStore(run_dir / "candidate-artifacts")
-    )
+    archive = PopulationArchive(ledger, ArtifactStore(run_dir / "candidate-artifacts"))
     for record in archive.records():
         archive.source(record)
     with sqlite3.connect(database) as connection:
-        checkpoint_result = connection.execute(
-            "PRAGMA wal_checkpoint(TRUNCATE)"
-        ).fetchone()
+        checkpoint_result = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
     if checkpoint_result is None or checkpoint_result[0] != 0:
         raise ValueError(f"evidence WAL could not be checkpointed: {run_dir}")
     if ledger.verify():
@@ -88,9 +85,7 @@ def build_manifest(directory: Path, *, commit: str, run_id: int) -> dict[str, An
     if not run_manifests or len(run_manifests) != int(summary["profile_count"]):
         raise ValueError("matrix run-manifest count does not match summary")
 
-    verified_runs = [
-        _verify_run(path.parent, commit) for path in run_manifests
-    ]
+    verified_runs = [_verify_run(path.parent, commit) for path in run_manifests]
     candidate_count = sum(item["candidate_count"] for item in verified_runs)
     accepted_count = sum(item["accepted_count"] for item in verified_runs)
     if candidate_count != int(summary["candidate_trials"]):
@@ -112,11 +107,13 @@ def build_manifest(directory: Path, *, commit: str, run_id: int) -> dict[str, An
         if total_bytes > _MAX_TOTAL_BYTES or len(files) >= _MAX_FILES:
             raise ValueError("evidence bundle exceeds aggregate size or file-count limit")
         relative = path.relative_to(directory).as_posix()
-        files.append({
-            "path": relative,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "size_bytes": size,
-        })
+        files.append(
+            {
+                "path": relative,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "size_bytes": size,
+            }
+        )
 
     return {
         "schema_version": 1,
@@ -139,18 +136,21 @@ def main() -> int:
     args = parser.parse_args()
     manifest = build_manifest(args.directory, commit=args.commit, run_id=args.run_id)
     output = args.directory / "stage-a-evidence-manifest.json"
-    output.write_text(
-        json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+    output.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "source_commit": manifest["source_commit"],
+                "workflow_run_id": manifest["workflow_run_id"],
+                "verified_run_count": manifest["verified_run_count"],
+                "candidate_trial_count": manifest["candidate_trial_count"],
+                "accepted_count": manifest["accepted_count"],
+                "file_count": len(manifest["files"]),
+                "manifest_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+            },
+            sort_keys=True,
+        )
     )
-    print(json.dumps({
-        "source_commit": manifest["source_commit"],
-        "workflow_run_id": manifest["workflow_run_id"],
-        "verified_run_count": manifest["verified_run_count"],
-        "candidate_trial_count": manifest["candidate_trial_count"],
-        "accepted_count": manifest["accepted_count"],
-        "file_count": len(manifest["files"]),
-        "manifest_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
-    }, sort_keys=True))
     return 0
 
 
