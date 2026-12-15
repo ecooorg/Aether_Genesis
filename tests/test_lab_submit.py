@@ -138,3 +138,56 @@ def test_the_ucb_allocator_splits_the_budget_and_favours_the_strategy_that_finds
     records = [rec("skill-acquisition", True)] * 6 + [rec("call-chain-search", False)] * 6
     shares = lab.allocate(records, 6)
     assert shares["skill-acquisition"] > shares["call-chain-search"]
+
+
+def test_chains_are_interpreted_call_by_call():
+    assert lab.chain_of("len(set(values))") == ["len", "set"]
+    assert lab.chain_function("sorted(set(values))")([3, 1, 3]) == [1, 3]
+    assert lab.chain_function("values")([2, 1]) == [2, 1]
+
+
+def test_pre_filter_keeps_only_chains_that_match_examples_and_properties():
+    task = {
+        "function": "unique_sorted",
+        "output": "list",
+        "calls": ["list", "set", "sorted"],
+        "examples": [
+            {"input": [3, 1, 2], "output": [1, 2, 3]},
+            {"input": [5, 5, 1, 2, 5], "output": [1, 2, 5]},
+        ],
+        "properties": ["permutation", "duplication"],
+    }
+    picks = lab.plan({"unique_sorted": task}, [], set(), 50)
+    sources = [s for _, s in picks]
+    assert lab.source_for("unique_sorted", "sorted(set(values))") in sources
+    assert lab.source_for("unique_sorted", "sorted(values)") not in sources  # keeps repeats
+    assert lab.source_for("unique_sorted", "set(values)") not in sources  # not a list
+    assert all(
+        lab.consistent(lab.chain_function(s.split("return ")[1].strip()), task) for s in sources
+    )
+
+
+def test_a_property_rules_out_a_chain_that_matches_the_examples_by_chance():
+    task = {"examples": [{"input": [1, 2], "output": [1, 2]}], "properties": ["reversal"]}
+    assert not lab.consistent(lambda v: list(v), task)
+    assert lab.consistent(lambda v: sorted(v), task)
+    assert lab.consistent(lambda v: v, {"examples": []})  # older contract: nothing to check
+    broken = {"examples": [{"input": [1], "output": 0}]}
+    assert not lab.consistent(lambda v: int("x"), broken)  # an error is a mismatch
+
+
+def test_tasks_without_a_consistent_chain_get_no_submission(tmp_path):
+    tasks = {
+        "tasks": {
+            "balanced_brackets": {
+                "function": "balanced_brackets",
+                "output": "int",
+                "calls": ["len", "list", "set", "sorted"],
+                "examples": [{"input": [1, 2], "output": 1}, {"input": [2, 1], "output": 0}],
+                "properties": [],
+            }
+        }
+    }
+    files = {"tasks.json": json.dumps(tasks).encode(), "evidence.jsonl": b""}
+    now = datetime.now(UTC)
+    assert lab.run(tmp_path / "o", tmp_path / "n", "d" * 40, 4, now, fetcher=files.get) == []

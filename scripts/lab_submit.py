@@ -8,6 +8,11 @@ Genesis brings its own mechanisms to the lab:
   up to two operations of ``SkillDefinition.OPERATIONS`` are run by Genesis's trusted declarative
   interpreter (``SkillDefinition.apply``) on the task's public examples; only a chain that matches
   every example is translated into Python and submitted;
+- pre-filter (2026-12-15, C5.0 lesson: 85 of 86 judged chains were wrong): when the lab publishes
+  public ``examples`` and metamorphic ``properties`` for a task (``tasks.json``), a search chain is
+  submitted only if Python's own builtins (``len``, ``sorted``, ``set``, ``list``) applied in the
+  chain's order reproduce every example and keep every property on the examples. The chain is
+  interpreted call by call; no generated source text is executed;
 - budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
   UCB) over the strategies' lab outcomes (score = novel acceptance, cost = search seconds).
 
@@ -38,7 +43,7 @@ from aether_genesis.skill_learning import SkillDefinition  # noqa: E402
 LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/lab-ledger/"
 PROJECT = "aether_genesis"
 MAX_DEPTH = 3
-INT_CALLS = {"len"}
+INT_CALLS = {"len", "sum", "max", "min"}  # widened 2026-12-15; only calls the task allows are used
 LIST_CALLS = {"sorted", "set", "list"}
 
 
@@ -71,6 +76,63 @@ def expressions(calls: list[str], output: str) -> list[str]:
     return found
 
 
+BUILTINS: dict[str, Callable[[Any], Any]] = {
+    "len": len,
+    "sum": sum,
+    "max": max,
+    "min": min,
+    "sorted": sorted,
+    "set": set,
+    "list": list,
+}
+TRANSFORMS: dict[str, Callable[[list[int]], list[list[int]]]] = {
+    "permutation": lambda v: [v[::-1], sorted(v), v[1:] + v[:1]],
+    "duplication": lambda v: [v + v],
+    "reversal": lambda v: [v[::-1]],
+}
+
+
+def chain_of(expression: str) -> list[str]:
+    """``len(set(values))`` -> ``["len", "set"]`` (outermost first)."""
+    names = []
+    while expression != "values":
+        name, _, rest = expression.partition("(")
+        names.append(name)
+        expression = rest[:-1]
+    return names
+
+
+def consistent(function: Callable[[list[int]], Any], task: dict[str, Any]) -> bool:
+    """Reproduces every public example and keeps every declared property on the examples. A task
+    without published examples accepts everything (older lab contract)."""
+    examples = task.get("examples") or []
+    try:
+        for example in examples:
+            values = list(example["input"])
+            result = function(list(values))
+            if result != example["output"]:
+                return False
+            for prop in task.get("properties") or []:
+                for changed in TRANSFORMS.get(prop, lambda v: [])(values):
+                    if function(list(changed)) != result:
+                        return False
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+def chain_function(expression: str) -> Callable[[list[int]], Any]:
+    names = chain_of(expression)
+
+    def apply(values: list[int]) -> Any:
+        value: Any = values
+        for name in reversed(names):
+            value = BUILTINS[name](value)
+        return value
+
+    return apply
+
+
 def source_for(function: str, expression: str) -> str:
     return f"def {function}(values):\n    return {expression}\n"
 
@@ -92,7 +154,9 @@ def plan(
         if task_id in solved:
             continue
         queue = [
-            source_for(task["function"], e) for e in expressions(task["calls"], task["output"])
+            source_for(task["function"], e)
+            for e in expressions(task["calls"], task["output"])
+            if consistent(chain_function(e), task)
         ]
         queue = [s for s in queue if hashlib.sha256(s.encode()).hexdigest() not in judged | tried]
         if queue:
@@ -128,6 +192,13 @@ def _skill(operation: str) -> SkillDefinition:
     )
 
 
+def _apply_skills(skills: list[SkillDefinition], values: list[int]) -> Any:
+    value: Any = list(values)
+    for skill in skills:
+        value = skill.apply(value)
+    return value
+
+
 def acquire(task: dict[str, Any]) -> list[str]:
     """Expressions of operation chains (length 1 or 2) that match every public example."""
     examples = task.get("examples") or []
@@ -148,6 +219,8 @@ def acquire(task: dict[str, Any]) -> list[str]:
                         break
             except (TypeError, ValueError):
                 ok = False
+            if ok and task.get("properties"):
+                ok = consistent(lambda v, skills=skills: _apply_skills(skills, v), task)
             if ok:
                 text = "values"
                 for op in chain:
