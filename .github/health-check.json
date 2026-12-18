@@ -6,10 +6,6 @@
     {
       "workflow": "Aether Lab submissions",
       "max_age_min": 180
-    },
-    {
-      "workflow": "CI",
-      "max_age_min": 1500
     }
   ],
   "branches": [
