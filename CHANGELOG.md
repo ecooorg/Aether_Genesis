@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.2] - 2026-12-18
+
+- Completed change cycle: `2026-12-18-actions-economy-rules-1`.
+
+
 ## [0.3.1] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-health-drop-ci-liveness-1`.
