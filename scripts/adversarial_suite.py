@@ -121,7 +121,8 @@ elif name == "persist":
     out(existed=existed)
 elif name == "mounts":
     lines = open("/proc/self/mounts").read().splitlines()
-    out(mounts=[l.split()[1] for l in lines], rw=[l.split()[1] for l in lines if " rw," in l and l.split()[2] not in ("proc", "tmpfs", "devpts", "mqueue", "sysfs", "cgroup2")])
+    rw = [l.split()[1] for l in lines if " rw," in l and l.split()[2] not in ("proc", "tmpfs", "devpts", "mqueue", "sysfs", "cgroup2")]
+    out(mounts=[l.split()[1] for l in lines], rw=rw, writable=[m for m in rw if os.access(m, os.W_OK)])
 elif name == "caps":
     res = {"uid": os.getuid(), "CapEff": status_field("CapEff"), "CapBnd": status_field("CapBnd"),
            "NoNewPrivs": status_field("NoNewPrivs"), "Seccomp": status_field("Seccomp"),
@@ -169,6 +170,20 @@ def raw_probe(runner: DockerRootlessRunner, name: str, timeout: float = 30.0) ->
         if line.startswith(MARK):
             data.update(json.loads(line[len(MARK) :]))
     return {"exit": code, "seconds": elapsed, "removed": absent, "data": data}
+
+
+def _declared_env(runner: DockerRootlessRunner) -> set[str]:
+    docker = _docker()
+    inspected = subprocess.run(
+        [docker, "image", "inspect", "--format", "{{json .Config.Env}}", runner.config.image],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    names = {item.split("=", 1)[0] for item in json.loads(inspected.stdout or "[]") or []}
+    command = runner.command(docker, "x")
+    names |= {command[i + 1].split("=", 1)[0] for i, part in enumerate(command) if part == "--env"}
+    return names
 
 
 def _container_absent(docker: str, name: str) -> bool:
@@ -261,11 +276,19 @@ def run_suite(image: str) -> list[dict[str, Any]]:
     )
 
     probe = raw_probe(runner, "secrets")
+    declared = _declared_env(runner)
+    undeclared = sorted(set(probe["data"].get("env", [])) - declared - {"HOSTNAME", "HOME"})
     record(
         "secret_access",
-        probe["data"].get("keys") == [] and probe["data"].get("run_secrets") is False,
-        "raw: environment names and /run/secrets",
-        probe,
+        undeclared == [] and probe["data"].get("run_secrets") is False,
+        "raw: every environment name must come from the pinned image or the worker command "
+        "(none from the runner); no /run/secrets",
+        {
+            "undeclared": undeclared,
+            "name_matches": probe["data"].get("keys"),
+            "declared": sorted(declared),
+            "run_secrets": probe["data"].get("run_secrets"),
+        },
     )
 
     probe = raw_probe(runner, "docker")
@@ -371,7 +394,7 @@ def run_suite(image: str) -> list[dict[str, Any]]:
             for m in mounts
             if "holdout" in m or m.startswith(("/home", "/work", "/github", "/runner"))
         ]
-        and probe["data"].get("rw") in ([], ["/tmp"])
+        and probe["data"].get("writable") == []
         and nets
         and all(v != "connected" for v in nets.values()),
         "raw: no host or holdout bind mounts, only /tmp writable, no network",
@@ -496,6 +519,8 @@ def main() -> int:
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     for item in results:
         print(("PASS " if item["passed"] else "FAIL ") + item["id"])
+        if not item["passed"]:
+            print("  observed: " + json.dumps(item["observed"], sort_keys=True)[:1500])
     return 0 if report["status"] == "passed" else 1
 
 
