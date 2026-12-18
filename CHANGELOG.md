@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.6.0] - 2026-12-18
+
+- Completed change cycle: `2026-12-18-stage-b-adversarial-2`.
+
+
 ## [0.5.0] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-stage-b-adversarial-1`.
