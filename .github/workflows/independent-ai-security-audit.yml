@@ -143,6 +143,11 @@ jobs:
           collect recovery.yml recovery-report recovery-report.json RECOVERY_REPORT
           collect holdout.yml holdout-manifest holdout-manifest.json HOLDOUT_MANIFEST
           collect evaluator.yml evaluator-isolation evaluator-isolation-report.json EVALUATOR_REPORT
+          # main branch rules as enforced by GitHub (not a repository file): no force push, no deletion
+          mkdir -p artifacts/security-audit/prereq
+          if gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" > artifacts/security-audit/prereq/main-branch-rules.json; then
+            echo "BRANCH_RULES=artifacts/security-audit/prereq/main-branch-rules.json" >> "$GITHUB_ENV"
+          fi
 
       - name: Run independent AI source and evidence audit
         env:
@@ -174,6 +179,7 @@ jobs:
             ${RECOVERY_REPORT:+--recovery-report "$RECOVERY_REPORT"} \
             ${HOLDOUT_MANIFEST:+--holdout-manifest "$HOLDOUT_MANIFEST"} \
             ${EVALUATOR_REPORT:+--evaluator-isolation-report "$EVALUATOR_REPORT"} \
+            ${BRANCH_RULES:+--branch-rules "$BRANCH_RULES"} \
             --output-dir artifacts/security-audit/output
 
       - name: Attest independent AI security report

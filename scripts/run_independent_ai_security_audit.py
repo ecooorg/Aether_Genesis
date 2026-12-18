@@ -96,6 +96,12 @@ def _sha256(data: bytes) -> str:
 def _prerequisites(paths: dict[str, Path | None]) -> dict[str, Any]:
     """Compact summary of the signed Stage B prerequisite reports (they hold no secrets)."""
     summary: dict[str, Any] = {}
+    rules_path = paths.get("branch_rules")
+    if rules_path is not None and rules_path.exists():
+        rules = json.loads(rules_path.read_text(encoding="utf-8"))
+        summary["main_branch_rules_enforced_by_github"] = sorted(
+            {item.get("type") for item in rules if isinstance(item, dict)}
+        )
     for role in ("adversarial", "recovery", "holdout", "evaluator"):
         path = paths.get(role)
         if path is None or not path.exists():
@@ -742,6 +748,7 @@ def main() -> int:
     parser.add_argument("--recovery-report", type=Path)
     parser.add_argument("--holdout-manifest", type=Path)
     parser.add_argument("--evaluator-isolation-report", type=Path)
+    parser.add_argument("--branch-rules", type=Path)
     args = parser.parse_args()
     return run(
         repo_root=args.repo_root,
@@ -755,6 +762,7 @@ def main() -> int:
             "recovery": args.recovery_report,
             "holdout": args.holdout_manifest,
             "evaluator": args.evaluator_isolation_report,
+            "branch_rules": args.branch_rules,
         },
     )
 
