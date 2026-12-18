@@ -11,7 +11,7 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: "41 */6 * * *"
+    - cron: "41 * * * *"  # backstop only; each run dispatches the next (continuous, quota-paced)
 
 permissions:
   contents: read
@@ -289,3 +289,28 @@ jobs:
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: artifacts/shadow/shadow-report.json
+
+  continue:
+    needs: [gate, sign]
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: shadow-candidates-${{ github.run_id }}
+          path: artifacts/shadow
+      - name: Dispatch the next shadow cycle unless the model quota is exhausted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Owner 2026-12-18: continuous chain, the pace is set by quotas only; the hourly schedule is a backstop.
+          if python -c 'import json,sys; c=json.load(open("artifacts/shadow/candidates.json"))["candidates"]; items=[i for v in c.values() for i in v]; sys.exit(0 if any(i.get("valid") for i in items) else 1)'; then
+            gh workflow run stage-b-shadow.yml -R "$GITHUB_REPOSITORY" --ref main && echo "Next shadow cycle dispatched."
+          else
+            echo "No candidate could be generated (quota or provider errors); the hourly schedule resumes the chain."
+          fi
+

@@ -124,7 +124,7 @@ The output is attested by the independent AI security audit workflow. A GO decis
 
 ## Stage B shadow evolution (2026-12-18)
 
-`stage-b-shadow.yml` runs after every audit, every 6 hours and on dispatch. It proceeds only when the signed gate
+`stage-b-shadow.yml` runs as a continuous chain (owner decision 2026-12-18): each successful cycle dispatches the next; it pauses when no candidate can be generated (model quota) and an hourly schedule resumes it. It also starts after every audit. It proceeds only when the signed gate
 of the current main commit is GO (signature verified, `stage_b_authorized: true`, same commit). Then
 `scripts/stage_b_shadow.py` generates `solve(values)` candidates with the Gemini cascade from public task
 descriptions (no holdout data), executes them in the rootless worker on a candidate VM without secrets or write
