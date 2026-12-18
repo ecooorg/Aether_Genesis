@@ -291,8 +291,8 @@ jobs:
           subject-path: artifacts/shadow/shadow-report.json
 
   continue:
-    needs: [gate, sign]
-    if: needs.gate.outputs.go == 'true'
+    needs: [gate, generate, inputs, candidate, score, sign]
+    if: always() && needs.gate.outputs.go == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -300,17 +300,24 @@ jobs:
       contents: read
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
         with:
           name: shadow-candidates-${{ github.run_id }}
           path: artifacts/shadow
-      - name: Dispatch the next shadow cycle unless the model quota is exhausted
+      - name: Dispatch the next shadow cycle unless the model quota is exhausted or runs keep failing
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGN_RESULT: ${{ needs.sign.result }}
         run: |
-          # Owner 2026-12-18: continuous chain, the pace is set by quotas only; the hourly schedule is a backstop.
-          if python -c 'import json,sys; c=json.load(open("artifacts/shadow/candidates.json"))["candidates"]; items=[i for v in c.values() for i in v]; sys.exit(0 if any(i.get("valid") for i in items) else 1)'; then
-            gh workflow run stage-b-shadow.yml -R "$GITHUB_REPOSITORY" --ref main && echo "Next shadow cycle dispatched."
-          else
-            echo "No candidate could be generated (quota or provider errors); the hourly schedule resumes the chain."
+          # Owner 2026-12-18: continuous chain, the pace is set by quotas only. A failed cycle (e.g. a transient
+          # GitHub outage) still continues, unless the last three completed cycles all failed; the external
+          # scheduler restarts a stopped chain every 30 minutes.
+          if [ -f artifacts/shadow/candidates.json ] && ! python -c 'import json,sys; c=json.load(open("artifacts/shadow/candidates.json"))["candidates"]; sys.exit(0 if any(i.get("valid") for v in c.values() for i in v) else 1)'; then
+            echo "No candidate could be generated (quota or provider errors); the scheduler resumes the chain."; exit 0
           fi
+          if [ "$SIGN_RESULT" != "success" ]; then
+            failed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/stage-b-shadow.yml/runs?status=completed&per_page=3" --jq '[.workflow_runs[]|select(.conclusion=="failure")]|length')"
+            if [ "$failed" -ge 3 ]; then echo "Three failed cycles in a row; the scheduler resumes the chain."; exit 0; fi
+          fi
+          gh workflow run stage-b-shadow.yml -R "$GITHUB_REPOSITORY" --ref main && echo "Next shadow cycle dispatched."
 
