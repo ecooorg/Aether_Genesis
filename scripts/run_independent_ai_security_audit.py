@@ -93,6 +93,61 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _prerequisites(paths: dict[str, Path | None]) -> dict[str, Any]:
+    """Compact summary of the signed Stage B prerequisite reports (they hold no secrets)."""
+    summary: dict[str, Any] = {}
+    for role in ("adversarial", "recovery", "holdout", "evaluator"):
+        path = paths.get(role)
+        if path is None or not path.exists():
+            summary[role] = "absent"
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if role in ("adversarial", "recovery"):
+            key = "tests" if role == "adversarial" else "drills"
+            summary[role] = {
+                "status": data.get("status"),
+                "source_commit": data.get("source_commit"),
+                "note": data.get("note"),
+                key: [
+                    {
+                        "id": item.get("id"),
+                        "passed": item.get("passed"),
+                        "method": item.get("method"),
+                    }
+                    for item in data.get(key, [])
+                ],
+            }
+        elif role == "holdout":
+            summary[role] = {
+                k: data.get(k)
+                for k in (
+                    "source_commit",
+                    "secret_benchmark_corpus",
+                    "externally_attested",
+                    "corpus_sha256",
+                    "case_count",
+                    "tasks",
+                    "storage",
+                    "attestation",
+                )
+            }
+        else:
+            summary[role] = {
+                k: data.get(k)
+                for k in (
+                    "source_commit",
+                    "boundary_type",
+                    "candidate_and_evaluator_share_kernel",
+                    "kernels",
+                    "candidate_secret_env",
+                    "labels_left_evaluator",
+                    "wrong_candidate_detected",
+                    "scores",
+                )
+            }
+    return summary
+
+
 def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
     """Project signed runtime evidence to compact facts needed by each audit group.
 
@@ -108,6 +163,9 @@ def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
     evidence_files = runtime.get("evidence", {})
     checks = ci.get("checks", [])
     return {
+        # 2026-12-18: signed Stage B prerequisite evidence of this exact commit (adversarial
+        # suite, recovery drills, holdout commitment, evaluator boundary); absent roles say so.
+        "stage_b_prerequisites": evidence.get("stage_b_prerequisites", {}),
         "rootless_run_id": evidence.get("rootless_run_id"),
         "ci_run_id": evidence.get("ci_run_id"),
         "runtime": {
@@ -358,6 +416,7 @@ def run(
     rootless_run_id: str,
     ci_run_id: str,
     output_dir: Path,
+    prerequisite_reports: dict[str, Path | None] | None = None,
 ) -> int:
     try:
         root = repo_root.resolve()
@@ -368,6 +427,7 @@ def run(
         resource_limits = _read_json(runtime_evidence_dir / "resource-limits.json")
         ci_report = _read_json(ci_report_path)
         runtime_evidence = {
+            "stage_b_prerequisites": _prerequisites(prerequisite_reports or {}),
             "rootless_run_id": rootless_run_id,
             "ci_run_id": ci_run_id,
             "runtime_manifest": runtime_manifest,
@@ -647,6 +707,10 @@ def main() -> int:
     parser.add_argument("--rootless-run-id", required=True)
     parser.add_argument("--ci-run-id", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--adversarial-report", type=Path)
+    parser.add_argument("--recovery-report", type=Path)
+    parser.add_argument("--holdout-manifest", type=Path)
+    parser.add_argument("--evaluator-isolation-report", type=Path)
     args = parser.parse_args()
     return run(
         repo_root=args.repo_root,
@@ -655,6 +719,12 @@ def main() -> int:
         rootless_run_id=args.rootless_run_id,
         ci_run_id=args.ci_run_id,
         output_dir=args.output_dir,
+        prerequisite_reports={
+            "adversarial": args.adversarial_report,
+            "recovery": args.recovery_report,
+            "holdout": args.holdout_manifest,
+            "evaluator": args.evaluator_isolation_report,
+        },
     )
 
 

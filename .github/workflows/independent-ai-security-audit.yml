@@ -170,6 +170,10 @@ jobs:
             --ci-report "$CI_REPORT" \
             --rootless-run-id "$ROOTLESS_RUN_ID" \
             --ci-run-id "$CI_RUN_ID" \
+            ${ADVERSARIAL_REPORT:+--adversarial-report "$ADVERSARIAL_REPORT"} \
+            ${RECOVERY_REPORT:+--recovery-report "$RECOVERY_REPORT"} \
+            ${HOLDOUT_MANIFEST:+--holdout-manifest "$HOLDOUT_MANIFEST"} \
+            ${EVALUATOR_REPORT:+--evaluator-isolation-report "$EVALUATOR_REPORT"} \
             --output-dir artifacts/security-audit/output
 
       - name: Attest independent AI security report
