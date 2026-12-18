@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.5] - 2026-12-18
+
+- Completed change cycle: `2026-12-18-external-by-actor-1`.
+
+
 ## [0.3.4] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-audit-fixes-1`.
