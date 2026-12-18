@@ -1,11 +1,16 @@
 name: Review Gemini Candidate Artifact
 
 on:
+  # runs automatically after every successful proposal run, so a proposal never waits for a manual review start
+  workflow_run:
+    workflows: ["Gemini Inert Candidate Proposal"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       source_run_id:
         description: Run ID of the Gemini inert candidate proposal workflow
-        required: true
+        required: false
         type: string
 
 permissions:
@@ -13,11 +18,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: gemini-candidate-static-review-${{ inputs.source_run_id }}
+  group: gemini-candidate-static-review-${{ inputs.source_run_id || github.event.workflow_run.id }}
   cancel-in-progress: false
 
 jobs:
   static-review:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -35,7 +41,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: gemini-inert-candidate-proposal
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || github.event.workflow_run.id }}
           repository: ${{ github.repository }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/candidate-proposals
@@ -51,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gemini-candidate-static-review-${{ inputs.source_run_id }}
+          name: gemini-candidate-static-review-${{ inputs.source_run_id || github.event.workflow_run.id }}
           path: artifacts/candidate-proposals/
           if-no-files-found: error
           retention-days: 90
