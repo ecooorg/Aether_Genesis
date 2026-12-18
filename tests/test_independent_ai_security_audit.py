@@ -140,3 +140,19 @@ def test_runtime_audit_context_is_compact_and_preserves_security_facts() -> None
     assert "large_unneeded_payload" not in encoded
     assert "full_build_log" not in encoded
     assert "raw_attestation" not in encoded
+
+
+def test_second_ai_critic_accepts_structured_threats_and_rejects_malformed_ones() -> None:
+    item = {"text": "IPC exhaustion", "severity": "MEDIUM", "covered_by": "--ipc=private"}
+    response = {
+        "decision": "GO",
+        "rationale": "covered",
+        "confidence": 0.7,
+        "missed_threats": [item],
+        "challenged_findings": [],
+        "unsupported_claims": [],
+    }
+    assert _parse_critic_response(json.dumps(response))["missed_threats"] == [item]
+    response["missed_threats"] = [{"text": "x", "severity": "HIGH"}]
+    with pytest.raises(ValueError):
+        _parse_critic_response(json.dumps(response))

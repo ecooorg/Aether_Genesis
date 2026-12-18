@@ -43,6 +43,34 @@ REQUIRED_RECOVERY_DRILLS = {
 }
 
 
+BLOCKING_SEVERITIES = {"CRITICAL", "HIGH"}
+
+
+def blocking_critic_items(items: Any) -> list[Any]:
+    """Critic items that block Stage B (owner decision 2026-12-18, option 1).
+
+    A missed threat or unsupported claim blocks when it is High or Critical and names no existing
+    control that covers it. A plain string (no severity, no control) or any malformed item blocks:
+    the rule fails closed. Medium/Low items and covered items are recorded but do not block.
+    """
+    if not items:
+        return []
+    if not isinstance(items, list):
+        return [items]
+    blocking = []
+    for item in items:
+        if not isinstance(item, dict):
+            blocking.append(item)
+            continue
+        severity = item.get("severity")
+        covered = item.get("covered_by")
+        if severity not in {"CRITICAL", "HIGH", "MEDIUM", "LOW"}:
+            blocking.append(item)
+        elif severity in BLOCKING_SEVERITIES and not (isinstance(covered, str) and covered.strip()):
+            blocking.append(item)
+    return blocking
+
+
 def _read_json(path: Path | None) -> dict[str, Any] | None:
     if path is None:
         return None
@@ -236,11 +264,12 @@ def evaluate(
         audit.get("decision") == "CONDITIONAL GO"
         and isinstance(critic, dict)
         and critic.get("decision") == "GO"
-        and not critic.get("missed_threats")
-        and not critic.get("unsupported_claims")
+        and not blocking_critic_items(critic.get("missed_threats"))
+        and not blocking_critic_items(critic.get("unsupported_claims"))
         and not verified_high
         and not unverified_high,
-        "both models must support the bounded decision with no unresolved Critical/High findings",
+        "both models must support the bounded decision with no unresolved Critical/High findings "
+        "and no uncovered High/Critical missed threat or unsupported claim",
     )
 
     adversarial_passed = _passed_items(adversarial, "tests")

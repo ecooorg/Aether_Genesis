@@ -228,3 +228,18 @@ def test_each_evidence_role_needs_its_own_trusted_producer() -> None:
     assert not _signed_by(
         "ecooorg/x/.github/workflows/not-adversarial.yml", ".github/workflows/adversarial.yml"
     )
+
+
+def test_only_uncovered_high_or_critical_critic_items_block() -> None:
+    """Owner decision 2026-12-18 (option 1)."""
+    from scripts.evaluate_stage_b_gate import blocking_critic_items
+
+    covered_high = {"text": "base image swap", "severity": "HIGH", "covered_by": "digest pinning"}
+    uncovered_high = {"text": "kernel escape", "severity": "CRITICAL", "covered_by": " "}
+    medium = {"text": "timing", "severity": "MEDIUM", "covered_by": ""}
+    assert blocking_critic_items([]) == [] and blocking_critic_items(None) == []
+    assert blocking_critic_items([covered_high, medium]) == []
+    assert blocking_critic_items([uncovered_high, medium]) == [uncovered_high]
+    assert blocking_critic_items(["legacy plain string"]) == ["legacy plain string"]
+    assert blocking_critic_items([{"text": "x", "severity": "SEVERE", "covered_by": ""}])
+    assert blocking_critic_items("not a list") == ["not a list"]

@@ -34,7 +34,7 @@ The CI, runtime and AI audit artifacts are verified by the independent AI securi
 - The second model must return GO.
 - The audit may contain no unresolved Critical or High findings.
 - Medium findings must be fixed or have an explicit machine-readable automated compensating control.
-- Missed threats or unsupported claims from the critic force NO-GO.
+- Missed threats or unsupported claims from the critic force NO-GO when they are High or Critical and name no existing control that covers them (owner decision 2026-12-18, option 1). Each item carries `severity` and `covered_by`; plain strings or malformed items still force NO-GO (fail closed). Medium/Low and covered items are recorded in the signed report but do not block.
 - Models cannot authorize candidate execution by themselves.
 
 ### Required adversarial containment suite

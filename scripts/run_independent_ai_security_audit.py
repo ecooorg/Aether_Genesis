@@ -14,6 +14,9 @@ from typing import Any
 
 from aether_genesis.providers import GeminiClient, GeminiRequestError
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evaluate_stage_b_gate import blocking_critic_items  # noqa: E402
+
 AUDIT_GROUPS = (
     (
         "candidate-runtime",
@@ -354,7 +357,27 @@ def _parse_critic_response(text: str) -> dict[str, Any]:
         or not 0 <= confidence <= 1
     ):
         raise ValueError("second AI model critique confidence is invalid")
-    for key in ("missed_threats", "challenged_findings", "unsupported_claims"):
+    for key in ("missed_threats", "unsupported_claims"):
+        items = value[key]
+        if not isinstance(items, list) or len(items) > 20:
+            raise ValueError(f"second AI model critique field is invalid: {key}")
+        for item in items:
+            if isinstance(item, str):
+                if not item.strip() or len(item) > 1000:
+                    raise ValueError(f"second AI model critique field is invalid: {key}")
+                continue
+            if (
+                not isinstance(item, dict)
+                or set(item) != {"text", "severity", "covered_by"}
+                or not isinstance(item["text"], str)
+                or not item["text"].strip()
+                or len(item["text"]) > 1000
+                or item["severity"] not in {"CRITICAL", "HIGH", "MEDIUM", "LOW"}
+                or not isinstance(item["covered_by"], str)
+                or len(item["covered_by"]) > 1000
+            ):
+                raise ValueError(f"second AI model critique field is invalid: {key}")
+    for key in ("challenged_findings",):
         items = value[key]
         if (
             not isinstance(items, list)
@@ -567,8 +590,13 @@ def run(
             "paths, and examine whether a GO recommendation would be unjustified. The "
             "project is human-free; do not require a human reviewer. Return ONLY JSON with "
             "exactly: decision (GO, CONDITIONAL GO, or NO-GO), rationale, confidence (0..1), "
-            "missed_threats (string array), challenged_findings (string array), "
-            "unsupported_claims (string array). Be conservative. A missing runtime proof "
+            "missed_threats, challenged_findings (string array), unsupported_claims. Each "
+            "missed_threats and unsupported_claims item is an object with exactly: text, "
+            "severity (CRITICAL/HIGH/MEDIUM/LOW), covered_by (the existing control or signed "
+            "evidence in the supplied material that already covers it, or an empty string if "
+            "none does). Only uncovered HIGH/CRITICAL items block Stage B; do not mark an item "
+            "covered unless the supplied code or evidence shows the control. "
+            "Be conservative. A missing runtime proof "
             "must remain NOT TESTED. Never authorize candidate execution.\n\n"
             f"Primary auditor model: {auditor_model}\n"
             f"Source commit: {source_commit}\n"
@@ -595,8 +623,8 @@ def run(
             verified_high
             or unverified_high
             or critic_report["decision"] == "NO-GO"
-            or critic_report["missed_threats"]
-            or critic_report["unsupported_claims"]
+            or blocking_critic_items(critic_report["missed_threats"])
+            or blocking_critic_items(critic_report["unsupported_claims"])
         ):
             decision = "NO-GO"
         else:
