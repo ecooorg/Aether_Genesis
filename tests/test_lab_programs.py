@@ -157,3 +157,31 @@ def test_schema_order_is_deterministic():
     first = [s for _, (s, _) in programs.programs(dict(SOLVE, examples=[]))]
     assert first == [s for _, (s, _) in programs.programs(dict(SOLVE, examples=[]))]
     assert json.dumps(first)  # plain strings
+
+
+def test_constants_harvested_from_the_description_reach_the_parametric_schemas():
+    task = dict(SOLVE, description="Number of index pairs i < j with values[i] + values[j] == 11.")
+    assert programs.stated(task) == [11] and programs.constants(task)[-1] == 11
+    assert programs.stated({"description": "rise by at least 8; 0 for an empty list. v1.5"}) == [
+        8,
+        0,
+    ]
+    sources = [s for name, (s, _) in programs.programs(task) if name == "pairs"]
+    assert any("== 11" in s for s in sources)
+    assert programs.mentions_stated("if a + b == 11:", task) and not programs.mentions_stated(
+        "x == 1", task
+    )
+    rng = random.Random(5)
+    for name in ("run", "pairs", "subsequence", "subarray"):
+        for source, closure in programs.SOLVE_SCHEMAS[name]("f", [11, -4, 8]):
+            assert programs.policy_ok(source, SOLVE), (name, source)
+            _agree(source, closure, "f", rng)
+
+
+def test_subarray_schema_counts_contiguous_sums():
+    closures = {
+        s.split("total == ")[1].split(":")[0]: c
+        for s, c in programs.subarray_programs("f", [0, -4])
+    }
+    assert closures["0"]([-4, 0, 4, -6, -5]) == 2 and closures["0"]([0]) == 1
+    assert closures["-4"]([2, 0, -6, 7, 3]) == 1

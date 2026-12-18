@@ -198,3 +198,15 @@ def test_a_chain_that_fails_on_an_empty_list_is_not_submitted():
     task = {"examples": [{"input": [3, 1, 2], "output": 3}], "properties": ["permutation"]}
     assert not lab.consistent(lab.chain_function("max(values)"), task)
     assert lab.consistent(lab.chain_function("len(values)"), task)
+
+
+def test_declared_properties_are_also_checked_on_random_inputs():
+    """2026-12-18: keeping a property on the examples only is not enough."""
+    task = {"examples": [{"input": [1, 2, 3], "output": 1}], "properties": ["permutation"]}
+
+    def first_if_long(values):  # order-insensitive on [1, 2, 3] only by accident
+        return 1 if len(values) == 3 else (values[0] if values else 0)
+
+    assert not lab.consistent(first_if_long, task)
+    assert lab.consistent(lambda v: 1 if len(v) == 3 else len(set(v)), task)
+    assert len(lab.RANDOM_INPUTS) == 40 and lab.RANDOM_INPUTS == lab._random_inputs()

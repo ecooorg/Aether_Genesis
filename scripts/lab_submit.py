@@ -11,8 +11,9 @@ Genesis brings its own mechanisms to the lab:
 - pre-filter (2026-12-15, C5.0 lesson: 85 of 86 judged chains were wrong): when the lab publishes
   public ``examples`` and metamorphic ``properties`` for a task (``tasks.json``), a search chain is
   submitted only if Python's own builtins (``len``, ``sorted``, ``set``, ``list``) applied in the
-  chain's order reproduce every example, keep every property on the examples and do not fail on
-  an empty or one-element list (C5.1: max/min chains crashed on the lab's empty input). The chain is
+  chain's order reproduce every example, keep every property on the examples and on 40 seeded random
+  inputs (2026-12-18), and do not fail on an empty or one-element list (C5.1: max/min chains
+  crashed on the lab's empty input). The chain is
   interpreted call by call; no generated source text is executed;
 - budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
   UCB) over the strategies' lab outcomes (score = novel acceptance, cost = search seconds).
@@ -96,6 +97,16 @@ TRANSFORMS: dict[str, Callable[[list[int]], list[list[int]]]] = {
 }
 
 
+def _random_inputs(count: int = 40, seed: int = 20261218) -> list[list[int]]:
+    import random
+
+    rng = random.Random(seed)
+    return [[rng.randint(-12, 12) for _ in range(rng.randint(1, 12))] for _ in range(count)]
+
+
+RANDOM_INPUTS = _random_inputs()
+
+
 def chain_of(expression: str) -> list[str]:
     """``len(set(values))`` -> ``["len", "set"]`` (outermost first)."""
     names = []
@@ -126,6 +137,13 @@ def consistent(function: Callable[[list[int]], Any], task: dict[str, Any]) -> bo
                 [0],
             ):  # the lab's hidden inputs include these; a crash there always fails
                 function(list(edge))
+            # 2026-12-18: declared properties are also checked on seeded random inputs
+            for values in RANDOM_INPUTS:
+                result = function(list(values))
+                for prop in task.get("properties") or []:
+                    for changed in TRANSFORMS.get(prop, lambda v: [])(values):
+                        if function(list(changed)) != result:
+                            return False
     except (TypeError, ValueError, IndexError, ZeroDivisionError):
         return False
     return True
@@ -206,6 +224,8 @@ def plan_programs(
             if lab_programs.policy_ok(source, task) and consistent(function, task):
                 queue.append((source, schema))
         if queue:
+            # programs that use a constant the public description states go first (stable otherwise)
+            queue.sort(key=lambda item: not lab_programs.mentions_stated(item[0], task))
             queues.append((task_id, queue))
     picks: list[tuple[str, str, str]] = []
     while len(picks) < count and any(q for _, q in queues):
