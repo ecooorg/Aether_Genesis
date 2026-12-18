@@ -31,26 +31,34 @@ jobs:
       go: ${{ steps.gate.outputs.go }}
       commit: ${{ steps.gate.outputs.commit }}
     steps:
-      - name: Read the signed Stage B gate of the current main commit
+      - name: Read the signed Stage B gate of the audited commit behind main
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The audit runs on main's head at trigger time but audits the rootless run's commit; a release
+          # commit may follow. Use the newest successful audit, require GO for its audited commit, and allow
+          # main to be ahead of it only by commits that touch the version files.
           set -uo pipefail
-          sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
-          echo "commit=$sha" >> "$GITHUB_OUTPUT"
-          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/independent-ai-security-audit.yml/runs?head_sha=$sha&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
-          go=false
-          if [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" -n "independent-ai-security-audit-$sha" -D gate; then
+          main="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          go=false; src=""
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/independent-ai-security-audit.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          name="$( [ -n "$run" ] && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq '[.artifacts[].name|select(startswith("independent-ai-security-audit-"))][0] // empty')"
+          if [ -n "$name" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D gate; then
             file="$(find gate -name stage-b-gate.json -print -quit)"
             if [ -n "$file" ] && gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
-                 --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml" >/dev/null \
-               && python -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d["decision"]=="GO" and d["stage_b_authorized"] is True and d["source_commit"]==sys.argv[2] else 1)' "$file" "$sha"; then
-              go=true
+                 --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml" >/dev/null; then
+              src="$(python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["source_commit"] if d["decision"]=="GO" and d["stage_b_authorized"] is True else "")' "$file")"
             fi
           fi
+          if [ -n "$src" ]; then
+            extra="$(gh api "repos/$GITHUB_REPOSITORY/compare/$src...$main" --jq 'if .behind_by == 0 then ([.files[]?.filename] | map(select(test("^(pyproject\\.toml|src/aether_genesis/__init__\\.py|VERSION_CYCLES\\.json|CHANGELOG\\.md)$") | not)) | join(",")) else "diverged" end')"
+            if [ -z "$extra" ]; then go=true; else echo "::notice::main differs from the audited commit $src beyond version files: $extra"; fi
+          fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
-          [ "$go" = true ] || echo "::notice::Stage B gate for $sha is not GO; shadow evolution with model-generated code does not run."
+          echo "commit=${src:-$main}" >> "$GITHUB_OUTPUT"
+          [ "$go" = true ] && echo "Stage B gate GO for audited commit $src (main $main)." \
+            || echo "::notice::Stage B gate is not GO for the current main; shadow evolution with model-generated code does not run."
 
   generate:
     needs: gate
