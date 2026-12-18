@@ -56,15 +56,18 @@ def evaluate_red(runs: list[dict], ignore: set[str]) -> list[dict]:
     for run in runs:
         if run.get("conclusion") in IGNORED or run.get("name") in ignore:
             continue
-        if run["name"] not in latest or run["created_at"] > latest[run["name"]]["created_at"]:
-            latest[run["name"]] = run
+        # keyed by workflow file (2026-12-18): a run that failed to parse is named after its file path, so
+        # keying by name kept that red entry for ever after the same workflow had succeeded under its real name
+        key = run.get("workflow_id") or run["name"]
+        if key not in latest or run["created_at"] > latest[key]["created_at"]:
+            latest[key] = run
     return [
         check(
-            f"red: {name}",
+            f"red: {run['name']}",
             run["conclusion"] not in RED,
             f"latest run {run['id']} {run['conclusion']} at {run['created_at']}",
         )
-        for name, run in sorted(latest.items())
+        for run in sorted(latest.values(), key=lambda item: item["name"])
     ]
 
 
