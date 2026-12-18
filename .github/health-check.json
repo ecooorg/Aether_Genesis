@@ -21,5 +21,5 @@
   "peers": [
     "ecooorg/Aether_Lab"
   ],
-  "peer_max_age_min": 240
+  "peer_max_age_min": 400
 }
