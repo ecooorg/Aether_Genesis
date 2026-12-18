@@ -298,5 +298,11 @@
     "version": "0.7.1",
     "date": "2026-12-18",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-18-stage-b-shadow-1",
+    "version": "0.8.0",
+    "date": "2026-12-18",
+    "bump": "minor"
   }
 ]

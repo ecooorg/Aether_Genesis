@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.0] - 2026-12-18
+
+- Completed change cycle: `2026-12-18-stage-b-shadow-1`.
+
+
 ## [0.7.1] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-stage-b-audit-retry-1`.
