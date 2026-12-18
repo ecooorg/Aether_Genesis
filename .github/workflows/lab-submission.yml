@@ -14,13 +14,12 @@ on:
         required: false
         default: ""
       trigger:
-        description: "external = started by the ecooorg-scheduler Cloudflare worker (no self-chain, no idle wait)"
+        description: "external = started by the ecooorg-scheduler Cloudflare worker (no self-chain, no idle wait); runs dispatched by a person, not by github-actions[bot], count as external"
         required: false
         default: ""
   schedule:
     - cron: "29 */3 * * *"
 
-run-name: ${{ inputs.trigger == 'external' && 'external' || 'chain' }}
 
 permissions:
   contents: read
@@ -91,7 +90,7 @@ jobs:
           # an external hourly trigger (Cloudflare worker) is alive: it replaces this self-chain, so no run idles for a slot
           since=$(date -u -d "120 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
           ext=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-submission.yml/runs?per_page=10&created=>$since" \
-            --jq '[.workflow_runs[] | select(.display_title == "external")] | length')
+            --jq '[.workflow_runs[] | select(.event == "workflow_dispatch" and .triggering_actor.login != "github-actions[bot]")] | length')
           [ "$ext" = "0" ] || { echo "external trigger active; the chain stops here"; exit 0; }
           base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
           next=$(date -u -d "$base + 60 minutes" +%Y-%m-%dT%H:%M:%SZ)
