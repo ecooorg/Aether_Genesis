@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.0] - 2026-12-18
+
+- Completed change cycle: `2026-12-18-stage-b-critic-severity-1`.
+
+
 ## [0.8.0] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-stage-b-shadow-1`.
