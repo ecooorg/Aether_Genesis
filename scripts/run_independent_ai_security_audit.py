@@ -694,6 +694,19 @@ def run(
                     "auditor_models": sorted(auditor_models),
                     "report_sha256": report_digest,
                     "stage_b_authorized": False,
+                    "critic": {
+                        key: critic_report.get(key)
+                        for key in (
+                            "decision",
+                            "rationale",
+                            "missed_threats",
+                            "unsupported_claims",
+                            "challenged_findings",
+                        )
+                    },
+                    "not_tested": sorted(
+                        {item for report in group_reports for item in report.get("not_tested", [])}
+                    )[:40],
                 },
                 sort_keys=True,
             )
