@@ -292,5 +292,11 @@
     "version": "0.7.0",
     "date": "2026-12-18",
     "bump": "minor"
+  },
+  {
+    "cycle_id": "2026-12-18-stage-b-audit-retry-1",
+    "version": "0.7.1",
+    "date": "2026-12-18",
+    "bump": "patch"
   }
 ]
