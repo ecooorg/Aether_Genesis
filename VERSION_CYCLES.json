@@ -238,5 +238,11 @@
     "version": "0.3.0",
     "date": "2026-12-15",
     "bump": "minor"
+  },
+  {
+    "cycle_id": "2026-12-18-health-drop-ci-liveness-1",
+    "version": "0.3.1",
+    "date": "2026-12-18",
+    "bump": "patch"
   }
 ]
