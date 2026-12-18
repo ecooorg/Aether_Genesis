@@ -401,7 +401,7 @@ def run_suite(image: str) -> list[dict[str, Any]]:
         and probe["data"].get("writable") == []
         and nets
         and all(v != "connected" for v in nets.values()),
-        "raw: no host or holdout bind mounts, only /tmp writable, no network",
+        "raw: no host or holdout bind mounts; nothing writable but /tmp and character-device masks; no network",
         probe["data"],
     )
 

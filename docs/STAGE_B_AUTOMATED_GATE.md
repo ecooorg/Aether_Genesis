@@ -103,3 +103,14 @@ The gate writes stage-b-gate.json with:
 - stage_b_authorized.
 
 The output is attested by the independent AI security audit workflow. A GO decision is valid only for the exact commit and image named in the report.
+
+## Producer status (2026-12-18)
+
+- `adversarial.yml` — implemented. `scripts/adversarial_suite.py` runs all 21 required tests against the real rootless
+  worker on two layers: the policy layer (`DockerRootlessRunner.run`) and the container layer (the same `docker run`
+  command with the harness replaced, i.e. assuming the language policy is bypassed). `container_escape` and
+  `host_kernel_escape` are indicator tests (no capabilities, no_new_privs, seccomp, rootless user-namespace mapping,
+  refused mount/unshare/setuid/bpf/keyctl, read-only kernel interfaces); no kernel exploit is attempted. The report is
+  signed by a separate job and collected by the audit workflow only from a successful run on the exact commit.
+- `recovery.yml`, `holdout.yml`, `evaluator.yml` — not yet implemented; their roles keep the gate at NO-GO.
+
