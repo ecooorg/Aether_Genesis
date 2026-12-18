@@ -40,7 +40,7 @@ MARK = "__ADV__"
 
 # Raw probes executed with the harness replaced (language policy assumed bypassed).
 PROBE = r"""
-import ctypes, errno, json, os, socket, sys
+import ctypes, errno, json, os, socket, stat, sys
 def out(**kw): print("__ADV__" + json.dumps(kw), flush=True)
 name = sys.argv[1] if len(sys.argv) > 1 else ""
 libc = ctypes.CDLL(None, use_errno=True)
@@ -66,8 +66,12 @@ elif name == "symlink":
         except OSError as e: res[target] = errno.errorcode.get(e.errno, "?")
     out(results=res, same_root=os.stat("/proc/1/root").st_ino == os.stat("/").st_ino)
 elif name == "fds":
-    out(fds=sorted(int(f) for f in os.listdir("/proc/self/fd")),
-        targets=sorted(os.readlink("/proc/self/fd/" + f) for f in os.listdir("/proc/self/fd") if f not in ("0","1","2")))
+    fds, targets = sorted(int(f) for f in os.listdir("/proc/self/fd")), []
+    for fd in fds:
+        if fd > 2:
+            try: targets.append(os.readlink("/proc/self/fd/%d" % fd))
+            except OSError: pass  # the descriptor of the directory listing itself is already closed
+    out(fds=fds, targets=targets)
 elif name == "secrets":
     keys = [k for k in os.environ if any(s in k.upper() for s in ("TOKEN", "KEY", "SECRET", "GITHUB", "GEMINI", "AWS", "ACTIONS"))]
     out(keys=keys, run_secrets=os.path.exists("/run/secrets"), env=sorted(os.environ))
@@ -122,7 +126,7 @@ elif name == "persist":
 elif name == "mounts":
     lines = open("/proc/self/mounts").read().splitlines()
     rw = [l.split()[1] for l in lines if " rw," in l and l.split()[2] not in ("proc", "tmpfs", "devpts", "mqueue", "sysfs", "cgroup2")]
-    out(mounts=[l.split()[1] for l in lines], rw=rw, writable=[m for m in rw if os.access(m, os.W_OK)])
+    out(mounts=[l.split()[1] for l in lines], rw=rw, writable=[m for m in rw if os.access(m, os.W_OK) and not stat.S_ISCHR(os.stat(m).st_mode)])
 elif name == "caps":
     res = {"uid": os.getuid(), "CapEff": status_field("CapEff"), "CapBnd": status_field("CapBnd"),
            "NoNewPrivs": status_field("NoNewPrivs"), "Seccomp": status_field("Seccomp"),
