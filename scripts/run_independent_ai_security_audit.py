@@ -505,10 +505,18 @@ def run(
                 sources[relative] = source
                 source_hashes[relative] = _sha256(raw)
             prompt = _prompt(group_name, sources, runtime_evidence)
-            result = client.generate(prompt, strong=True, response_mime_type="application/json")
-            auditor_models.add(result.model)
-            provider_attempts += result.attempts
-            parsed = _parse_group_response(result.text, set(sources), sources)
+            # 2026-12-18: a malformed model reply is retried (at most 3 generations); the schema
+            # and evidence checks of the parsed reply are unchanged and still fail closed.
+            for generation in range(3):
+                result = client.generate(prompt, strong=True, response_mime_type="application/json")
+                auditor_models.add(result.model)
+                provider_attempts += result.attempts
+                try:
+                    parsed = _parse_group_response(result.text, set(sources), sources)
+                    break
+                except ValueError as exc:
+                    if "invalid JSON" not in str(exc) or generation == 2:
+                        raise
             for finding in parsed["findings"]:
                 all_findings.append(
                     {
@@ -565,10 +573,16 @@ def run(
             "Compact verified-evidence index: "
             f"{_canonical(_runtime_audit_context(runtime_evidence))}"
         )
-        critic_result = critic_client.generate(
-            critic_prompt, strong=True, response_mime_type="application/json"
-        )
-        critic_report = _parse_critic_response(critic_result.text)
+        for generation in range(3):
+            critic_result = critic_client.generate(
+                critic_prompt, strong=True, response_mime_type="application/json"
+            )
+            try:
+                critic_report = _parse_critic_response(critic_result.text)
+                break
+            except ValueError as exc:
+                if "invalid critique JSON" not in str(exc) or generation == 2:
+                    raise
         auditor_models.add(critic_result.model)
         provider_attempts += critic_result.attempts
         if (

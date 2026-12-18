@@ -285,6 +285,7 @@ jobs:
             ${EVALUATOR_REPORT:+--evaluator-isolation-report "$EVALUATOR_REPORT"} \
             --verified-evidence-manifest artifacts/security-audit/output/verified-evidence-manifest.json \
             --output artifacts/security-audit/output/stage-b-gate.json
+          python -c 'import json; d=json.load(open("artifacts/security-audit/output/stage-b-gate.json")); print("\n".join(["Stage B gate: " + d["decision"]] + ["BLOCKER " + b for b in d["blockers"]]))'
 
       - name: Attest automated Stage B gate decision
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
