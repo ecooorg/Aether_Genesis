@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.0] - 2026-12-18
+
+- Completed change cycle: `2026-12-18-stage-b-adversarial-1`.
+
+
 ## [0.4.0] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-schema-constants-1`.
