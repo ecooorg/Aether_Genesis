@@ -119,9 +119,8 @@ def evaluate(
         "holdout_manifest": input_digests.get("holdout"),
         "evaluator_isolation_report": input_digests.get("evaluator"),
     }
-    # Every evidence role is bound to exactly one trusted producer workflow. adversarial.yml exists
-    # since 2026-12-18; recovery, holdout and evaluator producers are still to come, and until they
-    # exist their roles cannot pass.
+    # Every evidence role is bound to exactly one trusted producer workflow (all four Stage B
+    # prerequisite producers exist since 2026-12-18; holdout and evaluator need the holdout seed).
     expected_signers = {
         "ci_policy_report": ".github/workflows/ci.yml",
         "rootless_runtime_manifest": ".github/workflows/rootless-docker-integration.yml",

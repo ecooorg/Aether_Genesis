@@ -112,5 +112,13 @@ The output is attested by the independent AI security audit workflow. A GO decis
   `host_kernel_escape` are indicator tests (no capabilities, no_new_privs, seccomp, rootless user-namespace mapping,
   refused mount/unshare/setuid/bpf/keyctl, read-only kernel interfaces); no kernel exploit is attempted. The report is
   signed by a separate job and collected by the audit workflow only from a successful run on the exact commit.
-- `recovery.yml`, `holdout.yml`, `evaluator.yml` — not yet implemented; their roles keep the gate at NO-GO.
+- `recovery.yml` — implemented (`scripts/recovery_drills.py`): daemon restart, power loss (SIGKILL during ledger
+  writes), SQLite corruption with restore from an online backup, disk full on a 256 KiB tmpfs, artifact-store damage,
+  and a clean-machine restore on a second VM verified against the ledger checkpoint, which is signed together with
+  the report (anchored in the public Sigstore log).
+- `holdout.yml` and `evaluator.yml` — implemented (`scripts/holdout_evaluator.py`). The holdout corpus is derived
+  from the repository secret `AETHER_HOLDOUT_SEED` inside evaluator jobs only; the manifest publishes a signed sha256
+  commitment. The evaluator uses three VMs (inputs without labels, candidate run without secrets, scoring), records
+  the kernel boot ids and fails closed if the candidate VM sees a secret or a deliberately wrong candidate passes.
+  Both stay inactive (notice, no failure) until the owner creates the `AETHER_HOLDOUT_SEED` secret.
 

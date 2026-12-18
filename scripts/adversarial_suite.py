@@ -460,7 +460,12 @@ def _workflow_privileges() -> tuple[bool, str, Any]:
 
     observed = {}
     ok = True
-    for name in ("adversarial.yml", "rootless-docker-integration.yml"):
+    for name in (
+        "adversarial.yml",
+        "rootless-docker-integration.yml",
+        "evaluator.yml",
+        "recovery.yml",
+    ):
         doc = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
         top = doc.get("permissions") or {}
         jobs = {job: spec.get("permissions") or {} for job, spec in (doc.get("jobs") or {}).items()}
@@ -468,8 +473,15 @@ def _workflow_privileges() -> tuple[bool, str, Any]:
             job: spec
             for job, spec in (doc.get("jobs") or {}).items()
             if any(
-                "pytest" in str(step.get("run", ""))
-                or "adversarial_suite" in str(step.get("run", ""))
+                any(
+                    marker in str(step.get("run", ""))
+                    for marker in (
+                        "pytest",
+                        "adversarial_suite",
+                        "holdout_evaluator.py candidate",
+                        "recovery_drills.py drills",
+                    )
+                )
                 for step in spec.get("steps", [])
             )
         }
