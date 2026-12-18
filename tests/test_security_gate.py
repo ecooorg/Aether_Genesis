@@ -182,6 +182,9 @@ contents: write
 ruff check .
 mypy
 pytest
+ref: ${{ github.sha }}
+Release script changed files outside the version allowlist
+test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
 uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
 """,
     )

@@ -43,23 +43,35 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout source with scoped release credentials
+      # Hardened 2026-12-18 (independent AI audit): the job checks out the exact verified commit without a
+      # persisted token, runs the release script without credentials, refuses any change outside the four
+      # version files, and exposes the token only to the final fast-forward push (which fails if main moved).
+      - name: Checkout the exact verified commit without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - name: Apply completed change cycle
+      - name: Apply completed change cycle (no credentials available)
         id: release
         run: python scripts/release_version.py
-      - name: Commit version and create annotated tag
+      - name: Commit only the version files
+        id: commit
         run: |
           if git diff --quiet; then
             echo "No version changes required."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          allowed='^(pyproject\.toml|src/aether_genesis/__init__\.py|VERSION_CYCLES\.json|CHANGELOG\.md)$'
+          unexpected="$( (git diff --name-only; git ls-files --others --exclude-standard) | grep -Ev "$allowed" || true)"
+          if [ -n "$unexpected" ]; then
+            echo "::error::Release script changed files outside the version allowlist: $unexpected"
+            exit 1
           fi
           VERSION="$(grep -E '^version = "' pyproject.toml | head -n 1 | cut -d '"' -f 2)"
           git config user.name "github-actions[bot]"
@@ -67,4 +79,11 @@ jobs:
           git add pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json CHANGELOG.md
           git commit -m "chore(release): v${VERSION}"
           git tag -a "v${VERSION}" -m "Aether Genesis v${VERSION}"
-          git push origin HEAD:main --follow-tags
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Fast-forward push (the only step that sees the token)
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/main --follow-tags

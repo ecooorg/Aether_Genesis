@@ -356,6 +356,10 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "ruff check .",
             "mypy",
             "pytest",
+            # 2026-12-18: the write token reaches only a fast-forward push of the verified commit
+            "ref: ${{ github.sha }}",
+            "Release script changed files outside the version allowlist",
+            'test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"',
         ),
     )
     action_refs = re.findall(r"^\s*uses:\s*([^\s]+)", workflow_text, re.MULTILINE)

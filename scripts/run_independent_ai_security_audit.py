@@ -704,6 +704,10 @@ def run(
                             "challenged_findings",
                         )
                     },
+                    "findings": [
+                        {key: item.get(key) for key in ("severity", "file", "title")}
+                        for item in all_findings
+                    ][:20],
                     "not_tested": sorted(
                         {item for report in group_reports for item in report.get("not_tested", [])}
                     )[:40],
