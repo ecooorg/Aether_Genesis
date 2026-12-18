@@ -480,6 +480,7 @@ def _workflow_privileges() -> tuple[bool, str, Any]:
                         "adversarial_suite",
                         "holdout_evaluator.py candidate",
                         "recovery_drills.py drills",
+                        "stage_b_shadow.py run",
                     )
                 )
                 for step in spec.get("steps", [])

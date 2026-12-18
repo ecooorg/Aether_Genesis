@@ -122,3 +122,12 @@ The output is attested by the independent AI security audit workflow. A GO decis
   the kernel boot ids and fails closed if the candidate VM sees a secret or a deliberately wrong candidate passes.
   Both stay inactive (notice, no failure) until the owner creates the `AETHER_HOLDOUT_SEED` secret.
 
+## Stage B shadow evolution (2026-12-18)
+
+`stage-b-shadow.yml` runs after every audit, every 6 hours and on dispatch. It proceeds only when the signed gate
+of the current main commit is GO (signature verified, `stage_b_authorized: true`, same commit). Then
+`scripts/stage_b_shadow.py` generates `solve(values)` candidates with the Gemini cascade from public task
+descriptions (no holdout data), executes them in the rootless worker on a candidate VM without secrets or write
+permission, and scores them on a separate evaluator VM against the secret holdout. Nothing is promoted, merged or
+reused as a parent; the output is a signed shadow report.
+
