@@ -323,7 +323,12 @@ def main() -> int:
     if args.mode == "generate":
         generate(args.output, args.commit, args.archive)
     elif args.mode == "archive":
-        archive_generation(args.archive, args.candidates, args.report, args.run_id)
+        line = archive_generation(args.archive, args.candidates, args.report, args.run_id)
+        changes = ", ".join(f"{i['task']} {i['from']}->{i['to']}" for i in line["improvements"])
+        line["message"] = (
+            f"evo(genesis): generation {line['generation']}: {changes or 'no improvement'}"
+        )
+        args.output.write_text(json.dumps(line, indent=2) + "\n", encoding="utf-8")
     elif args.mode == "run":
         run(args.candidates, args.inputs, args.image, args.output, args.commit)
     else:

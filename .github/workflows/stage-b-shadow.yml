@@ -317,16 +317,14 @@ jobs:
             else
               mkdir evolution && git -C evolution init -q -b genesis-evolution && git -C evolution remote add origin "$remote"
             fi
-            out="$(python scripts/stage_b_shadow.py archive --commit "${{ needs.gate.outputs.commit }}" --archive evolution \
+            python scripts/stage_b_shadow.py archive --commit "${{ needs.gate.outputs.commit }}" --archive evolution \
               --candidates artifacts/shadow/candidates.json --report artifacts/shadow/shadow-report.json \
-              --run-id "$RUN_ID" --output artifacts/shadow/generation.json)"
-            echo "$out"
-            gen="$(python -c 'import json,sys; print(json.loads(sys.argv[1])["generation"])' "$out")"
-            imp="$(python -c 'import json,sys; d=json.loads(sys.argv[1]); print(", ".join(f"{i[\"task\"]} {i[\"from\"]}->{i[\"to\"]}" for i in d["improvements"]) or "no improvement")' "$out")"
+              --run-id "$RUN_ID" --output generation.json
+            message="$(python -c 'import json; print(json.load(open("generation.json"))["message"])')"
             git -C evolution config user.name "github-actions[bot]"
             git -C evolution config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git -C evolution add -A
-            git -C evolution commit -q -m "evo(genesis): generation $gen: $imp" -m "Stage B shadow run $RUN_ID, audited commit ${{ needs.gate.outputs.commit }}."
+            git -C evolution commit -q -m "$message" -m "Stage B shadow run $RUN_ID, audited commit ${{ needs.gate.outputs.commit }}."
             if git -C evolution push -q origin HEAD:refs/heads/genesis-evolution; then exit 0; fi
             sleep $((attempt * 5))
           done
