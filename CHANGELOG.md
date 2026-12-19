@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.3] - 2026-12-19
+
+- Completed change cycle: `2026-12-19-search-depth-4-1`.
+
+
 ## [0.11.2] - 2026-12-19
 
 - Completed change cycle: `2026-12-19-core-v5-1`.

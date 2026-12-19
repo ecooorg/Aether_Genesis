@@ -334,5 +334,11 @@
     "version": "0.11.2",
     "date": "2026-12-19",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-19-search-depth-4-1",
+    "version": "0.11.3",
+    "date": "2026-12-19",
+    "bump": "patch"
   }
 ]
