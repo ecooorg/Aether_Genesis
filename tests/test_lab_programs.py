@@ -163,7 +163,9 @@ def test_constants_harvested_from_the_description_reach_the_parametric_schemas()
     task = dict(SOLVE, description="Number of index pairs i < j with values[i] + values[j] == 11.")
     assert programs.stated(task) == [11]
     constants = programs.constants(task)
-    assert constants.index(11) == len(programs.TARGETS)  # stated constants come right after the plain range
+    assert constants.index(11) == len(
+        programs.TARGETS
+    )  # stated constants come right after the plain range
     assert constants[len(programs.TARGETS) + 1] == 12  # then their neighbours (constant mutation)
     assert len(constants) == len(set(constants))
     assert programs.stated({"description": "rise by at least 8; 0 for an empty list. v1.5"}) == [
