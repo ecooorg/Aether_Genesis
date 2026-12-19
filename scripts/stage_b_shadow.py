@@ -77,23 +77,53 @@ def _prompt(description: str, index: int, parent: dict[str, Any] | None, cases: 
     return f"{head} Variant {index + 1}: prefer a different approach from the obvious one. Return only the code in one ```python block."
 
 
+TASKS_PER_CYCLE = 3
+CALL_PAUSE_SECONDS = 4.0
+
+
+def focus_tasks(archive: dict[str, Any], archive_dir: Path | None) -> list[str]:
+    """2026-12-19: 30 model calls per cycle exceeded the per-minute quota (most calls failed with
+    GeminiRequestError). Each cycle now works on TASKS_PER_CYCLE unsolved tasks, rotating by generation
+    so every unsolved task is visited; solved tasks are left alone until all are solved."""
+
+    def solved(task: str) -> bool:
+        best = (archive.get(task) or {}).get("best") or {}
+        return best.get("correct") is not None and best.get("correct") == best.get("cases")
+
+    open_tasks = [task for task in DESCRIPTIONS if not solved(task)] or list(DESCRIPTIONS)
+    history = archive_dir / "generations.jsonl" if archive_dir else None
+    generation = sum(1 for _ in history.open()) if history and history.exists() else 0
+    start = (generation * TASKS_PER_CYCLE) % len(open_tasks)
+    ordered = open_tasks[start:] + open_tasks[:start]
+    return ordered[:TASKS_PER_CYCLE]
+
+
+def _generate_paced(client: Any, prompt: str) -> Any:
+    """One call with a pause before it and one retry after a longer pause (rate limits)."""
+    import time
+
+    time.sleep(CALL_PAUSE_SECONDS)
+    try:
+        return client.generate(prompt, strong=False, response_mime_type="text/plain")
+    except Exception:  # noqa: BLE001 - one retry, then the caller records the failure
+        time.sleep(25)
+        return client.generate(prompt, strong=False, response_mime_type="text/plain")
+
+
 def generate(output: Path, commit: str, archive_dir: Path | None = None) -> dict[str, Any]:
     from aether_genesis.providers import GeminiClient
 
     client = GeminiClient.from_environment()
     archive = load_archive(archive_dir)
-    candidates: dict[str, list[dict[str, Any]]] = {}
-    for task, description in DESCRIPTIONS.items():
-        candidates[task] = []
+    candidates: dict[str, list[dict[str, Any]]] = {task: [] for task in DESCRIPTIONS}
+    for task in focus_tasks(archive, archive_dir):
+        description = DESCRIPTIONS[task]
         parent = (archive.get(task) or {}).get("best")
-        solved = bool(parent) and parent.get("correct") == parent.get("cases")
-        for index in range(
-            1 if solved else PER_TASK
-        ):  # a solved task keeps one fresh variant for diversity
+        for index in range(PER_TASK):
             prompt = _prompt(description, index, parent, H.CASES_PER_TASK)
             mutated = bool(parent and parent.get("source") and index > 0)
             try:
-                result = client.generate(prompt, strong=False, response_mime_type="text/plain")
+                result = _generate_paced(client, prompt)
                 source = _extract(result.text)
                 candidates[task].append(
                     {
