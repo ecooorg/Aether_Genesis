@@ -196,6 +196,20 @@ def _runtime_audit_context(evidence: dict[str, Any]) -> dict[str, Any]:
             "limits_are_requested_not_runtime_verified": attestation.get(
                 "limits_are_requested_not_runtime_verified"
             ),
+            # 2026-12-19: build attestation records only requested limits; the signed adversarial
+            # suite of the same commit enforces them at runtime inside the real worker (cgroup files
+            # read, OOM kill, RLIMIT_CPU kill, fork bomb stopped, tmpfs ENOSPC). Shown side by side.
+            "limits_runtime_verified_by_adversarial_suite": [
+                {k: item.get(k) for k in ("id", "passed", "method")}
+                for item in (
+                    (evidence.get("stage_b_prerequisites") or {}).get("adversarial") or {}
+                ).get("tests", [])
+                if isinstance(item, dict)
+                and item.get("id")
+                in ("cpu_limit", "memory_limit", "pid_limit", "process_limit", "disk_limit")
+            ]
+            if isinstance((evidence.get("stage_b_prerequisites") or {}).get("adversarial"), dict)
+            else "adversarial report absent",
         },
         "resource_limits": {
             key: limits.get(key)
