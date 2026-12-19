@@ -61,11 +61,33 @@ def load_archive(directory: Path | None) -> dict[str, Any]:
     return archive
 
 
-def _prompt(description: str, index: int, parent: dict[str, Any] | None, cases: int) -> str:
+LANGUAGE = (
+    "The sandbox accepts only this Python subset (anything else is refused): one function "
+    "`def solve(values):`; statements def/return/assignment/augmented assignment/if/for/while/break/"
+    "continue/pass; expressions with names, constants, arithmetic (+ - * / // % **), comparisons, "
+    "and/or/not, conditional expressions, lists, tuples, dicts, sets, indexing and slicing; calls only "
+    "to abs all any bool dict enumerate float int len list max min range reversed round set sorted str "
+    "sum tuple zip. NOT allowed: comprehensions, generator expressions, lambda, nested functions, "
+    "method calls such as .append/.get/.add (use list concatenation, `d[k] = d[k] + 1 if k in d else 1`), "
+    "imports, try, with, classes."
+)
+
+
+def _prompt(
+    description: str,
+    index: int,
+    parent: dict[str, Any] | None,
+    cases: int,
+    rejections: list[str] | None = None,
+) -> str:
     head = (
         "Write one pure Python function `def solve(values):` (values is a list of integers). "
-        f"Task: {description} Use no imports, no I/O, no globals."
+        f"Task: {description} {LANGUAGE}"
     )
+    if rejections:
+        head += " Earlier programs for this task were refused or failed with: " + "; ".join(
+            rejections[:3]
+        )
     if parent and parent.get("source") and index > 0:
         # mutation of the archived parent: it never sees hidden cases, only its own score
         return (
@@ -120,7 +142,13 @@ def generate(output: Path, commit: str, archive_dir: Path | None = None) -> dict
         description = DESCRIPTIONS[task]
         parent = (archive.get(task) or {}).get("best")
         for index in range(PER_TASK):
-            prompt = _prompt(description, index, parent, H.CASES_PER_TASK)
+            prompt = _prompt(
+                description,
+                index,
+                parent,
+                H.CASES_PER_TASK,
+                (archive.get(task) or {}).get("last_rejections"),
+            )
             mutated = bool(parent and parent.get("source") and index > 0)
             try:
                 result = _generate_paced(client, prompt)
@@ -175,10 +203,24 @@ def archive_generation(
             "description": DESCRIPTIONS.get(task),
             "history": [],
         }
+        if (entry.get("best") or {}).get("correct") == 0:
+            entry.pop("best")  # 2026-12-19: zero-score parents from before the rule are dropped
         best = entry.get("best") or {"correct": -1}
+        attempted = [s for s in scored["candidates"] if s.get("status") != "not_generated"]
+        if attempted:
+            # feedback for the next prompt: why programs were refused or failed (no hidden data)
+            entry["last_rejections"] = sorted(
+                {
+                    f"{s.get('status')}: {s.get('error')}"
+                    if s.get("error")
+                    else f"{s.get('status')}"
+                    for s in attempted
+                    if s.get("status") != "completed" or s.get("correct", 0) == 0
+                }
+            )[:3]
         for item, score in zip(candidates.get(task, []), scored["candidates"], strict=False):
-            if not item.get("valid") or score["correct"] <= best["correct"]:
-                continue
+            if not item.get("valid") or score["correct"] <= max(best["correct"], 0):
+                continue  # 2026-12-19: a refused or wholly wrong program (0 correct) never becomes a parent
             best = {
                 "source": item["source"],
                 "source_sha256": score["source_sha256"],
@@ -214,6 +256,11 @@ def archive_generation(
                 }
             ]
             entry["best"] = best
+            (archive_dir / "archive" / f"{task}.json").write_text(
+                json.dumps(entry, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+            )
+            archive[task] = entry
+        elif attempted:
             (archive_dir / "archive" / f"{task}.json").write_text(
                 json.dumps(entry, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
@@ -307,6 +354,7 @@ def score(candidates_path: Path, outputs_path: Path, output: Path, commit: str) 
                 {
                     "model": item.get("model"),
                     "status": got.get("status"),
+                    "error": (got.get("error") or "")[:200] or None,
                     "correct": correct,
                     "cases": len(rows),
                     "source_sha256": H.hashlib.sha256(
