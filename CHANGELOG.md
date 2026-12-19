@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.1] - 2026-12-19
+
+- Completed change cycle: `2026-12-19-core-v4-1`.
+
+
 ## [0.11.0] - 2026-12-19
 
 - Completed change cycle: `2026-12-19-main-only-branch-1`.
