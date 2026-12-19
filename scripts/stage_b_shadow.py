@@ -111,6 +111,14 @@ def generate(output: Path, commit: str, archive_dir: Path | None = None) -> dict
                 )
     doc = {"source_commit": commit, "candidates": candidates}
     output.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    summary = {
+        task: {
+            "valid": sum(1 for i in items if i.get("valid")),
+            "errors": sorted({i["error"] for i in items if i.get("error")}),
+        }
+        for task, items in candidates.items()
+    }
+    print(json.dumps({"generated": summary}, sort_keys=True))
     return doc
 
 
