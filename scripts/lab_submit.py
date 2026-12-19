@@ -47,7 +47,7 @@ from aether_genesis.skill_learning import SkillDefinition  # noqa: E402
 
 LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 PROJECT = "aether_genesis"
-MAX_DEPTH = 3
+MAX_DEPTH = 4
 INT_CALLS = {"len", "sum", "max", "min"}  # widened 2026-12-15; only calls the task allows are used
 LIST_CALLS = {"sorted", "set", "list"}
 

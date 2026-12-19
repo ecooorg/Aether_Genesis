@@ -236,7 +236,7 @@ def read_runs(repo: str, since: str, workflow_file: str | None = None) -> list[d
             "--paginate",
             f"{path}?per_page=100&status=completed&branch=main&created=%3E%3D{since}",
             "--jq",
-            ".workflow_runs[] | {id, name, conclusion, created_at, event}",
+            ".workflow_runs[] | {id, name, workflow_id, conclusion, created_at, event}",
         ]
     )
     return [json.loads(line) for line in out.splitlines() if line.strip()]
