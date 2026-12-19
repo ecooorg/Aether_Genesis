@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.10.0] - 2026-12-19
+
+- Completed change cycle: `2026-12-19-genesis-lineage-1`.
+
+
 ## [0.9.0] - 2026-12-18
 
 - Completed change cycle: `2026-12-18-stage-b-critic-severity-1`.
