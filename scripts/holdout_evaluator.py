@@ -37,12 +37,57 @@ def _second_largest(values: list[int]) -> int:
     return distinct[-2] if len(distinct) > 1 else 0
 
 
+def _lis_gap2(values: list[int]) -> int:
+    best: list[int] = []
+    for i, value in enumerate(values):
+        best.append(1 + max((best[j] for j in range(i) if value - values[j] >= 2), default=0))
+    return max(best, default=0)
+
+
+def _subarrays_sum_3(values: list[int]) -> int:
+    return sum(
+        1 for i in range(len(values)) for j in range(i, len(values)) if sum(values[i : j + 1]) == 3
+    )
+
+
+def _zigzag1(values: list[int]) -> int:
+    up: list[int] = []
+    down: list[int] = []
+    for i, value in enumerate(values):
+        up.append(1 + max((down[j] for j in range(i) if value - values[j] >= 1), default=0))
+        down.append(1 + max((up[j] for j in range(i) if values[j] - value >= 1), default=0))
+    return max(up + down, default=0)
+
+
+def _balanced_mod3(values: list[int]) -> int:
+    best = 0
+    for i in range(len(values)):
+        balance = 0
+        for j in range(i, len(values)):
+            balance += 1 if values[j] % 3 == 0 else -1
+            if balance == 0:
+                best = max(best, j - i + 1)
+    return best
+
+
+def _max_product_pair(values: list[int]) -> int:
+    if len(values) < 2:
+        return 0
+    return max(values[i] * values[j] for i in range(len(values)) for j in range(i + 1, len(values)))
+
+
 REFERENCE = {
     "sum_of_values": lambda v: sum(v),
     "maximum_or_zero": lambda v: max(v) if v else 0,
     "count_distinct": lambda v: len(set(v)),
     "count_positive_even": lambda v: sum(1 for x in v if x > 0 and x % 2 == 0),
     "second_largest_distinct": _second_largest,
+    # 2026-12-19: harder tasks so the shadow population has room to evolve (DP, prefix sums, pairs)
+    "rising_subsequence_gap2": _lis_gap2,
+    "subarrays_summing_to_3": _subarrays_sum_3,
+    "zigzag_subsequence": _zigzag1,
+    "balanced_mod3_run": _balanced_mod3,
+    "max_product_pair": _max_product_pair,
 }
 CANDIDATES = {
     "sum_of_values": "def solve(values):\n    total = 0\n    for x in values:\n        total = total + x\n    return total\n",
@@ -128,6 +173,8 @@ def main() -> int:
         runner = DockerRootlessRunner(DockerSandboxConfig(image=args.image, enabled=True))
         outputs = {}
         for task, rows in received["inputs"].items():
+            if task not in CANDIDATES:  # the boundary demo runs the fixed reference candidates only
+                continue
             run = runner.run(CANDIDATES[task].encode(), rows)
             outputs[task] = {
                 "status": run.status,
@@ -146,6 +193,8 @@ def main() -> int:
         produced = json.loads(args.outputs.read_text())
         scores = {}
         for task, rows in cases.items():
+            if task not in produced["outputs"]:
+                continue
             got = produced["outputs"].get(task, {})
             expected = [REFERENCE[task](values) for values in rows]
             correct = sum(

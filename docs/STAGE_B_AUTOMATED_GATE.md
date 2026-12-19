@@ -131,3 +131,12 @@ descriptions (no holdout data), executes them in the rootless worker on a candid
 permission, and scores them on a separate evaluator VM against the secret holdout. Nothing is promoted, merged or
 reused as a parent; the output is a signed shadow report.
 
+## Evolution lineage of the shadow run (2026-12-19)
+
+The shadow population lives on branch `genesis-evolution`: `archive/<task>.json` holds each task's best program with
+its hidden score, parent and generation; `generations.jsonl` has one line per cycle (improvements, best score per
+task, fully solved tasks); `README.md` shows the current population. Each cycle mutates the archived best ("it passes
+N of 40 hidden cases, improve it") next to fresh variants, and a new program replaces the best only with a strictly
+better score from the separate evaluator VM. Each generation is one `evo(genesis): generation N: ...` commit. The
+benchmark has 10 tasks (five harder ones added: DP, prefix sums, pairs). The branch is data, never merged into main.
+
