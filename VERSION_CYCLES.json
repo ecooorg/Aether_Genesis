@@ -346,5 +346,11 @@
     "version": "0.11.4",
     "date": "2026-12-19",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-19-new-schemas-2",
+    "version": "0.11.5",
+    "date": "2026-12-19",
+    "bump": "patch"
   }
 ]
