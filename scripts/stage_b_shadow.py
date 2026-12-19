@@ -240,6 +240,11 @@ def archive_generation(
                     "from": previous,
                     "to": best["correct"],
                     "mutation": bool(best.get("parent_sha256")),
+                    # 2026-12-19 (owner): the journal keeps every improvement itself, not only the current best
+                    "source": best["source"],
+                    "source_sha256": best["source_sha256"],
+                    "parent_sha256": best.get("parent_sha256"),
+                    "model": best.get("model"),
                 }
             )
             entry["history"] = (entry.get("history") or []) + [

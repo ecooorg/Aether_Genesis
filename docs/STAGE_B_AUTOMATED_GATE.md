@@ -142,7 +142,8 @@ its hidden score, parent and generation; `generations.jsonl` has one line per cy
 task, fully solved tasks); `README.md` shows the current population. Each cycle mutates the archived best ("it passes
 N of 40 hidden cases, improve it") next to fresh variants, and a new program replaces the best only with a strictly
 better score from the separate evaluator VM. Each generation carries its `evo(genesis): generation N: ...` message in
-`LAST_GENERATION.txt`. The benchmark has 10 tasks (five harder ones added: DP, prefix sums, pairs). The population is
+`LAST_GENERATION.txt`. Every improvement in `generations.jsonl` keeps its program (`source`, `source_sha256`,
+`parent_sha256`, `model`), so the whole trajectory survives, not only the current best (owner 2026-12-19). The benchmark has 10 tasks (five harder ones added: DP, prefix sums, pairs). The population is
 data, never merged into main. Lab submissions leave as the artifact `lab-submissions`; the submission history for
 `--existing` is the artifact `lab-submissions-history`.
 

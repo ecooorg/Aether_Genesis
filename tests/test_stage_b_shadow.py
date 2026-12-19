@@ -40,3 +40,8 @@ def test_archive_keeps_a_best_only_for_a_strictly_better_hidden_score(tmp_path: 
     saved = json.loads((evo / "archive" / "sum_of_values.json").read_text())
     assert saved["best"]["correct"] == 25 and len(saved["history"]) == 2
     assert len((evo / "generations.jsonl").read_text().splitlines()) == 3
+    journal = [json.loads(line) for line in (evo / "generations.jsonl").read_text().splitlines()]
+    kept = [i for line in journal for i in line["improvements"]]
+    assert [i["to"] for i in kept] == [10, 25]
+    # every improvement keeps its program
+    assert all(i["source"] and i["source_sha256"] == "s" for i in kept)
