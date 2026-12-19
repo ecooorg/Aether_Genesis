@@ -16,7 +16,8 @@ Schemas:
 - window aggregate, longest run under a predicate, k-th order statistic, pair counting under a
   predicate, best contiguous segment, run encoding, longest subsequence under a predicate, bracket
   matching with inferred pairs, minimum count of items reaching a target, count of contiguous
-  subarrays with a given sum (2026-12-18).
+  subarrays with a given sum (2026-12-18); balanced divisibility subarrays, distinct windows and zigzag
+  subsequences (2026-12-19; the lab's 11 tasks balanced_mod, distinct_windows and zigzag had no schema).
 
 Constant harvesting (2026-12-18): parametric schemas use the small default range plus every
 integer the task's public description states; programs that use a stated constant are tried
@@ -685,6 +686,76 @@ def subarray_programs(function: str, targets: list[int] | None = None) -> Iterat
         )
 
 
+def balanced_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
+    """Longest contiguous subarray with as many values divisible by m as not divisible (2026-12-19)."""
+    for m in [t for t in (list(TARGETS) if targets is None else targets) if t >= 2]:
+
+        def longest(values: list[int], m=m) -> Any:
+            best = 0
+            for i in range(len(values)):
+                balance = 0
+                for j in range(i, len(values)):
+                    balance += 1 if values[j] % m == 0 else -1
+                    if balance == 0:
+                        best = max(best, j - i + 1)
+            return best
+
+        yield (
+            f"def {function}(values):\n    best = 0\n"
+            "    for i in range(len(values)):\n        balance = 0\n"
+            "        for j in range(i, len(values)):\n"
+            f"            if values[j] % {m} == 0:\n                balance = balance + 1\n"
+            "            else:\n                balance = balance - 1\n"
+            "            if balance == 0:\n                best = max(best, j - i + 1)\n    return best\n",
+            longest,
+        )
+
+
+def distinct_window_programs(
+    function: str, targets: list[int] | None = None
+) -> Iterator[Candidate]:
+    """Number of runs of k consecutive values that are all different (2026-12-19)."""
+    for k in [t for t in (list(TARGETS) if targets is None else targets) if t >= 1]:
+
+        def count(values: list[int], k=k) -> Any:
+            return sum(len(set(values[i : i + k])) == k for i in range(len(values) - k + 1))
+
+        yield (
+            f"def {function}(values):\n    count = 0\n"
+            f"    for i in range(len(values) - {k} + 1):\n"
+            f"        if len(set(values[i:i + {k}])) == {k}:\n            count = count + 1\n    return count\n",
+            count,
+        )
+
+
+def zigzag_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
+    """Longest alternating subsequence whose every step changes by at least d (2026-12-19)."""
+    for d in [t for t in (list(TARGETS) if targets is None else targets) if t >= 1]:
+
+        def longest(values: list[int], d=d) -> Any:
+            n = len(values)
+            if n == 0:
+                return 0
+            up = [1] * n
+            down = [1] * n
+            for i in range(n):
+                for j in range(i):
+                    if values[i] - values[j] >= d:
+                        up[i] = max(up[i], down[j] + 1)
+                    if values[j] - values[i] >= d:
+                        down[i] = max(down[i], up[j] + 1)
+            return max(max(up), max(down))
+
+        yield (
+            f"def {function}(values):\n    n = len(values)\n    if n == 0:\n        return 0\n"
+            "    up = [1] * n\n    down = [1] * n\n    for i in range(n):\n        for j in range(i):\n"
+            f"            if values[i] - values[j] >= {d}:\n                up[i] = max(up[i], down[j] + 1)\n"
+            f"            if values[j] - values[i] >= {d}:\n                down[i] = max(down[i], up[j] + 1)\n"
+            "    return max(max(up), max(down))\n",
+            longest,
+        )
+
+
 SOLVE_SCHEMAS: dict[str, Callable[..., Iterator[Candidate]]] = {
     "window": window_programs,
     "run": run_programs,
@@ -696,8 +767,11 @@ SOLVE_SCHEMAS: dict[str, Callable[..., Iterator[Candidate]]] = {
     "brackets": bracket_programs,
     "target": target_programs,
     "subarray": subarray_programs,
+    "balanced": balanced_programs,
+    "distinct-windows": distinct_window_programs,
+    "zigzag": zigzag_programs,
 }
-PARAMETRIC = {"run", "pairs", "subsequence", "subarray"}
+PARAMETRIC = {"run", "pairs", "subsequence", "subarray", "balanced", "distinct-windows", "zigzag"}
 
 
 def programs(task: dict[str, Any]) -> Iterator[tuple[str, Candidate]]:

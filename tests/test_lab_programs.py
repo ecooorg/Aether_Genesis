@@ -191,3 +191,44 @@ def test_subarray_schema_counts_contiguous_sums():
     }
     assert closures["0"]([-4, 0, 4, -6, -5]) == 2 and closures["0"]([0]) == 1
     assert closures["-4"]([2, 0, -6, 7, 3]) == 1
+
+
+def _compiled(source, function):
+    namespace: dict = {}
+    exec(compile(source, "<candidate>", "exec"), namespace)  # noqa: S102 - test only, source is our own template
+    return namespace[function]
+
+
+def test_balanced_distinct_window_and_zigzag_schemas_agree_with_their_closures():
+    cases = {
+        "balanced": ("balanced_mod_l0", [3, 1, 2], 2),
+        "distinct-windows": ("distinct_windows_l0", [-4, 0, 4, -6, -5], 4),
+        "zigzag": ("zigzag_l0", [15, -11, -3, 5, -14], 4),
+    }
+    inputs = [
+        [],
+        [5],
+        [3, 1, 2],
+        [2, 2, 2, 2],
+        [1, 4, 1, 4, 1, 4, 6, 2],
+        [-5, 3, -1, 8, 0, 0, 7, -9, 2],
+    ]
+    for name, (function, example, expected) in cases.items():
+        found = [
+            (source, closure)
+            for schema, (source, closure) in programs.programs(
+                {
+                    "kind": "solve",
+                    "function": function,
+                    "output": "int",
+                    "description": "x 2 y",
+                    "examples": [1],
+                }
+            )
+            if schema == name
+        ]
+        assert found
+        assert any(closure(example) == expected for _, closure in found)
+        for source, closure in found:
+            compiled = _compiled(source, function)
+            assert [compiled(list(v)) for v in inputs] == [closure(list(v)) for v in inputs]
