@@ -52,7 +52,7 @@ def _extract(text: str) -> str | None:
 
 
 def load_archive(directory: Path | None) -> dict[str, Any]:
-    """The persistent population (branch ``genesis-evolution``): best program per task with its hidden score."""
+    """The persistent population (artifact ``genesis-population``): best program per task and its score."""
     archive: dict[str, Any] = {}
     if directory is None or not (directory / "archive").is_dir():
         return archive

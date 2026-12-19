@@ -8,12 +8,7 @@
       "max_age_min": 180
     }
   ],
-  "branches": [
-    {
-      "branch": "lab-submissions",
-      "max_age_min": 240
-    }
-  ],
+  "branches": [],
   "ignore_red": [
     "Independent AI Security Audit",
     ".github/workflows/rootless-docker-integration.yml"

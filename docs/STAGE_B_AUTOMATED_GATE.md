@@ -133,10 +133,16 @@ reused as a parent; the output is a signed shadow report.
 
 ## Evolution lineage of the shadow run (2026-12-19)
 
-The shadow population lives on branch `genesis-evolution`: `archive/<task>.json` holds each task's best program with
+Core C2 (owner decision 2026-12-19): `main` is the only permanent branch. The shadow population is uploaded by every
+cycle as the artifact `genesis-population` and continued by the next cycle from the newest one
+(`scripts/fetch_artifact_store.py`; fallback: the permanent copy in `ecooorg/Aether_Lab` `data/evolution/genesis/`,
+whose Git history there holds every generation; until 2026-12-19 the population lived on branch `genesis-evolution`).
+`archive/<task>.json` holds each task's best program with
 its hidden score, parent and generation; `generations.jsonl` has one line per cycle (improvements, best score per
 task, fully solved tasks); `README.md` shows the current population. Each cycle mutates the archived best ("it passes
 N of 40 hidden cases, improve it") next to fresh variants, and a new program replaces the best only with a strictly
-better score from the separate evaluator VM. Each generation is one `evo(genesis): generation N: ...` commit. The
-benchmark has 10 tasks (five harder ones added: DP, prefix sums, pairs). The branch is data, never merged into main.
+better score from the separate evaluator VM. Each generation carries its `evo(genesis): generation N: ...` message in
+`LAST_GENERATION.txt`. The benchmark has 10 tasks (five harder ones added: DP, prefix sums, pairs). The population is
+data, never merged into main. Lab submissions leave as the artifact `lab-submissions`; the submission history for
+`--existing` is the artifact `lab-submissions-history`.
 
