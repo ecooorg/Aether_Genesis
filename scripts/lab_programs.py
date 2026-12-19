@@ -16,8 +16,8 @@ Schemas:
 - window aggregate, longest run under a predicate, k-th order statistic, pair counting under a
   predicate, best contiguous segment, run encoding, longest subsequence under a predicate, bracket
   matching with inferred pairs, minimum count of items reaching a target, count of contiguous
-  subarrays with a given sum (2026-12-18); balanced divisibility subarrays, distinct windows and zigzag
-  subsequences (2026-12-19; the lab's 11 tasks balanced_mod, distinct_windows and zigzag had no schema).
+  subarrays with a given sum (2026-12-18); balanced divisibility subarrays, distinct windows and
+  zigzag subsequences (2026-12-19; the lab's 11 open tasks had no schema).
 
 Constant harvesting (2026-12-18): parametric schemas use the small default range plus every
 integer the task's public description states; programs that use a stated constant are tried
@@ -687,7 +687,7 @@ def subarray_programs(function: str, targets: list[int] | None = None) -> Iterat
 
 
 def balanced_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
-    """Longest contiguous subarray with as many values divisible by m as not divisible (2026-12-19)."""
+    """Longest contiguous subarray with equally many values divisible by m and not (2026-12-19)."""
     for m in [t for t in (list(TARGETS) if targets is None else targets) if t >= 2]:
 
         def longest(values: list[int], m=m) -> Any:
@@ -706,7 +706,8 @@ def balanced_programs(function: str, targets: list[int] | None = None) -> Iterat
             "        for j in range(i, len(values)):\n"
             f"            if values[j] % {m} == 0:\n                balance = balance + 1\n"
             "            else:\n                balance = balance - 1\n"
-            "            if balance == 0:\n                best = max(best, j - i + 1)\n    return best\n",
+            "            if balance == 0:\n"
+            "                best = max(best, j - i + 1)\n    return best\n",
             longest,
         )
 
@@ -723,7 +724,8 @@ def distinct_window_programs(
         yield (
             f"def {function}(values):\n    count = 0\n"
             f"    for i in range(len(values) - {k} + 1):\n"
-            f"        if len(set(values[i:i + {k}])) == {k}:\n            count = count + 1\n    return count\n",
+            f"        if len(set(values[i:i + {k}])) == {k}:\n"
+            "            count = count + 1\n    return count\n",
             count,
         )
 
@@ -748,9 +750,12 @@ def zigzag_programs(function: str, targets: list[int] | None = None) -> Iterator
 
         yield (
             f"def {function}(values):\n    n = len(values)\n    if n == 0:\n        return 0\n"
-            "    up = [1] * n\n    down = [1] * n\n    for i in range(n):\n        for j in range(i):\n"
-            f"            if values[i] - values[j] >= {d}:\n                up[i] = max(up[i], down[j] + 1)\n"
-            f"            if values[j] - values[i] >= {d}:\n                down[i] = max(down[i], up[j] + 1)\n"
+            "    up = [1] * n\n    down = [1] * n\n"
+            "    for i in range(n):\n        for j in range(i):\n"
+            f"            if values[i] - values[j] >= {d}:\n"
+            "                up[i] = max(up[i], down[j] + 1)\n"
+            f"            if values[j] - values[i] >= {d}:\n"
+            "                down[i] = max(down[i], up[j] + 1)\n"
             "    return max(max(up), max(down))\n",
             longest,
         )
