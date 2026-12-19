@@ -136,6 +136,8 @@ Never modify any of these repositories as part of Genesis work unless the owner 
 
 Owner decision 2026-12-14: Aether_Lab is the neutral proving ground shared by Aether_Genesis and Aether_Reverse. Genesis may submit candidates to it in the `lab-submission@1` format and may read its `lab-evidence@1` records. This adds no runtime dependency: Genesis must still build, test and run without the lab, and lab evidence is an untrusted input to Genesis's own evaluation, never a promotion or launch authorization. The lab's trust policy refuses to execute model-generated Genesis candidates until the automated Stage B gate records GO for the exact commit; Genesis must not work around that, and no Genesis secret is sent to the lab.
 
+Owner decision 2026-12-19: GO for every shadow task. Shadow work (Stage B shadow evolution, shadow planning and shadow submissions that change no production behavior) needs no further owner approval; the automated Stage B gate still records its GO per commit. Executing model-generated code stays forbidden in the lab until the gate record for the exact commit is used to widen the `config/projects.json` entry (a separate change). Constant mutation (`scripts/lab_programs.py: mutated`) and search depth 4 widen the search without executing generated text.
+
 ### First steps
 
 Before changing code:

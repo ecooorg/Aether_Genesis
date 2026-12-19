@@ -350,6 +350,7 @@ PREDICATES: list[tuple[str, Callable[[int, int, int], bool], bool]] = [
 ]
 MODULI = range(2, 11)
 TARGETS = range(-5, 6)
+WIDE_RANGE = 12
 CONSTANT_LIMIT = 1000
 _INT = re.compile(r"(?<![\w.])-?\d+(?!\w)(?!\.\d)")
 
@@ -359,7 +360,24 @@ def constants(task: dict[str, Any] | None) -> list[int]:
     public description states (pairs_summing_l3 needs 11, lis_gap_l3 needs 8, subarrays_to_l2
     needs -4; the fixed range -5..5 could never express them). Only the lab-published spec text
     is read; order is stable."""
-    return list(TARGETS) + [value for value in stated(task) if value not in TARGETS]
+    base = list(TARGETS) + [value for value in stated(task) if value not in TARGETS]
+    return base + [value for value in mutated(task) if value not in base]
+
+
+def mutated(task: dict[str, Any] | None) -> list[int]:
+    """Constant mutation (2026-12-19): once the plain and stated constants are judged, the search
+    moves to neighbours of the stated integers (+-1, doubled, halved, negated) and then a wider
+    range. Order is stable, stated neighbours first, so earlier submissions keep their place; the
+    pre-filter and the lab's judge decide which of the new programs mean anything."""
+    out: list[int] = []
+    for value in stated(task):
+        for variant in (value + 1, value - 1, value * 2, value // 2, -value):
+            if abs(variant) <= CONSTANT_LIMIT and variant not in out:
+                out.append(variant)
+    for value in range(-WIDE_RANGE, WIDE_RANGE + 1):
+        if value not in out:
+            out.append(value)
+    return out
 
 
 def stated(task: dict[str, Any] | None) -> list[int]:
