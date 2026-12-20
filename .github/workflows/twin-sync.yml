@@ -2,6 +2,7 @@ name: Twin sync
 
 # Arena phase 0 (Aether_Lab docs/ARENA.md): copies the self-improvement loop files listed below from the live core into
 # twin/ (same relative paths), writes twin/MANIFEST.json and commits to main. Runs when this file changes or on dispatch.
+# Sync v1.
 on:
   push:
     branches: [main]
