@@ -1,8 +1,9 @@
 name: Twin sync
 
-# Arena phase 0 (Aether_Lab docs/ARENA.md): copies the self-improvement loop files listed below from the live core into
-# twin/ (same relative paths), writes twin/MANIFEST.json and commits to main. Runs when this file changes or on dispatch.
-# Sync v1.
+# Arena phase 0 (Aether_Lab docs/ARENA.md): copies the whole src/aether_genesis package from the live core into
+# twin/ (same relative paths), writes twin/MANIFEST.json, checks that evolution.py imports in isolation and commits to main.
+# Runs when this file changes or on dispatch.
+# Sync v2.
 on:
   push:
     branches: [main]
@@ -22,7 +23,6 @@ jobs:
     timeout-minutes: 10
     env:
       TWIN_REPO: Aether_Genesis
-      TWIN_FILES: "src/aether_genesis/__init__.py src/aether_genesis/evolution.py src/aether_genesis/mutations.py src/aether_genesis/generation.py src/aether_genesis/scheduler.py src/aether_genesis/meta_learning.py src/aether_genesis/contracts.py src/aether_genesis/config.py"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,8 +30,8 @@ jobs:
       - name: Build twin/ and its manifest
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, shutil, subprocess, sys
-          files = os.environ["TWIN_FILES"].split()
+          import glob, hashlib, json, os, shutil, subprocess, sys
+          files = sorted(f for f in glob.glob("src/aether_genesis/**/*.py", recursive=True) if "__pycache__" not in f)
           shutil.rmtree("twin", ignore_errors=True)
           entries, total = [], 0
           for f in files:
@@ -50,8 +50,13 @@ jobs:
           open("twin/MANIFEST.json", "a").write("\n")
           PY
           python3 -m compileall -q twin
+      - name: Isolation check (the twin must import on its own)
+        run: |
+          cd twin/src
+          python3 -I -B -c "from aether_genesis import evolution; print(evolution.ParentSelector().novelty_weight)"
       - name: Commit and push
         run: |
+          find twin -name __pycache__ -type d -prune -exec rm -rf {} +
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A twin
