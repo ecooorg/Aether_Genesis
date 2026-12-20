@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Aether_Genesis patch author for the cross-arena (Aether_Lab docs/ARENA.md).
 
-Genesis improves the Reverse twin: it reads the outcome predictor in Reverse ``twin/`` and asks its Gemini provider for
-small string-replacement edits (schema ``arena-patch@1``). Two separate steps keep the model keys away from any code run:
+Genesis improves the Reverse twin: it reads the outcome predictor in Reverse ``twin/`` and asks
+its Gemini provider for small string-replacement edits (schema ``arena-patch@1``). Two separate
+steps keep the model keys away from any code run:
 
-``propose``  needs the model provider; only reads text and writes ``proposals/*.json``; executes nothing.
-``select``   has no keys; checks every proposal statically (edits apply, code compiles) and then on Lab's *public dev*
-             anchor (``anchor.DEV_SEED``) in the Lab runner's scrubbed child process; only proposals that gain on both dev
-             task sets leave as ``out/*.json``. The hidden anchor is never seen here; Lab decides acceptance.
+``propose``  needs the model provider; only reads text and writes ``proposals/*.json``;
+             executes nothing.
+``select``   has no keys; checks every proposal statically (edits apply, code compiles) and
+             then on Lab's *public dev* anchor (``anchor.DEV_SEED``) in the Lab runner's
+             scrubbed child process; only proposals that gain on both dev task sets leave as
+             ``out/*.json``. The hidden anchor is never seen here; Lab decides acceptance.
 """
 
 from __future__ import annotations
@@ -15,12 +18,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import shutil
 import sys
-import tempfile
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 PROJECT = "aether_genesis"
 TARGET_TWIN = "aether_reverse"
@@ -30,7 +32,8 @@ MAX_EDITS = 3
 MAX_EDIT_CHARS = 4000
 DEV_TASKS = 160
 ANGLES = (
-    "how the success probability p_validated is shrunk from the (target, metric) pair to the target to the global rate",
+    "how the success probability p_validated is shrunk from the (target, metric) pair to the "
+    "target to the global rate",
     "how the expected fitness is estimated and how sparse histories are handled",
     "how recent attempts are weighted against old ones",
     "the prior strength and how it should depend on the amount of evidence",
@@ -44,17 +47,24 @@ def region(text: str) -> str:
 def build_prompt(code: str, angle: str, earlier: list[str]) -> str:
     seen = "\n".join(f"- {line}" for line in earlier) or "- none yet"
     return (
-        "You improve an outcome predictor. Given the history of attempts (each has a status test_validated or failed, and "
-        "features target, metric_id, fitness), `walk_forward` predicts the next attempt walk-forward and is scored by "
-        "the Brier score of p_validated and the mean absolute error of expected_fitness against a plain running "
-        "baseline; a gain over the baseline is what counts. Your edit is scored on hidden synthetic histories you never "
+        "You improve an outcome predictor. Given the history of attempts (each has a status "
+        "test_validated or failed, and "
+        "features target, metric_id, fitness), `walk_forward` predicts the next attempt "
+        "walk-forward and is scored by "
+        "the Brier score of p_validated and the mean absolute error of expected_fitness against a "
+        "plain running "
+        "baseline; a gain over the baseline is what counts. Your edit is scored on hidden "
+        "synthetic histories you never "
         "see, so prefer principled changes over tuning one constant to a guess.\n"
         f"Focus on: {angle}.\n"
         f"Earlier ideas this run (do not repeat them):\n{seen}\n"
-        "Rules: at most 3 edits; each edit has `find` (text copied EXACTLY from the code below, occurring once) and "
-        "`replace`; keep every public name and signature and the keys of every returned report; standard library only; "
+        "Rules: at most 3 edits; each edit has `find` (text copied EXACTLY from the code below, "
+        "occurring once) and "
+        "`replace`; keep every public name and signature and the keys of every returned report; "
+        "standard library only; "
         "no new imports; deterministic behaviour.\n"
-        'Answer ONLY a JSON object: {"idea": "<one sentence>", "edits": [{"find": "...", "replace": "..."}]}\n'
+        'Answer ONLY a JSON object: {"idea": "<one sentence>", "edits": [{"find": "...", '
+        '"replace": "..."}]}\n'
         f"Code:\n{code}\n"
     )
 
@@ -64,14 +74,19 @@ def parse_answer(answer: str) -> tuple[str, list[dict[str, str]]] | None:
     if start < 0 or end <= start:
         return None
     try:
-        data = json.loads(answer[start:end + 1])
+        data = json.loads(answer[start : end + 1])
         edits = data["edits"]
         if not isinstance(edits, list) or not 0 < len(edits) <= MAX_EDITS:
             return None
         clean = []
         for edit in edits:
             find, replace = edit["find"], edit["replace"]
-            if not isinstance(find, str) or not isinstance(replace, str) or not find or find == replace:
+            if (
+                not isinstance(find, str)
+                or not isinstance(replace, str)
+                or not find
+                or find == replace
+            ):
                 return None
             if len(find) > MAX_EDIT_CHARS or len(replace) > MAX_EDIT_CHARS:
                 return None
@@ -82,7 +97,10 @@ def parse_answer(answer: str) -> tuple[str, list[dict[str, str]]] | None:
 
 
 def apply_static(text: str, edits: list[dict[str, str]]) -> tuple[str | None, str]:
-    """Apply the edits in order to the file text; returns (new text, reason). Never executes anything but compile()."""
+    """Apply the edits in order to the file text; returns (new text, reason).
+
+    Never executes anything but compile().
+    """
     for edit in edits:
         if text.count(edit["find"]) != 1:
             return None, "find_not_unique"
@@ -94,8 +112,15 @@ def apply_static(text: str, edits: list[dict[str, str]]) -> tuple[str | None, st
     return text, "ok"
 
 
-def propose(twin: Path, out: Path, project_sha: str, count: int, generate: Callable[..., str],
-            usage: Callable[[], tuple[int, int]] = lambda: (0, 0), now: datetime | None = None) -> list[dict[str, Any]]:
+def propose(
+    twin: Path,
+    out: Path,
+    project_sha: str,
+    count: int,
+    generate: Callable[..., str],
+    usage: Callable[[], tuple[int, int]] = lambda: (0, 0),
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
     now = now or datetime.now(UTC)
     manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
     if TARGET_FILE not in {row["path"] for row in manifest["files"]}:
@@ -121,9 +146,21 @@ def propose(twin: Path, out: Path, project_sha: str, count: int, generate: Calla
             continue
         ideas.append(idea)
         digest = hashlib.sha256(json.dumps(edits, sort_keys=True).encode()).hexdigest()
-        patch = {"schema": "arena-patch@1", "twin": TARGET_TWIN, "edits": edits,
-                 "author": {"project": PROJECT, "project_sha": project_sha, "idea": idea, "angle": angle,
-                            "cost": {"requests": calls_after - calls_before, "tokens": tokens_after - tokens_before}}}
+        patch = {
+            "schema": "arena-patch@1",
+            "twin": TARGET_TWIN,
+            "edits": edits,
+            "author": {
+                "project": PROJECT,
+                "project_sha": project_sha,
+                "idea": idea,
+                "angle": angle,
+                "cost": {
+                    "requests": calls_after - calls_before,
+                    "tokens": tokens_after - tokens_before,
+                },
+            },
+        }
         name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{index:02d}-{digest[:12]}.json"
         (out / name).write_text(json.dumps(patch, indent=2) + "\n", encoding="utf-8")
         written.append(patch)
@@ -131,7 +168,10 @@ def propose(twin: Path, out: Path, project_sha: str, count: int, generate: Calla
 
 
 def select(twin: Path, lab: Path, proposals: Path, out: Path) -> dict[str, Any]:
-    """Dev check of every proposal in Lab's scrubbed runner on the public dev seed; keep only the ones that gain."""
+    """Dev check of every proposal in Lab's scrubbed runner on the public dev seed.
+
+    Keeps only the proposals that gain.
+    """
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(lab / "ops" / "arena"))
     import anchor  # noqa: E402
@@ -147,15 +187,27 @@ def select(twin: Path, lab: Path, proposals: Path, out: Path) -> dict[str, Any]:
     report: dict[str, Any] = {"dev_tasks": DEV_TASKS, "patches": {}}
     for path in sorted(proposals.glob("*.json")):
         patch = json.loads(path.read_text(encoding="utf-8"))
-        result = runner.evaluate_patch(twin, patch, anchor.DEV_SEED, 0, DEV_TASKS, base_round, base_fresh)
-        keep = (result.get("status") == "measured" and result["failed_tasks"] == 0
-                and result["gain_round"] > 0 and result["gain_fresh"] > 0)
+        result = runner.evaluate_patch(
+            twin, patch, anchor.DEV_SEED, 0, DEV_TASKS, base_round, base_fresh
+        )
+        keep = (
+            result.get("status") == "measured"
+            and result["failed_tasks"] == 0
+            and result["gain_round"] > 0
+            and result["gain_fresh"] > 0
+        )
         report["patches"][path.name] = {**result, "kept": keep}
         if keep:
-            patch["author"]["dev"] = {"gain_round": result["gain_round"], "gain_fresh": result["gain_fresh"],
-                                      "tasks": DEV_TASKS, "seed": "public-dev"}
+            patch["author"]["dev"] = {
+                "gain_round": result["gain_round"],
+                "gain_fresh": result["gain_fresh"],
+                "tasks": DEV_TASKS,
+                "seed": "public-dev",
+            }
             (out / path.name).write_text(json.dumps(patch, indent=2) + "\n", encoding="utf-8")
-    (out.parent / "arena-patch-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out.parent / "arena-patch-report.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return report
 
 
@@ -184,11 +236,21 @@ def main(argv: list[str] | None = None) -> int:
         def usage() -> tuple[int, int]:
             return client.calls_this_cycle, client.tokens_this_cycle
 
-        written = propose(args.twin.resolve(), args.out, args.project_sha, max(1, min(args.count, 8)), generate, usage)
+        written = propose(
+            args.twin.resolve(),
+            args.out,
+            args.project_sha,
+            max(1, min(args.count, 8)),
+            generate,
+            usage,
+        )
         print(f"{len(written)} proposals written")
     else:
         report = select(args.twin.resolve(), args.lab.resolve(), args.proposals, args.out)
-        print(f"{sum(1 for r in report['patches'].values() if r['kept'])} of {len(report['patches'])} proposals kept")
+        print(
+            f"{sum(1 for r in report['patches'].values() if r['kept'])} of "
+            f"{len(report['patches'])} proposals kept"
+        )
     return 0
 
 
