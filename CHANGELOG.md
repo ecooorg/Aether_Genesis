@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.7] - 2026-12-20
+
+- Completed change cycle: `2026-12-20-arena-patch-lint-1`.
+
+
 ## [0.11.6] - 2026-12-19
 
 - Completed change cycle: `2026-12-19-improvement-journal-1`.
