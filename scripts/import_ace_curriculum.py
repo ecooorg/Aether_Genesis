@@ -111,7 +111,7 @@ def run(
         output.mkdir(parents=True, exist_ok=True)
         ledger = EvidenceLedger(output / "evidence.sqlite3")
         adapter = AceCurriculumAdapter(
-            ledger, github_token=os.environ.get("COGNITIVE_LAB_READ_TOKEN") or None
+            ledger, github_token=os.environ.get("ECOOORG_READ_TOKEN") or None
         )
         imported = [
             adapter.import_skill_file(path, commit_sha, partition=partition) for path in skill_paths
