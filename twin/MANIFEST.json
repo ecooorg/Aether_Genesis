@@ -1,0 +1,48 @@
+{
+  "files": [
+    {
+      "bytes": 94,
+      "path": "src/aether_genesis/__init__.py",
+      "sha256": "82cafda51f7090ffb9b11e621532ae79f8ff06ecd312e746633478bae3743d19"
+    },
+    {
+      "bytes": 56726,
+      "path": "src/aether_genesis/evolution.py",
+      "sha256": "94d161283ea5bd918acd3878427ac0da522ecd761430247179d8748395b976bc"
+    },
+    {
+      "bytes": 5432,
+      "path": "src/aether_genesis/mutations.py",
+      "sha256": "8f70569ec17ab21f18e95765595fb64bb1f83735aaa759d504872513bb7c9348"
+    },
+    {
+      "bytes": 2770,
+      "path": "src/aether_genesis/generation.py",
+      "sha256": "ee8d5741dbe48978dee435978f51fb6938778ad10dc8f3b507f1ca13c30fbe86"
+    },
+    {
+      "bytes": 2811,
+      "path": "src/aether_genesis/scheduler.py",
+      "sha256": "c14bd50321cc788f96d49587880c0e5415e603038f5edd45257889533c7366d9"
+    },
+    {
+      "bytes": 16750,
+      "path": "src/aether_genesis/meta_learning.py",
+      "sha256": "70d9cb59a273b62d61717a2899f8cbd9b01ee6d3325f518a2734358a84b31941"
+    },
+    {
+      "bytes": 3115,
+      "path": "src/aether_genesis/contracts.py",
+      "sha256": "1c8cd3679e55da4a1cf47a47d812f546074e9a87a0073197f44255061a6ab2b1"
+    },
+    {
+      "bytes": 2000,
+      "path": "src/aether_genesis/config.py",
+      "sha256": "549d8b4e82cf1db8398651b06137d64a45fae3fb0b783f15d20cafd7ba0aac9f"
+    }
+  ],
+  "repository": "ecooorg/Aether_Genesis",
+  "schema": "arena-twin-manifest@1",
+  "source_commit": "94d90ee88209d8213c158126116610e514cd6d29",
+  "total_bytes": 89698
+}
