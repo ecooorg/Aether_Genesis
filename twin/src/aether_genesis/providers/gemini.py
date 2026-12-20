@@ -1,0 +1,283 @@
+"""Google Gemini REST adapter with bounded ten-key and model-cascade failover.
+
+This adapter only produces untrusted research text. It never executes or applies model output.
+"""
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+KEY_ENV_NAMES = ("GEMINI_API_KEY",) + tuple(
+    f"GEMINI_API_KEY_{index}" for index in range(1, 10)
+)
+DEFAULT_MODEL_CASCADE = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+class GeminiRequestError(RuntimeError):
+    """Sanitized provider error; never includes credential values or response bodies."""
+
+
+@dataclass(frozen=True, slots=True)
+class GeminiResult:
+    text: str
+    model: str
+    key_slot: str
+    attempts: int
+    total_tokens: int
+
+
+@dataclass(frozen=True, slots=True)
+class _ApiKey:
+    slot: str
+    value: str
+
+
+def _model_names(value: str | None) -> tuple[str, ...]:
+    if not value or not value.strip():
+        return DEFAULT_MODEL_CASCADE
+    names = tuple(dict.fromkeys(item.strip() for item in value.split(",") if item.strip()))
+    if not names:
+        raise ValueError("model cascade must contain at least one model")
+    if len(names) > 8:
+        raise ValueError("model cascade cannot contain more than eight models")
+    return names
+
+
+def _positive_budget(value: str | None, default: int, name: str) -> int:
+    if value is None or not value.strip():
+        return default
+    try:
+        budget = int(value)
+    except ValueError:
+        raise ValueError(f"{name} must be a positive integer") from None
+    if budget <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return budget
+
+
+def _api_keys(environ: Mapping[str, str]) -> tuple[_ApiKey, ...]:
+    result: list[_ApiKey] = []
+    seen: set[str] = set()
+    for name in KEY_ENV_NAMES:
+        value = environ.get(name, "").strip()
+        if value and value not in seen:
+            result.append(_ApiKey(slot=name, value=value))
+            seen.add(value)
+    return tuple(result)
+
+
+class GeminiClient:
+    """Direct Gemini API client with deterministic key/model failover."""
+
+    def __init__(
+        self,
+        api_keys: Sequence[_ApiKey],
+        light_models: Sequence[str] = DEFAULT_MODEL_CASCADE,
+        strong_models: Sequence[str] = DEFAULT_MODEL_CASCADE,
+        *,
+        max_attempts: int = 20,
+        timeout_seconds: float = 25.0,
+        max_output_tokens: int = 2048,
+        max_calls_per_cycle: int = 40,
+        max_tokens_per_cycle: int = 20_000,
+    ) -> None:
+        if not api_keys:
+            raise GeminiRequestError(
+                "Gemini is not configured: add GEMINI_API_KEY or GEMINI_API_KEY_1 through "
+                "GEMINI_API_KEY_9 to GitHub Actions secrets"
+            )
+        if (
+            max_attempts <= 0
+            or timeout_seconds <= 0
+            or max_output_tokens <= 0
+            or max_calls_per_cycle <= 0
+            or max_tokens_per_cycle <= 0
+        ):
+            raise ValueError("Gemini request budgets must be positive")
+        if not light_models or not strong_models:
+            raise ValueError("both Gemini model cascades must be non-empty")
+        self._api_keys = tuple(api_keys)
+        self._light_models = tuple(dict.fromkeys(light_models))
+        self._strong_models = tuple(dict.fromkeys(strong_models))
+        self._max_attempts = max_attempts
+        self._timeout_seconds = timeout_seconds
+        self._max_output_tokens = max_output_tokens
+        self._max_calls_per_cycle = max_calls_per_cycle
+        self._max_tokens_per_cycle = max_tokens_per_cycle
+        self._calls_this_cycle = 0
+        self._tokens_this_cycle = 0
+
+    @classmethod
+    def from_environment(
+        cls, environ: Mapping[str, str] | None = None
+    ) -> GeminiClient:
+        values = os.environ if environ is None else environ
+        return cls(
+            _api_keys(values),
+            _model_names(values.get("MODEL_CASCADE_LIGHT")),
+            _model_names(values.get("MODEL_CASCADE_STRONG")),
+            max_calls_per_cycle=_positive_budget(
+                values.get("GEMINI_MAX_CALLS_PER_CYCLE"), 40, "GEMINI_MAX_CALLS_PER_CYCLE"
+            ),
+            max_tokens_per_cycle=_positive_budget(
+                values.get("GEMINI_MAX_TOKENS_PER_CYCLE"), 20_000,
+                "GEMINI_MAX_TOKENS_PER_CYCLE",
+            ),
+        )
+
+    @property
+    def calls_this_cycle(self) -> int:
+        return self._calls_this_cycle
+
+    @property
+    def tokens_this_cycle(self) -> int:
+        return self._tokens_this_cycle
+
+    def reset_cycle_budget(self) -> None:
+        """Reset cumulative request/token accounting at an explicit research-cycle boundary."""
+        self._calls_this_cycle = 0
+        self._tokens_this_cycle = 0
+
+    @property
+    def configured_key_slots(self) -> tuple[str, ...]:
+        """Expose configured slot names only; never expose key material."""
+        return tuple(item.slot for item in self._api_keys)
+
+    def generate(
+        self,
+        prompt: str,
+        *,
+        strong: bool = False,
+        response_mime_type: str = "application/json",
+        attempt_budget: int | None = None,
+    ) -> GeminiResult:
+        if not prompt.strip():
+            raise ValueError("prompt must not be empty")
+        budget = self._max_attempts if attempt_budget is None else min(
+            self._max_attempts, attempt_budget
+        )
+        if budget <= 0:
+            raise ValueError("attempt_budget must be positive")
+        if self._calls_this_cycle >= self._max_calls_per_cycle:
+            raise GeminiRequestError("Gemini research-cycle API call budget exhausted")
+        remaining_tokens = self._max_tokens_per_cycle - self._tokens_this_cycle
+        if remaining_tokens <= 0:
+            raise GeminiRequestError("Gemini research-cycle token budget exhausted")
+        output_token_budget = min(self._max_output_tokens, remaining_tokens)
+        models = self._strong_models if strong else self._light_models
+        failures: list[str] = []
+        attempts = 0
+
+        for key in self._api_keys:
+            for model in models:
+                if attempts >= budget or self._calls_this_cycle >= self._max_calls_per_cycle:
+                    failures.append("budget:EXHAUSTED")
+                    break
+                attempts += 1
+                self._calls_this_cycle += 1
+                try:
+                    payload = self._request(
+                        key.value,
+                        model,
+                        prompt,
+                        response_mime_type=response_mime_type,
+                        max_output_tokens=output_token_budget,
+                    )
+                    text = _extract_text(payload)
+                    usage = payload.get("usageMetadata", {})
+                    token_count = usage.get("totalTokenCount", 0)
+                    if not isinstance(token_count, int) or token_count < 0:
+                        token_count = 0
+                    self._tokens_this_cycle += token_count
+                    if token_count > remaining_tokens:
+                        raise GeminiRequestError(
+                            "Gemini research-cycle token budget exceeded; response discarded"
+                        )
+                    return GeminiResult(
+                        text=text,
+                        model=model,
+                        key_slot=key.slot,
+                        attempts=attempts,
+                        total_tokens=token_count,
+                    )
+                except urllib.error.HTTPError as exc:
+                    status = int(exc.code)
+                    failures.append(f"{key.slot}/{model}:HTTP_{status}")
+                    if status in {401, 403}:
+                        break
+                except (urllib.error.URLError, TimeoutError, OSError):
+                    failures.append(f"{key.slot}/{model}:NETWORK")
+                except (ValueError, KeyError, TypeError):
+                    failures.append(f"{key.slot}/{model}:INVALID_RESPONSE")
+            if attempts >= budget:
+                break
+
+        summary = ", ".join(failures[:20]) or "no successful request"
+        raise GeminiRequestError(
+            f"Gemini request failed after {attempts} attempt(s); sanitized attempts: "
+            f"{summary}. Check key validity, API enablement, model access and quota."
+        )
+
+    def _request(
+        self,
+        api_key: str,
+        model: str,
+        prompt: str,
+        *,
+        response_mime_type: str,
+        max_output_tokens: int,
+    ) -> dict[str, Any]:
+        model_path = urllib.parse.quote(model, safe="-_.")
+        url = f"{GEMINI_API_ROOT}/{model_path}:generateContent"
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseMimeType": response_mime_type,
+                "maxOutputTokens": max_output_tokens,
+                "temperature": 0.2,
+            },
+        }
+        request = urllib.request.Request(
+            url,
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=self._timeout_seconds) as response:
+            decoded = json.loads(response.read().decode("utf-8"))
+        if not isinstance(decoded, dict):
+            raise ValueError("Gemini response must be an object")
+        return decoded
+
+
+def _extract_text(payload: Mapping[str, Any]) -> str:
+    candidates = payload.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        raise ValueError("Gemini response has no candidates")
+    candidate = candidates[0]
+    if not isinstance(candidate, dict):
+        raise ValueError("Gemini candidate must be an object")
+    content = candidate.get("content")
+    if not isinstance(content, dict):
+        raise ValueError("Gemini candidate has no content")
+    parts = content.get("parts")
+    if not isinstance(parts, list):
+        raise ValueError("Gemini candidate has no text parts")
+    text_parts = [
+        part["text"] for part in parts
+        if isinstance(part, dict) and isinstance(part.get("text"), str)
+    ]
+    result = "".join(text_parts).strip()
+    if not result:
+        raise ValueError("Gemini response text is empty")
+    return result
