@@ -3,7 +3,7 @@ name: Twin sync
 # Arena phase 0 (Aether_Lab docs/ARENA.md): copies the whole src/aether_genesis package from the live core into
 # twin/ (same relative paths), writes twin/MANIFEST.json, checks that evolution.py imports in isolation and commits to main.
 # Runs when this file changes or on dispatch.
-# Sync v2.
+# Sync v3.
 on:
   push:
     branches: [main]
@@ -52,8 +52,7 @@ jobs:
           python3 -m compileall -q twin
       - name: Isolation check (the twin must import on its own)
         run: |
-          cd twin/src
-          python3 -I -B -c "from aether_genesis import evolution; print(evolution.ParentSelector().novelty_weight)"
+          python3 -I -B -c "import sys; sys.path.insert(0, 'twin/src'); from aether_genesis import evolution; print('selector ok', evolution.ParentSelector().novelty_weight)"
       - name: Commit and push
         run: |
           find twin -name __pycache__ -type d -prune -exec rm -rf {} +
