@@ -683,6 +683,21 @@ class EvolutionEngine:
         root = supplied_root.resolve()
         if not root.is_dir():
             raise ValueError("project target must be a real directory")
+        repository_root = Path(__file__).resolve().parents[2]
+        tracked = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=repository_root,
+            capture_output=True,
+            check=True,
+        ).stdout.decode("utf-8").split("\0")
+        main_bytes = sum(
+            (repository_root / name).stat().st_size
+            for name in tracked
+            if name
+            and name != "twin"
+            and not name.startswith("twin/")
+            and (repository_root / name).is_file()
+        )
 
         def pack(directory: Path) -> bytes:
             buffer = io.BytesIO()
@@ -697,8 +712,10 @@ class EvolutionEngine:
                         raise ValueError(f"project tree contains symlink: {rel.as_posix()}")
                     if file.is_file():
                         total += file.stat().st_size
-                        if total > max_source_bytes:
-                            raise ValueError("project source tree exceeds configured byte limit")
+                        if total > max_source_bytes or main_bytes + total > max_source_bytes:
+                            raise ValueError(
+                                "project plus agent main source exceeds configured byte limit"
+                            )
                         info = archive.gettarinfo(str(file), arcname=rel.as_posix())
                         info.uid = info.gid = 0
                         info.uname = info.gname = ""
