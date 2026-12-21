@@ -298,3 +298,8 @@ As of 2026-12-21, the native cross-evolution entrypoint is `scripts/native_arena
 Tests cover complete project trees, immutable input copies, candidate exports, population selection, size/symlink rejection, and isolated twin-apply rollback. The project-wide file order is deterministically seeded per Arena run; each selected module receives paired plus/minus integer-literal proposals from the existing mutator, and Lab independently selects only candidates that exceed the threshold on both streams. The native Arena workflow completed a bounded run with eight candidates and no accepted patch; this is a successful run, not evidence that a candidate was applied. Lab's bidirectional drill exercised the real Reverse and Genesis `twin_apply.py` implementations on disposable checkouts: positive controls passed, negative controls were rejected, and rollback restored the exact baseline SHA-256.
 
 The migration is not yet qualified. Continue collecting cross-direction candidate evidence, verify an engine-generated candidate is accepted and then passes the real twin-apply plus Lab post-check workflow, and complete the 72-hour GREEN window. Stage B shadow and all self-evolution remain disabled until separate Owner authorization.
+
+
+## Strategic evolution injections
+
+- When the Owner requests a new strategic injection package, follow the canonical protocol in [Aether_Lab `docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Lab/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Genesis's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
