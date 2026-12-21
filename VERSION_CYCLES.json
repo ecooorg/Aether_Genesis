@@ -388,5 +388,11 @@
     "version": "0.12.2",
     "date": "2026-12-21",
     "bump": "patch"
+  },
+  {
+    "cycle_id": "2026-12-21-documentation-index-audit-template-cleanup-1",
+    "version": "0.12.3",
+    "date": "2026-12-21",
+    "bump": "patch"
   }
 ]

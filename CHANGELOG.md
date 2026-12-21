@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.3] - 2026-12-21
+
+- Completed change cycle: `2026-12-21-documentation-index-audit-template-cleanup-1`.
+
+
 ## [0.12.2] - 2026-12-21
 
 - Completed change cycle: `2026-12-21-documentation-authority-cleanup-1`.
