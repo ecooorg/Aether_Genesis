@@ -22,6 +22,8 @@ Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and pr
 | Evolution memory and knowledge | [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md) |
 | Documentation compliance | [DOCUMENTATION_COMPLIANCE.md](DOCUMENTATION_COMPLIANCE.md) |
 | Machine-readable requirements | [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json) |
+| Requirement-to-code/test matrix | [SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md](SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md) |
+| Four-repository synchronization | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 
 ## Reading rules
 
