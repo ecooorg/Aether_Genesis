@@ -11,29 +11,9 @@
       "sha256": "3137f21caca4f6c57217215c1ec08a837b5aedb947af8ab3a19e8ec7a684177c"
     },
     {
-      "bytes": 22987,
-      "path": "aether/core/planner.py",
-      "sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae"
-    },
-    {
-      "bytes": 10463,
-      "path": "aether/core/outcome_predictor.py",
-      "sha256": "af348c635d5def32dc957744a1dd9f79b77677ec94ed91a3ae350c89d01b87c4"
-    },
-    {
-      "bytes": 2923,
-      "path": "aether/core/evolution_fitness.py",
-      "sha256": "4553e99071df9efb9fc7a5acd75cb1ab78ca52edd0da7c231e62b2a7dd87edc4"
-    },
-    {
-      "bytes": 14473,
-      "path": "aether/core/critic.py",
-      "sha256": "e4569c683d62b08951b03ea8ad912a3b078714543c861cad70a389cd47417368"
-    },
-    {
-      "bytes": 6903,
-      "path": "aether/core/independent_critic.py",
-      "sha256": "9147958a8ad772e15bf6249108571bf75b0adc84dafc9ffaed3c16daf73d0e52"
+      "bytes": 5355,
+      "path": "aether/core/admission_forecast.py",
+      "sha256": "ca587c8b55352c87ed395a246e3263da48ec3818c7c3e9d071c7483ad08e703b"
     },
     {
       "bytes": 9979,
@@ -46,9 +26,44 @@
       "sha256": "67b05884846ab04cf8ddcf8890564566cba27ef90e9862487c0c72219a540f04"
     },
     {
+      "bytes": 14473,
+      "path": "aether/core/critic.py",
+      "sha256": "e4569c683d62b08951b03ea8ad912a3b078714543c861cad70a389cd47417368"
+    },
+    {
+      "path": "aether/core/evidence.py",
+      "bytes": 19873,
+      "sha256": "aa14939e8d078403c8b9ba920fc510b5f86c50c7414917c7ddaeb792cad20943"
+    },
+    {
+      "bytes": 2923,
+      "path": "aether/core/evolution_fitness.py",
+      "sha256": "4553e99071df9efb9fc7a5acd75cb1ab78ca52edd0da7c231e62b2a7dd87edc4"
+    },
+    {
+      "path": "aether/core/goals.py",
+      "bytes": 7799,
+      "sha256": "2c8e245a26cb3023a49307ea0595afc17a7493f95f3ffcb6e00f060f8e447467"
+    },
+    {
+      "bytes": 6903,
+      "path": "aether/core/independent_critic.py",
+      "sha256": "9147958a8ad772e15bf6249108571bf75b0adc84dafc9ffaed3c16daf73d0e52"
+    },
+    {
       "bytes": 4141,
       "path": "aether/core/mutation_operators.py",
       "sha256": "decad86c65b9492588182a89e5d1fa176fdc8a546ce1fa0a89bc1909d76cdb56"
+    },
+    {
+      "bytes": 10463,
+      "path": "aether/core/outcome_predictor.py",
+      "sha256": "af348c635d5def32dc957744a1dd9f79b77677ec94ed91a3ae350c89d01b87c4"
+    },
+    {
+      "bytes": 22987,
+      "path": "aether/core/planner.py",
+      "sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae"
     },
     {
       "bytes": 3911,
@@ -56,15 +71,35 @@
       "sha256": "53122846ed2b093eabcf299b12441e25182e1c74c2e3076a201f276606131733"
     },
     {
-      "bytes": 5355,
-      "path": "aether/core/admission_forecast.py",
-      "sha256": "ca587c8b55352c87ed395a246e3263da48ec3818c7c3e9d071c7483ad08e703b"
+      "path": "aether/core/publication_gate.py",
+      "bytes": 5520,
+      "sha256": "1058cc417c6dc007f0ff0c4af0f9eff67e5ab4fb7ab929d09ee953812247688c"
+    },
+    {
+      "path": "aether/core/reflexion.py",
+      "bytes": 6629,
+      "sha256": "b8f620226d9588c580a53920a0009cbe144b82788273f47b43339d2cee60ffaf"
+    },
+    {
+      "path": "aether/core/telemetry.py",
+      "bytes": 7397,
+      "sha256": "1f9475834803c9fd4dbabc9adf5e34dfbcbaee6f7ba63c57210279ae3f3efa52"
+    },
+    {
+      "path": "aether/core/trace_planner.py",
+      "bytes": 3873,
+      "sha256": "1392ca2243281898ce8677a5f76da431e978eced48379cee6abd604d409670df"
+    },
+    {
+      "path": "scripts/twin_apply.py",
+      "bytes": 4570,
+      "sha256": "44e5510edf876eb97c774c1295a43268899a104faf59ec6cb19b0657340b2fff"
     }
   ],
   "repository": "ecooorg/Aether_Reverse",
   "schema": "aether-isolated-twin@1",
   "source_commit": "39c6ea656b82a90f4723ed7f06380dd1ffae5c57",
-  "total_bytes": 87098,
+  "total_bytes": 142759,
   "snapshot": "twin_revers",
   "source_repository": "ecooorg/Aether_Reverse",
   "policy": {
