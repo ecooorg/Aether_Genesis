@@ -36,7 +36,7 @@ def tracked_mb() -> float:
         capture_output=True,
     )
     total = 0
-    for name in result.stdout.decode("utf-8").split("\\0"):
+    for name in result.stdout.decode("utf-8").split("\0"):
         if not name or name.startswith("data/"):
             continue
         file_path = ROOT / name
