@@ -1760,6 +1760,13 @@
       ],
       "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-099.json",
       "status": "failed_closed"
+    },
+    "R-100": {
+      "attempts": 1,
+      "error": "native candidate synthesis failed; see workflow run logs",
+      "history": [],
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-100.json",
+      "status": "failed_closed"
     }
   },
   "executor": "genesis",
