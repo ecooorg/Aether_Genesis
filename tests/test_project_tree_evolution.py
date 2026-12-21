@@ -34,6 +34,11 @@ def test_genesis_evolves_complete_project_copy_without_touching_target(tmp_path)
     assert result["selected_parent_sha256"]
     assert result["candidate_count"] == 4
     assert len({row["target"] for row in result["results"]}) == 2
+    module_mutations = [
+        row["mutation"] for row in result["results"] if row["target"] == "module.py"
+    ]
+    assert any(value.endswith("plus-one") for value in module_mutations)
+    assert any(value.endswith("minus-one") for value in module_mutations)
     assert list((tmp_path / "candidate-output").glob("candidate-*"))
     assert result["candidate_count"] > 0
     assert any(row["accepted"] for row in result["results"])
