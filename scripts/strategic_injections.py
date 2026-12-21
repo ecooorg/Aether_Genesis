@@ -194,6 +194,55 @@ def claim(queue_path: Path, state_path: Path, task_id: str | None = None) -> dic
     raise PackageError("no pending task available")
 
 
+
+
+def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, Any]:
+    package, digest = validate_package(package_path)
+    if executor not in TARGETS:
+        raise PackageError("executor must be reverse or genesis")
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    if state_path.exists():
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        if state.get("package_sha256") != digest or state.get("executor") != executor:
+            raise PackageError("state belongs to another package or executor")
+    else:
+        state = {
+            "schema": "sei-progress@1",
+            "package_id": package["manifest"]["package_id"],
+            "package_sha256": digest,
+            "executor": executor,
+            "completed": {},
+        }
+    completed = state.setdefault("completed", {})
+    for item in package["items"]:
+        if item["id"] not in completed:
+            return {"done": False, "task_id": item["id"], "state": state}
+    return {"done": True, "completed_count": len(completed), "state": state}
+
+
+def record_task(state_path: Path, task_id: str, status: str, result_path: str = "",
+                error: str = "") -> dict[str, Any]:
+    if status not in {"proposal_generated", "already_generated", "failed_closed"}:
+        raise PackageError("invalid task result status")
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    completed = state.setdefault("completed", {})
+    if task_id in completed:
+        previous = completed[task_id]
+        if previous.get("status") == status and previous.get("result_path") == result_path:
+            return {"status": "already_recorded", "task_id": task_id}
+        raise PackageError("task already has a different recorded outcome")
+    completed[task_id] = {
+        "status": status,
+        "result_path": result_path,
+        "error": error[:500],
+    }
+    tmp = state_path.with_suffix(state_path.suffix + ".tmp")
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, state_path)
+    return {"status": "recorded", "task_id": task_id, "outcome": status}
+
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -205,12 +254,26 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--queue", type=Path, required=True)
     b.add_argument("--state", type=Path, required=True)
     b.add_argument("--task-id")
+    n = sub.add_parser("next")
+    n.add_argument("--package", type=Path, required=True)
+    n.add_argument("--state", type=Path, required=True)
+    n.add_argument("--executor", choices=sorted(TARGETS), required=True)
+    r = sub.add_parser("record")
+    r.add_argument("--state", type=Path, required=True)
+    r.add_argument("--task-id", required=True)
+    r.add_argument("--status", choices=("proposal_generated", "already_generated", "failed_closed"), required=True)
+    r.add_argument("--result-path", default="")
+    r.add_argument("--error", default="")
     args = parser.parse_args(argv)
     try:
         if args.command == "intake":
             result = intake(args.package, args.queue, args.executor)
-        else:
+        elif args.command == "claim":
             result = claim(args.queue, args.state, args.task_id)
+        elif args.command == "next":
+            result = next_task(args.package, args.state, args.executor)
+        else:
+            result = record_task(args.state, args.task_id, args.status, args.result_path, args.error)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
     except (PackageError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
