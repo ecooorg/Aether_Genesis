@@ -775,17 +775,28 @@ class EvolutionEngine:
                 raise ValueError(f"project tree contains symlink: {relative.as_posix()}")
             source = source_file.read_bytes()
             digest = hashlib.sha256(source).hexdigest()
-            try:
-                per_file_budget = min(2, max_candidates - len(proposals))
-                variants = mutator.generate(
-                    source,
-                    parent_sha256=digest,
-                    max_candidates=per_file_budget,
-                    seed=seed + ordinal,
-                )
-            except (ValueError, UnicodeDecodeError):
-                ordinal += 1
-                continue
+            per_file_budget = min(2, max_candidates - len(proposals))
+            selected_variants = {}
+            for attempt in range(16):
+                try:
+                    generated = mutator.generate(
+                        source,
+                        parent_sha256=digest,
+                        max_candidates=per_file_budget,
+                        seed=seed + ordinal * 17 + attempt,
+                    )
+                except (ValueError, UnicodeDecodeError):
+                    generated = ()
+                if not generated:
+                    break
+                for variant in generated:
+                    if variant.mutation_id.endswith("plus-one"):
+                        selected_variants.setdefault("plus", variant)
+                    elif variant.mutation_id.endswith("minus-one"):
+                        selected_variants.setdefault("minus", variant)
+                if len(selected_variants) >= per_file_budget:
+                    break
+            variants = tuple(selected_variants.values())
             for variant in variants:
                 with tempfile.TemporaryDirectory(prefix="genesis-project-") as tmp:
                     candidate_root = Path(tmp) / "tree"
