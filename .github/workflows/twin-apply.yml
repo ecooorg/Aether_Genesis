@@ -1,9 +1,9 @@
 name: Twin apply
 
 # Arena (Aether_Lab docs/ARENA.md), owner decision 2026-12-21: a twin patch that Lab accepted (gain above 2x A/A noise on the
-# hidden anchor and on a fresh set) is applied to twin/ in main by scripts/twin_apply.py, one patch per round, with an automatic
-# commit. Only twin/ changes; the live core is never touched. Verdicts are read from the private Aether-data repository.
-# Note: twin-sync.yml rebuilds twin/ from the live core and would drop applied patches; it runs only by hand.
+# hidden anchor and on a fresh set) is applied to arena_target/ in main by scripts/twin_apply.py, one patch per round, with an automatic
+# commit. Only arena_target/ changes; the live core is never touched. Verdicts are read from the private Aether-data repository.
+# Note: twin-sync.yml rebuilds arena_target/ from the live core and would drop applied patches; it runs only by hand.
 
 on:
   schedule:
@@ -60,33 +60,33 @@ jobs:
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - name: Snapshot the exact pre-apply twin for rollback
-        run: cp -a twin /tmp/twin-baseline
+        run: cp -a arena_target /tmp/twin-baseline
       - name: Read the Arena verdicts
         env:
           DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse "https://x-access-token:${DATA_TOKEN}@github.com/ecooorg/Aether-data.git" /tmp/aether-data
           git -C /tmp/aether-data sparse-checkout set arena
-      - name: Apply accepted patches to twin/
+      - name: Apply accepted patches to arena_target/
         run: |
-          python3 scripts/twin_apply.py --family genesis --data /tmp/aether-data --twin twin
-          python3 -m compileall -q twin
+          python3 scripts/twin_apply.py --family genesis --data /tmp/aether-data --twin arena_target
+          python3 -m compileall -q arena_target
       - name: Independent Lab post-check and automatic rollback
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
-          if git diff --quiet -- twin ':!twin/APPLIED.json'; then
+          if git diff --quiet -- twin ':!arena_target/APPLIED.json'; then
             echo "No twin candidate to post-check."
             exit 0
           fi
           round_id="$(( $(date -u +%s) / 21600 ))"
           tasks="$(python3 -c 'import json; a=json.load(open("lab/config/arena.json"))["anchor"]; print(a.get("tasks_per_round_genesis", a["tasks_per_round"]))')"
-          if ! python3 lab/ops/arena/runner.py --mode postcheck --family genesis --rollback-on-failure --baseline-twin /tmp/twin-baseline --twin twin --config lab/config/arena.json --round-id "$round_id" --tasks "$tasks" --out /tmp/lab-postcheck.json; then
+          if ! python3 lab/ops/arena/runner.py --mode postcheck --family genesis --rollback-on-failure --baseline-twin /tmp/twin-baseline --twin arena_target --config lab/config/arena.json --round-id "$round_id" --tasks "$tasks" --out /tmp/lab-postcheck.json; then
             if [ -f /tmp/lab-postcheck.json ]; then
               cp /tmp/lab-postcheck.json lab-postcheck.json || true
             fi
-            rm -rf twin
-            cp -a /tmp/twin-baseline twin
+            rm -rf arena_target
+            cp -a /tmp/twin-baseline arena_target
             PYTHONPATH=lab/ops/arena python3 - <<'PY'
           import json
           from pathlib import Path
@@ -121,7 +121,7 @@ jobs:
           python3 scripts/size_limits.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A twin
+          git add -A arena_target
           if git diff --cached --quiet; then echo "Twin unchanged."; exit 0; fi
           git commit -q -m "twin: apply accepted Arena patch [skip ci]"
           for attempt in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
