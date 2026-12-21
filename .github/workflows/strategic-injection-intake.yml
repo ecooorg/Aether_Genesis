@@ -14,6 +14,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
+  group: sei-executor-genesis
   cancel-in-progress: false
 jobs:
   execute-one:
