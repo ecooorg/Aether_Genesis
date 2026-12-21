@@ -813,7 +813,8 @@ class EvolutionEngine:
             "status": "completed",
             "strategy": "genesis.deterministic-python-mutator+population-archive",
             "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
-            "candidate_count": len(results),\n            "selected_parent_sha256": selected_parent.candidate_sha256,\n            "candidate_output_dir": str(output_root) if output_root is not None else None,\n            "results": results,
+            "candidate_count": len(results),
+            "selected_parent_sha256": selected_parent.candidate_sha256,\n            "candidate_output_dir": str(output_root) if output_root is not None else None,\n            "results": results,
         }
 
     def trial(
