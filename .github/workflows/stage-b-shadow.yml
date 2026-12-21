@@ -22,6 +22,8 @@ concurrency:
 
 jobs:
   gate:
+    # Disabled during the cross-evolution trial: no Stage B shadow/self-evolution may run.
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
