@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths:
       - "docs/strategic-injections/SEI-BIDIRECTIONAL-*.json"
+      - "scripts/native_arena.py"
+      - "scripts/arena_patch.py"
+      - "scripts/strategic_injections.py"
+      - "scripts/strategic_task_runner.py"
+      - "scripts/refresh_snapshot_manifest.py"
   workflow_dispatch:
     inputs:
       package:
