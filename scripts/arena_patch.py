@@ -224,7 +224,16 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--lab", type=Path, required=True)
     b.add_argument("--proposals", type=Path, required=True)
     b.add_argument("--out", type=Path, required=True)
+    c = sub.add_parser("intake")
+    c.add_argument("--package", type=Path, required=True)
+    c.add_argument("--queue", type=Path, required=True)
+    c.add_argument("--executor", choices=("reverse", "genesis"), required=True)
     args = parser.parse_args(argv)
+    if args.step == "intake":
+        from strategic_injections import intake
+        result = intake(args.package.resolve(), args.queue.resolve(), args.executor)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
     if args.step == "propose":
         from aether_genesis.providers.gemini import GeminiClient
 
