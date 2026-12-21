@@ -17,7 +17,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from aether_genesis.artifacts import ArtifactStore  # noqa: E402
 from aether_genesis.evidence import EvidenceLedger  # noqa: E402
-from aether_genesis.evolution import CandidateRunner, EvolutionEngine, PopulationArchive  # noqa: E402
+from aether_genesis.evolution import (  # noqa: E402
+    CandidateRunner,
+    EvolutionEngine,
+    PopulationArchive,
+)
 
 
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
