@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Size limits (owner decision 2026-12-21: at a limit evolution pauses and waits for the owner)
+      - name: Size limits, pause and wait for the owner
         id: limits
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
