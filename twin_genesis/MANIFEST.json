@@ -1,6 +1,16 @@
 {
   "files": [
     {
+      "path": "scripts/native_arena.py",
+      "bytes": 6754,
+      "sha256": "3f6228f2b0349dc2484bb04acc17332a2a0176bc6ffd35fb95fad3a0edfe34dc"
+    },
+    {
+      "path": "scripts/twin_apply.py",
+      "bytes": 5595,
+      "sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304"
+    },
+    {
       "bytes": 94,
       "path": "src/aether_genesis/__init__.py",
       "sha256": "82cafda51f7090ffb9b11e621532ae79f8ff06ecd312e746633478bae3743d19"
@@ -126,11 +136,6 @@
       "sha256": "7ab1a8306f64dc86fcf15741b0193169ae4584ebd2e90c93cdcf4d0c9e038b67"
     },
     {
-      "bytes": 7813,
-      "path": "src/aether_genesis/research.py",
-      "sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb"
-    },
-    {
       "bytes": 45509,
       "path": "src/aether_genesis/research_controls.py",
       "sha256": "08ec746cc56f60f21e415ba55afb24a3c3bec4b506ce7e98fe10edd5f9ee02cd"
@@ -139,6 +144,11 @@
       "bytes": 8855,
       "path": "src/aether_genesis/research_quality.py",
       "sha256": "12a71004a62b4cccebe095c6f4e10617829c5af62639f25fd92b8bd4bb8e1869"
+    },
+    {
+      "bytes": 7813,
+      "path": "src/aether_genesis/research.py",
+      "sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb"
     },
     {
       "bytes": 25891,
@@ -159,5 +169,5 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "source_commit": "5755a0b4ecef0b6f347b97d95e42aca748ccc251",
-  "total_bytes": 332483
+  "total_bytes": 344832
 }
