@@ -15,9 +15,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from aether_genesis.artifacts import ArtifactStore
-from aether_genesis.evidence import EvidenceLedger
-from aether_genesis.evolution import CandidateRunner, EvolutionEngine, PopulationArchive
+from aether_genesis.artifacts import ArtifactStore  # noqa: E402
+from aether_genesis.evidence import EvidenceLedger  # noqa: E402
+from aether_genesis.evolution import CandidateRunner, EvolutionEngine, PopulationArchive  # noqa: E402
 
 
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
@@ -53,8 +53,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--round-id", type=int)
     parser.add_argument("--package", type=Path)
     parser.add_argument("--task-id")
-    parser.add_argument("--snapshot-root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--proposals", type=Path, default=Path(__file__).resolve().parents[1] / "artifacts" / "sei-proposals")
+    parser.add_argument(
+        "--snapshot-root", type=Path, default=Path(__file__).resolve().parents[1]
+    )
+    parser.add_argument(
+        "--proposals", type=Path,
+        default=Path(__file__).resolve().parents[1] / "artifacts" / "sei-proposals",
+    )
     parser.add_argument("--count", type=int, default=12)
     parser.add_argument("--candidates", type=int, default=4)
     parser.add_argument("--search-seed", type=int)
@@ -63,12 +68,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.task_id:
         if args.package is None:
             parser.error("--package is required with --task-id")
-        from aether_genesis.providers import GeminiClient
-        from strategic_task_runner import synthesize_one
+        from aether_genesis.providers import GeminiClient  # noqa: I001
+        from strategic_task_runner import synthesize_one  # noqa: I001
         try:
             client = GeminiClient.from_environment()
             def generate_task(prompt: str):
-                result = client.generate(prompt, strong=True, response_mime_type="application/json")
+                result = client.generate(
+                    prompt, strong=True, response_mime_type="application/json"
+                )
                 return result.text, {"requests": result.attempts, "tokens": result.total_tokens,
                                      "model": result.model, "key_slot": result.key_slot}
             result = synthesize_one(
