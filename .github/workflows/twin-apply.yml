@@ -62,7 +62,8 @@ jobs:
       - name: Final hard source-size gate before twin commit
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
-        run: python3 scripts/size_limits.py
+        run: |
+          python3 scripts/size_limits.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A twin
