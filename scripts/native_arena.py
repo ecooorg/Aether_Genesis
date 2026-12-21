@@ -1,4 +1,5 @@
 """Run Genesis' native whole-project evolution against the Reverse twin, measured by Lab."""
+"""Native arena entry point with task-aware SEI candidate synthesis."""
 from __future__ import annotations
 
 import argparse
