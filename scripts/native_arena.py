@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
 from aether_genesis.artifacts import ArtifactStore
 from aether_genesis.evidence import EvidenceLedger
 from aether_genesis.evolution import CandidateRunner, EvolutionEngine, PopulationArchive
