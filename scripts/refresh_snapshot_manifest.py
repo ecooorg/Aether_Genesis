@@ -69,7 +69,10 @@ def main() -> int:
             raise SystemExit(f"{name}: snapshot exceeds 20 MiB")
         if changed:
             temporary = manifest_path.with_suffix(".json.tmp")
-            temporary.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            temporary.write_text(
+                json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
             os.replace(temporary, manifest_path)
     print(json.dumps({"status": "verified", "hashes_completed": changed}, sort_keys=True))
     return 0
