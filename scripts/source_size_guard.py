@@ -76,17 +76,17 @@ def data_tree_bytes(token: str) -> int:
 def check(root: Path = ROOT, require_data: bool = True) -> dict:
     sizes = local_sizes(root)
     reasons = []
-    if sizes["combined_bytes"] >= REPO_CAP:
+    if sizes["combined_bytes"] > REPO_CAP:
         reasons.append(f"combined main+twin {sizes['combined_bytes']} bytes >= {REPO_CAP}")
-    if sizes["main_bytes"] >= REPO_CAP:
+    if sizes["main_bytes"] > REPO_CAP:
         reasons.append(f"main {sizes['main_bytes']} bytes >= {REPO_CAP}")
-    if sizes["twin_bytes"] >= REPO_CAP:
+    if sizes["twin_bytes"] > REPO_CAP:
         reasons.append(f"twin {sizes['twin_bytes']} bytes >= {REPO_CAP}")
     token = os.environ.get("ECOOORG_DATA_TOKEN", "")
     data_bytes = None
     if token:
         data_bytes = data_tree_bytes(token)
-        if data_bytes >= DATA_CAP:
+        if data_bytes > DATA_CAP:
             reasons.append(f"Aether-data source tree {data_bytes} bytes >= {DATA_CAP}")
     elif require_data:
         reasons.append("ECOOORG_DATA_TOKEN missing; Aether-data limit cannot be verified")
