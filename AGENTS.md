@@ -260,3 +260,12 @@ Connectors the AI assistant should have enabled for this project:
 - **Render**: only when a Render service is part of the task: deploy status and logs
 
 Check what is actually connected with `ListConnectors` at the start of a session; if a needed connector is missing, say which one in one line instead of asking the owner to edit files. Bright Data is not a connector here: its key is a Worker secret (`BRIGHTDATA_API_KEY`) and it is reached only through the Mosaic Worker. Secret values are never printed or committed.
+## Owner architecture decision — cross-evolution trial
+
+- Genesis has exactly one project-specific evolution mechanism. The canonical mechanism must be Genesis's own evolution engine; it must remain distinct from Reverse's mechanism.
+- That same Genesis mechanism must support a target-project mode: during this trial its only target is the Reverse copy under `twin/`. Its future self-target mode must reuse the same generation, validation, evaluation, selection, application and rollback pipeline; only target and authority differ.
+- Cross-evolution is the only permitted evolution activity during the current trial. Stage B shadow evolution and every other self-evolution process are disabled. No self, shadow, candidate-generation, or background self-evolution may run.
+- Do not merge or copy Reverse's mechanism into Genesis. Preserve the distinct mechanisms as the basis of the competition.
+- The current `scripts/arena_patch.py` cross-proposal path is legacy and must not be treated as the canonical Genesis mechanism. The existing Genesis `EvolutionEngine` must be extended to operate on project trees/twins before claiming the architecture is complete.
+- Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
+- All accepted changes during this trial are restricted to `twin/`; never modify the live core.
