@@ -10,6 +10,7 @@ import json
 import math
 import os
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -669,8 +670,11 @@ class EvolutionEngine:
         self._assert_lane_running()
         if not experiment_id.strip() or not 1 <= max_candidates <= 8 or seed < 0:
             raise ValueError("invalid project evolution bounds or experiment identity")
-        root = Path(project_root).resolve()
-        if not root.is_dir() or root.is_symlink():
+        supplied_root = Path(project_root)
+        if supplied_root.is_symlink() or not supplied_root.is_dir():
+            raise ValueError("project target must be a real directory")
+        root = supplied_root.resolve()
+        if not root.is_dir():
             raise ValueError("project target must be a real directory")
         def pack(directory: Path) -> bytes:
             buffer = io.BytesIO()
@@ -703,7 +707,11 @@ class EvolutionEngine:
                         raise ValueError("candidate archive contains a non-regular entry")
                 archive.extractall(destination, filter="data")
         baseline_tree = pack(root)
-        baseline_quality = float(evaluate_tree(root))
+        with tempfile.TemporaryDirectory(prefix="genesis-project-baseline-") as tmp:
+            baseline_root = Path(tmp) / "tree"
+            baseline_root.mkdir()
+            unpack(baseline_tree, baseline_root)
+            baseline_quality = float(evaluate_tree(baseline_root))
         if not math.isfinite(baseline_quality):
             raise ValueError("project baseline evaluator returned a non-finite score")
         baseline_digest = hashlib.sha256(baseline_tree).hexdigest()
