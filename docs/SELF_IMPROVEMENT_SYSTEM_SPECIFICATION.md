@@ -60,7 +60,7 @@ A green CI run proves only that its checks passed for the exact revision. Distin
 
 ## 7. Model selection
 
-Route by demonstrated task competence, not hard-coded brand ranking. L0–L3 describe task requirements, not permanent model rankings. Eligibility requires current evidence for exact provider/model, task family, output contract, context, tools and safety constraints. Fallback MUST preserve the required level; otherwise block the task and continue independent work. This specification does not connect providers or grant credentials.
+Route by demonstrated task competence, not hard-coded brand ranking. MR0–MR3 describe task requirements, not permanent model rankings. Eligibility requires current evidence for exact provider/model, task family, output contract, context, tools and safety constraints. Fallback MUST preserve the required level; otherwise block the task and continue independent work. This specification does not connect providers or grant credentials.
 
 ## 8. Genesis and Reverse independence
 
@@ -90,4 +90,4 @@ These facts describe the current implementation and do not enable new behavior:
 - docs/MODEL_PROVIDERS.md is the operational source of truth for the optional Gemini proposal adapter, configured Gemini model cascades, key slots and research-cycle budgets. The adapter produces proposal text; it does not authorize arbitrary source execution or application.
 - The M4 learning baseline uses bounded declarative skills and a trusted finite interpreter. The M5 meta-learning baseline retrieves evidence-backed outcomes, allocates bounded experiment budgets and compares parameter-only strategy variants. Neither is a general self-modifying learning policy.
 - Stage A remains limited to the frozen pure-function parent and deterministic literal mutations. Stage B remains NO-GO until its independent security, isolation and evaluation prerequisites are met.
-- The L0–L3 model router, multi-provider strategic roles, agent-level capability suite and composite Evolution Capability Index are target specifications, not implemented runtime components. This documentation does not add GPT access, credentials, execution permission or promotion authority.
+- The MR0–MR3 model router, multi-provider strategic roles, agent-level capability suite and composite Evolution Capability Index are target specifications, not implemented runtime components. This documentation does not add GPT access, credentials, execution permission or promotion authority.

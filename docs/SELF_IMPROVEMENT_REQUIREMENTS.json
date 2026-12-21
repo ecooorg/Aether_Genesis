@@ -43,7 +43,7 @@
     {
       "id": "SIS-004",
       "title": "No silent model downgrade",
-      "rule": "Fallback preserves minimum required L-level or blocks with BLOCKED_MODEL_CAPABILITY.",
+      "rule": "Fallback preserves minimum required MR tier or blocks with BLOCKED_MODEL_CAPABILITY.",
       "applies_to": [
         "genesis",
         "reverse"
