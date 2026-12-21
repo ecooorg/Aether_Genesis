@@ -804,8 +804,10 @@ class EvolutionEngine:
                 )
             results.append({
                 "candidate_sha256": digest, "mutation": mutation_id,
-                "quality": quality,\n                "quality_delta": quality - baseline_quality,
-                "accepted": accepted,\n                "archived": archived is not None,
+                "quality": quality,
+                "quality_delta": quality - baseline_quality,
+                "accepted": accepted,
+                "archived": archived is not None,
             })
         if self._verify_ledger():
             raise ValueError("evidence ledger integrity check failed after project evolution")
@@ -814,7 +816,9 @@ class EvolutionEngine:
             "strategy": "genesis.deterministic-python-mutator+population-archive",
             "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
             "candidate_count": len(results),
-            "selected_parent_sha256": selected_parent.candidate_sha256,\n            "candidate_output_dir": str(output_root) if output_root is not None else None,\n            "results": results,
+            "selected_parent_sha256": selected_parent.candidate_sha256,
+            "candidate_output_dir": str(output_root) if output_root is not None else None,
+            "results": results,
         }
 
     def trial(
