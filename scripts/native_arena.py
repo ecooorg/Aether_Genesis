@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Lab rejected project snapshot: " + str(measured.get("reason"))
                 )
             if measured.get("failed", 0) != 0:
-                raise RuntimeError("Lab candidate contains failed tasks")
+                return min(baseline_scores.values()) - 1.0
             gains.append(float(measured["score"]) - baseline_scores[stream])
         return min(gains)
 
