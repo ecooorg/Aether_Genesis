@@ -19,16 +19,26 @@ from aether_genesis.evolution import CandidateRunner, EvolutionEngine, Populatio
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
     matcher = difflib.SequenceMatcher(a=before, b=after, autojunk=False)
     changes = [row for row in matcher.get_opcodes() if row[0] != "equal"]
-    if len(changes) != 1:
+    if not changes:
         return None
-    _, a_start, a_end, b_start, b_end = changes[0]
+    _, a_start, _, b_start, _ = changes[0]
+    _, _, a_end, _, b_end = changes[-1]
     find = before[a_start:a_end]
-    replace = after[b_start:b_end]
-    if not find or len(find.encode("utf-8")) > 16 * 1024:
+    replacement = after[b_start:b_end]
+    if not find:
+        if a_start < len(before):
+            find = before[a_start:a_start + 1]
+            replacement = after[b_start:b_end + 1]
+        elif a_start > 0:
+            find = before[a_start - 1:a_start]
+            replacement = after[b_start - 1:b_end]
+    if not find or before.count(find) != 1:
         return None
-    if len(replace.encode("utf-8")) > 16 * 1024:
+    if len(find.encode("utf-8")) > 16 * 1024:
         return None
-    return {"find": find, "replace": replace}
+    if len(replacement.encode("utf-8")) > 16 * 1024:
+        return None
+    return {"find": find, "replace": replacement}
 
 
 def main(argv: list[str] | None = None) -> int:
