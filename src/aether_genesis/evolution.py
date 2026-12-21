@@ -660,6 +660,7 @@ class EvolutionEngine:
         seed: int = 0,
         max_source_bytes: int = 20 * 1024 * 1024,
         minimum_quality_delta: float = 0.0,
+        candidate_output_dir: str | Path | None = None,
     ) -> dict[str, Any]:
         """Evolve an isolated whole project tree using Genesis' deterministic mutation/archive strategy.
 
@@ -787,6 +788,9 @@ class EvolutionEngine:
                 candidate_root.mkdir()
                 unpack(candidate_bytes, candidate_root)
                 quality = float(evaluate_tree(candidate_root))
+                if output_root is not None:
+                    export = output_root / f"candidate-{index:03d}"
+                    shutil.copytree(candidate_root, export)
             if not math.isfinite(quality):
                 raise ValueError("project candidate evaluator returned a non-finite score")
             digest = hashlib.sha256(candidate_bytes).hexdigest()
@@ -809,7 +813,7 @@ class EvolutionEngine:
             "status": "completed",
             "strategy": "genesis.deterministic-python-mutator+population-archive",
             "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
-            "candidate_count": len(results),\n            "selected_parent_sha256": selected_parent.candidate_sha256,\n            "results": results,
+            "candidate_count": len(results),\n            "selected_parent_sha256": selected_parent.candidate_sha256,\n            "candidate_output_dir": str(output_root) if output_root is not None else None,\n            "results": results,
         }
 
     def trial(
