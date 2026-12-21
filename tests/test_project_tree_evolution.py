@@ -26,9 +26,13 @@ def test_genesis_evolves_complete_project_copy_without_touching_target(tmp_path)
 
     result = engine.evolve_project_tree(
         project, evaluate_tree=evaluate, experiment_id="project-copy-test",
-        max_candidates=4, seed=3,
+        max_candidates=4,
+        seed=3,
+        candidate_output_dir=tmp_path / "candidate-output",
     )
     assert result["status"] == "completed"
+    assert result["selected_parent_sha256"]
+    assert list((tmp_path / "candidate-output").glob("candidate-*"))
     assert result["candidate_count"] > 0
     assert any(row["accepted"] for row in result["results"])
     after = {
