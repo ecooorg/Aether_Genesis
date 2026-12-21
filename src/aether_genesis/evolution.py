@@ -760,7 +760,13 @@ class EvolutionEngine:
         proposals: list[tuple[bytes, str]] = []
         mutator = DeterministicPythonMutator(max_candidates=max_candidates)
         ordinal = 0
-        for source_file in sorted(root.rglob("*.py")):
+        source_files = list(root.rglob("*.py"))
+        source_files.sort(
+            key=lambda item: hashlib.sha256(
+                f"{seed}:{item.relative_to(root).as_posix()}".encode("utf-8")
+            ).digest()
+        )
+        for source_file in source_files:
             relative = source_file.relative_to(root)
             ignored = {".git", "node_modules", "__pycache__", ".venv"}
             if any(part in ignored for part in relative.parts):
@@ -771,7 +777,7 @@ class EvolutionEngine:
             digest = hashlib.sha256(source).hexdigest()
             try:
                 variants = mutator.generate(
-                    source, parent_sha256=digest, max_candidates=max_candidates,
+                    source, parent_sha256=digest, max_candidates=1,
                     seed=seed + ordinal,
                 )
             except (ValueError, UnicodeDecodeError):
