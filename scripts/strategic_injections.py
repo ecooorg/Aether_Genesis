@@ -219,7 +219,10 @@ def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, 
         temporary.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
         os.replace(temporary, state_path)
     for item in package["items"]:
-        if item["id"] not in completed:
+        prior = completed.get(item["id"])
+        if prior is None or (
+            prior.get("status") == "failed_closed" and int(prior.get("attempts", 1)) < 2
+        ):
             return {"done": False, "task_id": item["id"], "state": state}
     return {"done": True, "completed_count": len(completed), "state": state}
 
@@ -230,15 +233,24 @@ def record_task(state_path: Path, task_id: str, status: str, result_path: str = 
         raise PackageError("invalid task result status")
     state = json.loads(state_path.read_text(encoding="utf-8"))
     completed = state.setdefault("completed", {})
-    if task_id in completed:
-        previous = completed[task_id]
-        if previous.get("status") == status and previous.get("result_path") == result_path:
-            return {"status": "already_recorded", "task_id": task_id}
-        raise PackageError("task already has a different recorded outcome")
+    previous = completed.get(task_id)
+    if previous is not None:
+        if previous.get("status") != "failed_closed" or int(previous.get("attempts", 1)) >= 2:
+            if previous.get("status") == status and previous.get("result_path") == result_path:
+                return {"status": "already_recorded", "task_id": task_id}
+            raise PackageError("task already has a final recorded outcome")
+        history = list(previous.get("history", []))
+        history.append({key: previous.get(key) for key in ("status", "result_path", "error")})
+        attempts = int(previous.get("attempts", 1)) + 1
+    else:
+        history = []
+        attempts = 1
     completed[task_id] = {
         "status": status,
         "result_path": result_path,
         "error": error[:500],
+        "attempts": attempts,
+        "history": history,
     }
     tmp = state_path.with_suffix(state_path.suffix + ".tmp")
     tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
