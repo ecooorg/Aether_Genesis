@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+ENGINE_SCHEMA = "sei-intake@1"
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
     "id", "title", "target", "theme", "problem_statement", "evidence",
