@@ -149,7 +149,10 @@ def build_queue(package: dict[str, Any], digest: str, executor: str,
         "package_id": package["manifest"]["package_id"],
         "package_sha256": digest,
         "executor": executor,
-        "policy": "one task at a time; native mechanism only; disposable twin only; Lab independent gate; no live promotion",
+        "policy": (
+            "one task at a time; native mechanism only; disposable twin only; "
+            "Lab independent gate; no live promotion"
+        ),
         "snapshots": snapshots,
         "tasks": tasks,
     }
@@ -165,9 +168,14 @@ def intake(package_path: Path, queue_path: Path, executor: str) -> dict[str, Any
     if queue_path.exists():
         old = json.loads(queue_path.read_text(encoding="utf-8"))
         if old.get("package_sha256") == digest and old.get("executor") == executor:
-            return {"status": "already_staged", "tasks": len(old.get("tasks", [])),
-                    "package_sha256": digest}
-        raise PackageError("queue path already contains a different package; preserve it and use a new queue file")
+            return {
+                "status": "already_staged",
+                "tasks": len(old.get("tasks", [])),
+                "package_sha256": digest,
+            }
+        raise PackageError(
+            "queue path already contains a different package; preserve it and use a new queue file"
+        )
     tmp = queue_path.with_suffix(queue_path.suffix + ".tmp")
     tmp.write_text(json.dumps(queue, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     os.replace(tmp, queue_path)
@@ -177,7 +185,11 @@ def intake(package_path: Path, queue_path: Path, executor: str) -> dict[str, Any
 
 def claim(queue_path: Path, state_path: Path, task_id: str | None = None) -> dict[str, Any]:
     queue = json.loads(queue_path.read_text(encoding="utf-8"))
-    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"completed": []}
+    state = (
+        json.loads(state_path.read_text(encoding="utf-8"))
+        if state_path.exists()
+        else {"completed": []}
+    )
     completed = set(state.get("completed", []))
     for task in queue["tasks"]:
         if task["task_id"] in completed:
@@ -277,7 +289,11 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("record")
     r.add_argument("--state", type=Path, required=True)
     r.add_argument("--task-id", required=True)
-    r.add_argument("--status", choices=("proposal_generated", "already_generated", "failed_closed"), required=True)
+    r.add_argument(
+        "--status",
+        choices=("proposal_generated", "already_generated", "failed_closed"),
+        required=True,
+    )
     r.add_argument("--result-path", default="")
     r.add_argument("--error", default="")
     args = parser.parse_args(argv)
@@ -289,7 +305,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "next":
             result = next_task(args.package, args.state, args.executor)
         else:
-            result = record_task(args.state, args.task_id, args.status, args.result_path, args.error)
+            result = record_task(
+                args.state, args.task_id, args.status, args.result_path, args.error
+            )
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
     except (PackageError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
