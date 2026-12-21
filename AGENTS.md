@@ -235,6 +235,22 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Locale and repository conventions: `docs/PROJECT_PROFILE.md`
 - Version automation: `docs/RELEASE_PROCESS.md`
 
+### Competitive evolution objective — Genesis-specific rules
+
+Genesis and Reverse are competing agents. Their evolutionary mechanisms must remain independently designed and implemented; do not merge them into one shared mechanism, standardize their internal strategies, or make one agent inherit the other's evolution logic. The competition is intended to establish empirically which distinct mechanism produces better self-improvement.
+
+Genesis must use its own Genesis-specific evolutionary mechanism in both directions:
+- **Cross-evolution:** Genesis uses its mechanism to generate, test, evaluate and submit improvements for Reverse.
+- **Self-evolution:** Genesis uses that same mechanism to generate, test, evaluate, select and, when all applicable gates permit, apply improvements to Genesis itself.
+
+The cross-evolution path must exercise the actual Genesis mechanism intended for future self-evolution—not merely a separate patch-generation shortcut. The pipeline must be equivalent in its substantive stages and decision logic, including candidate construction, isolated validation, evaluation/Critic and selection, publication or application gates, post-application checks, and failure handling/rollback. Only the target-specific context, permissions and explicitly necessary target adapters may differ. If the current cross-evolution and self-evolution paths do not satisfy this, identify and close that gap before treating cross-evolution results as evidence of Genesis's self-evolution capability.
+
+This requirement does not authorize live self-modification or bypass any existing safety, launch, owner-authorization, testing, or rollback gates. A candidate applied to a twin or other test target is not proof that production self-evolution is enabled or safe. Existing Genesis shadow evolution and its safety gates must remain distinct from production promotion; do not describe shadow candidate generation as live self-evolution.
+
+Aether_Lab remains the independent, neutral evaluator. It may apply common external outcome metrics and comparable evaluation conditions to both agents, but must not dictate or unify their internal evolutionary mechanisms. Preserve the distinct identity of Genesis's mechanism and Reverse's mechanism throughout the experiment.
+
+**Final selection:** After sufficient analytical data has been collected under comparable conditions, the AI assistant and the Owner will jointly assess the evidence and choose the best-performing mechanism for the agents' self-improvement. Do not declare a winner or replace either mechanism before the evidence is sufficient and this decision is made.
+
 ## Recommended connectors — Aether_Genesis
 
 Connectors the AI assistant should have enabled for this project:
