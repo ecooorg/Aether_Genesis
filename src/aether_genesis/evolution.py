@@ -6,6 +6,7 @@ sandbox with syscall, filesystem and network isolation for hostile candidates.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import os
@@ -13,9 +14,8 @@ import shutil
 import signal
 import subprocess
 import sys
-import tempfile
-import io
 import tarfile
+import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
