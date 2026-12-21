@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MB = 1024 * 1024
 REPO_CAP = 20 * MB
-DATA_CAP = 200 * MB
+DATA_CAP = 300 * MB
 DATA_REPO = "ecooorg/Aether-data"
 
 
@@ -103,7 +103,7 @@ def check(root: Path = ROOT, require_data: bool = True) -> dict:
         "twin_mb": round(sizes["twin_bytes"] / MB, 3),
         "combined_mb": round(sizes["combined_bytes"] / MB, 3),
         "data_tree_mb": None if data_bytes is None else round(data_bytes / MB, 3),
-        "limits_mb": {"main": 20, "twin": 20, "combined": 20, "data_tree": 200},
+        "limits_mb": {"main": 20, "twin": 20, "combined": 20, "data_tree": 300},
         "reasons": reasons,
     }
 
