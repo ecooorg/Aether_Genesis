@@ -116,7 +116,9 @@ def main(argv: list[str] | None = None) -> int:
     baseline_files = {
         item.relative_to(args.twin).as_posix(): item
         for item in args.twin.rglob("*")
-        if item.is_file() and item.name != "MANIFEST.json"
+        if item.is_file()
+        and item.suffix in {".py", ".ts", ".tsx", ".js", ".mjs"}
+        and item.name != "MANIFEST.json"
     }
     written = 0
     for index, row in enumerate(result["results"]):
