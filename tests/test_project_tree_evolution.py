@@ -62,3 +62,16 @@ def test_genesis_project_evolution_rejects_symlink_and_size_overflow(tmp_path):
         assert "symlink" in str(exc) or "real directory" in str(exc)
     else:
         raise AssertionError("symlink project tree must be rejected")
+
+    (project / "escape.py").unlink()
+    try:
+        engine.evolve_project_tree(
+            project,
+            evaluate_tree=lambda _: 0.0,
+            experiment_id="size-overflow",
+            max_source_bytes=5,
+        )
+    except ValueError as exc:
+        assert "byte limit" in str(exc)
+    else:
+        raise AssertionError("combined source payload limit must be enforced")
