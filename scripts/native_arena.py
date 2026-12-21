@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from aether_genesis.artifacts import ArtifactStore  # noqa: E402
     from aether_genesis.evidence import EvidenceLedger  # noqa: E402
-    from aether_genesis.evolution import CandidateRunner, EvolutionEngine, PopulationArchive  # noqa: E402
+    from aether_genesis.evolution import (\n        CandidateRunner, EvolutionEngine, PopulationArchive,\n    )  # noqa: E402
 
     runner.FAMILY = "reverse"
     config = json.loads((args.lab / "config" / "arena.json").read_text(encoding="utf-8"))
