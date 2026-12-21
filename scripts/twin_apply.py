@@ -67,7 +67,7 @@ def apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None
         ]
         manifest["total_bytes"] = sum(row["bytes"] for row in manifest["files"])
         manifest_path.write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\\n",
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         after = check(require_data=False)
@@ -127,7 +127,7 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
             entry["outcome"] = "skipped"
         state["rounds"][stamp] = entry
     state_path.write_text(
-        json.dumps(state, indent=2, sort_keys=True) + "\\n",
+        json.dumps(state, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     return messages
