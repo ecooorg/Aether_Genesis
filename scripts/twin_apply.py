@@ -1,6 +1,6 @@
 """Apply accepted patches to twin with a hard source-size ceiling and rollback."""
 from __future__ import annotations
-import argparse, hashlib, json, py_compile, shutil, sys, tempfile
+import argparse, hashlib, json, py_compile, sys, tempfile
 from pathlib import Path
 from source_size_guard import check
 
@@ -26,7 +26,6 @@ def apply_edits(twin: Path, patch: dict, twin_name: str) -> str | None:
             probe.write_text(text, encoding="utf-8")
             try: py_compile.compile(str(probe), doraise=True)
             except py_compile.PyCompileError as error: return f"does_not_compile:{path}:{error.msg[:80]}"
-    before = check(require_data=False)
     originals = {path: (twin / path).read_bytes() for path in texts}
     manifest_original = (twin / "MANIFEST.json").read_bytes()
     try:
