@@ -59,4 +59,4 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 17))
-    assert "Aether-data" in matrix and "Aether_Lab" in matrix
+    assert "Aether-data" in matrix and "| Lab |" in matrix
