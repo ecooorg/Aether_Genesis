@@ -29,7 +29,10 @@ def main() -> int:
         if manifest_path.is_symlink() or not manifest_path.is_file():
             raise SystemExit(f"missing or unsafe {name}/MANIFEST.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("source_repository") != repository or manifest.get("source_commit") != revision:
+        if (
+            manifest.get("source_repository") != repository
+            or manifest.get("source_commit") != revision
+        ):
             raise SystemExit(f"{name}: source pin mismatch")
         rows = manifest.get("files")
         if not isinstance(rows, list) or not rows:
@@ -38,7 +41,11 @@ def main() -> int:
         seen = set()
         for row in rows:
             relative = Path(str(row.get("path", "")))
-            if relative.is_absolute() or not relative.parts or any(part in {"", ".", ".."} for part in relative.parts):
+            if (
+                relative.is_absolute()
+                or not relative.parts
+                or any(part in {"", ".", ".."} for part in relative.parts)
+            ):
                 raise SystemExit(f"{name}: unsafe path")
             if relative.as_posix() in seen:
                 raise SystemExit(f"{name}: duplicate path")
