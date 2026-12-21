@@ -81,7 +81,7 @@ jobs:
           fi
           round_id="$(( $(date -u +%s) / 21600 ))"
           tasks="$(python3 -c 'import json; a=json.load(open("lab/config/arena.json"))["anchor"]; print(a.get("tasks_per_round_genesis", a["tasks_per_round"]))')"
-          if ! python3 lab/ops/arena/runner.py --mode postcheck --family genesis --baseline-twin /tmp/twin-baseline --twin twin --config lab/config/arena.json --round-id "$round_id" --tasks "$tasks" --out /tmp/lab-postcheck.json; then
+          if ! python3 lab/ops/arena/runner.py --mode postcheck --family genesis --rollback-on-failure --baseline-twin /tmp/twin-baseline --twin twin --config lab/config/arena.json --round-id "$round_id" --tasks "$tasks" --out /tmp/lab-postcheck.json; then
             cp /tmp/lab-postcheck.json lab-postcheck.json
             rm -rf twin
             cp -a /tmp/twin-baseline twin
