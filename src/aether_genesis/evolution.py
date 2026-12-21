@@ -776,7 +776,7 @@ class EvolutionEngine:
             source = source_file.read_bytes()
             digest = hashlib.sha256(source).hexdigest()
             per_file_budget = min(2, max_candidates - len(proposals))
-            selected_variants = {}
+            selected_variants: dict[str, Any] = {}
             for attempt in range(16):
                 try:
                     generated = mutator.generate(
