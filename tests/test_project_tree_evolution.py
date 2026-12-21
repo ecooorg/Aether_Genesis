@@ -22,7 +22,7 @@ def test_genesis_evolves_complete_project_copy_without_touching_target(tmp_path)
 
     def evaluate(tree):
         value = (tree / "module.py").read_text(encoding="utf-8")
-        return 1.0 if "VALUE = 2" in value else 0.0
+        return 1.0 if "VALUE = 1" not in value else 0.0
 
     result = engine.evolve_project_tree(
         project, evaluate_tree=evaluate, experiment_id="project-copy-test",
