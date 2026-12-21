@@ -1,0 +1,31 @@
+{
+  "candidate_sha256": "fe4fb2752eb1a64ea2429f1118945f84803d7e87987234857fb0115f271e697e",
+  "edits": [
+    {
+      "find": "    OPERATIONS = frozenset({\n        \"identity\", \"increment\", \"add_constant\", \"lowercase\", \"reverse\", \"sort_numbers\",\n        \"ace_count_above_2\", \"ace_sorted_unique\", \"ace_sum_even\",\n        \"ace_sum_top3_unique\", \"ace_top3_desc\", \"ace_value_span\",\n    })",
+      "replace": "    OPERATIONS = frozenset({\n        \"identity\", \"increment\", \"add_constant\", \"lowercase\", \"reverse\", \"sort_numbers\",\n        \"ace_count_above_2\", \"ace_sorted_unique\", \"ace_sum_even\",\n        \"ace_sum_top3_unique\", \"ace_top3_desc\", \"ace_value_span\",\n    })\n\n    ONTOLOGY_DOMAINS = frozenset({\"numeric\", \"string\", \"list\", \"relational\", \"composite\"})\n\n    def validate_ontology(self) -> dict[str, Any]:\n        domain = \"numeric\" if self.operation in {\"increment\", \"add_constant\", \"sort_numbers\"} or self.operation.startswith(\"ace_\") else (\"string\" if self.operation in {\"lowercase\", \"reverse\"} and not isinstance(self.parameter, list) else \"composite\")\n        return {\n            \"skill_id\": self.skill_id,\n            \"version\": self.version,\n            \"capability_domain\": domain,\n            \"ontology_version\": \"1.0\",\n            \"composable\": len(self.preconditions) > 0 and len(self.postconditions) > 0,\n        }"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Implement Measurable capability ontology within src/aether_genesis/skill_learning.py by adding capability taxonomy classification, domain mappings, composition validation, and distribution-shift metadata metrics, preserving all existing public contracts, backward compatibility, and safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-088",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 6335
+  }
+}
