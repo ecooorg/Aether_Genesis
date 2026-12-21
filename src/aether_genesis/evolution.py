@@ -799,8 +799,8 @@ class EvolutionEngine:
                 )
             results.append({
                 "candidate_sha256": digest, "mutation": mutation_id,
-                "quality": quality, "quality_delta": quality - baseline_quality,
-                "accepted": accepted, "archived": archived is not None,
+                "quality": quality,\n                "quality_delta": quality - baseline_quality,
+                "accepted": accepted,\n                "archived": archived is not None,
             })
         if self._verify_ledger():
             raise ValueError("evidence ledger integrity check failed after project evolution")
