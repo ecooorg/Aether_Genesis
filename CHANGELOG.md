@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.1] - 2026-12-21
+
+- Completed change cycle: `2026-12-21-self-improvement-model-tier-clarification-1`.
+
+
 ## [0.12.0] - 2026-12-21
 
 - Completed change cycle: `2026-12-21-self-improvement-docs-2`.
