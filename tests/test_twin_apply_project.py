@@ -12,7 +12,7 @@ import twin_apply  # noqa: E402
 def _twin(root: Path) -> None:
     root.mkdir()
     source = root / "module.py"
-    source.write_text("VALUE = 1\\n", encoding="utf-8")
+    source.write_text("VALUE = 1\n", encoding="utf-8")
     data = source.read_bytes()
     (root / "MANIFEST.json").write_text(
         json.dumps({
@@ -40,7 +40,7 @@ def test_genesis_twin_apply_updates_manifest_on_isolated_copy(tmp_path, monkeypa
         "edits": [{"path": "module.py", "find": "VALUE = 1", "replace": "VALUE = 2"}],
     }
     assert twin_apply.apply_edits(twin, patch, "aether_genesis") is None
-    assert (twin / "module.py").read_text(encoding="utf-8") == "VALUE = 2\\n"
+    assert (twin / "module.py").read_text(encoding="utf-8") == "VALUE = 2\n"
     manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["files"][0]["sha256"] == hashlib.sha256(
         (twin / "module.py").read_bytes()
