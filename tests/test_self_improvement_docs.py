@@ -18,7 +18,8 @@ def test_self_improvement_requirements_registry_is_traceable() -> None:
         assert item["status"] == "normative"
         assert item["rule"].strip()
         assert item["verification"].strip()
-        assert item["applies_to"] == ["genesis", "reverse"]
+        expected_scope = ["genesis", "reverse"] if item["id"] != "SIS-017" else ["genesis", "reverse", "lab", "aether-data"]
+        assert item["applies_to"] == expected_scope
         assert (ROOT / item["source"]).is_file()
 
 
@@ -58,5 +59,5 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
         "40e71ea73c2e1140f64fb093d04ce1eef1afc5b70444badc47bc46a58bdcd557"
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
-    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 17))
+    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
     assert "Aether-data" in matrix and "| Lab |" in matrix
