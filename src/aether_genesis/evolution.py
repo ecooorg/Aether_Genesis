@@ -659,6 +659,7 @@ class EvolutionEngine:
         max_candidates: int = 4,
         seed: int = 0,
         max_source_bytes: int = 20 * 1024 * 1024,
+        minimum_quality_delta: float = 0.0,
     ) -> dict[str, Any]:
         """Evolve an isolated whole project tree using Genesis' deterministic mutation/archive strategy.
 
@@ -668,7 +669,7 @@ class EvolutionEngine:
         from .mutations import DeterministicPythonMutator
 
         self._assert_lane_running()
-        if not experiment_id.strip() or not 1 <= max_candidates <= 8 or seed < 0:
+        if (\n            not experiment_id.strip()\n            or not 1 <= max_candidates <= 8\n            or seed < 0\n            or not math.isfinite(minimum_quality_delta)\n        ):
             raise ValueError("invalid project evolution bounds or experiment identity")
         supplied_root = Path(project_root)
         if supplied_root.is_symlink() or not supplied_root.is_dir():
@@ -789,7 +790,7 @@ class EvolutionEngine:
             if not math.isfinite(quality):
                 raise ValueError("project candidate evaluator returned a non-finite score")
             digest = hashlib.sha256(candidate_bytes).hexdigest()
-            accepted = quality > baseline_quality
+            accepted = quality >= baseline_quality + minimum_quality_delta
             archived = None
             if accepted and self.archive_writes_enabled:
                 archived = self.archive.register(
@@ -808,7 +809,7 @@ class EvolutionEngine:
             "status": "completed",
             "strategy": "genesis.deterministic-python-mutator+population-archive",
             "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
-            "candidate_count": len(results), "results": results,
+            "candidate_count": len(results),\n            "selected_parent_sha256": selected_parent.candidate_sha256,\n            "results": results,
         }
 
     def trial(
