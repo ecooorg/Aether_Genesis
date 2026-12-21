@@ -49,6 +49,18 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Lab
+          ref: main
+          path: lab
+          sparse-checkout: |
+            ops/arena
+            config/arena.json
+          token: ${{ secrets.ECOOORG_READ_TOKEN }}
+          persist-credentials: false
+      - name: Snapshot the exact pre-apply twin for rollback
+        run: cp -a twin /tmp/twin-baseline
       - name: Read the Arena verdicts
         env:
           DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
@@ -59,6 +71,23 @@ jobs:
         run: |
           python3 scripts/twin_apply.py --family genesis --data /tmp/aether-data --twin twin
           python3 -m compileall -q twin
+      - name: Independent Lab post-check and automatic rollback
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          if git diff --quiet -- twin; then
+            echo "No twin candidate to post-check."
+            exit 0
+          fi
+          round_id="$(( $(date -u +%s) / 21600 ))"
+          tasks="$(python3 -c 'import json; a=json.load(open("lab/config/arena.json"))["anchor"]; print(a.get("tasks_per_round_genesis", a["tasks_per_round"]))')"
+          if ! python3 lab/ops/arena/runner.py --mode postcheck --family genesis --baseline-twin /tmp/twin-baseline --twin twin --config lab/config/arena.json --round-id "$round_id" --tasks "$tasks" --out /tmp/lab-postcheck.json; then
+            rm -rf twin
+            cp -a /tmp/twin-baseline twin
+            echo "::error::Independent Lab post-check failed; exact pre-apply twin restored."
+            exit 1
+          fi
+          cat /tmp/lab-postcheck.json
       - name: Final hard source-size gate before twin commit
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
