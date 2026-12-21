@@ -1066,7 +1066,7 @@
       "Capability and transfer expansion": 10,
       "Operations and resilience": 10
     },
-    "handler_revision": "sei-intake@1"
+    "handler_revision": "sei-intake@1.1"
   },
   "items": [
     {
