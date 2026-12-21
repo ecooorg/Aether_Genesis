@@ -22,6 +22,7 @@ Exit: clean install and deterministic offline tests.
 - [x] Schema-versioned replay manifests and configurable per-capability evaluation hard floors.
 - [x] SQLite evidence-ledger schema migration policy with legacy preservation and forward-version refusal.
 - [x] Statistical promotion policy with configurable minimum samples and confidence lower-bound requirements.
+- [x] Shared fail-closed outcome classification is integrated into EvaluationReport; callers must explicitly bind candidate identity and authorization before a pass can be reported.
 - [x] Local checkpoint prefix verification detects ledger-tail truncation.
 - [x] GitHub Sigstore attestations bind CI security-review, rootless-runtime and full Stage A ledger/artifact evidence bundles to workflow identity and source commit.
 - [ ] Signed checkpoints in independently controlled storage — local ledger checkpoints are still not externally anchored.
