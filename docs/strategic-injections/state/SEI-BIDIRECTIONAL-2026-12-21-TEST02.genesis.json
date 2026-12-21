@@ -586,6 +586,13 @@
       "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/G-042.json",
       "status": "proposal_generated"
     },
+    "G-043": {
+      "attempts": 1,
+      "error": "",
+      "history": [],
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/G-043.json",
+      "status": "proposal_generated"
+    },
     "R-001": {
       "attempts": 2,
       "error": "",
