@@ -763,7 +763,7 @@ class EvolutionEngine:
         source_files = list(root.rglob("*.py"))
         source_files.sort(
             key=lambda item: hashlib.sha256(
-                f"{seed}:{item.relative_to(root).as_posix()}".encode("utf-8")
+                f"{seed}:{item.relative_to(root).as_posix()}".encode()
             ).digest()
         )
         for source_file in source_files:
