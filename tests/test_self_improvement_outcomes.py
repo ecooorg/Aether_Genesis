@@ -93,3 +93,50 @@ def test_decision_serialization_is_stable():
         "outcome": "passed",
         "reason_code": "complete_evaluation_passed",
     }
+
+
+
+def test_evaluation_report_requires_explicit_identity_for_pass_classification():
+    from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
+    from aether_genesis.self_improvement_outcomes import Outcome
+
+    request = EvaluationRequest(
+        candidate_sha256="a" * 64,
+        task_set_id="capability",
+        task_set_version="1",
+        seed=7,
+        protected_suite_version="1",
+        budget_seconds=30,
+    )
+    report = EvaluationReport(
+        evaluator_id="independent",
+        evaluator_version="1",
+        request=request,
+        status="passed",
+        metrics={"accuracy": 1.0},
+    )
+    assert report.classify(identity_match=True).outcome is Outcome.PASSED
+    assert report.classify(identity_match=False).outcome is Outcome.BLOCKED
+    assert report.classify(identity_match=True, authorized=False).outcome is Outcome.BLOCKED
+
+
+def test_evaluation_report_failure_is_inconclusive_not_pass():
+    from aether_genesis.evaluation import EvaluationReport, EvaluationRequest
+    from aether_genesis.self_improvement_outcomes import Outcome
+
+    request = EvaluationRequest(
+        candidate_sha256="b" * 64,
+        task_set_id="capability",
+        task_set_version="1",
+        seed=8,
+        protected_suite_version="1",
+        budget_seconds=30,
+    )
+    report = EvaluationReport(
+        evaluator_id="independent",
+        evaluator_version="1",
+        request=request,
+        status="failed",
+        failures=("worker_unavailable",),
+    )
+    assert report.classify(identity_match=True).outcome is Outcome.INCONCLUSIVE
