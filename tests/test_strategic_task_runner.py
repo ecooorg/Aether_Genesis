@@ -48,19 +48,24 @@ def fixture(tmp_path: Path):
 
 def test_synthesize_one_emits_inert_pinned_patch(tmp_path):
     twin_root, package, source, original = fixture(tmp_path)
+    def generate(prompt):
+        assert isinstance(prompt, str)
+        assert "Return JSON only with this shape" in prompt
+        return (
+            json.dumps({
+                "rationale": "Add a safe lower-bound check.",
+                "edits": [{"find": "return value + 1", "replace": "return max(0, value) + 1"}],
+            }),
+            {"requests": 1, "tokens": 20},
+        )
+
     result = synthesize_one(
         package_path=package,
         twin_root=twin_root,
         output_root=tmp_path / "proposals",
         task_id="R-001",
         executor="reverse",
-        generate=lambda prompt: (
-            json.dumps({
-                "rationale": "Add a safe lower-bound check.",
-                "edits": [{"find": "return value + 1", "replace": "return max(0, value) + 1"}],
-            }),
-            {"requests": 1, "tokens": 20},
-        ),
+        generate=generate,
     )
     assert result["status"] == "proposal_generated"
     assert result["candidate_executed"] is False

@@ -96,7 +96,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$STATE" "$RESULT"
           git commit -m "data: record SEI task $TASK result"
-          git push origin main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Cannot safely rebase the SEI result commit; refusing to overwrite main." >&2
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo "Push rejected after three safe fast-forward retries." >&2
+          exit 1
       - name: Dispatch next bounded task
         if: steps.next.outputs.done == 'false'
         env:
