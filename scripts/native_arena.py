@@ -49,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--round-id", type=int, required=True)
     parser.add_argument("--count", type=int, default=12)
     parser.add_argument("--candidates", type=int, default=4)
+    parser.add_argument("--search-seed", type=int)
     args = parser.parse_args(argv)
 
     token = os.environ.get("ECOOORG_DATA_TOKEN", "")
