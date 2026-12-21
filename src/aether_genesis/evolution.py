@@ -9,11 +9,13 @@ import hashlib
 import json
 import math
 import os
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import io
+import tarfile
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -664,8 +666,6 @@ class EvolutionEngine:
         executes candidate code itself and never publishes or changes the supplied project.
         """
         from .mutations import DeterministicPythonMutator
-        import io
-        import tarfile
 
         self._assert_lane_running()
         if not experiment_id.strip() or not 1 <= max_candidates <= 8 or seed < 0:
@@ -676,13 +676,15 @@ class EvolutionEngine:
         root = supplied_root.resolve()
         if not root.is_dir():
             raise ValueError("project target must be a real directory")
+
         def pack(directory: Path) -> bytes:
             buffer = io.BytesIO()
             total = 0
             with tarfile.open(fileobj=buffer, mode="w") as archive:
                 for file in sorted(directory.rglob("*")):
                     rel = file.relative_to(directory)
-                    if any(part in {".git", "node_modules", "__pycache__", ".venv"} for part in rel.parts):
+                    ignored = {".git", "node_modules", "__pycache__", ".venv"}
+                    if any(part in ignored for part in rel.parts):
                         continue
                     if file.is_symlink():
                         raise ValueError(f"project tree contains symlink: {rel.as_posix()}")
@@ -727,7 +729,8 @@ class EvolutionEngine:
         ordinal = 0
         for source_file in sorted(root.rglob("*.py")):
             relative = source_file.relative_to(root)
-            if any(part in {".git", "node_modules", "__pycache__", ".venv"} for part in relative.parts):
+            ignored = {".git", "node_modules", "__pycache__", ".venv"}
+            if any(part in ignored for part in relative.parts):
                 continue
             if source_file.is_symlink():
                 raise ValueError(f"project tree contains symlink: {relative.as_posix()}")
@@ -758,10 +761,17 @@ class EvolutionEngine:
                             if not listed.is_file() or listed.is_symlink():
                                 raise ValueError("project manifest contains a missing or unsafe file")
                             data = listed.read_bytes()
-                            rows.append({**row, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+                            rows.append({
+                                **row,
+                                "bytes": len(data),
+                                "sha256": hashlib.sha256(data).hexdigest(),
+                            })
                         manifest["files"] = rows
                         manifest["total_bytes"] = sum(row["bytes"] for row in rows)
-                        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+                        manifest_path.write_text(
+                            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+                            encoding="utf-8",
+                        )
                     candidate_bytes = pack(candidate_root)
                 proposals.append((candidate_bytes, f"{relative.as_posix()}:{variant.mutation_id}"))
                 if len(proposals) >= max_candidates:
@@ -795,7 +805,8 @@ class EvolutionEngine:
         if self._verify_ledger():
             raise ValueError("evidence ledger integrity check failed after project evolution")
         return {
-            "status": "completed", "strategy": "genesis.deterministic-python-mutator+population-archive",
+            "status": "completed",
+            "strategy": "genesis.deterministic-python-mutator+population-archive",
             "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
             "candidate_count": len(results), "results": results,
         }
