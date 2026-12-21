@@ -787,6 +787,7 @@ class EvolutionEngine:
             if len(proposals) >= max_candidates:
                 break
         results = []
+        archived_candidates = []
         for index, (candidate_bytes, mutation_id) in enumerate(proposals):
             with tempfile.TemporaryDirectory(prefix="genesis-project-eval-") as tmp:
                 candidate_root = Path(tmp) / "tree"
@@ -807,6 +808,7 @@ class EvolutionEngine:
                     quality=quality, descriptor=(quality,),
                     experiment_id=f"{experiment_id}:{index}:{mutation_id}",
                 )
+                archived_candidates.append(archived)
             results.append({
                 "candidate_sha256": digest, "mutation": mutation_id,
                 "quality": quality,
@@ -814,6 +816,7 @@ class EvolutionEngine:
                 "accepted": accepted,
                 "archived": archived is not None,
             })
+        selected_parent = ParentSelector().select([parent, *archived_candidates])
         if self._verify_ledger():
             raise ValueError("evidence ledger integrity check failed after project evolution")
         return {
