@@ -64,10 +64,20 @@ def _resolve_target(task: dict[str, Any], twin: Path) -> tuple[str, Path]:
 
 
 def _parse_response(text: str) -> tuple[str, list[dict[str, str]]]:
+    candidate = text.strip()
+    if candidate.startswith("```"):
+        candidate = re.sub(r"^\`\`\`(?:json)?\s*", "", candidate, count=1, flags=re.IGNORECASE)
+        candidate = re.sub(r"\s*\`\`\`$", "", candidate, count=1)
     try:
-        data = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise TaskExecutionError("model response is not valid JSON") from exc
+        data = json.loads(candidate)
+    except json.JSONDecodeError as original_error:
+        start, end = candidate.find("{"), candidate.rfind("}")
+        if start < 0 or end <= start:
+            raise TaskExecutionError("model response is not valid JSON") from original_error
+        try:
+            data = json.loads(candidate[start:end + 1])
+        except json.JSONDecodeError as exc:
+            raise TaskExecutionError("model response is not valid JSON") from exc
     if not isinstance(data, dict):
         raise TaskExecutionError("model response must be an object")
     rationale = data.get("rationale")

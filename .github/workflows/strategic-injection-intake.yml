@@ -96,6 +96,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$STATE" "$RESULT"
           git commit -m "data: record SEI task $TASK result"
+          STASHED=0
+          if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            git stash push --include-untracked -m "temporary SEI task workspace"
+            STASHED=1
+          fi
           for attempt in 1 2 3; do
             git fetch origin main
             if ! git rebase origin/main; then
@@ -104,6 +109,7 @@ jobs:
               exit 1
             fi
             if git push origin HEAD:main; then
+              if [ "$STASHED" = "1" ]; then git stash drop; fi
               exit 0
             fi
             sleep "$attempt"

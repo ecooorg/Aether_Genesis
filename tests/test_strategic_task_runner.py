@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.strategic_task_runner import TaskExecutionError, synthesize_one
+from scripts.strategic_task_runner import TaskExecutionError, _parse_response, synthesize_one
 
 
 def fixture(tmp_path: Path):
@@ -101,3 +101,16 @@ def test_synthesize_one_abstains_when_source_path_is_not_pinned(tmp_path):
             output_root=tmp_path / "proposals", task_id="R-001",
             executor="reverse", generate=lambda _prompt: ("{}", {}),
         )
+
+
+def test_parse_response_accepts_fenced_json_and_surrounding_text():
+    payload = json.dumps({
+        "rationale": "A bounded improvement.",
+        "edits": [{"find": "old", "replace": "new"}],
+    })
+    rationale, edits = _parse_response(f"\`\`\`json\n{payload}\n\`\`\`")
+    assert rationale == "A bounded improvement."
+    assert edits == [{"find": "old", "replace": "new"}]
+
+    rationale, edits = _parse_response(f"Model response:\n{payload}\nEnd.")
+    assert rationale == "A bounded improvement."
