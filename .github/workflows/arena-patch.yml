@@ -61,7 +61,7 @@ jobs:
           repository: ecooorg/Aether_Reverse
           ref: main
           path: reverse
-          sparse-checkout: twin
+          sparse-checkout: arena_target
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -83,7 +83,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/src
         run: |
           round_id="$(( $(date -u +%s) / 21600 ))"
-          python scripts/native_arena.py --twin reverse/twin --lab lab --out out --round-id "$round_id" --count 12 --candidates 8 --search-seed "${{ github.run_id }}"
+          python scripts/native_arena.py --twin reverse/arena_target --lab lab --out out --round-id "$round_id" --count 12 --candidates 8 --search-seed "${{ github.run_id }}"
       - name: Hand the kept patches to the lab (artifact; the lab pulls it read-only)
         if: ${{ hashFiles('out/patches/*.json') != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
