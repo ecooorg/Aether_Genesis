@@ -1,6 +1,6 @@
 # Roadmap
 
-A feature is complete only when implementation, tests, failure behavior and operational documentation exist. A check mark means implemented in this repository; it does not imply external deployment or security certification.
+A feature is complete only when implementation, tests, failure behavior and operational documentation exist. A check mark means implemented in this repository; it does not imply external deployment or security certification. The target architecture for model orchestration and evidence-driven self-improvement is specified in [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md); the specification is not a claim that planned mechanisms are implemented.
 
 ## M0 — Repository foundation
 - [x] Establish project identity and trust boundaries.

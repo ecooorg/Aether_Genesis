@@ -146,6 +146,10 @@ Before changing code:
 3. Inspect the actual implementation, tests, CI workflows and current `main` SHA. Documentation and checkpoints are not proof of current state.
 4. For a specialized change, read the linked focused document before editing that area.
 
+### Self-improvement documentation
+
+For work involving model selection, agent roles, self-improvement, capability measurement or evolution memory, read `docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` first, then the relevant specialized documents listed in `docs/INDEX.md`. These documents define target contracts, not implementation status or new execution authority. Existing P0–P6, Stage A/Stage B, evidence, security and promotion gates remain controlling.
+
 ### Verified development commands
 
 Python target: **3.12+**. Core and tests must work offline and without API keys.

@@ -1,5 +1,8 @@
 # Safety and Governance
 
+The logical roles and model-routing contracts in [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) and [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) grant no additional permissions. The immutable policy envelope, default-deny execution, exact-commit launch gates, independent security audit and second-model critique below take precedence over proposed role workflows. No model or agent may change its own trust boundary.
+
+
 ## Trust boundaries
 
 Generated hypotheses, plans, patches, tool calls and candidate artifacts are untrusted. They cannot alter evaluator policy, access control, secrets, trusted baselines or promotion rules.

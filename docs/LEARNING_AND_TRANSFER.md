@@ -1,5 +1,8 @@
 # Declarative Skill Learning and Transfer
 
+The current implementation learns bounded declarative skills through the trusted interpreter and public deterministic suites described below. The broader Learning Evolution target does not authorize arbitrary generated code, protected-suite access or model-weight changes. Cross-agent or cross-task transfer follows [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md).
+
+
 ## Scope
 
 The first learning engine is a bounded, provider-neutral research baseline. A skill is a versioned declarative operation, not arbitrary Python, a prompt, a generated patch or a claim of general intelligence. The trusted interpreter accepts a finite allowlist of deterministic operations: identity, increment, constant addition, lowercase, reverse, numeric sorting, and six bounded ACE list operators (`count_above_2`, `sorted_unique`, `sum_even`, `sum_top3_unique`, `top3_desc`, `value_span`). ACE operators accept only non-empty-or-operation-valid lists of at most twelve integers in [-9, 9]; no ACE DSL or candidate source is evaluated.

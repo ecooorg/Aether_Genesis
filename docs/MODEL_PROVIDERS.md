@@ -1,5 +1,8 @@
 # Model Provider Configuration
 
+This document remains the operational source of truth for the currently implemented Gemini adapter, model cascades, key slots and budgets. The target L0–L3 task-routing contract is defined in [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md). No multi-provider router or additional provider access is implied; use only configured adapters until a separately tested implementation is delivered.
+
+
 ## Gemini credential carousel
 
 The optional Gemini adapter reads these GitHub Actions secret names in deterministic order:

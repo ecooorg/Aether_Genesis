@@ -1,5 +1,8 @@
 # Strategic Evolution Injections
 
+A strategic injection is an externally supplied proposal entering the lifecycle at Intake; it does not bypass hypothesis review, bounded implementation, technical verification, independent evaluation or promotion gates. See [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md). The current bidirectional intake runner remains proposal-only; its three-attempt limit and fail-closed behavior are unchanged. A green intake workflow is not a capability gain.
+
+
 ## Purpose
 
 Strategic Evolution Injections are manually requested batches of high-leverage engineering tasks prepared by a capable external assistant or model. They complement—not replace—the autonomous discovery and mutation processes in Aether_Reverse and Aether_Genesis.

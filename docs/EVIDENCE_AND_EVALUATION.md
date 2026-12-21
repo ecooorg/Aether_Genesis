@@ -1,5 +1,8 @@
 # Evidence and Evaluation Foundation
 
+The evaluator and evidence ledger below remain authoritative for the candidate-evaluation behavior they implement. They do not by themselves establish that Genesis has improved its general reasoning or research capability. Agent-level capability comparisons are a separate target defined in [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), with their own pinned suites, configuration and baseline. An LLM critique does not replace this evaluator contract.
+
+
 ## Evidence ledger
 
 EvidenceLedger is a local SQLite append-only event store. Each row contains canonical event JSON, its content digest, the preceding record hash and a hash over the chain envelope. Writers use an immediate transaction; duplicate event IDs are rejected. Database triggers reject ordinary updates and deletes. SQLite `user_version` tracks the storage schema: legacy version 0 databases migrate to version 1 without dropping events, while a database from a newer unsupported version is rejected before schema mutation. Reopening the ledger after a coordinator restart preserves the event chain and permits append continuation. `verify()` recomputes event and chain hashes and reports corruption rather than attempting repair.

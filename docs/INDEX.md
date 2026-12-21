@@ -1,0 +1,32 @@
+# Documentation map
+
+Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and project workflow. This map identifies the authoritative document for each topic; implementation status remains in the roadmap and evidence records.
+
+| Topic | Authoritative document |
+|---|---|
+| Agent instructions and project rules | [AGENTS.md](../AGENTS.md) |
+| Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Roadmap and P0–P6 order | [ROADMAP.md](ROADMAP.md), [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) |
+| Threat model and governance | [THREAT_MODEL.md](THREAT_MODEL.md), [SAFETY_AND_GOVERNANCE.md](SAFETY_AND_GOVERNANCE.md) |
+| Candidate evidence and evaluation | [EVIDENCE_AND_EVALUATION.md](EVIDENCE_AND_EVALUATION.md) |
+| Provider adapters and budgets | [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) |
+| Meta-learning experiments | [META_LEARNING.md](META_LEARNING.md) |
+| Declarative skill learning and transfer | [LEARNING_AND_TRANSFER.md](LEARNING_AND_TRANSFER.md) |
+| Offline research loop | [OFFLINE_RESEARCH_LOOP.md](OFFLINE_RESEARCH_LOOP.md) |
+| Strategic external proposals | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
+| Self-improvement architecture | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) |
+| Model routing | [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) |
+| Agent roles | [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) |
+| Improvement lifecycle | [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md) |
+| Agent capability evaluation | [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md) |
+| Evolution memory and knowledge | [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md) |
+| Documentation compliance | [DOCUMENTATION_COMPLIANCE.md](DOCUMENTATION_COMPLIANCE.md) |
+| Machine-readable requirements | [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json) |
+
+## Reading rules
+
+- Read the parent self-improvement specification before a specialized document.
+- Each specialized document owns its detailed topic; the parent defines architecture and precedence.
+- These specifications define target behavior. They do not prove implementation, enablement or authorization.
+- Use ROADMAP.md and exact code/test/CI evidence for current implementation status.
+- Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
