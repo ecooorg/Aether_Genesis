@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import importlib
 import json
 import os
 import shutil
@@ -10,8 +11,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+from aether_genesis.artifacts import ArtifactStore
+from aether_genesis.evidence import EvidenceLedger
+from aether_genesis.evolution import CandidateRunner, EvolutionEngine, PopulationArchive
 
 
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
@@ -44,13 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         print("ECOOORG_DATA_TOKEN is required for Lab's private anchor", file=sys.stderr)
         return 2
     sys.path.insert(0, str((args.lab / "ops" / "arena").resolve()))
-    import runner  # noqa: E402
-
-    from aether_genesis.artifacts import ArtifactStore  # noqa: E402
-    from aether_genesis.evidence import EvidenceLedger  # noqa: E402
-    from aether_genesis.evolution import (
-        CandidateRunner, EvolutionEngine, PopulationArchive,
-    )  # noqa: E402
+    runner = importlib.import_module("runner")
 
     runner.FAMILY = "reverse"
     config = json.loads((args.lab / "config" / "arena.json").read_text(encoding="utf-8"))
