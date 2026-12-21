@@ -87,17 +87,32 @@ jobs:
             fi
             rm -rf twin
             cp -a /tmp/twin-baseline twin
-            echo "::error::Independent Lab post-check failed; exact pre-apply twin restored."
+            PYTHONPATH=lab/ops/arena python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from runner import rollback_tree
+
+          receipt = rollback_tree(Path("/tmp/twin-baseline"), Path("twin"))
+          Path("lab-rollback.json").write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(receipt))
+          if receipt.get("rollback_performed") is not True:
+              raise SystemExit("exact-tree rollback verification failed")
+          PY
+            echo "::error::Independent Lab post-check failed; exact pre-apply twin restored and digest verified."
             exit 1
           fi
           cp /tmp/lab-postcheck.json lab-postcheck.json
           cat lab-postcheck.json
       - name: Retain the independent Lab post-check receipt
-        if: ${{ always() && hashFiles('lab-postcheck.json') != '' }}
+        if: ${{ always() && (hashFiles('lab-postcheck.json') != '' || hashFiles('lab-rollback.json') != '') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: lab-postcheck-receipt
-          path: lab-postcheck.json
+          path: |
+            lab-postcheck.json
+            lab-rollback.json
           retention-days: 90
       - name: Final hard source-size gate before twin commit
         env:
