@@ -82,12 +82,21 @@ jobs:
           round_id="$(( $(date -u +%s) / 21600 ))"
           tasks="$(python3 -c 'import json; a=json.load(open("lab/config/arena.json"))["anchor"]; print(a.get("tasks_per_round_genesis", a["tasks_per_round"]))')"
           if ! python3 lab/ops/arena/runner.py --mode postcheck --family genesis --baseline-twin /tmp/twin-baseline --twin twin --config lab/config/arena.json --round-id "$round_id" --tasks "$tasks" --out /tmp/lab-postcheck.json; then
+            cp /tmp/lab-postcheck.json lab-postcheck.json
             rm -rf twin
             cp -a /tmp/twin-baseline twin
             echo "::error::Independent Lab post-check failed; exact pre-apply twin restored."
             exit 1
           fi
-          cat /tmp/lab-postcheck.json
+          cp /tmp/lab-postcheck.json lab-postcheck.json
+          cat lab-postcheck.json
+      - name: Retain the independent Lab post-check receipt
+        if: ${{ always() && hashFiles('lab-postcheck.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab-postcheck-receipt
+          path: lab-postcheck.json
+          retention-days: 90
       - name: Final hard source-size gate before twin commit
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
