@@ -114,3 +114,29 @@ After Aether has had sufficient opportunity to process a package, the Owner may 
 ## Non-goals
 
 This protocol does not enable live self-modification, alter the current cross-evolution trial scope, create a scheduled process, weaken security gates, grant Lab promotion authority, or require either agent to accept any proposal. It defines a repeatable human-directed path for importing stronger external engineering ideas and learning from their measured outcomes.
+
+
+## Automatic bidirectional execution lane
+
+A new bidirectional package JSON placed in `docs/strategic-injections/` starts the
+repository's serialized intake workflow. Each agent processes the same 200 task records
+independently, using its own native model adapter and search policy. The `target` field
+selects `twin_revers/` or `twin_genesis/`; the executor identity does not override that
+target.
+
+The worker handles one task per run, records an append-only result and progress cursor in
+GitHub `main`, then dispatches the next task. A task is attempted at most three times.
+Malformed packages, stale snapshot hashes, missing target files, invalid edits and provider
+errors fail closed and remain recorded; they never count as improvements.
+
+The current task runner creates a bounded, hash-pinned candidate patch from one pinned
+Python source file. It does not edit either snapshot, execute candidate code, change live
+source, or promote anything. Candidate patches are inert proposals until Aether_Lab's
+independent evaluation and the existing governance gates have reviewed the exact candidate.
+A green intake workflow means only that a task was processed and its result recorded; it is
+not evidence of quality gain or acceptance.
+
+The per-task progress state and result records are durable under
+`docs/strategic-injections/state/` and `docs/strategic-injections/results/`. Preserve both
+successful and failed outcomes. The two agents do not share execution state or implementation
+internals; only the package content and task identifiers are common.
