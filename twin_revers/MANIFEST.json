@@ -33,7 +33,7 @@
     {
       "path": "aether/core/evidence.py",
       "bytes": 19873,
-      "sha256": "aa14939e8d078403c8b9ba920fc510b5f86c50c7414917c7ddaeb792cad20943"
+      "sha256": null
     },
     {
       "bytes": 2923,
@@ -43,7 +43,7 @@
     {
       "path": "aether/core/goals.py",
       "bytes": 7799,
-      "sha256": "2c8e245a26cb3023a49307ea0595afc17a7493f95f3ffcb6e00f060f8e447467"
+      "sha256": null
     },
     {
       "bytes": 6903,
@@ -73,27 +73,27 @@
     {
       "path": "aether/core/publication_gate.py",
       "bytes": 5520,
-      "sha256": "1058cc417c6dc007f0ff0c4af0f9eff67e5ab4fb7ab929d09ee953812247688c"
+      "sha256": null
     },
     {
       "path": "aether/core/reflexion.py",
       "bytes": 6629,
-      "sha256": "b8f620226d9588c580a53920a0009cbe144b82788273f47b43339d2cee60ffaf"
+      "sha256": null
     },
     {
       "path": "aether/core/telemetry.py",
       "bytes": 7397,
-      "sha256": "1f9475834803c9fd4dbabc9adf5e34dfbcbaee6f7ba63c57210279ae3f3efa52"
+      "sha256": null
     },
     {
       "path": "aether/core/trace_planner.py",
       "bytes": 3873,
-      "sha256": "1392ca2243281898ce8677a5f76da431e978eced48379cee6abd604d409670df"
+      "sha256": null
     },
     {
       "path": "scripts/twin_apply.py",
       "bytes": 4570,
-      "sha256": "44e5510edf876eb97c774c1295a43268899a104faf59ec6cb19b0657340b2fff"
+      "sha256": null
     }
   ],
   "repository": "ecooorg/Aether_Reverse",
