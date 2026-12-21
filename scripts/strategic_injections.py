@@ -233,7 +233,7 @@ def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, 
     for item in package["items"]:
         prior = completed.get(item["id"])
         if prior is None or (
-            prior.get("status") == "failed_closed" and int(prior.get("attempts", 1)) < 2
+            prior.get("status") == "failed_closed" and int(prior.get("attempts", 1)) < 3
         ):
             return {"done": False, "task_id": item["id"], "state": state}
     return {"done": True, "completed_count": len(completed), "state": state}
@@ -247,7 +247,7 @@ def record_task(state_path: Path, task_id: str, status: str, result_path: str = 
     completed = state.setdefault("completed", {})
     previous = completed.get(task_id)
     if previous is not None:
-        if previous.get("status") != "failed_closed" or int(previous.get("attempts", 1)) >= 2:
+        if previous.get("status") != "failed_closed" or int(previous.get("attempts", 1)) >= 3:
             if previous.get("status") == status and previous.get("result_path") == result_path:
                 return {"status": "already_recorded", "task_id": task_id}
             raise PackageError("task already has a final recorded outcome")
