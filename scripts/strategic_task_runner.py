@@ -9,8 +9,9 @@ import ast
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 MAX_SOURCE_BYTES = 48_000
 MAX_PATCH_BYTES = 12_000
@@ -155,8 +156,15 @@ def synthesize_one(
     destination = output_root / f"{task_id}.json"
     if destination.exists():
         previous = json.loads(destination.read_text(encoding="utf-8"))
-        if previous.get("package_id") == patch["package_id"] and previous.get("parent_sha256") == patch["parent_sha256"]:
-            return {"status": "already_generated", "task_id": task_id, "patch": str(destination)}
+        if (
+            previous.get("package_id") == patch["package_id"]
+            and previous.get("parent_sha256") == patch["parent_sha256"]
+        ):
+            return {
+                "status": "already_generated",
+                "task_id": task_id,
+                "patch": str(destination),
+            }
         raise TaskExecutionError("output already exists with different provenance")
     encoded = json.dumps(patch, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     if len(encoded.encode("utf-8")) > MAX_PATCH_BYTES:
