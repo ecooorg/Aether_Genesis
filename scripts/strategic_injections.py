@@ -214,6 +214,10 @@ def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, 
             "completed": {},
         }
     completed = state.setdefault("completed", {})
+    if not state_path.exists():
+        temporary = state_path.with_suffix(state_path.suffix + ".tmp")
+        temporary.write_text(json.dumps(state, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        os.replace(temporary, state_path)
     for item in package["items"]:
         if item["id"] not in completed:
             return {"done": False, "task_id": item["id"], "state": state}
