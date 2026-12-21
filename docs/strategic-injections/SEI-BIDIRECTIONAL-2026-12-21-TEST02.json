@@ -1067,7 +1067,7 @@
       "Operations and resilience": 10
     },
     "handler_revision": "sei-intake@1.1",
-    "execution_engine_revision": "sei-task-runner@1.1"
+    "execution_engine_revision": "sei-task-runner@1.2"
   },
   "items": [
     {
