@@ -1,0 +1,39 @@
+{
+  "candidate_sha256": "a25700dd3a9b19baea6d1160d56d369fb00fa0cc56c06ad2dc39d1be2229689a",
+  "edits": [
+    {
+      "find": "    budget_seconds: int\n    def __post_init__(self) -> None:",
+      "replace": "    budget_seconds: int\n    migration_replay_id: str | None = None\n    def __post_init__(self) -> None:"
+    },
+    {
+      "find": "        if self.seed < 0:\n            raise ValueError(\"seed must be non-negative\")",
+      "replace": "        if self.seed < 0:\n            raise ValueError(\"seed must be non-negative\")\n        if self.migration_replay_id is not None and not self.migration_replay_id.strip():\n            raise ValueError(\"migration_replay_id must not be empty if provided\")"
+    },
+    {
+      "find": "    evaluator_version: str\n    request: EvaluationRequest",
+      "replace": "    evaluator_version: str\n    request: EvaluationRequest\n    migration_source_version: str | None = None"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19",
+  "path": "src/aether_genesis/evaluation.py",
+  "rationale": "Implement a MigrationReplayRequest to support deterministic evaluator-version migration testing. This allows re-running historical evaluations against new evaluator versions to detect drift, while maintaining the existing immutable provenance and safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-040",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.1-flash-lite",
+    "requests": 2,
+    "tokens": 3288
+  }
+}
