@@ -1,0 +1,40 @@
+name: Health Check
+
+# Hourly check that Genesis's automation works (not of experiment results): scripts/health_check.py (the same file as in
+# Aether_Lab and Aether_Reverse) reads GitHub with the workflow token and, when something is wrong, opens or updates ONE
+# issue labelled `health` that mentions the owner. It changes no code. Added 2026-12-14 after the lab submission chain
+# failed silently.
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Run the health check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python scripts/health_check.py --config .github/health-check.json

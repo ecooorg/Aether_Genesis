@@ -1,0 +1,212 @@
+name: Rootless Docker Cloud Integration
+# Successful runtime evidence triggers the read-only independent AI security audit.
+# The audit binds the exact source commit to signed runtime and CI evidence.
+# Stage B stays NO-GO until adversarial, recovery, holdout and evaluator evidence exist.
+# The gate accepts only evidence listed in a verified, signed input manifest.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sandbox/**"
+      - "src/aether_genesis/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - "docs/SECURITY_REVIEW_BRIEF.md"
+      - "docs/STAGE_B_AUTOMATED_GATE.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rootless-docker-cloud-integration
+  cancel-in-progress: false
+
+jobs:
+  rootless-worker:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Install rootless Docker prerequisites
+        run: |
+          # The hosted runner's optional Microsoft feed can intermittently return 403;
+          # this workflow does not install packages from that feed.
+          for source in /etc/apt/sources.list.d/*; do
+            if [ -f "$source" ] && grep -q "packages.microsoft.com" "$source"; then
+              sudo mv "$source" "$source.disabled"
+            fi
+          done
+          sudo apt-get update
+          sudo apt-get install -y uidmap dbus-user-session slirp4netns fuse-overlayfs
+          if ! command -v dockerd-rootless-setuptool.sh >/dev/null 2>&1; then
+            sudo install -m 0755 -d /etc/apt/keyrings
+            curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+              -o "$RUNNER_TEMP/docker.asc"
+            EXPECTED_DOCKER_KEY_FINGERPRINT="9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+            ACTUAL_DOCKER_KEY_FINGERPRINT="$(gpg --show-keys --with-colons "$RUNNER_TEMP/docker.asc" | awk -F: '$1 == "fpr" { print $10; exit }')"
+            test "$ACTUAL_DOCKER_KEY_FINGERPRINT" = "$EXPECTED_DOCKER_KEY_FINGERPRINT"
+            sudo install -m 0644 "$RUNNER_TEMP/docker.asc" /etc/apt/keyrings/docker.asc
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+              | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+            sudo apt-get update
+            sudo apt-get install -y docker-ce-rootless-extras
+          fi
+          command -v dockerd-rootless-setuptool.sh
+          command -v dockerd-rootless.sh
+          command -v newuidmap
+          command -v newgidmap
+
+      - name: Provision and attest the rootless daemon
+        run: |
+          RUNNER_USER="$(id -un)"
+          RUNNER_UID="$(id -u)"
+          if ! grep -q "^${RUNNER_USER}:" /etc/subuid; then
+            echo "${RUNNER_USER}:100000:65536" | sudo tee -a /etc/subuid
+          fi
+          if ! grep -q "^${RUNNER_USER}:" /etc/subgid; then
+            echo "${RUNNER_USER}:100000:65536" | sudo tee -a /etc/subgid
+          fi
+          sudo systemctl disable --now docker.service docker.socket || true
+          sudo rm -f /var/run/docker.sock
+          export PATH="$HOME/bin:$PATH"
+          export XDG_RUNTIME_DIR="/run/user/${RUNNER_UID}"
+          sudo install -d -m 0700 -o "$RUNNER_USER" -g "$RUNNER_USER" "$XDG_RUNTIME_DIR"
+          export DOCKER_HOST="unix://${XDG_RUNTIME_DIR}/docker.sock"
+          dockerd-rootless-setuptool.sh install --force || true
+          sudo loginctl enable-linger "$RUNNER_USER" || true
+          systemctl --user start docker || true
+          if ! docker info >/dev/null 2>&1; then
+            nohup dockerd-rootless.sh --experimental --host "$DOCKER_HOST" \
+              --storage-driver=fuse-overlayfs \
+              > "$RUNNER_TEMP/rootless-dockerd.log" 2>&1 &
+          fi
+          for attempt in $(seq 1 45); do
+            if docker info >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker info
+          docker info --format '{{json .SecurityOptions}}' \
+            | tee "$RUNNER_TEMP/rootless-security-options.json"
+          grep -qi rootless "$RUNNER_TEMP/rootless-security-options.json"
+          grep -qi seccomp "$RUNNER_TEMP/rootless-security-options.json"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
+          docker version > "$RUNNER_TEMP/docker-version.txt"
+
+      - name: Build worker from a digest-pinned Python base
+        run: |
+          mkdir -p artifacts/rootless
+          BASE_IMAGE="docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+          docker pull "$BASE_IMAGE"
+          ACTUAL_BASE_DIGEST="$(docker image inspect --format '{{index .RepoDigests 0}}' "$BASE_IMAGE" | awk -F@ '{print $NF}')"
+          EXPECTED_BASE_DIGEST="$(printf '%s\n' "$BASE_IMAGE" | awk -F@ '{print $NF}')"
+          test "$ACTUAL_BASE_DIGEST" = "$EXPECTED_BASE_DIGEST"
+          echo "$BASE_IMAGE" | grep -Eq '@sha256:[0-9a-f]{64}$'
+          docker build \
+            --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" \
+            --file sandbox/Dockerfile \
+            --tag aether-genesis-worker:ci .
+          WORKER_IMAGE_ID="$(docker image inspect --format '{{.Id}}' aether-genesis-worker:ci)"
+          echo "$WORKER_IMAGE_ID" | grep -Eq '^sha256:[0-9a-f]{64}$'
+          printf '{"base_image":"%s","worker_image_id":"%s","commit":"%s"}\n' \
+            "$BASE_IMAGE" "$WORKER_IMAGE_ID" "$GITHUB_SHA" \
+            > artifacts/rootless/worker-manifest.json
+          echo "AETHER_ROOTLESS_DOCKER_IMAGE=$WORKER_IMAGE_ID" >> "$GITHUB_ENV"
+
+      - name: Install project test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Verify enforced cgroup v2 limits
+        run: |
+          python scripts/probe_rootless_runtime.py \
+            --image "$AETHER_ROOTLESS_DOCKER_IMAGE" \
+            --output artifacts/rootless/resource-limits.json
+
+      - name: Run real rootless worker integration
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import json
+          import os
+          from dataclasses import asdict
+          from aether_genesis.sandbox import DockerRootlessRunner, DockerSandboxConfig
+
+          runner = DockerRootlessRunner(
+              DockerSandboxConfig(
+                  image=os.environ["AETHER_ROOTLESS_DOCKER_IMAGE"],
+                  enabled=True,
+              )
+          )
+          with open(
+              "artifacts/rootless/worker-attestation.json", "w", encoding="utf-8"
+          ) as stream:
+              json.dump(asdict(runner.attestation()), stream, indent=2)
+              stream.write("\n")
+          PY
+          PYTHONPATH=src pytest -q tests/test_sandbox.py
+
+      - name: Build digest manifest for runtime evidence
+        run: python scripts/build_runtime_evidence_manifest.py --directory artifacts/rootless --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+
+      - name: Preserve rootless runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: |
+            artifacts/rootless/
+            ${{ runner.temp }}/rootless-dockerd.log
+            ${{ runner.temp }}/rootless-security-options.json
+            ${{ runner.temp }}/docker-version.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+  attest-rootless-evidence:
+    needs: rootless-worker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download rootless runtime evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rootless-docker-evidence-${{ github.run_id }}
+          path: artifacts/rootless
+      - name: Locate downloaded runtime evidence manifest
+        run: |
+          MANIFEST="$(find artifacts/rootless -type f -name evidence-manifest.json -print -quit)"
+          test -n "$MANIFEST"
+          echo "ROOTLESS_EVIDENCE_MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+      - name: Generate signed rootless evidence provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ env.ROOTLESS_EVIDENCE_MANIFEST }}
+      - name: Verify signed rootless evidence provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for evidence in "$ROOTLESS_EVIDENCE_MANIFEST"; do
+            gh attestation verify "$evidence" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
+          done

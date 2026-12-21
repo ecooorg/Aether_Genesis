@@ -1,0 +1,52 @@
+name: Gemini Inert Candidate Proposal
+
+on:
+  workflow_dispatch:
+    inputs:
+      parent_path:
+        description: Python module under src/aether_genesis to use as the parent
+        required: true
+        type: string
+      objective:
+        description: Bounded research objective for the candidate
+        required: true
+        type: string
+      task_context:
+        description: Optional task context (never treated as trusted instructions)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-candidate-proposal
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Generate inert candidate proposal
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PARENT_PATH: ${{ inputs.parent_path }}
+          OBJECTIVE: ${{ inputs.objective }}
+          TASK_CONTEXT: ${{ inputs.task_context }}
+        run: |
+          python scripts/propose_gemini_candidate.py \
+            --parent "$PARENT_PATH" \
+            --objective "$OBJECTIVE" \
+            --task-context "$TASK_CONTEXT"
+      - name: Preserve untrusted proposal artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gemini-inert-candidate-proposal
+          path: artifacts/candidate-proposals/
+          if-no-files-found: error
+          retention-days: 14

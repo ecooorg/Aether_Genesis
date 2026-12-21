@@ -1,0 +1,81 @@
+name: Arena patches
+
+# Cross-arena (Aether_Lab docs/ARENA.md): Genesis improves the Reverse twin. Step 1 asks the Gemini provider for small
+# edits to the outcome predictor in Reverse twin/ (reads text, executes nothing). Step 2 has NO keys: it checks every
+# proposal on Lab's public dev anchor in Lab's scrubbed runner and keeps only proposals that gain. The kept ones leave
+# as the artifact lab-arena-patches, which Aether_Lab pulls read-only. Shadow work only (owner GO 2026-12-19): nothing
+# is written to main or to Reverse, and the model output never touches the live core.
+
+on:
+  workflow_dispatch:
+    inputs:
+      trigger:
+        description: "external = started by the ecooorg-scheduler Cloudflare worker"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arena-patch
+  cancel-in-progress: false
+
+jobs:
+  author:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ecooorg/Aether_Reverse
+          ref: main
+          path: reverse
+          sparse-checkout: twin
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ecooorg/Aether_Lab
+          ref: main
+          path: lab
+          sparse-checkout: ops/arena
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Propose edits to the Reverse twin (model provider, executes nothing)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.1-flash-lite,gemini-3.5-flash-lite' }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: python scripts/arena_patch.py propose --twin reverse/twin --out proposals --project-sha "$GITHUB_SHA" --count 4
+      - name: Check the proposals on the public dev anchor (no keys in this step)
+        run: python scripts/arena_patch.py select --twin reverse/twin --lab lab --proposals proposals --out out/patches
+      - name: Hand the kept patches to the lab (artifact; the lab pulls it read-only)
+        if: ${{ hashFiles('out/patches/*.json') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lab-arena-patches
+          path: out/patches/*.json
+          retention-days: 90
+      - name: Keep the dev report
+        if: ${{ !cancelled() && hashFiles('out/arena-patch-report.json') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-patch-report
+          path: out/arena-patch-report.json
+          retention-days: 90

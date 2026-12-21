@@ -1,0 +1,316 @@
+name: Independent AI Security Audit
+
+on:
+  workflow_run:
+    workflows: ["Rootless Docker Cloud Integration"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: independent-ai-security-audit-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Checkout exact audited commit without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Resolve matching CI run and require success
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SOURCE_SHA="${{ github.event.workflow_run.head_sha }}"
+          ROOTLESS_RUN_ID="${{ github.event.workflow_run.id }}"
+          CI_RUN_ID=""
+          CI_STATUS=""
+          CI_CONCLUSION=""
+          for attempt in $(seq 1 20); do
+            RUN_INFO="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SOURCE_SHA&per_page=100" \
+              --jq "[.workflow_runs[] | select(.head_sha == \"$SOURCE_SHA\")] | sort_by(.created_at) | last | if . == null then \"\" else [.id, .status, (.conclusion // \"\")] | @tsv end")"
+            if [[ -n "$RUN_INFO" ]]; then
+              IFS=$'\t' read -r CI_RUN_ID CI_STATUS CI_CONCLUSION <<< "$RUN_INFO"
+              if [[ "$CI_STATUS" == "completed" ]]; then
+                if [[ "$CI_CONCLUSION" != "success" ]]; then
+                  echo "::error::Matching CI run $CI_RUN_ID for $SOURCE_SHA completed with conclusion '$CI_CONCLUSION'."
+                  exit 1
+                fi
+                break
+              fi
+            fi
+            sleep 15
+          done
+          if [[ -z "$CI_RUN_ID" || "$CI_STATUS" != "completed" || "$CI_CONCLUSION" != "success" ]]; then
+            echo "::error::No successful CI run completed for audited commit $SOURCE_SHA within 5 minutes (run_id='$CI_RUN_ID', status='$CI_STATUS', conclusion='$CI_CONCLUSION')."
+            exit 1
+          fi
+          echo "Resolved successful CI run $CI_RUN_ID for $SOURCE_SHA"
+          echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
+          echo "ROOTLESS_RUN_ID=$ROOTLESS_RUN_ID" >> "$GITHUB_ENV"
+          echo "CI_RUN_ID=$CI_RUN_ID" >> "$GITHUB_ENV"
+
+      - name: Download signed rootless runtime evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rootless-docker-evidence-${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/security-audit/runtime
+
+      - name: Download matching CI security-policy report
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: automated-security-review-${{ env.CI_RUN_ID }}
+          run-id: ${{ env.CI_RUN_ID }}
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/security-audit/ci
+
+      - name: Locate and verify signed source evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUNTIME_MANIFEST="$(find artifacts/security-audit/runtime -type f -name evidence-manifest.json -print -quit)"
+          CI_REPORT="$(find artifacts/security-audit/ci -type f -name report.json -print -quit)"
+          test -n "$RUNTIME_MANIFEST"
+          test -n "$CI_REPORT"
+          gh attestation verify "$RUNTIME_MANIFEST" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rootless-docker-integration.yml"
+          gh attestation verify "$CI_REPORT" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml"
+          RUNTIME_EVIDENCE_DIR="$(dirname "$RUNTIME_MANIFEST")"
+          echo "CI_REPORT=$CI_REPORT" >> "$GITHUB_ENV"
+          echo "RUNTIME_MANIFEST=$RUNTIME_MANIFEST" >> "$GITHUB_ENV"
+          echo "RUNTIME_EVIDENCE_DIR=$RUNTIME_EVIDENCE_DIR" >> "$GITHUB_ENV"
+
+      - name: Collect signed Stage B prerequisite evidence for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # adversarial / recovery / holdout / evaluator producers (Stage B prerequisites, 2026-12-18).
+          # A role is used only from a successful run of its own workflow on this exact commit, with a verified
+          # signature and a report bound to the commit; otherwise it is absent and the gate stays NO-GO for it.
+          set -uo pipefail
+          collect() {
+            local workflow="$1" artifact="$2" file="$3" var="$4" run="" info status conclusion
+            for attempt in $(seq 1 40); do
+              info="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$SOURCE_SHA&per_page=20" \
+                --jq '[.workflow_runs[]] | sort_by(.created_at) | last | if . == null then "" else [.id, .status, (.conclusion // "")] | @tsv end')"
+              [ -z "$info" ] && break
+              IFS=$'\t' read -r run status conclusion <<< "$info"
+              [ "$status" = "completed" ] && break
+              sleep 15
+            done
+            if [ -z "$run" ] || [ "${conclusion:-}" != "success" ]; then
+              echo "No successful $workflow run for $SOURCE_SHA; role stays absent."; return 0
+            fi
+            mkdir -p "artifacts/security-audit/prereq/$var"
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$artifact-$run" -D "artifacts/security-audit/prereq/$var" || return 0
+            local path; path="$(find "artifacts/security-audit/prereq/$var" -type f -name "$file" -print -quit)"
+            [ -n "$path" ] || return 0
+            gh attestation verify "$path" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/$workflow" || return 0
+            python -c 'import json,sys; assert json.load(open(sys.argv[1])).get("source_commit") == sys.argv[2]' "$path" "$SOURCE_SHA" || return 0
+            echo "$var=$path" >> "$GITHUB_ENV"
+            echo "Verified $workflow evidence from run $run."
+          }
+          collect adversarial.yml adversarial-report adversarial-report.json ADVERSARIAL_REPORT
+          collect recovery.yml recovery-report recovery-report.json RECOVERY_REPORT
+          collect holdout.yml holdout-manifest holdout-manifest.json HOLDOUT_MANIFEST
+          collect evaluator.yml evaluator-isolation evaluator-isolation-report.json EVALUATOR_REPORT
+          # main branch rules as enforced by GitHub (not a repository file): no force push, no deletion
+          mkdir -p artifacts/security-audit/prereq
+          if gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" > artifacts/security-audit/prereq/main-branch-rules.json; then
+            echo "BRANCH_RULES=artifacts/security-audit/prereq/main-branch-rules.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run independent AI source and evidence audit
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          AETHER_GENERATOR_MODEL: ${{ vars.AETHER_GENERATOR_MODEL || 'gemini-3.1-flash-lite' }}
+          INDEPENDENT_SECURITY_AUDITOR_MODEL: ${{ vars.INDEPENDENT_SECURITY_AUDITOR_MODEL || 'gemini-3.5-flash-lite' }}
+          INDEPENDENT_SECURITY_CRITIC_MODEL: ${{ vars.INDEPENDENT_SECURITY_CRITIC_MODEL || 'gemini-3.1-flash-lite' }}
+          GEMINI_MAX_TOKENS_PER_CYCLE: "300000"
+          GEMINI_MAX_CALLS_PER_CYCLE: "60"
+          PYTHONPATH: src
+        run: |
+          python -m pip install -e .
+          python scripts/run_independent_ai_security_audit.py \
+            --repo-root . \
+            --runtime-evidence-dir "$RUNTIME_EVIDENCE_DIR" \
+            --ci-report "$CI_REPORT" \
+            --rootless-run-id "$ROOTLESS_RUN_ID" \
+            --ci-run-id "$CI_RUN_ID" \
+            ${ADVERSARIAL_REPORT:+--adversarial-report "$ADVERSARIAL_REPORT"} \
+            ${RECOVERY_REPORT:+--recovery-report "$RECOVERY_REPORT"} \
+            ${HOLDOUT_MANIFEST:+--holdout-manifest "$HOLDOUT_MANIFEST"} \
+            ${EVALUATOR_REPORT:+--evaluator-isolation-report "$EVALUATOR_REPORT"} \
+            ${BRANCH_RULES:+--branch-rules "$BRANCH_RULES"} \
+            --output-dir artifacts/security-audit/output
+
+      - name: Attest independent AI security report
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/report.json
+
+      - name: Attest machine-readable security evidence
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/evidence.json
+
+      - name: Verify signed AI audit report and evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify artifacts/security-audit/output/report.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+          gh attestation verify artifacts/security-audit/output/evidence.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+
+      - name: Build verified evidence manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          def entry(role: str, path: str, signer: str) -> dict[str, object]:
+              data = Path(path).read_bytes()
+              return {
+                  "role": role,
+                  "path": path,
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "attestation_verified": True,
+                  "signer_workflow": signer,
+              }
+
+          manifest = {
+              "schema_version": 1,
+              "source_commit": os.environ["SOURCE_SHA"],
+              "verification_status": "verified",
+              "verified_at": datetime.now(UTC).isoformat(),
+              "artifacts": [
+                  entry(
+                      "ci_policy_report",
+                      os.environ["CI_REPORT"],
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/ci.yml',
+                  ),
+                  entry(
+                      "rootless_runtime_manifest",
+                      os.environ["RUNTIME_MANIFEST"],
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/rootless-docker-integration.yml',
+                  ),
+                  entry(
+                      "independent_ai_audit_report",
+                      "artifacts/security-audit/output/report.json",
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/independent-ai-security-audit.yml',
+                  ),
+                  entry(
+                      "independent_ai_audit_evidence",
+                      "artifacts/security-audit/output/evidence.json",
+                      f'{os.environ["GITHUB_REPOSITORY"]}/.github/workflows/independent-ai-security-audit.yml',
+                  ),
+              ],
+          }
+          repo = os.environ["GITHUB_REPOSITORY"]
+          for role, var, workflow in (
+              ("adversarial_report", "ADVERSARIAL_REPORT", "adversarial.yml"),
+              ("recovery_report", "RECOVERY_REPORT", "recovery.yml"),
+              ("holdout_manifest", "HOLDOUT_MANIFEST", "holdout.yml"),
+              ("evaluator_isolation_report", "EVALUATOR_REPORT", "evaluator.yml"),
+          ):
+              if os.environ.get(var):
+                  manifest["artifacts"].append(entry(role, os.environ[var], f"{repo}/.github/workflows/{workflow}"))
+          path = Path("artifacts/security-audit/output/verified-evidence-manifest.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Attest verified evidence manifest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/verified-evidence-manifest.json
+
+      - name: Verify verified evidence manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify artifacts/security-audit/output/verified-evidence-manifest.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+
+      - name: Evaluate the automated Stage B launch gate
+        run: |
+          python scripts/evaluate_stage_b_gate.py \
+            --audit-report artifacts/security-audit/output/report.json \
+            --ci-report "$CI_REPORT" \
+            --runtime-manifest "$RUNTIME_MANIFEST" \
+            ${ADVERSARIAL_REPORT:+--adversarial-report "$ADVERSARIAL_REPORT"} \
+            ${RECOVERY_REPORT:+--recovery-report "$RECOVERY_REPORT"} \
+            ${HOLDOUT_MANIFEST:+--holdout-manifest "$HOLDOUT_MANIFEST"} \
+            ${EVALUATOR_REPORT:+--evaluator-isolation-report "$EVALUATOR_REPORT"} \
+            --verified-evidence-manifest artifacts/security-audit/output/verified-evidence-manifest.json \
+            --output artifacts/security-audit/output/stage-b-gate.json
+          python -c 'import json; d=json.load(open("artifacts/security-audit/output/stage-b-gate.json")); print("\n".join(["Stage B gate: " + d["decision"]] + ["BLOCKER " + b for b in d["blockers"]]))'
+
+      - name: Attest automated Stage B gate decision
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifacts/security-audit/output/stage-b-gate.json
+
+      - name: Verify signed Stage B gate decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify artifacts/security-audit/output/stage-b-gate.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/independent-ai-security-audit.yml"
+
+      - name: Preserve independent AI security audit
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-ai-security-audit-${{ github.event.workflow_run.head_sha }}
+          path: artifacts/security-audit/output/
+          if-no-files-found: warn
+          retention-days: 90

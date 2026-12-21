@@ -1,0 +1,9 @@
+# Supply an immutable Python base image digest at build time.
+ARG PYTHON_BASE_IMAGE=docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM ${PYTHON_BASE_IMAGE}
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+WORKDIR /tmp
+USER 65532:65532
+ENTRYPOINT ["python"]

@@ -1,0 +1,95 @@
+name: Stage A Development Evolution Matrix
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_development_evolution.py"
+      - "scripts/build_stage_a_evidence_manifest.py"
+      - ".github/workflows/development-evolution.yml"
+      - "src/aether_genesis/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage-a-development-evolution-matrix
+  cancel-in-progress: false
+
+jobs:
+  development-evolution-matrix:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic multi-suite development matrix
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/run_development_evolution.py \
+            --matrix \
+            --output-dir "artifacts/development-evolution/${GITHUB_RUN_ID}"
+
+      - name: Verify and build signed evidence manifest
+        env:
+          PYTHONPATH: src
+        run: >-
+          python scripts/build_stage_a_evidence_manifest.py
+          --directory "artifacts/development-evolution/${GITHUB_RUN_ID}"
+          --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+
+      - name: Preserve run evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: stage-a-development-matrix-${{ github.run_id }}
+          path: artifacts/development-evolution/${{ github.run_id }}/
+          if-no-files-found: error
+          retention-days: 30
+
+  attest-stage-a-evidence:
+    needs: development-evolution-matrix
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download Stage A evidence bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: stage-a-development-matrix-${{ github.run_id }}
+          path: artifacts/stage-a
+      - name: Locate Stage A evidence manifest
+        run: |
+          MANIFEST="$(find artifacts/stage-a -type f -name stage-a-evidence-manifest.json -print -quit)"
+          test -n "$MANIFEST"
+          echo "STAGE_A_EVIDENCE_MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+      - name: Sign Stage A ledger and artifact evidence
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ env.STAGE_A_EVIDENCE_MANIFEST }}
+      - name: Verify Stage A evidence attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "$STAGE_A_EVIDENCE_MANIFEST" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/development-evolution.yml"

@@ -1,0 +1,65 @@
+name: Twin sync
+
+# Arena phase 0 (Aether_Lab docs/ARENA.md): copies the whole src/aether_genesis package from the live core into
+# twin/ (same relative paths), writes twin/MANIFEST.json, checks that evolution.py imports in isolation and commits to main.
+# Runs when this file changes or on dispatch.
+# Sync v3.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/twin-sync.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twin-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TWIN_REPO: Aether_Genesis
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Build twin/ and its manifest
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, json, os, shutil, subprocess, sys
+          files = sorted(f for f in glob.glob("src/aether_genesis/**/*.py", recursive=True) if "__pycache__" not in f)
+          shutil.rmtree("twin", ignore_errors=True)
+          entries, total = [], 0
+          for f in files:
+              dst = os.path.join("twin", f)
+              os.makedirs(os.path.dirname(dst), exist_ok=True)
+              shutil.copyfile(f, dst)
+              data = open(dst, "rb").read()
+              total += len(data)
+              entries.append({"path": f, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+          if total > 2 * 1024 * 1024:
+              sys.exit("twin exceeds 2 MB")
+          commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          manifest = {"schema": "arena-twin-manifest@1", "repository": "ecooorg/" + os.environ["TWIN_REPO"],
+                      "source_commit": commit, "total_bytes": total, "files": entries}
+          json.dump(manifest, open("twin/MANIFEST.json", "w"), indent=2, sort_keys=True)
+          open("twin/MANIFEST.json", "a").write("\n")
+          PY
+          python3 -m compileall -q twin
+      - name: Isolation check (the twin must import on its own)
+        run: |
+          python3 -I -B -c "import sys; sys.path.insert(0, 'twin/src'); from aether_genesis import evolution; print('selector ok', evolution.ParentSelector().novelty_weight)"
+      - name: Commit and push
+        run: |
+          find twin -name __pycache__ -type d -prune -exec rm -rf {} +
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A twin
+          if git diff --cached --quiet; then echo "Twin unchanged."; exit 0; fi
+          git commit -q -m "twin: sync from live core [skip ci]"
+          for attempt in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
