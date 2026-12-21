@@ -646,6 +646,139 @@ class EvolutionEngine:
             self.stop_lane("out-of-band stop file detected")
             raise RuntimeError("evolution lane stopped by out-of-band stop file")
 
+
+    def evolve_project_tree(
+        self,
+        project_root: str | Path,
+        *,
+        evaluate_tree: Callable[[Path], float],
+        experiment_id: str,
+        max_candidates: int = 4,
+        seed: int = 0,
+        max_source_bytes: int = 20 * 1024 * 1024,
+    ) -> dict[str, Any]:
+        """Evolve an isolated whole project tree using Genesis' deterministic mutation/archive strategy.
+
+        The evaluator must be an independent sandbox (normally Aether_Lab); this method never
+        executes candidate code itself and never publishes or changes the supplied project.
+        """
+        from .mutations import DeterministicPythonMutator
+        import io
+        import tarfile
+
+        self._assert_lane_running()
+        if not experiment_id.strip() or not 1 <= max_candidates <= 8 or seed < 0:
+            raise ValueError("invalid project evolution bounds or experiment identity")
+        root = Path(project_root).resolve()
+        if not root.is_dir() or root.is_symlink():
+            raise ValueError("project target must be a real directory")
+        def pack(directory: Path) -> bytes:
+            buffer = io.BytesIO()
+            total = 0
+            with tarfile.open(fileobj=buffer, mode="w") as archive:
+                for file in sorted(directory.rglob("*")):
+                    rel = file.relative_to(directory)
+                    if any(part in {".git", "node_modules", "__pycache__", ".venv"} for part in rel.parts):
+                        continue
+                    if file.is_symlink():
+                        raise ValueError(f"project tree contains symlink: {rel.as_posix()}")
+                    if file.is_file():
+                        total += file.stat().st_size
+                        if total > max_source_bytes:
+                            raise ValueError("project source tree exceeds configured byte limit")
+                        info = archive.gettarinfo(str(file), arcname=rel.as_posix())
+                        info.uid = info.gid = 0
+                        info.uname = info.gname = ""
+                        info.mtime = 0
+                        with file.open("rb") as stream:
+                            archive.addfile(info, stream)
+            return buffer.getvalue()
+        def unpack(data: bytes, destination: Path) -> None:
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+                for member in archive.getmembers():
+                    target = (destination / member.name).resolve()
+                    if destination.resolve() not in target.parents and target != destination.resolve():
+                        raise ValueError("candidate archive path escapes project root")
+                    if not member.isfile() and not member.isdir():
+                        raise ValueError("candidate archive contains a non-regular entry")
+                archive.extractall(destination, filter="data")
+        baseline_tree = pack(root)
+        baseline_quality = float(evaluate_tree(root))
+        if not math.isfinite(baseline_quality):
+            raise ValueError("project baseline evaluator returned a non-finite score")
+        baseline_digest = hashlib.sha256(baseline_tree).hexdigest()
+        records = {record.candidate_sha256: record for record in self.archive.records()}
+        parent = records.get(baseline_digest)
+        if parent is None:
+            parent = self.archive.register(
+                baseline_tree, parent_sha256=None, quality=baseline_quality,
+                descriptor=(baseline_quality,), experiment_id=experiment_id + ":baseline",
+            )
+        proposals: list[tuple[bytes, str]] = []
+        mutator = DeterministicPythonMutator(max_candidates=max_candidates)
+        ordinal = 0
+        for source_file in sorted(root.rglob("*.py")):
+            relative = source_file.relative_to(root)
+            if any(part in {".git", "node_modules", "__pycache__", ".venv"} for part in relative.parts):
+                continue
+            if source_file.is_symlink():
+                raise ValueError(f"project tree contains symlink: {relative.as_posix()}")
+            source = source_file.read_bytes()
+            digest = hashlib.sha256(source).hexdigest()
+            try:
+                variants = mutator.generate(
+                    source, parent_sha256=digest, max_candidates=max_candidates,
+                    seed=seed + ordinal,
+                )
+            except (ValueError, UnicodeDecodeError):
+                ordinal += 1
+                continue
+            for variant in variants:
+                with tempfile.TemporaryDirectory(prefix="genesis-project-") as tmp:
+                    candidate_root = Path(tmp) / "tree"
+                    shutil.copytree(root, candidate_root, ignore=shutil.ignore_patterns(
+                        ".git", "node_modules", "__pycache__", ".venv"
+                    ))
+                    candidate_file = candidate_root / relative
+                    candidate_file.write_bytes(variant.source)
+                    candidate_bytes = pack(candidate_root)
+                proposals.append((candidate_bytes, f"{relative.as_posix()}:{variant.mutation_id}"))
+                if len(proposals) >= max_candidates:
+                    break
+            ordinal += 1
+            if len(proposals) >= max_candidates:
+                break
+        results = []
+        for index, (candidate_bytes, mutation_id) in enumerate(proposals):
+            with tempfile.TemporaryDirectory(prefix="genesis-project-eval-") as tmp:
+                candidate_root = Path(tmp) / "tree"
+                candidate_root.mkdir()
+                unpack(candidate_bytes, candidate_root)
+                quality = float(evaluate_tree(candidate_root))
+            if not math.isfinite(quality):
+                raise ValueError("project candidate evaluator returned a non-finite score")
+            digest = hashlib.sha256(candidate_bytes).hexdigest()
+            accepted = quality > baseline_quality
+            archived = None
+            if accepted and self.archive_writes_enabled:
+                archived = self.archive.register(
+                    candidate_bytes, parent_sha256=parent.candidate_sha256,
+                    quality=quality, descriptor=(quality,),
+                    experiment_id=f"{experiment_id}:{index}:{mutation_id}",
+                )
+            results.append({
+                "candidate_sha256": digest, "mutation": mutation_id,
+                "quality": quality, "quality_delta": quality - baseline_quality,
+                "accepted": accepted, "archived": archived is not None,
+            })
+        if self._verify_ledger():
+            raise ValueError("evidence ledger integrity check failed after project evolution")
+        return {
+            "status": "completed", "strategy": "genesis.deterministic-python-mutator+population-archive",
+            "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
+            "candidate_count": len(results), "results": results,
+        }
+
     def trial(
         self,
         source: bytes,
