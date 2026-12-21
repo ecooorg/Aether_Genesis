@@ -340,9 +340,14 @@
       "status": "failed_closed"
     },
     "R-021": {
-      "attempts": 2,
+      "attempts": 3,
       "error": "native candidate synthesis failed; see workflow run logs",
       "history": [
+        {
+          "error": "native candidate synthesis failed; see workflow run logs",
+          "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-021.json",
+          "status": "failed_closed"
+        },
         {
           "error": "native candidate synthesis failed; see workflow run logs",
           "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-021.json",
