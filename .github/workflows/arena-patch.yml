@@ -1,12 +1,15 @@
 name: Arena patches
 
-# Cross-arena (Aether_Lab docs/ARENA.md): Genesis improves the Reverse twin. Step 1 asks the Gemini provider for small
-# edits to the outcome predictor in Reverse twin/ (reads text, executes nothing). Step 2 has NO keys: it checks every
-# proposal on Lab's public dev anchor in Lab's scrubbed runner and keeps only proposals that gain. The kept ones leave
-# as the artifact lab-arena-patches, which Aether_Lab pulls read-only. Shadow work only (owner GO 2026-12-19): nothing
-# is written to main or to Reverse, and the model output never touches the live core.
-
+# Genesis improves the Reverse twin with its native deterministic mutation and population-selection strategy.
+# Lab's hidden anchor and fresh set independently score every complete candidate tree; only accepted, manifest-bound single-file edits are emitted as read-only artifacts.
+# No live core or main tree is modified.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/native_arena.py"
+      - "src/aether_genesis/evolution.py"
+      - ".github/workflows/arena-patch.yml"
   schedule:
     - cron: "37 * * * *"
   workflow_dispatch:
