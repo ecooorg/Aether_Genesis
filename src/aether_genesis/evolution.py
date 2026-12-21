@@ -828,7 +828,7 @@ class EvolutionEngine:
             if not math.isfinite(quality):
                 raise ValueError("project candidate evaluator returned a non-finite score")
             digest = hashlib.sha256(candidate_bytes).hexdigest()
-            accepted = quality >= baseline_quality + minimum_quality_delta
+            accepted = quality > baseline_quality + minimum_quality_delta
             archived = None
             if accepted and self.archive_writes_enabled:
                 archived = self.archive.register(
