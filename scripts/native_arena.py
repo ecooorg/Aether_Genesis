@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         evaluate_tree=evaluate_tree,
         experiment_id=f"genesis-cross-reverse-{args.round_id}",
         max_candidates=args.candidates,
-        seed=args.round_id,
+        seed=args.search_seed if args.search_seed is not None else args.round_id,
         minimum_quality_delta=2.0 * float(noise),
         candidate_output_dir=candidate_dir,
     )
