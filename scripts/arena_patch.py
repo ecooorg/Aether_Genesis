@@ -232,7 +232,10 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--package", type=Path, required=True)
     d.add_argument("--task-id", required=True)
     d.add_argument("--snapshot-root", type=Path, default=Path(__file__).resolve().parents[1])
-    d.add_argument("--proposals", type=Path, default=Path(__file__).resolve().parents[1] / "artifacts" / "sei-proposals")
+    d.add_argument(
+        "--proposals", type=Path,
+        default=Path(__file__).resolve().parents[1] / "artifacts" / "sei-proposals",
+    )
     args = parser.parse_args(argv)
     if args.step == "task":
         from native_arena import main as native_main
