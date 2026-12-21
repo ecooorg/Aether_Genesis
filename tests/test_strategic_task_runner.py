@@ -1,0 +1,98 @@
+"""Task-aware SEI candidate synthesis tests; no candidate code is executed."""
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.strategic_task_runner import TaskExecutionError, synthesize_one
+
+
+def fixture(tmp_path: Path):
+    twin_root = tmp_path / "snapshots"
+    twin = twin_root / "twin_revers"
+    source = twin / "aether" / "core" / "planner.py"
+    source.parent.mkdir(parents=True)
+    original = "def plan(value):\n    return value + 1\n"
+    source.write_text(original, encoding="utf-8")
+    raw = original.encode("utf-8")
+    manifest = {
+        "files": [{
+            "path": "aether/core/planner.py",
+            "bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }],
+        "total_bytes": len(raw),
+    }
+    (twin / "MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+    task = {
+        "id": "R-001",
+        "title": "Improve planner boundary handling",
+        "target": "reverse",
+        "theme": "planning",
+        "problem_statement": "The planner does not handle the boundary.",
+        "hypothesis": "An explicit boundary check improves correctness.",
+        "primary_design": "Update aether/core/planner.py.",
+        "implementation_steps": ["Add a boundary guard."],
+        "acceptance_criteria": ["Preserve valid input behavior."],
+        "risks_and_constraints": ["Do not add imports."],
+        "evidence": ["Relevant implementation surface: aether/core/planner.py."],
+    }
+    package = tmp_path / "package.json"
+    package.write_text(json.dumps({
+        "manifest": {"package_id": "test-package"},
+        "items": [task],
+    }), encoding="utf-8")
+    return twin_root, package, source, original
+
+
+def test_synthesize_one_emits_inert_pinned_patch(tmp_path):
+    twin_root, package, source, original = fixture(tmp_path)
+    result = synthesize_one(
+        package_path=package,
+        twin_root=twin_root,
+        output_root=tmp_path / "proposals",
+        task_id="R-001",
+        executor="reverse",
+        generate=lambda prompt: (
+            json.dumps({
+                "rationale": "Add a safe lower-bound check.",
+                "edits": [{"find": "return value + 1", "replace": "return max(0, value) + 1"}],
+            }),
+            {"requests": 1, "tokens": 20},
+        ),
+    )
+    assert result["status"] == "proposal_generated"
+    assert result["candidate_executed"] is False
+    assert source.read_text(encoding="utf-8") == original
+    patch = json.loads(Path(result["patch"]).read_text(encoding="utf-8"))
+    assert patch["parent_sha256"] == hashlib.sha256(original.encode()).hexdigest()
+    assert patch["trust"]["twin_modified"] is False
+
+
+def test_synthesize_one_rejects_non_unique_edit(tmp_path):
+    twin_root, package, _, _ = fixture(tmp_path)
+    def generate(_prompt):
+        return json.dumps({
+            "rationale": "Ambiguous change.",
+            "edits": [{"find": "value", "replace": "item"}],
+        }), {"requests": 1}
+    with pytest.raises(TaskExecutionError, match="not unique"):
+        synthesize_one(
+            package_path=package, twin_root=twin_root,
+            output_root=tmp_path / "proposals", task_id="R-001",
+            executor="reverse", generate=generate,
+        )
+
+
+def test_synthesize_one_abstains_when_source_path_is_not_pinned(tmp_path):
+    twin_root, package, _, _ = fixture(tmp_path)
+    document = json.loads(package.read_text(encoding="utf-8"))
+    document["items"][0]["evidence"] = ["Relevant implementation surface: missing.py."]
+    package.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(TaskExecutionError, match="no pinned Python"):
+        synthesize_one(
+            package_path=package, twin_root=twin_root,
+            output_root=tmp_path / "proposals", task_id="R-001",
+            executor="reverse", generate=lambda _prompt: ("{}", {}),
+        )
