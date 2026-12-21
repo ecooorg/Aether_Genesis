@@ -22,8 +22,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  size:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      paused: ${{ steps.limits.outputs.paused }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Size limits (owner decision 2026-12-21: at a limit evolution pauses and waits for the owner)
+        id: limits
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python3 scripts/size_limits.py; then echo "paused=false" >> "$GITHUB_OUTPUT"; else echo "paused=true" >> "$GITHUB_OUTPUT"; fi
   author:
-    if: github.ref == 'refs/heads/main'
+    needs: size
+    if: github.ref == 'refs/heads/main' && needs.size.outputs.paused != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
