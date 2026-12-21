@@ -7,6 +7,8 @@ name: Arena patches
 # is written to main or to Reverse, and the model output never touches the live core.
 
 on:
+  schedule:
+    - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
       trigger:
