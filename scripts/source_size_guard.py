@@ -1,7 +1,7 @@
 """Fail-closed source-code growth guard for Aether_Genesis.
 
 Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
-The main tree (excluding twin/) and twin/ are measured separately; their combined
+The main tree (excluding arena_target/) and arena_target/ are measured separately; their combined
 tracked source payload must remain below the 20 MiB hard cap. Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
 metadata. Missing remote evidence fails closed.
@@ -42,7 +42,7 @@ def _bytes(root: Path, paths: list[str]) -> int:
 
 def local_sizes(root: Path = ROOT) -> dict[str, int]:
     paths = _tracked_paths(root)
-    twin_paths = [p for p in paths if p == "twin" or p.startswith("twin/")]
+    twin_paths = [p for p in paths if p == "arena_target" or p.startswith("arena_target/")]
     main_paths = [p for p in paths if p not in twin_paths]
     return {
         "main_bytes": _bytes(root, main_paths),
@@ -84,7 +84,7 @@ def check(root: Path = ROOT, require_data: bool = True) -> dict:
     sizes = local_sizes(root)
     reasons = []
     if sizes["combined_bytes"] > REPO_CAP:
-        reasons.append(f"combined main+twin {sizes['combined_bytes']} bytes >= {REPO_CAP}")
+        reasons.append(f"combined main+arena_target {sizes['combined_bytes']} bytes >= {REPO_CAP}")
     if sizes["main_bytes"] > REPO_CAP:
         reasons.append(f"main {sizes['main_bytes']} bytes >= {REPO_CAP}")
     if sizes["twin_bytes"] > REPO_CAP:
