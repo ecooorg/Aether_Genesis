@@ -11,7 +11,10 @@ def test_genesis_evolves_complete_project_copy_without_touching_target(tmp_path)
     (project / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
     (project / "nested").mkdir()
     (project / "nested" / "other.py").write_text("OTHER = 7\n", encoding="utf-8")
-    before = {p.relative_to(project).as_posix(): p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    before = {
+        p.relative_to(project).as_posix(): p.read_bytes()
+        for p in project.rglob("*") if p.is_file()
+    }
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
@@ -28,7 +31,10 @@ def test_genesis_evolves_complete_project_copy_without_touching_target(tmp_path)
     assert result["status"] == "completed"
     assert result["candidate_count"] > 0
     assert any(row["accepted"] for row in result["results"])
-    after = {p.relative_to(project).as_posix(): p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    after = {
+        p.relative_to(project).as_posix(): p.read_bytes()
+        for p in project.rglob("*") if p.is_file()
+    }
     assert after == before
     assert ledger.verify() == []
 
