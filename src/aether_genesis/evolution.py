@@ -776,8 +776,11 @@ class EvolutionEngine:
             source = source_file.read_bytes()
             digest = hashlib.sha256(source).hexdigest()
             try:
+                per_file_budget = min(2, max_candidates - len(proposals))
                 variants = mutator.generate(
-                    source, parent_sha256=digest, max_candidates=1,
+                    source,
+                    parent_sha256=digest,
+                    max_candidates=per_file_budget,
                     seed=seed + ordinal,
                 )
             except (ValueError, UnicodeDecodeError):
