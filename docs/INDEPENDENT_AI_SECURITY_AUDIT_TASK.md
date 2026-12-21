@@ -1,4 +1,6 @@
-# Task for an Independent AI Security Auditor
+# Task Template: Independent AI Security Auditor
+
+**Authority:** audit procedure only. Current implementation status is in `docs/ROADMAP.md`; current self-improvement requirements are in `docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` and `docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md`. This task template does not itself establish current status, GO/NO-GO or authorization.
 
 ## Role
 
@@ -18,7 +20,8 @@ At audit start:
 
 Read:
 - docs/SECURITY_REVIEW_BRIEF.md
-- docs/IMPLEMENTATION_STATUS_2026-12-13.md
+- docs/ROADMAP.md
+- docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md
 - src/aether_genesis/sandbox.py
 - src/aether_genesis/evidence.py
 - src/aether_genesis/holdout.py
@@ -31,7 +34,7 @@ Read:
 - every workflow under .github/workflows/
 - all tests related to the above.
 
-Do not trust the implementation-status document as evidence. Use it only as an index to the claimed controls.
+Treat the roadmap and traceability matrix as navigation only. Verify every implementation claim against current HEAD, exact-SHA tests and signed workflow artifacts.
 
 ## Previous audit findings
 

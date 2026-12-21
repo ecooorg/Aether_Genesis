@@ -14,7 +14,12 @@ Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and pr
 | Meta-learning experiments | [META_LEARNING.md](META_LEARNING.md) |
 | Declarative skill learning and transfer | [LEARNING_AND_TRANSFER.md](LEARNING_AND_TRANSFER.md) |
 | Offline research loop | [OFFLINE_RESEARCH_LOOP.md](OFFLINE_RESEARCH_LOOP.md) |
-| Strategic external proposals | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
+| Strategic proposals (non-normative) | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
+| Security policy and Stage B gate | [AUTONOMOUS_SECURITY_GATES.md](AUTONOMOUS_SECURITY_GATES.md), [STAGE_B_AUTOMATED_GATE.md](STAGE_B_AUTOMATED_GATE.md) |
+| Independent security audit | [SECURITY_REVIEW_BRIEF.md](SECURITY_REVIEW_BRIEF.md), [INDEPENDENT_AI_SECURITY_AUDIT_TASK.md](INDEPENDENT_AI_SECURITY_AUDIT_TASK.md) |
+| Experiment queue and research controls | [EXPERIMENT_QUEUE.md](EXPERIMENT_QUEUE.md), [RESEARCH_CONTROLS.md](RESEARCH_CONTROLS.md) |
+| Integration and reuse boundaries | [INTEGRATIONS.md](INTEGRATIONS.md), [REUSE_MAP.md](REUSE_MAP.md) |
+| Project profile and release process | [PROJECT_PROFILE.md](PROJECT_PROFILE.md), [RELEASE_PROCESS.md](RELEASE_PROCESS.md) |
 | Self-improvement architecture | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) |
 | Model routing | [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) |
 | Agent roles | [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) |
@@ -33,4 +38,4 @@ Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and pr
 - These specifications define target behavior. They do not prove implementation, enablement or authorization.
 - Use ROADMAP.md and exact code/test/CI evidence for current implementation status.
 - Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
-- Historical plans and dated status snapshots are archived in the private Aether-data repository and are not current instructions.
+- Historical plans, dated snapshots and completed cycle reports are archived in private Aether-data and are not current instructions.
