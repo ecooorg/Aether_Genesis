@@ -23,7 +23,7 @@ DATA_REPO = "ecooorg/Aether-data"
 
 def _tracked_paths(root: Path) -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root, check=True, capture_output=True
     )
     return [p for p in result.stdout.decode("utf-8").split("\0") if p]
 
@@ -56,8 +56,14 @@ def data_tree_bytes(token: str) -> int:
     with urllib.request.urlopen(request, timeout=30) as response:
         meta = json.load(response)
     branch = meta["default_branch"]
+    branch_request = urllib.request.Request(
+        f"https://api.github.com/repos/{DATA_REPO}/branches/{branch}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+    )
+    with urllib.request.urlopen(branch_request, timeout=30) as response:
+        commit_sha = json.load(response)["commit"]["sha"]
     tree_request = urllib.request.Request(
-        f"https://api.github.com/repos/{DATA_REPO}/git/trees/{branch}?recursive=1",
+        f"https://api.github.com/repos/{DATA_REPO}/git/trees/{commit_sha}?recursive=1",
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
     )
     with urllib.request.urlopen(tree_request, timeout=60) as response:
