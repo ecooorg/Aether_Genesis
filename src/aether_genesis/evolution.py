@@ -749,6 +749,19 @@ class EvolutionEngine:
                     ))
                     candidate_file = candidate_root / relative
                     candidate_file.write_bytes(variant.source)
+                    manifest_path = candidate_root / "MANIFEST.json"
+                    if manifest_path.is_file():
+                        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                        rows = []
+                        for row in manifest.get("files", []):
+                            listed = candidate_root / row["path"]
+                            if not listed.is_file() or listed.is_symlink():
+                                raise ValueError("project manifest contains a missing or unsafe file")
+                            data = listed.read_bytes()
+                            rows.append({**row, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+                        manifest["files"] = rows
+                        manifest["total_bytes"] = sum(row["bytes"] for row in rows)
+                        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
                     candidate_bytes = pack(candidate_root)
                 proposals.append((candidate_bytes, f"{relative.as_posix()}:{variant.mutation_id}"))
                 if len(proposals) >= max_candidates:
