@@ -75,7 +75,7 @@ jobs:
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
-          if git diff --quiet -- twin ':!arena_target/APPLIED.json'; then
+          if git diff --quiet -- arena_target ':!arena_target/APPLIED.json'; then
             echo "No twin candidate to post-check."
             exit 0
           fi
