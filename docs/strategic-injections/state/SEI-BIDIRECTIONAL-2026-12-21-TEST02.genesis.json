@@ -1,0 +1,13 @@
+{
+  "completed": {
+    "R-001": {
+      "error": "native candidate synthesis failed; see workflow run logs",
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-001.json",
+      "status": "failed_closed"
+    }
+  },
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "package_sha256": "2431ea429b40825231d76a490e72df55c7f78b22b150bb0ca7b3fd0905b122e1",
+  "schema": "sei-progress@1"
+}
