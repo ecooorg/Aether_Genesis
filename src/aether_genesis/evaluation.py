@@ -80,7 +80,7 @@ class EvaluationReport:
         if self.status == "completed" and "accuracy" not in self.metrics:
             raise ValueError("a completed evaluation requires an accuracy metric")
 
-    def classify(self, *, identity_match: bool, authorized: bool = True) -> OutcomeDecision:
+    def classify(self, *, identity_match: bool, authorized: bool = False) -> OutcomeDecision:
         """Normalize this report; callers must explicitly confirm candidate identity."""
         incomplete = self.status in {"failed", "inconclusive", "timed_out"}
         return classify_outcome(
