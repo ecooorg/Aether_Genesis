@@ -17,7 +17,7 @@ MAX_SOURCE_BYTES = 48_000
 MAX_PATCH_BYTES = 12_000
 MAX_EDITS = 5
 PATH_PATTERN = re.compile(
-    r"(?:Relevant implementation surface|implementation surface):\s*
+    r"(?:Relevant implementation surface|implementation surface):\s*"
     r"`?([A-Za-z0-9_./-]+\.py)`?"
 )
 
