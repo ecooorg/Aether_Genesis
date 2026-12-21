@@ -904,6 +904,13 @@
       "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/G-070.json",
       "status": "failed_closed"
     },
+    "G-071": {
+      "attempts": 1,
+      "error": "",
+      "history": [],
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/G-071.json",
+      "status": "proposal_generated"
+    },
     "R-001": {
       "attempts": 2,
       "error": "",
