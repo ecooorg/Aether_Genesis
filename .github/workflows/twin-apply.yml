@@ -1,0 +1,47 @@
+name: Twin apply
+
+# Arena (Aether_Lab docs/ARENA.md), owner decision 2026-12-21: a twin patch that Lab accepted (gain above 2x A/A noise on the
+# hidden anchor and on a fresh set) is applied to twin/ in main by scripts/twin_apply.py, one patch per round, with an automatic
+# commit. Only twin/ changes; the live core is never touched. Verdicts are read from the private Aether-data repository.
+# Note: twin-sync.yml rebuilds twin/ from the live core and would drop applied patches; it runs only by hand.
+
+on:
+  schedule:
+    - cron: "47 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twin-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the Arena verdicts
+        env:
+          DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse "https://x-access-token:${DATA_TOKEN}@github.com/ecooorg/Aether-data.git" /tmp/aether-data
+          git -C /tmp/aether-data sparse-checkout set arena
+      - name: Apply accepted patches to twin/
+        run: |
+          python3 scripts/twin_apply.py --family genesis --data /tmp/aether-data --twin twin
+          python3 -m compileall -q twin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A twin
+          if git diff --cached --quiet; then echo "Twin unchanged."; exit 0; fi
+          git commit -q -m "twin: apply accepted Arena patch [skip ci]"
+          for attempt in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
