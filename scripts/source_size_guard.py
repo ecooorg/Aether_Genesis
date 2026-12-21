@@ -23,7 +23,10 @@ DATA_REPO = "ecooorg/Aether-data"
 
 def _tracked_paths(root: Path) -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],\n        cwd=root,\n        check=True,\n        capture_output=True,
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=root,
+        check=True,
+        capture_output=True,
     )
     return [p for p in result.stdout.decode("utf-8").split("\0") if p]
 
@@ -70,7 +73,11 @@ def data_tree_bytes(token: str) -> int:
         tree = json.load(response)
     if tree.get("truncated"):
         raise RuntimeError("Aether-data tree response was truncated; cannot verify limit")
-    return sum(\n        int(item.get("size", 0))\n        for item in tree.get("tree", [])\n        if item.get("type") == "blob"\n    )
+    return sum(
+        int(item.get("size", 0))
+        for item in tree.get("tree", [])
+        if item.get("type") == "blob"
+    )
 
 
 def check(root: Path = ROOT, require_data: bool = True) -> dict:
