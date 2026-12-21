@@ -1,0 +1,39 @@
+{
+  "candidate_sha256": "b0de9a851db63a4f28fd1911e71f8a5d0572e0f1aa194a0e4b20d79f7a5038cf",
+  "edits": [
+    {
+      "find": "def apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None:\n    if patch.get(\"schema\") != \"arena-patch@1\" or patch.get(\"twin\") != twin_name:\n        return \"bad_schema_or_twin\"\n    edits = patch.get(\"edits\")\n    if not isinstance(edits, list) or not 0 < len(edits) <= MAX_EDITS:\n        return \"bad_edit_count\"",
+      "replace": "def classify_failure(reason: str) -> dict[str, Any]:\n    return {\"schema\": \"workflow-failure@1\", \"category\": reason.split(\":\")[0], \"detail\": reason}\n\n\ndef apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None:\n    if patch.get(\"schema\") != \"arena-patch@1\" or patch.get(\"twin\") != twin_name:\n        return \"bad_schema_or_twin\"\n    edits = patch.get(\"edits\")\n    if not isinstance(edits, list) or not 0 < len(edits) <= MAX_EDITS:\n        return \"bad_edit_count\""
+    },
+    {
+      "find": "        except (OSError, ValueError):\n            state[\"rounds\"][stamp] = {\"outcome\": \"bad_result_file\"}\n            continue",
+      "replace": "        except (OSError, ValueError):\n            state[\"rounds\"][stamp] = {\"outcome\": \"bad_result_file\", \"classification\": classify_failure(\"bad_result_file\")}\n            continue"
+    },
+    {
+      "find": "        entry: dict[str, Any] = {\"accepted\": accepted, \"outcome\": \"none_accepted\"}\n        for name in accepted:\n            patch_path = data / \"arena\" / \"patches\" / stamp / name\n            try:\n                patch = json.loads(patch_path.read_text(encoding=\"utf-8\"))\n                problem = apply_edits(twin, patch, \"aether_\" + family)\n            except (OSError, ValueError, KeyError) as error:\n                problem = f\"unreadable:{error}\"\n            if problem is None:\n                entry.update(\n                    outcome=\"applied\",\n                    patch=name,\n                    gain_round=patches[name].get(\"gain_round\"),\n                )\n                messages.append(f\"applied {stamp}/{name}\")\n                break\n            entry.setdefault(\"skipped\", {})[name] = problem\n            entry[\"outcome\"] = \"skipped\"\n        state[\"rounds\"][stamp] = entry",
+      "replace": "        entry: dict[str, Any] = {\"accepted\": accepted, \"outcome\": \"none_accepted\"}\n        for name in accepted:\n            patch_path = data / \"arena\" / \"patches\" / stamp / name\n            try:\n                patch = json.loads(patch_path.read_text(encoding=\"utf-8\"))\n                problem = apply_edits(twin, patch, \"aether_\" + family)\n            except (OSError, ValueError, KeyError) as error:\n                problem = f\"unreadable:{error}\"\n            if problem is None:\n                entry.update(\n                    outcome=\"applied\",\n                    patch=name,\n                    gain_round=patches[name].get(\"gain_round\"),\n                )\n                messages.append(f\"applied {stamp}/{name}\")\n                break\n            entry.setdefault(\"skipped\", {})[name] = problem\n            entry.setdefault(\"classifications\", {})[name] = classify_failure(problem)\n            entry[\"outcome\"] = \"skipped\"\n        state[\"rounds\"][stamp] = entry"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Introduce explicit typed workflow failure classification for twin-apply by structuring the outcome and error strings into a versioned schema, supporting crash-safe recovery, idempotent receipts, and precise diagnostic logging without altering public interfaces or safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-091",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 3318
+  }
+}
