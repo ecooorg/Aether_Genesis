@@ -1,5 +1,5 @@
 """Run Genesis' native whole-project evolution against the Reverse twin, measured by Lab."""
-# Lab evaluation errors are surfaced verbatim and fail closed; tree paths are resolved before sandbox execution.
+# Lab errors are surfaced verbatim and fail closed; tree paths are resolved before sandbox execution.
 from __future__ import annotations
 
 import argparse
