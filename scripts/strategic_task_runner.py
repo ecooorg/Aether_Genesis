@@ -113,7 +113,7 @@ def synthesize_one(
         "single source file only. Do not invent APIs or dependencies. Preserve public interfaces, "
         "security boundaries and backwards compatibility. "
         "Return JSON only with rationale and edits: ",
-        "Return JSON only: {\"rationale\":\"...\",\"edits\":[{\"find\":\"exact unique source text\","
+        "Return JSON only: \"rationale\" and \"edits\"; each edit has exact unique find/replace text.",
         "\"replace\":\"replacement text\"}]}. No markdown. At most 5 edits. Each find string "
         "must occur exactly once. Do not include secrets, external URLs or unrelated changes.\n"
         f"TASK ID: {task['id']}\nTITLE: {task['title']}\nTHEME: {task['theme']}\n"
