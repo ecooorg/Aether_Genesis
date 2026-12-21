@@ -56,17 +56,31 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     seed = runner.anchor.derive_seed(token)
     stream_scores = ("round", "fresh")
+    baseline_digest = runner._tree_digest(args.twin)
+    baseline_scores = {}
+    for stream in stream_scores:
+        measured = runner.score_project_tree(
+            args.twin, seed, args.round_id, args.count, stream=stream
+        )
+        if measured.get("status") != "scored":
+            print("Lab rejected baseline twin: " + str(measured.get("reason")), file=sys.stderr)
+            return 4
+        baseline_scores[stream] = float(measured["score"])
 
     def evaluate_tree(tree: Path) -> float:
-        scores = []
+        if runner._tree_digest(tree) == baseline_digest:
+            return 0.0
+        gains = []
         for stream in stream_scores:
             measured = runner.score_project_tree(
                 tree, seed, args.round_id, args.count, stream=stream
             )
             if measured.get("status") != "scored":
-                raise RuntimeError("Lab rejected project snapshot: " + str(measured.get("reason")))
-            scores.append(float(measured["score"]))
-        return min(scores)
+                raise RuntimeError(
+                    "Lab rejected project snapshot: " + str(measured.get("reason"))
+                )
+            gains.append(float(measured["score"]) - baseline_scores[stream])
+        return min(gains)
 
     args.out.mkdir(parents=True, exist_ok=True)
     candidate_dir = args.out / "candidates"
