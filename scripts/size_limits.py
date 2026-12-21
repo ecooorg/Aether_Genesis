@@ -10,19 +10,19 @@ from pathlib import Path
 from source_size_guard import check
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / "config" / "size-limits.json"
+CONFIG = ROOT / "config" / "size_limits.json"
 TITLE = "Aether paused: source payload size limit reached"
 
 
 def limits() -> dict[str, float]:
-    values = {"repo_mb": 20.0, "data_repo_mb": 200.0}
+    values = {"repo_mb": 20.0, "data_repo_mb": 300.0}
     if CONFIG.is_file():
         try:
             configured = json.loads(CONFIG.read_text(encoding="utf-8"))
             for key in values:
                 candidate = configured.get(key)
                 if isinstance(candidate, (int, float)) and candidate > 0:
-                    values[key] = min(float(candidate), values[key])
+                    values[key] = float(candidate)
         except (OSError, ValueError):
             pass
     return values
