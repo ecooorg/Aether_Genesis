@@ -269,3 +269,7 @@ Check what is actually connected with `ListConnectors` at the start of a session
 - The current `scripts/arena_patch.py` cross-proposal path is legacy and must not be treated as the canonical Genesis mechanism. The existing Genesis `EvolutionEngine` must be extended to operate on project trees/twins before claiming the architecture is complete.
 - Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
 - All accepted changes during this trial are restricted to `twin/`; never modify the live core.
+### Mandatory source-payload growth guard
+
+Before any evolution candidate is applied or published, run `python scripts/size_limits.py`.
+The guard measures actual working-tree files (tracked plus non-ignored untracked), excluding only Git internals; it reports main, twin, and combined source payload separately. Main, twin, and combined payload must each remain at or below 20 MiB. It also measures the Aether-data default-branch Git tree and requires it to remain at or below 200 MiB. Missing or incomplete remote evidence fails closed. Never use GitHub's repository `size` metadata as a proxy for source payload. Twin application must pass the post-apply gate before a commit is created; rejected over-limit edits are rolled back.
