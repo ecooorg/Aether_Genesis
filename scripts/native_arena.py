@@ -153,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         "family": "genesis",
         "target": "reverse/twin",
         "round_id": args.round_id,
+        "search_seed": args.search_seed if args.search_seed is not None else args.round_id,
         "noise": noise,
         "result": result,
         "patches_written": written,
