@@ -844,7 +844,9 @@ class EvolutionEngine:
                 )
                 archived_candidates.append(archived)
             results.append({
-                "candidate_sha256": digest, "mutation": mutation_id,
+                "candidate_sha256": digest,
+                "target": mutation_id.split(":", 1)[0],
+                "mutation": mutation_id,
                 "quality": quality,
                 "quality_delta": quality - baseline_quality,
                 "accepted": accepted,
