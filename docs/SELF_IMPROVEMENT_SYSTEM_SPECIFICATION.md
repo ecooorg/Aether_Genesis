@@ -81,3 +81,13 @@ Publish and cross-link docs; validate links/registry/terminology; map each targe
 ## 12. Successful cycle
 
 A cycle is successful only when problem and falsifiable hypothesis are recorded; candidate and baseline are reproducibly identified; technical and security checks pass; the independent evaluator passes; capability measurements support preregistered improvement without protected-floor regressions; evidence/lessons are retained; and promotion, if any, uses the existing authorized gate. Otherwise report incomplete, inconclusive, rejected or blocked.
+
+
+## 13. Genesis implementation notes
+
+These facts describe the current implementation and do not enable new behavior:
+
+- docs/MODEL_PROVIDERS.md is the operational source of truth for the optional Gemini proposal adapter, configured Gemini model cascades, key slots and research-cycle budgets. The adapter produces proposal text; it does not authorize arbitrary source execution or application.
+- The M4 learning baseline uses bounded declarative skills and a trusted finite interpreter. The M5 meta-learning baseline retrieves evidence-backed outcomes, allocates bounded experiment budgets and compares parameter-only strategy variants. Neither is a general self-modifying learning policy.
+- Stage A remains limited to the frozen pure-function parent and deterministic literal mutations. Stage B remains NO-GO until its independent security, isolation and evaluation prerequisites are met.
+- The L0–L3 model router, multi-provider strategic roles, agent-level capability suite and composite Evolution Capability Index are target specifications, not implemented runtime components. This documentation does not add GPT access, credentials, execution permission or promotion authority.
