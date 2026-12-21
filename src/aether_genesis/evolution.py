@@ -731,6 +731,12 @@ class EvolutionEngine:
                 baseline_tree, parent_sha256=None, quality=baseline_quality,
                 descriptor=(baseline_quality,), experiment_id=experiment_id + ":baseline",
             )
+        output_root = (
+            Path(candidate_output_dir).resolve()
+            if candidate_output_dir is not None else None
+        )
+        if output_root is not None:
+            output_root.mkdir(parents=True, exist_ok=True)
         proposals: list[tuple[bytes, str]] = []
         mutator = DeterministicPythonMutator(max_candidates=max_candidates)
         ordinal = 0
