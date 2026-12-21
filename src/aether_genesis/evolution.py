@@ -670,7 +670,12 @@ class EvolutionEngine:
         from .mutations import DeterministicPythonMutator
 
         self._assert_lane_running()
-        if (\n            not experiment_id.strip()\n            or not 1 <= max_candidates <= 8\n            or seed < 0\n            or not math.isfinite(minimum_quality_delta)\n        ):
+        if (
+            not experiment_id.strip()
+            or not 1 <= max_candidates <= 8
+            or seed < 0
+            or not math.isfinite(minimum_quality_delta)
+        ):
             raise ValueError("invalid project evolution bounds or experiment identity")
         supplied_root = Path(project_root)
         if supplied_root.is_symlink() or not supplied_root.is_dir():
