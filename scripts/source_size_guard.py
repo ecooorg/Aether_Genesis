@@ -1,6 +1,6 @@
 """Fail-closed source-code growth guard for Aether_Genesis.
 
-Counts tracked working-tree file bytes, excluding .git and untracked runner files.
+Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
 The main tree (excluding twin/) and twin/ are measured separately; their combined
 tracked source payload must remain below the 20 MiB hard cap. Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
