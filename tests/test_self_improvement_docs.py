@@ -33,6 +33,9 @@ def test_self_improvement_documentation_map_lists_all_specifications() -> None:
         "EVOLUTION_MEMORY_AND_KNOWLEDGE.md",
         "DOCUMENTATION_COMPLIANCE.md",
         "SELF_IMPROVEMENT_REQUIREMENTS.json",
+        "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
+        "SELF_IMPROVEMENT_SYNC.md",
+        "SELF_IMPROVEMENT_SYNC.json",
     )
     for name in required:
         assert name in index
