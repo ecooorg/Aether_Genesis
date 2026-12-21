@@ -129,6 +129,6 @@ This baseline changes strategy parameters and allocations only. It does not auto
 - Candidate execution remains disabled by default. Stage A execution is limited to an explicitly authorized deterministic mutation batch; arbitrary model-generated candidate evolution remains separately gated.
 - Completed code-and-documentation cycles are versioned through `VERSION_CYCLE`; the release workflow updates semantic versions and creates annotated tags.
 
-## Detailed pre-evolution launch plan
+## Self-improvement lifecycle and launch boundary
 
-See [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) for P0–P6 tasks, acceptance criteria, current completion state, blockers, first-run envelope and stop conditions. No arbitrary or model-generated candidate evolution run is authorized until Stage B gates pass. Bounded Stage A deterministic research batches run automatically on the configured schedule; Gemini proposal-only research runs every twelve hours and on relevant pushes. Model output is untrusted, retained as artifacts, and never executed or applied automatically.
+The normative target architecture, roles, model requirements, evaluation and knowledge rules are defined only by the synchronized [self-improvement specification](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) and [lifecycle](SELF_IMPROVEMENT_LIFECYCLE.md). Repository implementation status and P0–P6 acceptance evidence are maintained in this roadmap and exact-SHA CI/evidence records. Stage B remains NO-GO unless the current lifecycle and explicit Stage B gates are satisfied. Do not use archived planning snapshots as current status or authorization.

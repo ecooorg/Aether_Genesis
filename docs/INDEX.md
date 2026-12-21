@@ -1,12 +1,13 @@
 # Documentation map
 
-Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and project workflow. This map identifies the authoritative document for each topic; implementation status remains in the roadmap and evidence records.
+Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and project workflow. This map identifies the authoritative document for each topic. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; repository-specific implementation status remains in ROADMAP.md and exact evidence.
 
 | Topic | Authoritative document |
 |---|---|
 | Agent instructions and project rules | [AGENTS.md](../AGENTS.md) |
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Roadmap and P0–P6 order | [ROADMAP.md](ROADMAP.md), [PRE_EVOLUTION_PLAN.md](PRE_EVOLUTION_PLAN.md) |
+| Implementation status and P0–P6 order | [ROADMAP.md](ROADMAP.md) |
+| Normative self-improvement architecture and lifecycle | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md), [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md) |
 | Threat model and governance | [THREAT_MODEL.md](THREAT_MODEL.md), [SAFETY_AND_GOVERNANCE.md](SAFETY_AND_GOVERNANCE.md) |
 | Candidate evidence and evaluation | [EVIDENCE_AND_EVALUATION.md](EVIDENCE_AND_EVALUATION.md) |
 | Provider adapters and budgets | [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) |
@@ -32,3 +33,4 @@ Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and pr
 - These specifications define target behavior. They do not prove implementation, enablement or authorization.
 - Use ROADMAP.md and exact code/test/CI evidence for current implementation status.
 - Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
+- Historical plans and dated status snapshots are archived in the private Aether-data repository and are not current instructions.
