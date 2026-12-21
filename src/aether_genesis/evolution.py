@@ -662,7 +662,7 @@ class EvolutionEngine:
         minimum_quality_delta: float = 0.0,
         candidate_output_dir: str | Path | None = None,
     ) -> dict[str, Any]:
-        """Evolve an isolated whole project tree using Genesis' deterministic mutation/archive strategy.
+        """Evolve an isolated whole project tree with Genesis' native strategy.
 
         The evaluator must be an independent sandbox (normally Aether_Lab); this method never
         executes candidate code itself and never publishes or changes the supplied project.
@@ -710,7 +710,10 @@ class EvolutionEngine:
             with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
                 for member in archive.getmembers():
                     target = (destination / member.name).resolve()
-                    if destination.resolve() not in target.parents and target != destination.resolve():
+                    if (
+                        destination.resolve() not in target.parents
+                        and target != destination.resolve()
+                    ):
                         raise ValueError("candidate archive path escapes project root")
                     if not member.isfile() and not member.isdir():
                         raise ValueError("candidate archive contains a non-regular entry")
@@ -772,7 +775,9 @@ class EvolutionEngine:
                         for row in manifest.get("files", []):
                             listed = candidate_root / row["path"]
                             if not listed.is_file() or listed.is_symlink():
-                                raise ValueError("project manifest contains a missing or unsafe file")
+                                raise ValueError(
+                                    "project manifest contains a missing or unsafe file"
+                                )
                             data = listed.read_bytes()
                             rows.append({
                                 **row,
