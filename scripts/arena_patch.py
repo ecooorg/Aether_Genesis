@@ -228,7 +228,17 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--package", type=Path, required=True)
     c.add_argument("--queue", type=Path, required=True)
     c.add_argument("--executor", choices=("reverse", "genesis"), required=True)
+    d = sub.add_parser("task")
+    d.add_argument("--package", type=Path, required=True)
+    d.add_argument("--task-id", required=True)
+    d.add_argument("--snapshot-root", type=Path, default=Path(__file__).resolve().parents[1])
+    d.add_argument("--proposals", type=Path, default=Path(__file__).resolve().parents[1] / "artifacts" / "sei-proposals")
     args = parser.parse_args(argv)
+    if args.step == "task":
+        from native_arena import main as native_main
+        return native_main(["--package", str(args.package.resolve()), "--task-id", args.task_id,
+                            "--snapshot-root", str(args.snapshot_root.resolve()),
+                            "--proposals", str(args.proposals.resolve())])
     if args.step == "intake":
         from strategic_injections import intake
         result = intake(args.package.resolve(), args.queue.resolve(), args.executor)
