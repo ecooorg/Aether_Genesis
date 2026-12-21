@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.0] - 2026-12-21
+
+- Completed change cycle: `2026-12-21-self-improvement-docs-2`.
+
+
 ## [0.11.8] - 2026-12-20
 
 - Completed change cycle: `2026-12-20-token-rename-1`.
