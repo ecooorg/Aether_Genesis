@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
-    "twin_revers": ("ecooorg/Aether_Reverse", "805e3e688a9ba28ffa10514d6f2a187d7aea3683"),
-    "twin_genesis": ("ecooorg/Aether_Genesis", "c95ab54488e38b0c45ab04e88f70f82cdfb9d9df"),
+    "twin_revers": ("ecooorg/Aether_Reverse", "39c6ea656b82a90f4723ed7f06380dd1ffae5c57"),
+    "twin_genesis": ("ecooorg/Aether_Genesis", "5755a0b4ecef0b6f347b97d95e42aca748ccc251"),
 }
 
 
