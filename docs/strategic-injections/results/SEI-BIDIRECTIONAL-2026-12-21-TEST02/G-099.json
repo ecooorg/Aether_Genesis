@@ -1,0 +1,35 @@
+{
+  "candidate_sha256": "e26a1778443869f740c8705201a3823ab0403f92d04f39767bfde79a29b1b255",
+  "edits": [
+    {
+      "find": "def apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None:",
+      "replace": "def verify_ledger_integrity(twin: Path) -> bool:\n    manifest_path = twin / \"MANIFEST.json\"\n    if not manifest_path.exists():\n        return False\n    try:\n        manifest = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n        for row in manifest.get(\"files\", []):\n            p = twin / row[\"path\"]\n            if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != row[\"sha256\"]:\n                return False\n    except Exception:\n        return False\n    return True\n\n\ndef apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None:"
+    },
+    {
+      "find": "    manifest = json.loads((twin / \"MANIFEST.json\").read_text(encoding=\"utf-8\"))",
+      "replace": "    if not verify_ledger_integrity(twin):\n        return \"ledger_corruption_detected\"\n    manifest = json.loads((twin / \"MANIFEST.json\").read_text(encoding=\"utf-8\"))"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Add ledger and artifact corruption recovery verification and handling to twin_apply to improve fault tolerance and deterministic state recovery during workflow execution.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-099",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY_1",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 3,
+    "tokens": 2695
+  }
+}
