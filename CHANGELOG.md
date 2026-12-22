@@ -4,6 +4,7 @@
 
 - Corrected Stage B shadow policy to the current fail-closed NO-GO state; removed the obsolete blanket shadow authorization.
 - Aligned cross-evolution documentation with the actual isolated `arena_target/` paths and bidirectional receiver rules; added regression tests for the path contract.
+- Removed the duplicate root README and its package metadata dependency; `AGENTS.md` is the sole agent instruction entry point.
 - Kept Stage B shadow execution and self-evolution disabled. No runtime autonomy or promotion gate was enabled.
 
 
