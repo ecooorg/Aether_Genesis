@@ -145,7 +145,11 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
             "evaluator_revision": evaluator_revision,
             "evaluator_version": evaluator_version,
         }
-        if not isinstance(evaluator_revision, str) or len(evaluator_revision) != 40 or not evaluator_version:
+        if (
+            not isinstance(evaluator_revision, str)
+            or len(evaluator_revision) != 40
+            or not evaluator_version
+        ):
             entry["outcome"] = "missing_evaluator_provenance"
             state["rounds"][stamp] = entry
             continue
