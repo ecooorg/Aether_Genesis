@@ -60,3 +60,7 @@ def test_single_edit_fails_closed_when_unique_context_exceeds_limit():
     before = "a" * 20000
     after = "b" + "a" * 19999
     assert native_arena._single_edit(before, after) is None
+
+
+def test_author_report_target_label_uses_exact_receiver_path():
+    assert native_arena._target_label(Path("reverse/arena_target")) == "reverse/arena_target"

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
-import json
 from pathlib import Path
 
 import pytest
@@ -395,7 +395,9 @@ def test_shared_agent_contract_manifest_matches_genesis_runtime() -> None:
         assert all(values[actual] is not None for actual in role_mapping.values())
 
     model_mapping = manifest["model_profile_field_mappings"]["genesis"]
-    assert set(model_mapping.values()) == set(ModelProfile.__dataclass_fields__)
+    assert set(model_mapping) == set(manifest["model_profile_required_fields"])
+    assert set(model_mapping.values()) <= set(ModelProfile.__dataclass_fields__)
+    assert "revision" in ModelProfile.__dataclass_fields__
     handoff_mapping = manifest["handoff_field_mappings"]["genesis"]
     assert set(handoff_mapping.values()) == set(HandoffRecord.__dataclass_fields__)
     assert tuple(role for role, _ in LifecycleOrchestrator._STAGES) == tuple(

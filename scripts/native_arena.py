@@ -1,4 +1,4 @@
-"""Run Genesis' native whole-project evolution against the Reverse twin, measured by Lab."""
+"""Run Genesis' native whole-project evolution against Reverse arena_target, measured by Lab."""
 # Native arena entry point with task-aware SEI candidate synthesis.
 from __future__ import annotations
 
@@ -22,6 +22,11 @@ from aether_genesis.evolution import (  # noqa: E402
     EvolutionEngine,
     PopulationArchive,
 )
+
+
+def _target_label(twin: Path) -> str:
+    """Return the exact receiver path used by the author workflow."""
+    return Path(twin).as_posix()
 
 
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
@@ -257,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
     report: dict[str, Any] = {
         "schema": "native-arena-report@1",
         "family": "genesis",
-        "target": "reverse/twin",
+        "target": _target_label(args.twin),
         "round_id": args.round_id,
         "search_seed": args.search_seed if args.search_seed is not None else args.round_id,
         "noise": noise,
