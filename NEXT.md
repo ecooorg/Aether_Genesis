@@ -119,6 +119,8 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 ## Genesis-specific execution notes
 
 **Verified partial implementation on 2026-12-22:**
+- `LifecycleOrchestrator` in `src/aether_genesis/model_orchestration.py` executes the bounded eight-stage Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator flow using seven distinct injected role handlers. It verifies output digests at receiver boundaries, returns rejected work to Architect/Engineer within a bounded rework budget, requires Evaluator/final Critic profiles distinct from the Engineer profile, and ends at `AWAITING_EXTERNAL_ACCEPTANCE`; Coordinator cannot self-certify. Tests cover the normal flow, Critic rework and fail-closed behavior when an independent Evaluator model is unavailable. Provider adapters and measured production model profiles are still absent, so real-agent execution is not claimed.
+
 - `src/aether_genesis/model_orchestration.py` implements provenance-validated immutable model profiles, deterministic capability/task-family routing, strict MR floor, budget/privacy/tool checks, seven 15-field role contracts, distinct injected role handlers and digest-bound handoffs. Unit coverage: `tests/test_model_orchestration.py`. This is not provider-integrated: no measured production model profiles are registered, so no real model selection or MR2 optimization is claimed.
 - `src/aether_genesis/transfer_validation.py` validates receiver identity, source allowlist/revision, artifact integrity/schema/path safety, dependencies, baseline/environment, independent evaluator, test verdict, evidence and rollback snapshot; it appends a decision to the existing evidence ledger. Unit coverage: `tests/test_transfer_validation.py`. It does not apply patches or perform rollback; ACCEPTED_WITH_LIMITATIONS and ROLLED_BACK transitions are not yet implemented.
 - Gemini research now loads `AGENTS.md` rather than a prohibited/missing root README; regression coverage is in `tests/test_gemini_research_runner.py`.
@@ -131,4 +133,4 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Preserve Stage B NO-GO, candidate execution restrictions and all launch/security gates.
 - [ ] Complete Genesis CI: Ruff, mypy, pytest coverage, English artifact checks and all required workflows on the final SHA.
 
-**Current verified baseline:** `main` was `f4a7bcd436b72b85e1930e4e19d3070f7a040f4e` before this NEXT.md addition. The latest observed Genesis test correction is not, by itself, proof that the full Owner plan is implemented.
+**Current verified baseline:** `main` is `b7fb89797f9f58df7e3e2c5adc109eadb394d4f1`; exact-SHA CI run `51146142549` passed Ruff, mypy, pytest and signed security-policy attestation. Independent AI audit `51146413127` is still running. This is evidence for the implemented partial components only, not proof that the full Owner plan is implemented.
