@@ -7,10 +7,10 @@ import pytest
 
 from aether_genesis.model_orchestration import (
     ROLE_NAMES,
+    LifecycleOrchestrator,
     ModelProfile,
     ModelRegistry,
     ModelRouter,
-    LifecycleOrchestrator,
     RoleRuntime,
     RoutingError,
     TaskRequest,
