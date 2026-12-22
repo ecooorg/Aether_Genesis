@@ -90,7 +90,7 @@ def _valid_file_path(value: str) -> bool:
     path = PurePosixPath(value)
     if (
         not value
-        or "\\\\" in value
+        or "\\" in value
         or path.is_absolute()
         or any(part in {"", ".", ".."} for part in path.parts)
     ):
