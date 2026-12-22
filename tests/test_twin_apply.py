@@ -98,7 +98,7 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
     state = json.loads((twin / "APPLIED.json").read_text())
     assert state["rounds"]["S1"]["outcome"] == "missing_evaluator_provenance"
     assert state["rounds"]["S1"]["lab_result_sha256"] == hashlib.sha256(result_path.read_bytes()).hexdigest()
-    assert (twin / "m/a.py").read_text() == "PRIOR = 1\\n"
+    assert (twin / "m/a.py").read_text().splitlines() == ["PRIOR = 1"]
 
 
 def test_workflow_binds_lab_postcheck_to_applied_receipt():
