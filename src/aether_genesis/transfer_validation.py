@@ -88,7 +88,12 @@ def _canonical_digest(value: Any) -> str:
 
 def _valid_file_path(value: str) -> bool:
     path = PurePosixPath(value)
-    if not value or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if (
+        not value
+        or "\\\\" in value
+        or path.is_absolute()
+        or any(part in {"", ".", ".."} for part in path.parts)
+    ):
         return False
     normalized = path.as_posix()
     return not any(

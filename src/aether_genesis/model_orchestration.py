@@ -8,8 +8,9 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
+from collections.abc import Iterable
 from datetime import UTC, datetime
-from typing import Any, Iterable
+from typing import Any
 
 TIERS = frozenset({0, 1, 2, 3})
 DIGEST_LENGTH = 64
@@ -277,12 +278,16 @@ class RoleContract:
 
 
 _ROLE_PURPOSES = {
-    "strategic_architect": "Produce source-grounded architecture decisions and measurable constraints.",
+    "strategic_architect": (
+        "Produce source-grounded architecture decisions and measurable constraints."
+    ),
     "researcher": "Produce source-backed findings, hypotheses, confidence and uncertainties.",
     "engineer": "Implement bounded changes with tests and exact-revision provenance.",
     "critic": "Independently identify blockers, threats, regressions and unsupported claims.",
     "evaluator": "Measure against pinned trusted baselines and return explicit verdicts.",
-    "coordinator": "Classify, route, sequence and record lifecycle state without self-certification.",
+    "coordinator": (
+        "Classify, route, sequence and record lifecycle state without self-certification."
+    ),
     "routine_worker": "Perform narrow deterministic work under explicit acceptance criteria.",
 }
 _ROLE_AUTHORITY = {
