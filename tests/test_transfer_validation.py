@@ -147,4 +147,4 @@ def test_transfer_decision_is_persisted_in_append_only_ledger(tmp_path) -> None:
     record = persist_transfer_decision(ledger, item, decision)
     assert record["seq"] == 1
     assert ledger.verify() == []
-    assert ledger.events()[0].event_type == "transfer.validation_decided"
+    assert ledger.events()[0]["event_type"] == "transfer.validation_decided"
