@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.10] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-genesis-ruff-cleanup-r1`.
+
+
 ## [0.12.9] - 2026-12-22
 
 - Completed change cycle: `2026-12-22-genesis-parent-selector-module-r3`.
