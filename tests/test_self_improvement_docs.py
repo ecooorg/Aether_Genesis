@@ -78,3 +78,10 @@ def test_stage_b_shadow_policy_is_fail_closed_and_not_blanket_authorized() -> No
     assert "GO for every shadow task" not in agents
     assert "shadow execution is disabled" in agents
     assert "current gate state is NO-GO" in agents
+
+
+def test_cross_evolution_target_path_matches_current_workflow() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Aether_Reverse/arena_target/" in agents
+    assert "Aether_Reverse/twin/" not in agents
+    assert "isolated Reverse `arena_target/` tree" in agents
