@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.9] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-genesis-parent-selector-module-r3`.
+
+
 ## [0.12.8] - 2026-12-22
 
 - Bound `APPLIED.json` receipts to exact Lab result and patch hashes, baseline/result tree digests, and the independent Lab post-check evaluator revision. Missing evaluator provenance now fails closed.
