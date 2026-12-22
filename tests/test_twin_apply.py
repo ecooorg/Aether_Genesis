@@ -90,6 +90,6 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
 
 
 def test_workflow_binds_lab_postcheck_to_applied_receipt():
-    workflow = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "twin-apply.yml").read_text()
+    workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "twin-apply.yml").read_text()
     assert "Bind the Lab post-check to the APPLIED.json receiver receipt" in workflow
     assert 'lab_postcheck_sha256' in workflow
