@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.11] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-genesis-arena-author-run-r1`.
+
+
 ## [0.12.10] - 2026-12-22
 
 - Completed change cycle: `2026-12-22-genesis-ruff-cleanup-r1`.
