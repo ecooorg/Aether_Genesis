@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import importlib
 import json
 import os
@@ -27,6 +28,34 @@ from aether_genesis.evolution import (  # noqa: E402
 def _target_label(twin: Path) -> str:
     """Return the exact receiver path used by the author workflow."""
     return Path(twin).as_posix()
+
+
+def _metric_target_seed(project_root: Path, seed: int, target: str, attempts: int = 2048) -> int:
+    """Choose a deterministic seed that makes a Lab-measured module the first mutation target."""
+    root = Path(project_root).resolve()
+    ignored = {".git", "node_modules", "__pycache__", ".venv"}
+    source_files = []
+    for item in root.rglob("*.py"):
+        relative = item.relative_to(root)
+        if any(part in ignored for part in relative.parts):
+            continue
+        if item.is_symlink():
+            raise ValueError("project tree contains symlink")
+        if item.is_file():
+            source_files.append(relative.as_posix())
+    if target not in source_files:
+        raise ValueError(f"metric_target_missing:{target}")
+    for offset in range(attempts):
+        candidate_seed = seed + offset
+        ordered = sorted(
+            source_files,
+            key=lambda relative: hashlib.sha256(
+                f"{candidate_seed}:{relative}".encode()
+            ).digest(),
+        )
+        if ordered[0] == target:
+            return candidate_seed
+    raise RuntimeError(f"metric_target_not_prioritized:{target}")
 
 
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
@@ -195,15 +224,77 @@ def main(argv: list[str] | None = None) -> int:
     ledger = EvidenceLedger(args.out / "evidence.sqlite3")
     archive = PopulationArchive(ledger, ArtifactStore(args.out / "artifacts"))
     engine = EvolutionEngine(ledger, archive, CandidateRunner())
-    result = engine.evolve_project_tree(
-        args.twin,
-        evaluate_tree=evaluate_tree,
-        experiment_id=f"genesis-cross-reverse-{args.round_id}",
-        max_candidates=args.candidates,
-        seed=args.search_seed if args.search_seed is not None else args.round_id,
-        minimum_quality_delta=2.0 * float(noise),
-        candidate_output_dir=candidate_dir,
+    candidate_budget = max(1, min(8, int(args.candidates)))
+    metric_targets = (
+        "aether/core/outcome_predictor.py",
+        "aether/core/evolution_fitness.py",
     )
+    seed_base = args.search_seed if args.search_seed is not None else args.round_id
+    candidate_results: list[dict[str, Any]] = []
+    candidate_seeds: list[dict[str, Any]] = []
+    baseline_sha256 = None
+    baseline_quality = None
+    selected_parent_sha256 = None
+    batch_index = 0
+    while len(candidate_results) < candidate_budget and batch_index < candidate_budget * 2:
+        metric_target = metric_targets[batch_index % len(metric_targets)]
+        batch_seed = _metric_target_seed(
+            args.twin, seed_base + batch_index * 2048, metric_target
+        )
+        candidate_seeds.append({"target": metric_target, "seed": batch_seed})
+        batch_limit = min(2, candidate_budget - len(candidate_results))
+        batch_dir = candidate_dir / f"batch-{batch_index:02d}"
+        batch_result = engine.evolve_project_tree(
+            args.twin,
+            evaluate_tree=evaluate_tree,
+            experiment_id=f"genesis-cross-reverse-{args.round_id}-batch-{batch_index}",
+            max_candidates=batch_limit,
+            seed=batch_seed,
+            minimum_quality_delta=2.0 * float(noise),
+            candidate_output_dir=batch_dir,
+        )
+        if batch_result.get("status") != "completed":
+            result_status = str(batch_result.get("status", "failed"))
+            break
+        if baseline_sha256 is None:
+            baseline_sha256 = batch_result.get("baseline_sha256")
+            baseline_quality = float(batch_result["baseline_quality"])
+        elif (
+            batch_result.get("baseline_sha256") != baseline_sha256
+            or float(batch_result["baseline_quality"]) != baseline_quality
+        ):
+            raise RuntimeError("baseline_changed_between_metric_target_batches")
+        for local_index, row in enumerate(batch_result.get("results", [])):
+            global_index = len(candidate_results)
+            candidate_row = dict(row)
+            candidate_row["candidate_index"] = global_index
+            candidate_row["metric_target"] = metric_target
+            candidate_row["search_seed"] = batch_seed
+            source_candidate = batch_dir / f"candidate-{local_index:03d}"
+            if source_candidate.is_dir():
+                shutil.copytree(
+                    source_candidate, candidate_dir / f"candidate-{global_index:03d}"
+                )
+            candidate_results.append(candidate_row)
+        selected_parent_sha256 = batch_result.get(
+            "selected_parent_sha256", selected_parent_sha256
+        )
+        shutil.rmtree(batch_dir, ignore_errors=True)
+        batch_index += 1
+    else:
+        result_status = "completed"
+    result = {
+        "status": result_status,
+        "strategy": "genesis.deterministic-python-mutator+population-archive:metric-targeted-batches",
+        "baseline_sha256": baseline_sha256,
+        "baseline_quality": baseline_quality,
+        "candidate_count": len(candidate_results),
+        "selected_parent_sha256": selected_parent_sha256,
+        "candidate_output_dir": str(candidate_dir),
+        "metric_targets": list(metric_targets),
+        "candidate_seeds": candidate_seeds,
+        "results": candidate_results,
+    }
 
     patches_dir = args.out / "patches"
     patches_dir.mkdir(exist_ok=True)
@@ -264,7 +355,9 @@ def main(argv: list[str] | None = None) -> int:
         "family": "genesis",
         "target": _target_label(args.twin),
         "round_id": args.round_id,
-        "search_seed": args.search_seed if args.search_seed is not None else args.round_id,
+        "search_seed": seed_base,
+        "candidate_seeds": candidate_seeds,
+        "metric_targets": list(metric_targets),
         "noise": noise,
         "result": result,
         "patches_written": written,

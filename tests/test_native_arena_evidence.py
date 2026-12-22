@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -64,3 +65,29 @@ def test_single_edit_fails_closed_when_unique_context_exceeds_limit():
 
 def test_author_report_target_label_uses_exact_receiver_path():
     assert native_arena._target_label(Path("reverse/arena_target")) == "reverse/arena_target"
+
+
+
+def test_metric_target_seed_prioritizes_lab_measured_reverse_dependencies(tmp_path):
+    root = tmp_path / "twin"
+    targets = [
+        "aether/core/outcome_predictor.py",
+        "aether/core/evolution_fitness.py",
+    ]
+    paths = targets + [f"aether/core/unrelated_{index}.py" for index in range(12)]
+    for relative in paths:
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# source\\n", encoding="utf-8")
+    for target in targets:
+        seed = native_arena._metric_target_seed(root, 37, target)
+        ordered = sorted(
+            paths,
+            key=lambda relative: hashlib.sha256(f"{seed}:{relative}".encode()).digest(),
+        )
+        assert ordered[0] == target
+
+
+def test_metric_target_seed_fails_closed_when_measured_module_is_missing(tmp_path):
+    with pytest.raises(ValueError, match="metric_target_missing"):
+        native_arena._metric_target_seed(tmp_path, 37, "aether/core/outcome_predictor.py")
