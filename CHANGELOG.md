@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.12.8] - 2026-12-22
+
+- Bound `APPLIED.json` receipts to exact Lab result and patch hashes, baseline/result tree digests, and the independent Lab post-check evaluator revision. Missing evaluator provenance now fails closed.
+- Kept all twin changes isolated to `arena_target/`; Stage B and self-evolution remain disabled.
+
+
 ## [0.12.7] - 2026-12-22
 
 - Raised the fail-closed Aether-data source-tree ceiling to the Owner-approved 500 MiB in the Genesis guard and size-limit configuration. No private data was pruned and Stage B/self-evolution remain disabled.
