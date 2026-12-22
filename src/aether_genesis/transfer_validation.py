@@ -133,7 +133,10 @@ class TransferValidator:
         calculated_artifact_sha = hashlib.sha256(
             envelope.artifact_json.encode("utf-8")
         ).hexdigest()
-        if not _sha(envelope.artifact_sha256) or calculated_artifact_sha != envelope.artifact_sha256:
+        if (
+            not _sha(envelope.artifact_sha256)
+            or calculated_artifact_sha != envelope.artifact_sha256
+        ):
             reasons.append("artifact_digest_mismatch")
         if not _sha(envelope.environment_sha256):
             reasons.append("invalid_environment_digest")
