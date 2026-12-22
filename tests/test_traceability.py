@@ -62,9 +62,17 @@ def test_done_requires_implementation_tests_exact_sha_ci_and_independent_evidenc
         ({"ci_conclusion": "failure"}, "BLOCKED", "ci_not_successful"),
         ({"ci_sha": "f" * 40}, "BLOCKED", "ci_sha_mismatch"),
         ({"result": "failed"}, "BLOCKED", "implementation_or_test_result_not_passed"),
-        ({"independent_validator": "qualified-model@rev"}, "BLOCKED", "independent_validator_matches_model"),
+        (
+            {"independent_validator": "qualified-model@rev"},
+            "BLOCKED",
+            "independent_validator_matches_model",
+        ),
         ({"source_path": "../outside.py"}, "BLOCKED", "unsafe_source_path"),
-        ({"independent_validation_result": "pending"}, "BLOCKED", "independent_validation_not_passed"),
+        (
+            {"independent_validation_result": "pending"},
+            "BLOCKED",
+            "independent_validation_not_passed",
+        ),
     ],
 )
 def test_incomplete_or_invalid_evidence_never_becomes_done(change, status, reason) -> None:
