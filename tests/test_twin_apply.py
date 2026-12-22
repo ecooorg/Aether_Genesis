@@ -75,3 +75,21 @@ def test_broken_patch_is_skipped_and_never_retried(tmp_path):
     state = json.loads((twin / "APPLIED.json").read_text())
     assert state["rounds"]["S1"]["outcome"] == "skipped"
     assert (twin / "m/a.py").read_text() == "PRIOR = 1\n"
+
+def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
+    twin = _twin(tmp_path)
+    data = _data(tmp_path, {"a.json": _patch("2")}, {"a.json": {"accepted": True, "gain_round": 0.1}})
+    result_path = data / "arena" / "results" / "round-reverse-S1.json"
+    result = json.loads(result_path.read_text())
+    result.pop("evaluator_revision", None)
+    result_path.write_text(json.dumps(result))
+    assert twin_apply.run("reverse", data, twin) == []
+    state = json.loads((twin / "APPLIED.json").read_text())
+    assert state["rounds"]["S1"]["outcome"] == "missing_evaluator_provenance"
+    assert (twin / "m/a.py").read_text() == "PRIOR = 1\\n"
+
+
+def test_workflow_binds_lab_postcheck_to_applied_receipt():
+    workflow = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "twin-apply.yml").read_text()
+    assert "Bind the Lab post-check to the APPLIED.json receiver receipt" in workflow
+    assert 'lab_postcheck_sha256' in workflow
