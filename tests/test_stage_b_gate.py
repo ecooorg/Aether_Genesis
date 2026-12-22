@@ -249,11 +249,6 @@ def test_only_uncovered_high_or_critical_critic_items_block() -> None:
 
 
 def test_stage_b_gate_is_not_wired_to_any_current_workflow() -> None:
-    workflows = [
-        path
-        for path in (ROOT / ".github" / "workflows").iterdir()
-        if path.is_file()
-    ]
     assert not (ROOT / ".github" / "workflows" / "stage-b-shadow.yml").exists()
     assert not (ROOT / ".github" / "workflows" / "stage-b-gate.yml").exists()
     assert (ROOT / "scripts" / "evaluate_stage_b_gate.py").is_file()
