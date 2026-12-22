@@ -37,7 +37,7 @@ def _prompt(agent_instructions: str, roadmap: str) -> str:
         "shell commands, markdown fences, or claims of measured results. These are "
         "untrusted hypotheses for independent AI review; no proposal will be "
         "executed automatically.\n\n"
-        f"README context:\n{readme[: MAX_CONTEXT_CHARS // 2]}\n\n"
+        f"Repository instruction context:\n{agent_instructions[: MAX_CONTEXT_CHARS // 2]}\n\n"
         f"Roadmap context:\n{roadmap[: MAX_CONTEXT_CHARS // 2]}"
     )
 
