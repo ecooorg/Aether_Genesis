@@ -3,7 +3,7 @@
     {
       "bytes": 94,
       "path": "src/aether_genesis/__init__.py",
-      "sha256": "41703ff8c1a447afc0dcc17b245e5552a724594a96e741a37e50829ba75a1fb8"
+      "sha256": "0cdbf3e099c62b45f37cec4c3f223a3e5788a177aff229adfb247bf3ab7f182e"
     },
     {
       "bytes": 4137,
@@ -41,9 +41,9 @@
       "sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f"
     },
     {
-      "bytes": 68257,
+      "bytes": 66373,
       "path": "src/aether_genesis/evolution.py",
-      "sha256": "c552161bd10fd282cf9c6929ff267fdd35f779f9b8d82f959d583a39f6003e97"
+      "sha256": "f282fd42b025022483e7b9bafd4057dc851cccface3e25a3011b456a7502f079"
     },
     {
       "bytes": 27762,
@@ -106,6 +106,11 @@
       "sha256": "8edc15d92c38cc589276e71911caf5db66b90b510da9fc4de6f6282cf4f94a61"
     },
     {
+      "bytes": 2491,
+      "path": "src/aether_genesis/parent_selection.py",
+      "sha256": "9ac37d68c2bd1200df96b10bd59cf3381390a93d564337ee9e6b4d59460670b3"
+    },
+    {
       "bytes": 4054,
       "path": "src/aether_genesis/patches.py",
       "sha256": "d3140e31f096e148839d4662faefbc2035c0262fa0e356775b0d2d6a894c59a1"
@@ -126,11 +131,6 @@
       "sha256": "7ab1a8306f64dc86fcf15741b0193169ae4584ebd2e90c93cdcf4d0c9e038b67"
     },
     {
-      "bytes": 7813,
-      "path": "src/aether_genesis/research.py",
-      "sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb"
-    },
-    {
       "bytes": 45509,
       "path": "src/aether_genesis/research_controls.py",
       "sha256": "08ec746cc56f60f21e415ba55afb24a3c3bec4b506ce7e98fe10edd5f9ee02cd"
@@ -139,6 +139,11 @@
       "bytes": 8855,
       "path": "src/aether_genesis/research_quality.py",
       "sha256": "12a71004a62b4cccebe095c6f4e10617829c5af62639f25fd92b8bd4bb8e1869"
+    },
+    {
+      "bytes": 7813,
+      "path": "src/aether_genesis/research.py",
+      "sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb"
     },
     {
       "bytes": 25891,
@@ -163,6 +168,6 @@
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
-  "source_commit": "e972450d522d6fdd437de7be20db3cbbc3c787a3",
-  "total_bytes": 348196
+  "source_commit": "96d3a9169d7df110157fc5bffb07b4385a9420d1",
+  "total_bytes": 348803
 }
