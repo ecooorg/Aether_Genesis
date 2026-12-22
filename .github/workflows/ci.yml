@@ -1,6 +1,7 @@
 name: CI
 
 # CI covers the digest-bound twin-application and fail-closed evaluator provenance tests.
+# APPLIED.json receipts are verified as valid newline-terminated JSON after application.
 
 on:
   push:
