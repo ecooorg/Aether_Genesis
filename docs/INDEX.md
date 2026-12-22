@@ -1,6 +1,6 @@
 # Documentation map
 
-Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and project workflow. This map identifies the authoritative document for each topic. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; repository-specific implementation status remains in ROADMAP.md and exact evidence.
+Read `AGENTS.md` first; it is the sole agent instruction entry point. This file is a subordinate locator for unique technical contracts only and does not define status, permissions or execution order. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; repository-specific implementation status remains in ROADMAP.md and exact evidence.
 
 | Topic | Authoritative document |
 |---|---|
@@ -20,7 +20,6 @@ Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and pr
 | Experiment queue and research controls | [EXPERIMENT_QUEUE.md](EXPERIMENT_QUEUE.md), [RESEARCH_CONTROLS.md](RESEARCH_CONTROLS.md) |
 | Integration and reuse boundaries | [INTEGRATIONS.md](INTEGRATIONS.md), [REUSE_MAP.md](REUSE_MAP.md) |
 | Project profile and release process | [PROJECT_PROFILE.md](PROJECT_PROFILE.md), [RELEASE_PROCESS.md](RELEASE_PROCESS.md) |
-| Self-improvement architecture | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) |
 | Model routing | [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) |
 | Agent roles | [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) |
 | Improvement lifecycle | [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md) |
