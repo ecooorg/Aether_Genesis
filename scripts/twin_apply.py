@@ -118,7 +118,13 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
         try:
             result_bytes = result_path.read_bytes()
             result = json.loads(result_bytes)
-            patches = result.get("patches") or {}
+            if result.get("schema") != "arena-result@1" or result.get("family") != family:
+                state["rounds"][stamp] = {"outcome": "wrong_result_identity"}
+                continue
+            patches = result.get("patches")
+            if not isinstance(patches, dict):
+                state["rounds"][stamp] = {"outcome": "invalid_patch_map"}
+                continue
             baseline_digest = tree_digest(twin)
         except (OSError, ValueError, TypeError) as error:
             state["rounds"][stamp] = {"outcome": f"bad_result_or_tree:{type(error).__name__}"}
@@ -130,9 +136,9 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
         accepted = sorted(
             (
                 name for name, verdict in patches.items()
-                if verdict.get("accepted") is True
+                if isinstance(name, str) and isinstance(verdict, dict) and verdict.get("accepted") is True
             ),
-            key=lambda name: -patches[name].get("gain_round", 0.0),
+            key=lambda name: -float(patches[name].get("gain_round") or 0.0),
         )
         entry = {
             "round_stamp": stamp,
@@ -155,6 +161,10 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
             continue
 
         for name in accepted:
+            if Path(name).name != name or name in {".", ".."}:
+                entry.setdefault("skipped", {})[name] = "unsafe_patch_name"
+                entry["outcome"] = "skipped"
+                continue
             patch_path = data / "arena" / "patches" / stamp / name
             try:
                 patch_bytes = patch_path.read_bytes()
