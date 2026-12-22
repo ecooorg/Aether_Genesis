@@ -10,6 +10,7 @@ from aether_genesis.model_orchestration import (
     ModelProfile,
     ModelRegistry,
     ModelRouter,
+    LifecycleOrchestrator,
     RoleRuntime,
     RoutingError,
     TaskRequest,
