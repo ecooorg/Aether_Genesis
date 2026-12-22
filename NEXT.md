@@ -48,7 +48,7 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Score process and result; implement calibrated, configurable Evolution Capability Index.
 - [ ] Publish category/overall scores, sample size, baseline, methodology/date, applicable confidence intervals and limitations.
 - [ ] Compare agents on identical tasks, inputs, criteria, budgets and comparable tools.
-- [ ] Preserve Lab neutrality and no-promotion authority.
+- [x] Preserve Lab neutrality and no-promotion authority.
 
 ### 5. Receiver-side revalidation
 - [ ] Receiver independently validates patches, knowledge, hypotheses, artifacts and research results.
@@ -70,7 +70,7 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Compatible task, role, routing, evidence, transfer, provenance and evaluation-result contracts across Genesis and Reverse.
 - [ ] Lab independently evaluates agents, routing, roles, transfers and evidence and reports discrepancies.
 - [ ] One versioned shared contract; no duplicate protocol implementations.
-- [ ] Preserve independent Genesis/Reverse architectures and evolution engines.
+- [x] Preserve independent Genesis/Reverse architectures and evolution engines.
 - [ ] Keep private Aether-data contents private; never copy them to public repositories.
 
 ### 8. Verification
@@ -79,11 +79,11 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Real interfaces are exercised in integration tests; mocks are not sole proof.
 
 ### 9. Safety
-- [ ] Production self-evolution remains disabled.
+- [x] Production self-evolution remains disabled.
 - [ ] Test-evolution remains disabled absent separate authorization.
-- [ ] No automatic candidate promotion to live `main`.
+- [x] No automatic candidate promotion to live `main`.
 - [ ] Preserve secrets/permissions, security gates, fail-closed behavior, retention limits and private-data boundaries.
-- [ ] New mechanisms remain in authorized isolated/shadow mode; no authority inferred from implementation.
+- [x] New mechanisms remain in authorized isolated/shadow mode; no authority inferred from implementation.
 
 ### 10. Ordered project phases
 - [ ] 1. Full four-repository audit.
@@ -130,7 +130,7 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [x] `docs/EXPERIMENT_QUEUE.md` defines the event-sourced queue contract and explicitly documents at-least-once semantics and current integration limits.
 - [ ] Complete Genesis-specific P0–P6 roadmap items applicable to this Owner plan; reconcile each checkbox with implementation and exact-SHA evidence.
 - [ ] Extend Genesis-owned `EvolutionEngine` only within the existing isolated opponent-target authority; do not merge Reverse's evolution mechanism.
-- [ ] Preserve Stage B NO-GO, candidate execution restrictions and all launch/security gates.
+- [x] Preserve Stage B NO-GO, candidate execution restrictions and all launch/security gates.
 - [ ] Complete Genesis CI: Ruff, mypy, pytest coverage, English artifact checks and all required workflows on the final SHA.
 
 **Current verified baseline:** `main` is `b7fb89797f9f58df7e3e2c5adc109eadb394d4f1`; exact-SHA CI run `51146142549` passed Ruff, mypy, pytest and signed security-policy attestation. Independent AI audit `51146413127` is still running. This is evidence for the implemented partial components only, not proof that the full Owner plan is implemented.
