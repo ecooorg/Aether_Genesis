@@ -33,7 +33,7 @@ def test_runner_persists_triage_and_deduplicates_across_cycles(
 ) -> None:
     repository = tmp_path / "repo"
     (repository / "docs").mkdir(parents=True)
-    (repository / "README.md").write_text("Aether Genesis research system", encoding="utf-8")
+    (repository / "AGENTS.md").write_text("Aether Genesis research system", encoding="utf-8")
     (repository / "docs" / "ROADMAP.md").write_text("Research roadmap", encoding="utf-8")
     proposals = [
         _proposal(

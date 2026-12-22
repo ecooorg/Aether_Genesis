@@ -20,7 +20,7 @@ MAX_CONTEXT_CHARS = 14_000
 MAX_PROPOSALS = 5
 
 
-def _prompt(readme: str, roadmap: str) -> str:
+def _prompt(agent_instructions: str, roadmap: str) -> str:
     return (
         "You are the research analyst for Aether Genesis, an evidence-driven cognitive "
         "evolution research project. Review the repository context below and return ONLY "
@@ -139,12 +139,12 @@ def run(
 ) -> int:
     timestamp = datetime.now(UTC).isoformat()
     try:
-        readme = (repository_root / "README.md").read_text(encoding="utf-8")
+        agent_instructions = (repository_root / "AGENTS.md").read_text(encoding="utf-8")
         roadmap = (repository_root / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
         history = load_history(history_file) if history_file is not None else []
         client = GeminiClient.from_environment()
         document, result, total_attempts, repair_attempted = _generate_valid_document(
-            client, _prompt(readme, roadmap)
+            client, _prompt(agent_instructions, roadmap)
         )
         cycle_id = output_path.parent.name or timestamp
         proposals, updated_history = assess_proposals(
