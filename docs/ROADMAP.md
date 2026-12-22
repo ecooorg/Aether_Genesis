@@ -56,7 +56,7 @@ Exit: offline research planning remains deterministic; optional model proposals 
 - [x] No-network, read-only-root, no-host-mount, non-root, capability-drop, seccomp, PID, memory, CPU and output controls in the Docker launch contract.
 - [x] Content-addressed candidate artifacts and parent/child lineage.
 - [x] Provider-neutral bounded candidate-generation contract and proposal validation.
-- [x] Deterministic quality/novelty parent selection, novelty scoring and MAP-Elites archive.
+- [x] Deterministic quality/novelty parent selection, novelty scoring and MAP-Elites archive; selector is isolated in `parent_selection.py` so cross-evolution can target it within the unchanged 50 KB candidate-file cap.
 - [x] Candidate-vs-baseline comparison with fail-closed rejection reasons and optional versioned capability floors.
 - [x] Bounded sequential candidate batches with ledger integrity checks and batch events.
 - [x] Population statistics and MAP-Elites occupancy reporting.

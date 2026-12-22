@@ -146,6 +146,9 @@ def test_comparison_rejects_regression_and_accepts_improvement() -> None:
 
 def test_parent_selector_is_deterministic_and_prefers_quality_novelty(tmp_path) -> None:
     from aether_genesis.evolution import ParentSelector
+    from aether_genesis.parent_selection import ParentSelector as ModularParentSelector
+
+    assert ParentSelector is ModularParentSelector
 
     ledger = EvidenceLedger(tmp_path / "events.db")
     archive = PopulationArchive(ledger, ArtifactStore(tmp_path / "artifacts"))
