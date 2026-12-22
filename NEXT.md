@@ -117,6 +117,13 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 **Completion rule:** a document, interface, added test, queued workflow or copied checkbox is not completion. Require working implementation, passing exact-SHA checks and linked evidence.
 
 ## Genesis-specific execution notes
+
+**Verified partial implementation on 2026-12-22:**
+- `src/aether_genesis/model_orchestration.py` implements provenance-validated immutable model profiles, deterministic capability/task-family routing, strict MR floor, budget/privacy/tool checks, seven 15-field role contracts, distinct injected role handlers and digest-bound handoffs. Unit coverage: `tests/test_model_orchestration.py`. This is not provider-integrated: no measured production model profiles are registered, so no real model selection or MR2 optimization is claimed.
+- `src/aether_genesis/transfer_validation.py` validates receiver identity, source allowlist/revision, artifact integrity/schema/path safety, dependencies, baseline/environment, independent evaluator, test verdict, evidence and rollback snapshot; it appends a decision to the existing evidence ledger. Unit coverage: `tests/test_transfer_validation.py`. It does not apply patches or perform rollback; ACCEPTED_WITH_LIMITATIONS and ROLLED_BACK transitions are not yet implemented.
+- Gemini research now loads `AGENTS.md` rather than a prohibited/missing root README; regression coverage is in `tests/test_gemini_research_runner.py`.
+- Exact-SHA Genesis CI run `51143033493` passed on `45820a66e8e201b71976a6f7240bc449d8a34733`; Ruff, mypy, pytest and signed security-review attestation passed. This verifies the partial implementation only; all owner-plan checkboxes remain open until their full acceptance criteria are met.
+
 - [x] `docs/ROADMAP.md` exists and is the repository's capability/status ledger.
 - [x] `docs/EXPERIMENT_QUEUE.md` defines the event-sourced queue contract and explicitly documents at-least-once semantics and current integration limits.
 - [ ] Complete Genesis-specific P0–P6 roadmap items applicable to this Owner plan; reconcile each checkbox with implementation and exact-SHA evidence.
