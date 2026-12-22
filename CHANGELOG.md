@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.17] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-cross-evolution-contract-evidence-r1`.
+
+
 ## [0.12.16] - 2026-12-22
 
 - Completed change cycle: `2026-12-22-owner-plan-lifecycle-r1`.
