@@ -257,9 +257,9 @@ def test_stage_b_gate_is_not_wired_to_any_current_workflow() -> None:
     assert not (ROOT / ".github" / "workflows" / "stage-b-shadow.yml").exists()
     assert not (ROOT / ".github" / "workflows" / "stage-b-gate.yml").exists()
     assert (ROOT / "scripts" / "evaluate_stage_b_gate.py").is_file()
-    invoked = []
-    for path in workflows:
-        workflow_text = path.read_text(encoding="utf-8")
-        if "evaluate_stage_b_gate.py" in workflow_text:
-            invoked.append(path)
-    assert not invoked
+    audit = ROOT / ".github" / "workflows" / "independent-ai-security-audit.yml"
+    audit_text = audit.read_text(encoding="utf-8")
+    assert "python scripts/evaluate_stage_b_gate.py" in audit_text
+    assert "stage-b-gate.json" in audit_text
+    assert "Attest automated Stage B gate decision" in audit_text
+    assert not (ROOT / ".github" / "workflows" / "stage-b-shadow.yml").exists()
