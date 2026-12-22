@@ -1,13 +1,15 @@
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
+import json
 from pathlib import Path
 
 import pytest
 
 from aether_genesis.model_orchestration import (
     ROLE_NAMES,
+    HandoffRecord,
     LifecycleOrchestrator,
     ModelProfile,
     ModelRegistry,
@@ -372,3 +374,30 @@ def test_model_registry_rejects_unknown_schema(tmp_path: Path) -> None:
     path.write_text('{"schema_version":"unknown","profiles":[]}', encoding="utf-8")
     with pytest.raises(RoutingError, match="unsupported"):
         ModelRegistry.from_file(path)
+
+
+def test_shared_agent_contract_manifest_matches_genesis_runtime() -> None:
+    manifest_path = Path(__file__).parents[1] / "config" / "agent-contract-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["schema_version"] == "aether-agent-contract-manifest@1"
+    assert tuple(manifest["role_ids"]) == ROLE_NAMES
+    assert manifest["execution_authority"] is False
+    assert manifest["promotion_authority"] is False
+
+    role_mapping = manifest["role_contract_field_mappings"]["genesis"]
+    role_contracts = default_role_contracts()
+    assert {item.role_id: item.required_tier for item in role_contracts} == (
+        manifest["role_minimum_tiers"]
+    )
+    assert set(role_mapping) == set(manifest["role_contract_required_fields"])
+    for contract in role_contracts:
+        values = asdict(contract)
+        assert all(values[actual] is not None for actual in role_mapping.values())
+
+    model_mapping = manifest["model_profile_field_mappings"]["genesis"]
+    assert set(model_mapping.values()) == set(ModelProfile.__dataclass_fields__)
+    handoff_mapping = manifest["handoff_field_mappings"]["genesis"]
+    assert set(handoff_mapping.values()) == set(HandoffRecord.__dataclass_fields__)
+    assert tuple(role for role, _ in LifecycleOrchestrator._STAGES) == tuple(
+        manifest["lifecycle_sequence"]
+    )
