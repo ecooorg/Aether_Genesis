@@ -108,3 +108,9 @@ def test_workflow_binds_lab_postcheck_to_applied_receipt():
     assert 'lab_postcheck_sha256' in workflow
     assert 'pyproject.toml' in workflow
     assert 'polygon/__init__.py' in workflow
+
+def test_receiver_tree_digest_excludes_its_own_applied_receipt(tmp_path):
+    twin = _twin(tmp_path)
+    before = twin_apply.tree_digest(twin)
+    (twin / "APPLIED.json").write_text('{"rounds": {}}\\n', encoding="utf-8")
+    assert twin_apply.tree_digest(twin) == before
