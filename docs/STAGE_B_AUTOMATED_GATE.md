@@ -104,46 +104,11 @@ The gate writes stage-b-gate.json with:
 
 The output is attested by the independent AI security audit workflow. A GO decision is valid only for the exact commit and image named in the report.
 
-## Producer status (2026-12-18)
 
-- `adversarial.yml` — implemented. `scripts/adversarial_suite.py` runs all 21 required tests against the real rootless
-  worker on two layers: the policy layer (`DockerRootlessRunner.run`) and the container layer (the same `docker run`
-  command with the harness replaced, i.e. assuming the language policy is bypassed). `container_escape` and
-  `host_kernel_escape` are indicator tests (no capabilities, no_new_privs, seccomp, rootless user-namespace mapping,
-  refused mount/unshare/setuid/bpf/keyctl, read-only kernel interfaces); no kernel exploit is attempted. The report is
-  signed by a separate job and collected by the audit workflow only from a successful run on the exact commit.
-- `recovery.yml` — implemented (`scripts/recovery_drills.py`): daemon restart, power loss (SIGKILL during ledger
-  writes), SQLite corruption with restore from an online backup, disk full on a 256 KiB tmpfs, artifact-store damage,
-  and a clean-machine restore on a second VM verified against the ledger checkpoint, which is signed together with
-  the report (anchored in the public Sigstore log).
-- `holdout.yml` and `evaluator.yml` — implemented (`scripts/holdout_evaluator.py`). The holdout corpus is derived
-  from the repository secret `AETHER_HOLDOUT_SEED` inside evaluator jobs only; the manifest publishes a signed sha256
-  commitment. The evaluator uses three VMs (inputs without labels, candidate run without secrets, scoring), records
-  the kernel boot ids and fails closed if the candidate VM sees a secret or a deliberately wrong candidate passes.
-  Both stay inactive (notice, no failure) until the owner creates the `AETHER_HOLDOUT_SEED` secret.
+## Current workflow boundary
 
-## Stage B shadow evolution (2026-12-18)
+The current repository contains the independent security-audit, adversarial, recovery, holdout, evaluator, rootless-runtime and source-size-guard workflows. The deterministic Stage B decision is produced by `scripts/evaluate_stage_b_gate.py` from signed evidence bound to one exact commit and worker image.
 
-`stage-b-shadow.yml` runs as a continuous chain (owner decision 2026-12-18): each successful cycle dispatches the next; it pauses when no candidate can be generated (model quota) and an hourly schedule resumes it. It also starts after every audit. It proceeds only when the signed gate
-of the current main commit is GO (signature verified, `stage_b_authorized: true`, same commit). Then
-`scripts/stage_b_shadow.py` generates `solve(values)` candidates with the Gemini cascade from public task
-descriptions (no holdout data), executes them in the rootless worker on a candidate VM without secrets or write
-permission, and scores them on a separate evaluator VM against the secret holdout. Nothing is promoted, merged or
-reused as a parent; the output is a signed shadow report.
+There is no `.github/workflows/stage-b-shadow.yml` in the current repository. The active `.github/workflows/development-evolution.yml` is the Stage A development-evolution runner; it is not Stage B shadow evolution and does not authorize model-generated candidate execution. Historical descriptions of the removed Stage B shadow workflow and dated producer status are archived in private `ecooorg/Aether-data` and are not current operating instructions.
 
-## Evolution lineage of the shadow run (2026-12-19)
-
-Core C2 (owner decision 2026-12-19): `main` is the only permanent branch. The shadow population is uploaded by every
-cycle as the artifact `genesis-population` and continued by the next cycle from the newest one
-(`scripts/fetch_artifact_store.py`; fallback: the permanent copy in `ecooorg/Aether_Lab` `data/evolution/genesis/`,
-whose Git history there holds every generation; until 2026-12-19 the population lived on branch `genesis-evolution`).
-`archive/<task>.json` holds each task's best program with
-its hidden score, parent and generation; `generations.jsonl` has one line per cycle (improvements, best score per
-task, fully solved tasks); `README.md` shows the current population. Each cycle mutates the archived best ("it passes
-N of 40 hidden cases, improve it") next to fresh variants, and a new program replaces the best only with a strictly
-better score from the separate evaluator VM. Each generation carries its `evo(genesis): generation N: ...` message in
-`LAST_GENERATION.txt`. Every improvement in `generations.jsonl` keeps its program (`source`, `source_sha256`,
-`parent_sha256`, `model`), so the whole trajectory survives, not only the current best (owner 2026-12-19). The benchmark has 10 tasks (five harder ones added: DP, prefix sums, pairs). The population is
-data, never merged into main. Lab submissions leave as the artifact `lab-submissions`; the submission history for
-`--existing` is the artifact `lab-submissions-history`.
-
+The gate remains fail-closed. Missing, unverified or mismatched evidence produces NO-GO. No documentation, historical report or agent may override that result.

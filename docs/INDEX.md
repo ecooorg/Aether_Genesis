@@ -38,4 +38,4 @@ Read AGENTS.md first. It defines instruction hierarchy, safety boundaries and pr
 - These specifications define target behavior. They do not prove implementation, enablement or authorization.
 - Use ROADMAP.md and exact code/test/CI evidence for current implementation status.
 - Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
-- Historical plans, dated snapshots and completed cycle reports are archived in private Aether-data and are not current instructions.
+- Historical plans, dated snapshots, superseded launch descriptions and completed cycle reports are archived in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`; they are not current instructions. No historical archive directory is kept in this public repository.
