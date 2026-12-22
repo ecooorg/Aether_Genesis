@@ -40,3 +40,8 @@ def test_author_report_fails_closed_without_lab_evaluator_provenance(monkeypatch
 
     with pytest.raises(RuntimeError, match="lab_evaluator_provenance_invalid"):
         native_arena._evaluator_evidence(MissingProvenance())
+
+
+def test_author_workflow_checks_out_lab_evaluator_version_source():
+    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "arena-patch.yml"
+    assert "polygon" in workflow.read_text(encoding="utf-8")
