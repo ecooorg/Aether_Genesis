@@ -92,7 +92,7 @@ jobs:
           from pathlib import Path
           from runner import rollback_tree
 
-          receipt = rollback_tree(Path("/tmp/twin-baseline"), Path("twin"))
+          receipt = rollback_tree(Path("/tmp/twin-baseline"), Path("arena_target"))
           Path("lab-rollback.json").write_text(
               json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
           )
