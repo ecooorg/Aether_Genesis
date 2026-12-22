@@ -2,7 +2,9 @@
 
 ## [0.12.6] - 2026-12-22
 
-- Completed change cycle: `2026-12-22-arena-target-authority-docs-cleanup-2`.
+- Corrected Stage B shadow policy to the current fail-closed NO-GO state; removed the obsolete blanket shadow authorization.
+- Aligned cross-evolution documentation with the actual isolated `arena_target/` paths and bidirectional receiver rules; added regression tests for the path contract.
+- Kept Stage B shadow execution and self-evolution disabled. No runtime autonomy or promotion gate was enabled.
 
 
 ## [0.12.5] - 2026-12-22
