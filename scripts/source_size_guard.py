@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MB = 1024 * 1024
 REPO_CAP = 20 * MB
-DATA_CAP = 300 * MB
+DATA_CAP = 500 * MB
 DATA_REPO = "ecooorg/Aether-data"
 
 
