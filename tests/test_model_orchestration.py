@@ -169,3 +169,68 @@ def test_handoff_rejects_self_approval_identity() -> None:
             result="done",
             validation_status="accepted",
         )
+
+
+
+def test_role_runtime_requires_distinct_handlers_and_keeps_outputs_untrusted() -> None:
+    from aether_genesis.model_orchestration import RoleRuntime, ROLE_NAMES
+
+    model = profile(
+        tier=3,
+        task_families=ROLE_NAMES,
+        capabilities=tuple(ROLE_NAMES),
+        tools=(),
+    )
+    handlers = {
+        role: (lambda contract, selected, payload, role_id=role: {
+            "role": role_id,
+            "contract": contract.version,
+            "model": selected.profile_id,
+            "input": dict(payload),
+        })
+        for role in ROLE_NAMES
+    }
+    runtime = RoleRuntime(ModelRouter(ModelRegistry((model,))), handlers)
+    result = runtime.execute(
+        "researcher",
+        request(
+            role="researcher",
+            task_family="researcher",
+            required_tier=2,
+            required_capabilities=("researcher",),
+            allowed_tools=(),
+        ),
+        {"question": "measure transfer"},
+        now=NOW,
+    )
+    assert result.status == "UNTRUSTED_OUTPUT"
+    assert result.output is not None
+    assert result.output["role"] == "researcher"
+
+
+def test_role_runtime_blocks_below_role_floor_and_rejects_shared_handler() -> None:
+    from aether_genesis.model_orchestration import RoleRuntime, ROLE_NAMES
+
+    shared = lambda contract, selected, payload: {"ok": True}
+    with pytest.raises(RoutingError, match="distinct callables"):
+        RoleRuntime(ModelRouter(ModelRegistry()), {role: shared for role in ROLE_NAMES})
+
+    model = profile(tier=1, task_families=("strategic_architect",))
+    handlers = {
+        role: (lambda contract, selected, payload: {"role": contract.role_id})
+        for role in ROLE_NAMES
+    }
+    runtime = RoleRuntime(ModelRouter(ModelRegistry((model,))), handlers)
+    with pytest.raises(RoutingError, match="below the role"):
+        runtime.execute(
+            "strategic_architect",
+            request(
+                role="strategic_architect",
+                task_family="strategic_architect",
+                required_tier=1,
+                required_capabilities=("research",),
+                allowed_tools=(),
+            ),
+            {"goal": "design"},
+            now=NOW,
+        )

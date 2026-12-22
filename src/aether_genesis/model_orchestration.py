@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -400,3 +400,103 @@ def verify_handoff(record: HandoffRecord, *, expected_input_digest: str) -> bool
     claimed = payload.pop("record_digest")
     payload["timestamp"] = record.timestamp.isoformat()
     return _canonical_digest(payload) == claimed
+
+
+@dataclass(frozen=True, slots=True)
+class RoleExecution:
+    role_id: str
+    status: str
+    profile_id: str | None
+    input_digest: str
+    output_digest: str | None
+    output: dict[str, Any] | None
+    route_decision_digest: str
+    occurred_at: datetime
+    error_code: str | None
+
+
+class RoleRuntime:
+    """Execute role-specific handlers only after the MR floor is qualified.
+
+    Handlers are injected adapters. They receive a distinct role contract and selected
+    model profile; their output is always untrusted and cannot approve itself.
+    """
+
+    def __init__(
+        self,
+        router: ModelRouter,
+        handlers: Mapping[
+            str, Callable[[RoleContract, ModelProfile, Mapping[str, Any]], Mapping[str, Any]]
+        ],
+    ) -> None:
+        contracts = {item.role_id: item for item in default_role_contracts()}
+        if set(handlers) != set(contracts):
+            raise RoutingError("a distinct handler is required for each of the seven roles")
+        if len({id(handler) for handler in handlers.values()}) != len(handlers):
+            raise RoutingError("role handlers must be distinct callables")
+        self.router = router
+        self.contracts = contracts
+        self.handlers = dict(handlers)
+
+    def execute(
+        self,
+        role_id: str,
+        request: TaskRequest,
+        input_payload: Mapping[str, Any],
+        *,
+        now: datetime | None = None,
+    ) -> RoleExecution:
+        if role_id not in self.contracts:
+            raise RoutingError("unknown role")
+        contract = self.contracts[role_id]
+        if request.role != role_id:
+            raise RoutingError("task role does not match executing role")
+        if request.required_tier < contract.required_tier:
+            raise RoutingError("task tier is below the role's minimum model requirement")
+        input_digest = _canonical_digest(dict(input_payload))
+        instant = _now(now)
+        decision = self.router.route(request, now=instant)
+        if decision.status != "ROUTED" or decision.selected_profile_id is None:
+            return RoleExecution(
+                role_id=role_id,
+                status="BLOCKED_MODEL_CAPABILITY",
+                profile_id=None,
+                input_digest=input_digest,
+                output_digest=None,
+                output=None,
+                route_decision_digest=decision.decision_digest,
+                occurred_at=instant,
+                error_code="BLOCKED_MODEL_CAPABILITY",
+            )
+        profile = self.router.registry.get(decision.selected_profile_id)
+        if profile is None:
+            raise RoutingError("selected model profile disappeared from registry")
+        try:
+            raw_output = self.handlers[role_id](contract, profile, input_payload)
+            if not isinstance(raw_output, Mapping):
+                raise RoutingError("role handler output must be a mapping")
+            output = dict(raw_output)
+            output_digest = _canonical_digest(output)
+            return RoleExecution(
+                role_id=role_id,
+                status="UNTRUSTED_OUTPUT",
+                profile_id=profile.profile_id,
+                input_digest=input_digest,
+                output_digest=output_digest,
+                output=output,
+                route_decision_digest=decision.decision_digest,
+                occurred_at=instant,
+                error_code=None,
+            )
+        except Exception as exc:
+            return RoleExecution(
+                role_id=role_id,
+                status="FAILED",
+                profile_id=profile.profile_id,
+                input_digest=input_digest,
+                output_digest=None,
+                output=None,
+                route_decision_digest=decision.decision_digest,
+                occurred_at=instant,
+                error_code=type(exc).__name__,
+            )
