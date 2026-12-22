@@ -3,7 +3,7 @@
     {
       "bytes": 94,
       "path": "src/aether_genesis/__init__.py",
-      "sha256": "e856360c596ac3d167e0f43e11e39fa1e2835d1bab4b6d6cc0a60625811b9798"
+      "sha256": "41703ff8c1a447afc0dcc17b245e5552a724594a96e741a37e50829ba75a1fb8"
     },
     {
       "bytes": 4137,
@@ -31,9 +31,9 @@
       "sha256": "1c8cd3679e55da4a1cf47a47d812f546074e9a87a0073197f44255061a6ab2b1"
     },
     {
-      "bytes": 8583,
+      "bytes": 9176,
       "path": "src/aether_genesis/evaluation.py",
-      "sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19"
+      "sha256": "ce78e6c5ba1c256338408a645eab5882e584c6a8e3c413b88ff3edcf58989fe6"
     },
     {
       "bytes": 14702,
@@ -151,6 +151,11 @@
       "sha256": "c14bd50321cc788f96d49587880c0e5415e603038f5edd45257889533c7366d9"
     },
     {
+      "bytes": 3589,
+      "path": "src/aether_genesis/self_improvement_outcomes.py",
+      "sha256": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d"
+    },
+    {
       "bytes": 21753,
       "path": "src/aether_genesis/skill_learning.py",
       "sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026"
@@ -158,6 +163,6 @@
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
-  "source_commit": "eb29f99ceffc38a0a1087502733ff508ae9572f8",
-  "total_bytes": 344014
+  "source_commit": "e972450d522d6fdd437de7be20db3cbbc3c787a3",
+  "total_bytes": 348196
 }
