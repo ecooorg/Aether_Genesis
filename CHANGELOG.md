@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.12] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-genesis-arena-evidence-r1`.
+
+
 ## [0.12.11] - 2026-12-22
 
 - Completed change cycle: `2026-12-22-genesis-arena-author-run-r1`.
