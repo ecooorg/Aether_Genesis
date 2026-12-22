@@ -106,3 +106,4 @@ def test_workflow_binds_lab_postcheck_to_applied_receipt():
     assert "Bind the Lab post-check to the APPLIED.json receiver receipt" in workflow
     assert 'lab_postcheck_sha256' in workflow
     assert 'pyproject.toml' in workflow
+    assert 'polygon/__init__.py' in workflow
