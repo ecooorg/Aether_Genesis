@@ -86,3 +86,9 @@ def test_cross_evolution_target_path_matches_current_workflow() -> None:
     assert "isolated `arena_target/` copies in Aether_Reverse and Aether_Genesis" in agents
     assert "Aether_Reverse/twin/" not in agents
     assert "main/arena_target" in agents
+
+
+def test_genesis_arena_target_is_not_a_self_evolution_target() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "may be modified only by Reverse-originated patches" in agents
+    assert "must never receive Genesis self-target mutations" in agents
