@@ -25,29 +25,49 @@ from aether_genesis.evolution import (  # noqa: E402
 
 
 def _single_edit(before: str, after: str) -> dict[str, str] | None:
+    """Create one receiver-safe edit, expanding context until the find text is unique."""
     matcher = difflib.SequenceMatcher(a=before, b=after, autojunk=False)
-    changes = [row for row in matcher.get_opcodes() if row[0] != "equal"]
-    if not changes:
+    opcodes = matcher.get_opcodes()
+    changed = [index for index, row in enumerate(opcodes) if row[0] != "equal"]
+    if not changed:
         return None
-    _, a_start, _, b_start, _ = changes[0]
-    _, _, a_end, _, b_end = changes[-1]
-    find = before[a_start:a_end]
-    replacement = after[b_start:b_end]
-    if not find:
-        if a_start < len(before):
-            find = before[a_start:a_start + 1]
-            replacement = after[b_start:b_end + 1]
-        elif a_start > 0:
-            find = before[a_start - 1:a_start]
-            replacement = after[b_start - 1:b_end]
-    if not find or before.count(find) != 1:
-        return None
-    if len(find.encode("utf-8")) > 16 * 1024:
-        return None
-    if len(replacement.encode("utf-8")) > 16 * 1024:
-        return None
-    return {"find": find, "replace": replacement}
-
+    first, last = changed[0], changed[-1]
+    _, a_start, _, b_start, _ = opcodes[first]
+    _, _, a_end, _, b_end = opcodes[last]
+    left = opcodes[first - 1] if first > 0 and opcodes[first - 1][0] == "equal" else None
+    right = (
+        opcodes[last + 1]
+        if last + 1 < len(opcodes) and opcodes[last + 1][0] == "equal"
+        else None
+    )
+    while True:
+        find = before[a_start:a_end]
+        replacement = after[b_start:b_end]
+        find_bytes = len(find.encode("utf-8"))
+        replacement_bytes = len(replacement.encode("utf-8"))
+        if find and before.count(find) == 1:
+            if find_bytes <= 16 * 1024 and replacement_bytes <= 16 * 1024:
+                return {"find": find, "replace": replacement}
+            return None
+        if find_bytes > 16 * 1024 or replacement_bytes > 16 * 1024:
+            return None
+        expanded = False
+        if left is not None:
+            available = min(a_start - left[1], b_start - left[3])
+            if available > 0:
+                take = min(32, available)
+                a_start -= take
+                b_start -= take
+                expanded = True
+        if right is not None:
+            available = min(right[2] - a_end, right[4] - b_end)
+            if available > 0:
+                take = min(32, available)
+                a_end += take
+                b_end += take
+                expanded = True
+        if not expanded:
+            return None
 
 
 def _evaluator_evidence(runner: Any) -> dict[str, str]:
@@ -190,11 +210,20 @@ def main(argv: list[str] | None = None) -> int:
         and item.name != "MANIFEST.json"
     }
     written = 0
+    patch_extraction_failures: list[dict[str, str]] = []
     for index, row in enumerate(result["results"]):
         if row.get("accepted") is not True:
             continue
         candidate_root = candidate_dir / f"candidate-{index:03d}"
+        if not candidate_root.is_dir():
+            patch_extraction_failures.append({
+                "candidate_sha256": str(row.get("candidate_sha256", "")),
+                "mutation": str(row.get("mutation", "")),
+                "reason": "candidate_tree_missing",
+            })
+            continue
         edits: list[dict[str, str]] = []
+        failure_reason = ""
         for path, original in sorted(baseline_files.items()):
             candidate = candidate_root / path
             if not candidate.is_file():
@@ -205,10 +234,15 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             edit = _single_edit(before, after)
             if edit is None:
-                edits = []
+                failure_reason = "no_unique_single_edit"
                 break
             edits.append({"path": path, **edit})
-        if not edits or len(edits) > 8:
+        if failure_reason or not edits or len(edits) > 8:
+            patch_extraction_failures.append({
+                "candidate_sha256": str(row.get("candidate_sha256", "")),
+                "mutation": str(row.get("mutation", "")),
+                "reason": failure_reason or ("edit_limit_exceeded" if len(edits) > 8 else "no_file_diff"),
+            })
             continue
         patch = {"schema": "arena-patch@1", "twin": "aether_reverse", "edits": edits}
         name = f"genesis-{index:03d}.json"
@@ -226,6 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         "noise": noise,
         "result": result,
         "patches_written": written,
+        "patch_extraction_failures": patch_extraction_failures,
         **_evaluator_evidence(runner),
     }
     (args.out / "arena-patch-report.json").write_text(
