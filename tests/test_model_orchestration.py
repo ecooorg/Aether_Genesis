@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -353,3 +354,21 @@ def test_lifecycle_blocks_when_independent_evaluator_profile_is_unavailable() ->
     )
     assert result.status == "BLOCKED_MODEL_CAPABILITY"
     assert any(item.stage == "evaluator" for item in result.events)
+
+
+
+def test_committed_model_registry_is_empty_until_measured_profiles_exist() -> None:
+    registry_path = Path(__file__).parents[1] / "config" / "model_profiles.json"
+    registry = ModelRegistry.from_file(registry_path)
+    assert registry.profiles() == ()
+    decision = ModelRouter(registry).route(
+        request(), now=NOW
+    )
+    assert decision.status == "BLOCKED_MODEL_CAPABILITY"
+
+
+def test_model_registry_rejects_unknown_schema(tmp_path: Path) -> None:
+    path = tmp_path / "registry.json"
+    path.write_text('{"schema_version":"unknown","profiles":[]}', encoding="utf-8")
+    with pytest.raises(RoutingError, match="unsupported"):
+        ModelRegistry.from_file(path)
