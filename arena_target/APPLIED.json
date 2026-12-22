@@ -7,6 +7,17 @@
     "20261221T065042Z": {
       "accepted": [],
       "outcome": "none_accepted"
+    },
+    "20261222T125056Z": {
+      "accepted": [],
+      "baseline_tree_sha256": "b7dfedd8c67d6c7c2ddc8ba7a6bb441b1a4d56cdbff578ff564f182b3170e366",
+      "evaluator_revision": null,
+      "evaluator_version": null,
+      "lab_result_sha256": "6a8c10fdd0308f43f57dec097d3fd36cc9aafca627e2d6511543d4b5b7169f92",
+      "outcome": "missing_evaluator_provenance",
+      "resulting_tree_sha256": "b7dfedd8c67d6c7c2ddc8ba7a6bb441b1a4d56cdbff578ff564f182b3170e366",
+      "round_stamp": "20261222T125056Z",
+      "tree_digest_schema": "aether-tree-sha256@1"
     }
   },
   "schema": "twin-applied@1"
