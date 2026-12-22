@@ -154,7 +154,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 Aether Genesis is a standalone research system for evidence-driven cognitive improvement and controlled candidate evolution. Its core loop is observe → identify a capability gap → formulate falsifiable goals → propose experiments → execute isolated candidates → independently evaluate → retain or reject evidence-backed results. It is not currently an autonomous production self-modification system.
 
 Related repositories:
-- `ecooorg/Aether_Reverse` is a sibling production system, not a predecessor. Together with Genesis it competes on the shared proving ground `ecooorg/Aether_Lab` and runs its own test evolution and autonomy level A2. Treat it as a read-only reference.
+- `ecooorg/Aether_Reverse` is a sibling production system, not a predecessor. Together with Genesis it competes on the shared proving ground `ecooorg/Aether_Lab`. Its runtime autonomy level A2 does not grant self-evolution authority; both production and test self-evolution are disabled. Treat it as a read-only reference.
 - `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab` are archived. Their material is used only as pinned historical sources (for example the ACE curriculum import from an immutable `Cognitive_Lab` commit).
 
 Never modify any of these repositories as part of Genesis work unless the owner explicitly authorizes a separate task. Genesis must remain independently buildable and must not acquire runtime dependencies on them by assumption.
@@ -168,10 +168,11 @@ Current Stage B policy: shadow execution is disabled. The automated gate is a fa
 ### First steps
 
 Before changing code:
-1. Read `docs/ROADMAP.md` and `docs/PRE_EVOLUTION_PLAN.md`; use them as the authoritative ordered plan and P0–P6 gate definitions.
-2. Read `docs/ARCHITECTURE.md`, `docs/PROJECT_PROFILE.md`, `docs/THREAT_MODEL.md` and `docs/SAFETY_AND_GOVERNANCE.md` for the relevant trust boundary.
-3. Inspect the actual implementation, tests, CI workflows and current `main` SHA. Documentation and checkpoints are not proof of current state.
-4. For a specialized change, read the linked focused document before editing that area.
+1. Read this `AGENTS.md` first. It is the sole agent instruction entry point.
+2. Inspect the current `main` SHA, source code, configuration, workflow definitions, schemas and tests before interpreting any status claim.
+3. Use `docs/INDEX.md` only to locate a unique technical contract; it is navigation, not an authority source.
+4. Use `docs/ROADMAP.md` and `docs/EXPERIMENT_QUEUE.md` only as subordinate planning records. They cannot override code, current Owner chat instructions, security gates or exact-SHA evidence.
+5. For a specialized change, inspect the implementation and its tests first; consult a focused specification only where the contract cannot be derived from code.
 
 ### Self-improvement documentation
 
@@ -217,9 +218,9 @@ Run the narrowest relevant test first, then the full checks above for changes af
 
 ### P0–P6 execution discipline
 
-The owner has authorized continuous development of this repository. Continue through all authorized, executable tasks without asking for per-task confirmation or stopping at intermediate milestones.
+The Owner authorizes AI-only development through chat instructions. Continue authorized, executable tasks without per-task confirmation; never infer permission to execute candidate code or promote a release from a plan document.
 
-1. Work from the next incomplete task in `docs/PRE_EVOLUTION_PLAN.md`; respect dependencies and preserve the P0–P6 order.
+1. Work from the next applicable item in the current Owner-approved scope and verified code dependencies. Do not rely on the removed or missing `docs/PRE_EVOLUTION_PLAN.md`.
 2. Implement, test, document and record evidence for each task. Continue independent work while another check or external task is pending.
 3. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
 4. If a task needs unavailable infrastructure, credentials or a separate-model audit, record it as externally blocked with exact evidence and the automated prerequisite. Do not substitute human review. Continue every other unblocked task; do not mark the gate complete.
@@ -250,7 +251,7 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 
 ### Focused references
 
-- P0–P6 tasks and first-run limits: `docs/PRE_EVOLUTION_PLAN.md`
+- Current experiment candidates and research controls: `docs/EXPERIMENT_QUEUE.md`, `docs/RESEARCH_CONTROLS.md`
 - Architecture and trust zones: `docs/ARCHITECTURE.md`
 - Threats and residual risks: `docs/THREAT_MODEL.md`
 - Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
