@@ -95,5 +95,8 @@ def test_ai_only_documentation_entrypoint():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert not (ROOT / "README.md").exists()
     assert "AI-only development and documentation contract" in agents
-    assert "Owner evaluates project state and directs development only through conversations with AI assistants" in agents
+    assert (
+        "Owner evaluates project state and directs development only through conversations with AI assistants"
+        in agents
+    )
     assert "AGENTS.md is the first and sole authoritative entry point" in agents
