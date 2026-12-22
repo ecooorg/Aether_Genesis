@@ -31,6 +31,7 @@ def _data(tmp: Path, patches: dict, results: dict) -> Path:
         (data / "arena/patches/S1" / name).write_text(json.dumps(patch))
     result = {
         "schema": "arena-result@1",
+        "family": "reverse",
         "evaluator_revision": "a" * 40,
         "evaluator_version": "0.14.11",
         "patches": results,
