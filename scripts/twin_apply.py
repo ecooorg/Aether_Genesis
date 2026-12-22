@@ -86,6 +86,7 @@ def apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None
 
 def tree_digest(root: Path) -> str:
     """Canonical target-tree digest shared with the independent Lab post-check."""
+    # Keep this algorithm aligned with Aether_Lab.ops.arena.runner._tree_digest.
     digest = hashlib.sha256()
     for item in sorted(root.rglob("*")):
         relative = item.relative_to(root).as_posix()
