@@ -53,6 +53,9 @@ class ModelProfile:
     revision: str
     tier: int
     capabilities: tuple[str, ...]
+    task_families: tuple[str, ...]
+    limitations: tuple[str, ...]
+    config_version: str
     modalities: tuple[str, ...]
     tools: tuple[str, ...]
     context_window: int
@@ -81,8 +84,10 @@ class ModelProfile:
             raise RoutingError("provider, model_id and revision are required")
         if self.tier not in TIERS:
             raise RoutingError("tier must be between MR0 and MR3")
-        if not self.capabilities or not self.modalities:
-            raise RoutingError("capabilities and modalities must be explicit")
+        if not self.capabilities or not self.task_families or not self.modalities:
+            raise RoutingError("capabilities, task_families and modalities must be explicit")
+        if not self.config_version.strip():
+            raise RoutingError("config_version is required")
         if self.context_window <= 0 or self.max_input_tokens <= 0 or self.max_output_tokens <= 0:
             raise RoutingError("context and token limits must be positive")
         if self.max_input_tokens > self.context_window:
@@ -235,6 +240,8 @@ class ModelRouter:
             return "below_minimum_tier"
         if now < _now(profile.evaluated_at) or now >= _now(profile.expires_at):
             return "measurement_not_current"
+        if request.task_family not in profile.task_families:
+            return "task_family_not_measured"
         if not set(request.required_capabilities) <= set(profile.capabilities):
             return "missing_capability"
         if not set(request.required_modalities) <= set(profile.modalities):
