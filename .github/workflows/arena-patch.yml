@@ -3,6 +3,7 @@ name: Arena patches
 # Genesis improves the Reverse twin with its native deterministic mutation and population-selection strategy.
 # Lab's hidden anchor and fresh set independently score every complete candidate tree; only accepted, manifest-bound single-file edits are emitted as read-only artifacts.
 # No live core or main tree is modified.
+# Owner package-2 execution: refresh the bounded candidate artifact after receiver/evaluator verification.
 on:
   push:
     branches: [main]
