@@ -133,7 +133,7 @@ jobs:
           canonical = json.dumps(report, sort_keys=True, separators=(",", ":")).encode("utf-8")
           matches[0]["lab_postcheck"] = report
           matches[0]["lab_postcheck_sha256"] = hashlib.sha256(canonical).hexdigest()
-          state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           PY
       - name: Retain the independent Lab post-check receipt
         if: ${{ always() && (hashFiles('lab-postcheck.json') != '' || hashFiles('lab-rollback.json') != '') }}
