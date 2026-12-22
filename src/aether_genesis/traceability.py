@@ -79,7 +79,7 @@ class TraceabilityDecision:
 
 
 class TraceabilityValidator:
-    """Evaluate the full Requirement → Design → Code → Test → CI → SHA → Independent Validation chain."""
+    """Evaluate the full requirement-to-independent-validation evidence chain."""
 
     def evaluate(
         self, evidence: RequirementEvidence, *, now: datetime | None = None

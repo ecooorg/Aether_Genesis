@@ -7,15 +7,15 @@ from typing import Any
 
 import pytest
 
+from aether_genesis.model_orchestration import ModelProfile, default_role_contracts
 from aether_genesis.providers.gemini import (
     DEFAULT_MODEL_CASCADE,
     GeminiClient,
-    GeminiRoleAdapter,
     GeminiRequestError,
+    GeminiRoleAdapter,
     _api_keys,
     _model_names,
 )
-from aether_genesis.model_orchestration import ModelProfile, default_role_contracts
 from scripts.run_gemini_research import _validate_proposal_document
 
 
