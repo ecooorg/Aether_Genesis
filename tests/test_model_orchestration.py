@@ -6,10 +6,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from aether_genesis.model_orchestration import (
+    ROLE_NAMES,
     ModelProfile,
     ModelRegistry,
     ModelRouter,
-    ROLE_NAMES,
     RoleRuntime,
     RoutingError,
     TaskRequest,
@@ -209,7 +209,6 @@ def test_role_runtime_requires_distinct_handlers_and_keeps_outputs_untrusted() -
 
 
 def test_role_runtime_blocks_below_role_floor_and_rejects_shared_handler() -> None:
-    from aether_genesis.model_orchestration import RoleRuntime, ROLE_NAMES
 
     def shared(contract, selected, payload):
         return {"ok": True}
