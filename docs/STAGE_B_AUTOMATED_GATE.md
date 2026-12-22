@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stage B is controlled by a deterministic, human-free policy gate. No human signature, manual approval or per-run owner authorization is required. No single AI model may approve its own implementation.
+Stage B evidence is evaluated by a deterministic, human-free policy function. No human signature is an input to that function; however, an automated GO is necessary but not sufficient for activation. Any Stage B activation requires a separate Owner decision communicated through AI chat and an explicit configuration/workflow change. No single AI model may approve its own implementation.
 
 The gate evaluates a signed evidence bundle tied to one exact source commit and worker image. It produces GO or NO-GO and records all blockers.
 
@@ -86,7 +86,7 @@ Two containers on one Docker daemon and host kernel do not satisfy this requirem
 
 ## Current state
 
-The automated gate is implemented and runs after the independent AI security audit. It currently returns NO-GO because the adversarial suite, full recovery drills, secret benchmark corpus and independent evaluator boundary have not yet been evidenced.
+The deterministic evaluator is implemented in `scripts/evaluate_stage_b_gate.py` and has unit tests for fail-closed and complete-evidence cases. It is not wired into any current GitHub Actions workflow: no workflow invokes this script and no current `stage-b-gate.json` result artifact exists. The prerequisite security, adversarial, recovery, holdout and evaluator workflows exist, but their presence does not mean the Stage B gate has run. No verified GO record exists; Stage B remains NO-GO because the complete evidence bundle and active gate orchestration are absent.
 
 This is intentional fail-closed behavior. No agent may override a NO-GO decision or expand the policy envelope. It does not prevent continued development, static analysis, benign tests or bounded research planning. It prevents Stage B activation and arbitrary candidate-code execution.
 
@@ -102,12 +102,12 @@ The gate writes stage-b-gate.json with:
 - decision;
 - stage_b_authorized.
 
-The output is attested by the independent AI security audit workflow. A GO decision is valid only for the exact commit and image named in the report.
+The script can produce this output when explicitly invoked with a complete evidence bundle. No current workflow produces or attests a Stage B gate output. If a future gate workflow is added, its output must be attested and a GO decision is valid only for the exact commit and image named in the report.
 
 
 ## Current workflow boundary
 
-The current repository contains the independent security-audit, adversarial, recovery, holdout, evaluator, rootless-runtime and source-size-guard workflows. The deterministic Stage B decision is produced by `scripts/evaluate_stage_b_gate.py` from signed evidence bound to one exact commit and worker image.
+The current repository contains independent security-audit, adversarial, recovery, holdout, evaluator, rootless-runtime and source-size-guard prerequisite workflows. None invokes `scripts/evaluate_stage_b_gate.py`; therefore the deterministic Stage B decision is not currently produced by CI.
 
 There is no `.github/workflows/stage-b-shadow.yml` in the current repository. The active `.github/workflows/development-evolution.yml` is the Stage A development-evolution runner; it is not Stage B shadow evolution and does not authorize model-generated candidate execution. Historical descriptions of the removed Stage B shadow workflow and dated producer status are archived in private `ecooorg/Aether-data` and are not current operating instructions.
 
