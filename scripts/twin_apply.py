@@ -136,7 +136,11 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
         accepted = sorted(
             (
                 name for name, verdict in patches.items()
-                if isinstance(name, str) and isinstance(verdict, dict) and verdict.get("accepted") is True
+                if (
+                    isinstance(name, str)
+                    and isinstance(verdict, dict)
+                    and verdict.get("accepted") is True
+                )
             ),
             key=lambda name: -float(patches[name].get("gain_round") or 0.0),
         )
