@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.7] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-arena-target-sync-contract-fix`.
+
+
 ## [0.12.6] - 2026-12-22
 
 - Corrected Stage B shadow policy to the current fail-closed NO-GO state; removed the obsolete blanket shadow authorization.
