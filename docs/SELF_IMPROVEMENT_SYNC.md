@@ -20,7 +20,7 @@ The first executable contract is the provider-neutral fail-closed outcome classi
 - Lab: `polygon/self_improvement_outcomes.py`
 - Aether-data: canonical private classifier copy only; it has no runtime adapter and no agent execution or promotion authority.
 
-Update the canonical source and every active runtime copy in the same delivery. Local tests must prove each runtime copy equals its canonical source. The Aether-data copy remains archival. This contract classifies evidence only; it does not authorize execution, writes, releases or promotion.
+Update the canonical source and every active runtime copy in the same delivery. Local tests must prove each runtime copy equals its canonical source. The Aether-data copy is a private canonical source mirror, not an active runtime adapter. This contract classifies evidence only; it does not authorize execution, writes, releases or promotion.
 
 ## Responsibilities
 
