@@ -58,6 +58,7 @@ jobs:
             ops/arena
             config/arena.json
             pyproject.toml
+            polygon/__init__.py
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - name: Snapshot the exact pre-apply twin for rollback
