@@ -105,6 +105,36 @@ jobs:
           fi
           cp /tmp/lab-postcheck.json lab-postcheck.json
           cat lab-postcheck.json
+      - name: Bind the Lab post-check to the APPLIED.json receiver receipt
+        if: ${{ success() && hashFiles('lab-postcheck.json') != '' }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("lab-postcheck.json").read_text(encoding="utf-8"))
+          if report.get("schema") != "lab-postcheck@1" or report.get("accepted") is not True:
+              raise SystemExit("Lab post-check report is not an accepted lab-postcheck@1 receipt")
+          if not isinstance(report.get("evaluator_revision"), str) or len(report["evaluator_revision"]) != 40:
+              raise SystemExit("Lab post-check evaluator revision is missing")
+          if not report.get("evaluator_version"):
+              raise SystemExit("Lab post-check evaluator version is missing")
+          state_path = Path("arena_target/APPLIED.json")
+          state = json.loads(state_path.read_text(encoding="utf-8"))
+          matches = [
+              entry for entry in state.get("rounds", {}).values()
+              if entry.get("outcome") == "applied"
+              and entry.get("resulting_tree_sha256") == report.get("candidate_tree_sha256")
+              and entry.get("baseline_tree_sha256") == report.get("baseline_tree_sha256")
+          ]
+          if len(matches) != 1:
+              raise SystemExit("Lab post-check does not bind exactly one applied receiver tree")
+          canonical = json.dumps(report, sort_keys=True, separators=(",", ":")).encode("utf-8")
+          matches[0]["lab_postcheck"] = report
+          matches[0]["lab_postcheck_sha256"] = hashlib.sha256(canonical).hexdigest()
+          state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          PY
       - name: Retain the independent Lab post-check receipt
         if: ${{ always() && (hashFiles('lab-postcheck.json') != '' || hashFiles('lab-rollback.json') != '') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
