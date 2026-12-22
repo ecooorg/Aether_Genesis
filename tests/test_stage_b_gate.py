@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
 
 from scripts.evaluate_stage_b_gate import (
     REQUIRED_ADVERSARIAL_TESTS,
@@ -243,3 +246,11 @@ def test_only_uncovered_high_or_critical_critic_items_block() -> None:
     assert blocking_critic_items(["legacy plain string"]) == ["legacy plain string"]
     assert blocking_critic_items([{"text": "x", "severity": "SEVERE", "covered_by": ""}])
     assert blocking_critic_items("not a list") == ["not a list"]
+
+
+def test_stage_b_gate_is_not_wired_to_any_current_workflow() -> None:
+    workflows = [path for path in (ROOT / ".github" / "workflows").iterdir() if path.is_file()]
+    assert not (ROOT / ".github" / "workflows" / "stage-b-shadow.yml").exists()
+    assert not (ROOT / ".github" / "workflows" / "stage-b-gate.yml").exists()
+    assert (ROOT / "scripts" / "evaluate_stage_b_gate.py").is_file()
+    assert all("evaluate_stage_b_gate.py" not in path.read_text(encoding="utf-8") for path in workflows)
