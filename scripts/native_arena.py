@@ -224,11 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     ledger = EvidenceLedger(args.out / "evidence.sqlite3")
     archive = PopulationArchive(ledger, ArtifactStore(args.out / "artifacts"))
     engine = EvolutionEngine(ledger, archive, CandidateRunner())
-    candidate_budget = max(1, min(8, int(args.candidates)))
-    metric_targets = (
-        "aether/core/outcome_predictor.py",
-        "aether/core/evolution_fitness.py",
-    )
+    candidate_budget = max(1, min(16, int(args.candidates)))
+    metric_targets = ("aether/core/outcome_predictor.py",)
     seed_base = args.search_seed if args.search_seed is not None else args.round_id
     candidate_results: list[dict[str, Any]] = []
     candidate_seeds: list[dict[str, Any]] = []
@@ -285,7 +282,10 @@ def main(argv: list[str] | None = None) -> int:
         result_status = "completed"
     result = {
         "status": result_status,
-        "strategy": "genesis.deterministic-python-mutator+population-archive:metric-targeted-batches",
+        "strategy": (
+            "genesis.deterministic-python-mutator+population-archive:"
+            "metric-targeted-batches"
+        ),
         "baseline_sha256": baseline_sha256,
         "baseline_quality": baseline_quality,
         "candidate_count": len(candidate_results),
