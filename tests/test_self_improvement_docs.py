@@ -58,10 +58,16 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
         "ecooorg/Aether_Lab",
         "ecooorg/Aether-data",
     ]
-    assert manifest["shared_core"]["version"] == "v6"
+    assert manifest["shared_core"]["version"] == "v7"
     assert manifest["shared_core"]["sha256"] == (
-        "f94aff8e59654f88ead940b09f626ea866cab92f46a908aaf64f00b76826e8a4"
+        "3285243bb677b3486cef46885b38f257a60b9e3e9dc568b15c5b770929fca900"
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
     assert "Aether-data" in matrix and "| Lab |" in matrix
+
+
+def test_historical_docs_are_not_kept_in_the_public_repository() -> None:
+    assert not (ROOT / "archive").exists()
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    assert "private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`" in index
