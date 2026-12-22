@@ -152,8 +152,8 @@ def test_handoff_is_digest_bound_and_receiver_checks_input() -> None:
         validation_status="pending",
         evidence_refs=("evidence://run/1",),
     )
-    assert verify_handoff(record, expected_input_digest=DIGEST)
-    assert not verify_handoff(record, expected_input_digest="f" * 64)
+    assert verify_handoff(record, expected_input_digest="e" * 64)
+    assert not verify_handoff(record, expected_input_digest=DIGEST)
     assert not verify_handoff(replace(record, result="tampered"), expected_input_digest=DIGEST)
 
 
@@ -235,3 +235,122 @@ def test_role_runtime_blocks_below_role_floor_and_rejects_shared_handler() -> No
             {"goal": "design"},
             now=NOW,
         )
+
+
+
+def _lifecycle_runtime(*, block_first_critic: bool = False) -> LifecycleOrchestrator:
+    from aether_genesis.model_orchestration import RoleRuntime
+
+    profiles = tuple(
+        profile(
+            provider=f"provider-{index}",
+            model_id="qualified",
+            revision=f"r{index}",
+            tier=3,
+            task_families=ROLE_NAMES,
+            capabilities=ROLE_NAMES,
+            tools=(),
+            quality_score=0.95 - index * 0.05,
+        )
+        for index in range(3)
+    )
+    critic_calls = {"count": 0}
+
+    def make_handler(role: str):
+        def handler(contract, selected, payload):
+            if role == "critic":
+                critic_calls["count"] += 1
+                if block_first_critic and critic_calls["count"] == 1:
+                    return {"verdict": "block", "feedback": "add evidence"}
+                return {"verdict": "approved", "evidence_refs": ["review://1"]}
+            if role == "evaluator":
+                return {"verdict": "passed", "evidence_refs": ["evaluation://1"]}
+            if role == "coordinator":
+                return {"status": "DONE"}
+            return {"role": role, "input": dict(payload)}
+        return handler
+
+    handlers = {role: make_handler(role) for role in ROLE_NAMES}
+    return LifecycleOrchestrator(RoleRuntime(ModelRouter(ModelRegistry(profiles)), handlers))
+
+
+def test_lifecycle_runs_eight_stages_and_coordinator_cannot_self_certify() -> None:
+    from aether_genesis.model_orchestration import ROLE_NAMES
+
+    lifecycle = _lifecycle_runtime()
+    result = lifecycle.run(
+        "task-1",
+        request(
+            role="coordinator",
+            task_family="coordinator",
+            required_tier=3,
+            required_capabilities=("coordinator",),
+            allowed_tools=(),
+        ),
+        {"goal": "improve evidence traceability"},
+        now=NOW,
+    )
+    assert result.status == "AWAITING_EXTERNAL_ACCEPTANCE"
+    assert [item.role_id for item in result.events] == [
+        "coordinator", "researcher", "strategic_architect", "critic",
+        "engineer", "evaluator", "critic", "coordinator",
+    ]
+    assert result.external_acceptance_required is True
+    assert result.events[-1].role_id == "coordinator"
+    assert len(result.report_digest) == 64
+    assert all(
+        verify_handoff(item, expected_input_digest=item.output_digest)
+        for item in result.handoffs
+    )
+
+
+def test_lifecycle_reworks_critic_rejection_and_bounds_retries() -> None:
+    lifecycle = _lifecycle_runtime(block_first_critic=True)
+    result = lifecycle.run(
+        "task-1",
+        request(
+            role="coordinator",
+            task_family="coordinator",
+            required_tier=3,
+            required_capabilities=("coordinator",),
+            allowed_tools=(),
+        ),
+        {"goal": "test critic feedback loop"},
+        now=NOW,
+    )
+    assert result.status == "AWAITING_EXTERNAL_ACCEPTANCE"
+    assert result.rework_count == 1
+    assert [item.stage for item in result.events].count("critic_pre") == 2
+
+
+def test_lifecycle_blocks_when_independent_evaluator_profile_is_unavailable() -> None:
+    from aether_genesis.model_orchestration import RoleRuntime
+
+    single = profile(
+        tier=3,
+        task_families=ROLE_NAMES,
+        capabilities=ROLE_NAMES,
+        tools=(),
+    )
+    handlers = {
+        role: (lambda contract, selected, payload, role_id=role: {
+            "verdict": "passed" if role_id == "evaluator" else "approved",
+            "role": role_id,
+        })
+        for role in ROLE_NAMES
+    }
+    lifecycle = LifecycleOrchestrator(RoleRuntime(ModelRouter(ModelRegistry((single,))), handlers))
+    result = lifecycle.run(
+        "task-1",
+        request(
+            role="coordinator",
+            task_family="coordinator",
+            required_tier=3,
+            required_capabilities=("coordinator",),
+            allowed_tools=(),
+        ),
+        {"goal": "require independent review"},
+        now=NOW,
+    )
+    assert result.status == "BLOCKED_MODEL_CAPABILITY"
+    assert any(item.stage == "evaluator" for item in result.events)
