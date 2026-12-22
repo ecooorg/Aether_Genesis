@@ -71,3 +71,10 @@ def test_historical_docs_are_not_kept_in_the_public_repository() -> None:
     assert not (ROOT / "archive").exists()
     index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
     assert "private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`" in index
+
+
+def test_stage_b_shadow_policy_is_fail_closed_and_not_blanket_authorized() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "GO for every shadow task" not in agents
+    assert "shadow execution is disabled" in agents
+    assert "current gate state is NO-GO" in agents
