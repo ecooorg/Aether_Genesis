@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 94,
+      "bytes": 95,
       "path": "src/aether_genesis/__init__.py",
-      "sha256": "0cdbf3e099c62b45f37cec4c3f223a3e5788a177aff229adfb247bf3ab7f182e"
+      "sha256": "190b6063abb2d18e3da51828753731cb0e583c025c0c659ed1a1b8cc272c148d"
     },
     {
       "bytes": 4137,
@@ -168,6 +168,6 @@
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
-  "source_commit": "96d3a9169d7df110157fc5bffb07b4385a9420d1",
-  "total_bytes": 348803
+  "source_commit": "60217cde43d924767882bb9d8b052fcb78b2d3e0",
+  "total_bytes": 348804
 }
