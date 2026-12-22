@@ -32,7 +32,8 @@ from .evaluation import (
 )
 from .evidence import EvidenceLedger
 from .experiment_queue import ExperimentQueue
-from .parent_selection import NoveltySearch as NoveltySearch, ParentSelector as ParentSelector
+from .parent_selection import NoveltySearch as NoveltySearch
+from .parent_selection import ParentSelector as ParentSelector
 from .research import ResearchOrchestrator
 from .research_controls import CandidateAttemptRegistry, SearchSaturationController
 
