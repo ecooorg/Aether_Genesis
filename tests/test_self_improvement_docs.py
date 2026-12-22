@@ -41,9 +41,6 @@ def test_self_improvement_documentation_map_lists_all_specifications() -> None:
         "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
         "SELF_IMPROVEMENT_SYNC.md",
         "SELF_IMPROVEMENT_SYNC.json",
-        "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
-        "SELF_IMPROVEMENT_SYNC.md",
-        "SELF_IMPROVEMENT_SYNC.json",
     )
     for name in required:
         assert name in index
@@ -92,3 +89,11 @@ def test_genesis_arena_target_is_not_a_self_evolution_target() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert "may be modified only by Reverse-originated patches" in agents
     assert "must never receive Genesis self-target mutations" in agents
+
+
+def test_ai_only_documentation_entrypoint():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert not (ROOT / "README.md").exists()
+    assert "AI-only development and documentation contract" in agents
+    assert "Owner evaluates project state and directs development only through conversations with AI assistants" in agents
+    assert "AGENTS.md is the first and sole authoritative entry point" in agents
