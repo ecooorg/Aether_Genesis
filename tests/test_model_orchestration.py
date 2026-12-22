@@ -239,7 +239,6 @@ def test_role_runtime_blocks_below_role_floor_and_rejects_shared_handler() -> No
 
 
 def _lifecycle_runtime(*, block_first_critic: bool = False) -> LifecycleOrchestrator:
-    from aether_genesis.model_orchestration import RoleRuntime
 
     profiles = tuple(
         profile(
@@ -275,7 +274,6 @@ def _lifecycle_runtime(*, block_first_critic: bool = False) -> LifecycleOrchestr
 
 
 def test_lifecycle_runs_eight_stages_and_coordinator_cannot_self_certify() -> None:
-    from aether_genesis.model_orchestration import ROLE_NAMES
 
     lifecycle = _lifecycle_runtime()
     result = lifecycle.run(
