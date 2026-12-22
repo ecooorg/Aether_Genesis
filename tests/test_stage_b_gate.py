@@ -257,4 +257,5 @@ def test_stage_b_gate_is_not_wired_to_any_current_workflow() -> None:
     assert not (ROOT / ".github" / "workflows" / "stage-b-shadow.yml").exists()
     assert not (ROOT / ".github" / "workflows" / "stage-b-gate.yml").exists()
     assert (ROOT / "scripts" / "evaluate_stage_b_gate.py").is_file()
-    assert all("evaluate_stage_b_gate.py" not in path.read_text(encoding="utf-8") for path in workflows)
+    invoked = [path for path in workflows if "evaluate_stage_b_gate.py" in path.read_text(encoding="utf-8")]
+    assert not invoked
