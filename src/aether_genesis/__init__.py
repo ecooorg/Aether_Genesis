@@ -1,3 +1,3 @@
 """Aether Genesis: evidence-driven autonomous cognitive evolution."""
 
-__version__ = "0.12.14"
+__version__ = "0.12.15"
