@@ -29,7 +29,8 @@ def _data(tmp: Path, patches: dict, results: dict) -> Path:
     (data / "arena/patches/S1").mkdir(parents=True)
     for name, patch in patches.items():
         (data / "arena/patches/S1" / name).write_text(json.dumps(patch))
-    (data / "arena/results/round-reverse-S1.json").write_text(json.dumps({"schema": "arena-result@1", "evaluator_revision": "a" * 40, "evaluator_version": "0.14.11", "patches": results}))
+    result = {"schema": "arena-result@1", "evaluator_revision": "a" * 40, "evaluator_version": "0.14.11", "patches": results}
+    (data / "arena/results/round-reverse-S1.json").write_text(json.dumps(result))
     return data
 
 
@@ -78,7 +79,11 @@ def test_broken_patch_is_skipped_and_never_retried(tmp_path):
 
 def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
     twin = _twin(tmp_path)
-    data = _data(tmp_path, {"a.json": _patch("2")}, {"a.json": {"accepted": True, "gain_round": 0.1}})
+    data = _data(
+        tmp_path,
+        {"a.json": _patch("2")},
+        {"a.json": {"accepted": True, "gain_round": 0.1}},
+    )
     result_path = data / "arena" / "results" / "round-reverse-S1.json"
     result = json.loads(result_path.read_text())
     result.pop("evaluator_revision", None)
@@ -90,6 +95,7 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
 
 
 def test_workflow_binds_lab_postcheck_to_applied_receipt():
-    workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "twin-apply.yml").read_text()
+    workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "twin-apply.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
     assert "Bind the Lab post-check to the APPLIED.json receiver receipt" in workflow
     assert 'lab_postcheck_sha256' in workflow
