@@ -10,6 +10,8 @@ from aether_genesis.model_orchestration import (
     ModelRegistry,
     ModelRouter,
     RoutingError,
+    ROLE_NAMES,
+    RoleRuntime,
     TaskRequest,
     create_handoff,
     default_role_contracts,
@@ -173,8 +175,6 @@ def test_handoff_rejects_self_approval_identity() -> None:
 
 
 def test_role_runtime_requires_distinct_handlers_and_keeps_outputs_untrusted() -> None:
-    from aether_genesis.model_orchestration import RoleRuntime, ROLE_NAMES
-
     model = profile(
         tier=3,
         task_families=ROLE_NAMES,
@@ -211,7 +211,9 @@ def test_role_runtime_requires_distinct_handlers_and_keeps_outputs_untrusted() -
 def test_role_runtime_blocks_below_role_floor_and_rejects_shared_handler() -> None:
     from aether_genesis.model_orchestration import RoleRuntime, ROLE_NAMES
 
-    shared = lambda contract, selected, payload: {"ok": True}
+    def shared(contract, selected, payload):
+        return {"ok": True}
+
     with pytest.raises(RoutingError, match="distinct callables"):
         RoleRuntime(ModelRouter(ModelRegistry()), {role: shared for role in ROLE_NAMES})
 
