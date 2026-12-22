@@ -238,10 +238,13 @@ def main(argv: list[str] | None = None) -> int:
                 break
             edits.append({"path": path, **edit})
         if failure_reason or not edits or len(edits) > 8:
+            reason = failure_reason
+            if not reason:
+                reason = "edit_limit_exceeded" if len(edits) > 8 else "no_file_diff"
             patch_extraction_failures.append({
                 "candidate_sha256": str(row.get("candidate_sha256", "")),
                 "mutation": str(row.get("mutation", "")),
-                "reason": failure_reason or ("edit_limit_exceeded" if len(edits) > 8 else "no_file_diff"),
+                "reason": reason,
             })
             continue
         patch = {"schema": "arena-patch@1", "twin": "aether_reverse", "edits": edits}
