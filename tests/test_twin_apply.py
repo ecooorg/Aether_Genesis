@@ -29,7 +29,12 @@ def _data(tmp: Path, patches: dict, results: dict) -> Path:
     (data / "arena/patches/S1").mkdir(parents=True)
     for name, patch in patches.items():
         (data / "arena/patches/S1" / name).write_text(json.dumps(patch))
-    result = {"schema": "arena-result@1", "evaluator_revision": "a" * 40, "evaluator_version": "0.14.11", "patches": results}
+    result = {
+        "schema": "arena-result@1",
+        "evaluator_revision": "a" * 40,
+        "evaluator_version": "0.14.11",
+        "patches": results,
+    }
     (data / "arena/results/round-reverse-S1.json").write_text(json.dumps(result))
     return data
 
