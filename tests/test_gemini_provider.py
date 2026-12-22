@@ -10,10 +10,12 @@ import pytest
 from aether_genesis.providers.gemini import (
     DEFAULT_MODEL_CASCADE,
     GeminiClient,
+    GeminiRoleAdapter,
     GeminiRequestError,
     _api_keys,
     _model_names,
 )
+from aether_genesis.model_orchestration import ModelProfile, default_role_contracts
 from scripts.run_gemini_research import _validate_proposal_document
 
 
@@ -372,3 +374,74 @@ def test_proposal_schema_normalizes_and_deduplicates_model_ids() -> None:
     assert ids == ["Seed-study", "Seed-study-2", "proposal-3"]
     assert result["proposals"][0]["schema_warnings"] == ["id_normalized"]
     assert result["proposals"][1]["schema_warnings"] == ["id_normalized", "id_deduplicated"]
+
+
+
+def _qualified_profile() -> ModelProfile:
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    return ModelProfile(
+        provider="google-gemini",
+        model_id="measured-gemini-model",
+        revision="2026-12-22",
+        tier=2,
+        capabilities=("research", "critique"),
+        task_families=("researcher", "critic"),
+        limitations=(),
+        config_version="gemini-config@1",
+        modalities=("text",),
+        tools=(),
+        context_window=32000,
+        quality_score=0.9,
+        reliability=0.98,
+        latency_ms=900,
+        cost_per_1k_tokens=0.01,
+        max_input_tokens=16000,
+        max_output_tokens=2048,
+        available=True,
+        data_classifications=("public", "internal"),
+        evaluated_at=now - timedelta(minutes=1),
+        expires_at=now + timedelta(days=1),
+        suite_digest="a" * 64,
+        evaluator_digest="b" * 64,
+        prompt_digest="c" * 64,
+        config_digest="d" * 64,
+        run_id="qualification-run-1",
+    )
+
+
+def test_routed_gemini_uses_only_the_qualified_model_not_the_cascade(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = GeminiClient.from_environment(
+        {
+            "GEMINI_API_KEY": "route-key",
+            "MODEL_CASCADE_LIGHT": "unqualified-a,unqualified-b",
+        }
+    )
+    selected: list[str] = []
+
+    def fake_urlopen(request: Any, timeout: float) -> _Response:
+        selected.append(request.full_url.split("/models/")[1].split(":")[0])
+        return _Response(_success('{"verdict":"passed"}'))
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    result = client.generate_routed("task", _qualified_profile())
+    assert result.model == "measured-gemini-model"
+    assert selected == ["measured-gemini-model"]
+
+
+def test_gemini_role_adapter_returns_only_json_object_and_keeps_output_untrusted() -> None:
+    class FakeClient:
+        def generate_routed(self, prompt: str, profile: ModelProfile) -> Any:
+            assert "trust_boundary" in prompt
+            assert profile.model_id == "measured-gemini-model"
+            return type("Result", (), {"text": '{"verdict":"passed"}'})()
+
+    adapter = GeminiRoleAdapter(FakeClient())  # type: ignore[arg-type]
+    contract = next(
+        item for item in default_role_contracts() if item.role_id == "researcher"
+    )
+    output = adapter(contract, _qualified_profile(), {"question": "measure"})
+    assert output == {"verdict": "passed"}

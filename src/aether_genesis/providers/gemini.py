@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 KEY_ENV_NAMES = ("GEMINI_API_KEY",) + tuple(
@@ -157,6 +157,7 @@ class GeminiClient:
         strong: bool = False,
         response_mime_type: str = "application/json",
         attempt_budget: int | None = None,
+        model_override: str | None = None,
     ) -> GeminiResult:
         if not prompt.strip():
             raise ValueError("prompt must not be empty")
@@ -171,7 +172,11 @@ class GeminiClient:
         if remaining_tokens <= 0:
             raise GeminiRequestError("Gemini research-cycle token budget exhausted")
         output_token_budget = min(self._max_output_tokens, remaining_tokens)
-        models = self._strong_models if strong else self._light_models
+        if model_override is not None and not model_override.strip():
+            raise ValueError("model_override must not be empty")
+        models = (model_override,) if model_override is not None else (
+            self._strong_models if strong else self._light_models
+        )
         failures: list[str] = []
         attempts = 0
 
@@ -223,6 +228,25 @@ class GeminiClient:
         raise GeminiRequestError(
             f"Gemini request failed after {attempts} attempt(s); sanitized attempts: "
             f"{summary}. Check key validity, API enablement, model access and quota."
+        )
+
+    def generate_routed(
+        self,
+        prompt: str,
+        profile: Any,
+        *,
+        response_mime_type: str = "application/json",
+        attempt_budget: int | None = None,
+    ) -> GeminiResult:
+        """Use only the exact evidence-qualified model revision; keys may retry, models may not."""
+        profile.validate()
+        if profile.provider != "google-gemini":
+            raise GeminiRequestError("selected model profile is not supported by Gemini adapter")
+        return self.generate(
+            prompt,
+            response_mime_type=response_mime_type,
+            attempt_budget=attempt_budget,
+            model_override=profile.model_id,
         )
 
     def _request(
@@ -281,3 +305,37 @@ def _extract_text(payload: Mapping[str, Any]) -> str:
     if not result:
         raise ValueError("Gemini response text is empty")
     return result
+
+
+class GeminiRoleAdapter:
+    """Adapt the provider to a single role contract; returned JSON remains untrusted."""
+
+    def __init__(self, client: GeminiClient) -> None:
+        self.client = client
+
+    def __call__(
+        self,
+        contract: Any,
+        profile: Any,
+        payload: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
+        prompt = json.dumps(
+            {
+                "role_contract": asdict(contract),
+                "task_payload": dict(payload),
+                "trust_boundary": (
+                    "Return only a JSON object. This output is untrusted, cannot approve "
+                    "your own work, and cannot authorize execution, release or promotion."
+                ),
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        result = self.client.generate_routed(prompt, profile)
+        try:
+            output = json.loads(result.text)
+        except json.JSONDecodeError as exc:
+            raise ValueError("role output is not valid JSON") from exc
+        if not isinstance(output, dict):
+            raise ValueError("role output must be a JSON object")
+        return output
