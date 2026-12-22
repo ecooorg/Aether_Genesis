@@ -29,7 +29,7 @@ def _data(tmp: Path, patches: dict, results: dict) -> Path:
     (data / "arena/patches/S1").mkdir(parents=True)
     for name, patch in patches.items():
         (data / "arena/patches/S1" / name).write_text(json.dumps(patch))
-    (data / "arena/results/round-reverse-S1.json").write_text(json.dumps({"patches": results}))
+    (data / "arena/results/round-reverse-S1.json").write_text(json.dumps({"schema": "arena-result@1", "evaluator_revision": "a" * 40, "evaluator_version": "0.14.11", "patches": results}))
     return data
 
 
@@ -53,6 +53,17 @@ def test_applies_only_the_best_accepted_patch_once(tmp_path):
     assert (twin / "m/a.py").read_text() == "PRIOR = 3\n"
     manifest = json.loads((twin / "MANIFEST.json").read_text())
     assert manifest["files"][0]["sha256"] == hashlib.sha256(b"PRIOR = 3\n").hexdigest()
+    state = json.loads((twin / "APPLIED.json").read_text())
+    receipt = state["rounds"]["S1"]
+    patch_bytes = (data / "arena" / "patches" / "S1" / "b.json").read_bytes()
+    result_bytes = (data / "arena" / "results" / "round-reverse-S1.json").read_bytes()
+    assert receipt["patch_sha256"] == hashlib.sha256(patch_bytes).hexdigest()
+    assert receipt["lab_result_sha256"] == hashlib.sha256(result_bytes).hexdigest()
+    assert len(receipt["baseline_tree_sha256"]) == 64
+    assert len(receipt["resulting_tree_sha256"]) == 64
+    assert receipt["evaluator_revision"] == "a" * 40
+    assert receipt["evaluator_version"] == "0.14.11"
+    assert receipt["tree_digest_schema"] == "aether-tree-sha256@1"
     assert twin_apply.run("reverse", data, twin) == []
 
 
