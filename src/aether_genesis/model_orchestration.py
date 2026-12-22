@@ -1,0 +1,390 @@
+"""Evidence-backed model routing and role handoff contracts.
+
+The module is provider-neutral and performs no inference, network access, or execution.
+A model is eligible only when its exact revision has fresh, provenance-bound measurements.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from typing import Any, Iterable
+
+TIERS = frozenset({0, 1, 2, 3})
+DIGEST_LENGTH = 64
+DATA_CLASSES = frozenset({"public", "internal", "confidential", "protected"})
+ROLE_NAMES = (
+    "strategic_architect",
+    "researcher",
+    "engineer",
+    "critic",
+    "evaluator",
+    "coordinator",
+    "routine_worker",
+)
+
+
+class RoutingError(ValueError):
+    """Invalid routing profile, request, role contract, or handoff."""
+
+
+def _digest(value: str) -> bool:
+    return len(value) == DIGEST_LENGTH and all(c in "0123456789abcdef" for c in value)
+
+
+def _now(value: datetime | None = None) -> datetime:
+    result = value or datetime.now(UTC)
+    if result.tzinfo is None or result.utcoffset() is None:
+        raise RoutingError("timestamps must be timezone-aware")
+    return result.astimezone(UTC)
+
+
+def _canonical_digest(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class ModelProfile:
+    provider: str
+    model_id: str
+    revision: str
+    tier: int
+    capabilities: tuple[str, ...]
+    modalities: tuple[str, ...]
+    tools: tuple[str, ...]
+    context_window: int
+    quality_score: float
+    reliability: float
+    latency_ms: int
+    cost_per_1k_tokens: float
+    max_input_tokens: int
+    max_output_tokens: int
+    available: bool
+    data_classifications: tuple[str, ...]
+    evaluated_at: datetime
+    expires_at: datetime
+    suite_digest: str
+    evaluator_digest: str
+    prompt_digest: str
+    config_digest: str
+    run_id: str
+
+    @property
+    def profile_id(self) -> str:
+        return f"{self.provider}/{self.model_id}@{self.revision}"
+
+    def validate(self) -> None:
+        if not self.provider.strip() or not self.model_id.strip() or not self.revision.strip():
+            raise RoutingError("provider, model_id and revision are required")
+        if self.tier not in TIERS:
+            raise RoutingError("tier must be between MR0 and MR3")
+        if not self.capabilities or not self.modalities:
+            raise RoutingError("capabilities and modalities must be explicit")
+        if self.context_window <= 0 or self.max_input_tokens <= 0 or self.max_output_tokens <= 0:
+            raise RoutingError("context and token limits must be positive")
+        if self.max_input_tokens > self.context_window:
+            raise RoutingError("max_input_tokens cannot exceed context_window")
+        if not 0 <= self.quality_score <= 1 or not 0 <= self.reliability <= 1:
+            raise RoutingError("quality_score and reliability must be in [0, 1]")
+        if self.latency_ms <= 0 or self.cost_per_1k_tokens < 0:
+            raise RoutingError("latency must be positive and cost cannot be negative")
+        if not self.data_classifications or not set(self.data_classifications) <= DATA_CLASSES:
+            raise RoutingError("profile data classifications are invalid")
+        evaluated = _now(self.evaluated_at)
+        expires = _now(self.expires_at)
+        if expires <= evaluated:
+            raise RoutingError("profile expiry must be later than evaluation")
+        for name in ("suite_digest", "evaluator_digest", "prompt_digest", "config_digest"):
+            if not _digest(getattr(self, name)):
+                raise RoutingError(f"{name} must be a lowercase SHA-256 digest")
+        if not self.run_id.strip():
+            raise RoutingError("run_id is required for measurement provenance")
+
+
+class ModelRegistry:
+    """In-memory immutable-profile registry; persistence belongs to the caller."""
+
+    def __init__(self, profiles: Iterable[ModelProfile] = ()) -> None:
+        self._profiles: dict[str, ModelProfile] = {}
+        for profile in profiles:
+            self.register(profile)
+
+    def register(self, profile: ModelProfile) -> None:
+        profile.validate()
+        existing = self._profiles.get(profile.profile_id)
+        if existing is not None and existing != profile:
+            raise RoutingError("an exact provider/model/revision profile is immutable")
+        self._profiles[profile.profile_id] = profile
+
+    def get(self, profile_id: str) -> ModelProfile | None:
+        return self._profiles.get(profile_id)
+
+    def profiles(self) -> tuple[ModelProfile, ...]:
+        return tuple(self._profiles[key] for key in sorted(self._profiles))
+
+
+@dataclass(frozen=True, slots=True)
+class TaskRequest:
+    task_id: str
+    task_digest: str
+    task_family: str
+    required_tier: int
+    role: str
+    data_classification: str
+    required_capabilities: tuple[str, ...]
+    required_modalities: tuple[str, ...]
+    allowed_tools: tuple[str, ...]
+    input_tokens: int
+    output_tokens: int
+    max_latency_ms: int
+    max_cost_per_1k_tokens: float
+    min_quality: float
+    min_reliability: float
+
+    def validate(self) -> None:
+        if not self.task_id.strip() or not self.task_family.strip() or not self.role.strip():
+            raise RoutingError("task_id, task_family and role are required")
+        if not _digest(self.task_digest):
+            raise RoutingError("task_digest must be a lowercase SHA-256 digest")
+        if self.required_tier not in TIERS:
+            raise RoutingError("required_tier must be between MR0 and MR3")
+        if self.data_classification not in DATA_CLASSES:
+            raise RoutingError("unknown data classification")
+        if not self.required_capabilities or not self.required_modalities:
+            raise RoutingError("required capabilities and modalities must be explicit")
+        if min(self.input_tokens, self.output_tokens, self.max_latency_ms) <= 0:
+            raise RoutingError("token and latency budgets must be positive")
+        if self.max_cost_per_1k_tokens < 0 or not 0 <= self.min_quality <= 1:
+            raise RoutingError("cost and quality budget is invalid")
+        if not 0 <= self.min_reliability <= 1:
+            raise RoutingError("min_reliability must be in [0, 1]")
+
+
+@dataclass(frozen=True, slots=True)
+class RouteDecision:
+    status: str
+    selected_profile_id: str | None
+    required_tier: int
+    considered_profile_ids: tuple[str, ...]
+    rejected: tuple[tuple[str, str], ...]
+    reason: str
+    created_at: datetime
+    decision_digest: str
+
+
+class ModelRouter:
+    """Deterministic, auditable routing with a strict minimum-tier floor."""
+
+    def __init__(self, registry: ModelRegistry) -> None:
+        self.registry = registry
+
+    def route(self, request: TaskRequest, *, now: datetime | None = None) -> RouteDecision:
+        request.validate()
+        instant = _now(now)
+        considered: list[str] = []
+        rejected: list[tuple[str, str]] = []
+        eligible: list[ModelProfile] = []
+        for profile in self.registry.profiles():
+            considered.append(profile.profile_id)
+            reason = self._rejection_reason(profile, request, instant)
+            if reason:
+                rejected.append((profile.profile_id, reason))
+            else:
+                eligible.append(profile)
+        eligible.sort(
+            key=lambda item: (
+                -item.quality_score,
+                -item.reliability,
+                item.latency_ms,
+                item.cost_per_1k_tokens,
+                item.profile_id,
+            )
+        )
+        selected = eligible[0] if eligible else None
+        payload = {
+            "task_id": request.task_id,
+            "task_digest": request.task_digest,
+            "required_tier": request.required_tier,
+            "selected": selected.profile_id if selected else None,
+            "considered": considered,
+            "rejected": rejected,
+            "created_at": instant.isoformat(),
+        }
+        return RouteDecision(
+            status="ROUTED" if selected else "BLOCKED_MODEL_CAPABILITY",
+            selected_profile_id=selected.profile_id if selected else None,
+            required_tier=request.required_tier,
+            considered_profile_ids=tuple(considered),
+            rejected=tuple(rejected),
+            reason="highest-ranked qualified profile" if selected else
+            "no current profile satisfies tier, capability, data, tool and budget constraints",
+            created_at=instant,
+            decision_digest=_canonical_digest(payload),
+        )
+
+    @staticmethod
+    def _rejection_reason(
+        profile: ModelProfile, request: TaskRequest, now: datetime
+    ) -> str | None:
+        if not profile.available:
+            return "unavailable"
+        if profile.tier < request.required_tier:
+            return "below_minimum_tier"
+        if now < _now(profile.evaluated_at) or now >= _now(profile.expires_at):
+            return "measurement_not_current"
+        if not set(request.required_capabilities) <= set(profile.capabilities):
+            return "missing_capability"
+        if not set(request.required_modalities) <= set(profile.modalities):
+            return "missing_modality"
+        if request.data_classification not in profile.data_classifications:
+            return "data_policy_mismatch"
+        if not set(request.allowed_tools) <= set(profile.tools):
+            return "tool_policy_mismatch"
+        if request.input_tokens > profile.max_input_tokens:
+            return "input_limit_exceeded"
+        if request.output_tokens > profile.max_output_tokens:
+            return "output_limit_exceeded"
+        if profile.latency_ms > request.max_latency_ms:
+            return "latency_budget_exceeded"
+        if profile.cost_per_1k_tokens > request.max_cost_per_1k_tokens:
+            return "cost_budget_exceeded"
+        if profile.quality_score < request.min_quality:
+            return "quality_below_floor"
+        if profile.reliability < request.min_reliability:
+            return "reliability_below_floor"
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class RoleContract:
+    role_id: str
+    version: str
+    purpose: str
+    input_schema: str
+    output_schema: str
+    authority: tuple[str, ...]
+    required_tier: int
+    context_policy: str
+    handoff_policy: str
+    error_policy: str
+    timeout_seconds: int
+    max_retries: int
+    audit_events: tuple[str, ...]
+    unit_test_contract: str
+    integration_test_contract: str
+
+
+_ROLE_PURPOSES = {
+    "strategic_architect": "Produce source-grounded architecture decisions and measurable constraints.",
+    "researcher": "Produce source-backed findings, hypotheses, confidence and uncertainties.",
+    "engineer": "Implement bounded changes with tests and exact-revision provenance.",
+    "critic": "Independently identify blockers, threats, regressions and unsupported claims.",
+    "evaluator": "Measure against pinned trusted baselines and return explicit verdicts.",
+    "coordinator": "Classify, route, sequence and record lifecycle state without self-certification.",
+    "routine_worker": "Perform narrow deterministic work under explicit acceptance criteria.",
+}
+_ROLE_AUTHORITY = {
+    "strategic_architect": ("propose_architecture", "define_technical_constraints"),
+    "researcher": ("read_approved_sources", "propose_hypotheses"),
+    "engineer": ("write_authorized_paths", "run_authorized_tests"),
+    "critic": ("block_on_critical_findings", "request_revision"),
+    "evaluator": ("run_pinned_evaluations", "issue_evaluation_verdict"),
+    "coordinator": ("route_tasks", "advance_validated_transitions"),
+    "routine_worker": ("execute_bounded_task", "return_schema_valid_result"),
+}
+
+
+def default_role_contracts() -> tuple[RoleContract, ...]:
+    """Return seven distinct contracts; these contracts do not create OS permissions."""
+    contracts: list[RoleContract] = []
+    for role in ROLE_NAMES:
+        contracts.append(
+            RoleContract(
+                role_id=role,
+                version="1.0.0",
+                purpose=_ROLE_PURPOSES[role],
+                input_schema=f"{role}.input@1",
+                output_schema=f"{role}.output@1",
+                authority=_ROLE_AUTHORITY[role],
+                required_tier=3 if role == "strategic_architect" else
+                2 if role in {"researcher", "critic", "evaluator", "coordinator"} else
+                1 if role == "engineer" else 0,
+                context_policy="task-scoped; no implicit cross-role private context",
+                handoff_policy="digest-bound; receiver validates sender output and task identity",
+                error_policy="fail closed; timeout, malformed and incomplete are not success",
+                timeout_seconds=300 if role != "routine_worker" else 60,
+                max_retries=1,
+                audit_events=("role.started", "role.completed", "role.failed", "handoff.created"),
+                unit_test_contract=f"tests/{role}_contract",
+                integration_test_contract=f"tests/integration/{role}",
+            )
+        )
+    return tuple(contracts)
+
+
+@dataclass(frozen=True, slots=True)
+class HandoffRecord:
+    task_id: str
+    sender_role: str
+    receiver_role: str
+    input_digest: str
+    output_digest: str
+    model_profile_id: str
+    model_revision: str
+    timestamp: datetime
+    result: str
+    validation_status: str
+    evidence_refs: tuple[str, ...]
+    record_digest: str
+
+
+def create_handoff(
+    *,
+    task_id: str,
+    sender_role: str,
+    receiver_role: str,
+    input_digest: str,
+    output_digest: str,
+    model_profile_id: str,
+    model_revision: str,
+    timestamp: datetime,
+    result: str,
+    validation_status: str,
+    evidence_refs: tuple[str, ...] = (),
+) -> HandoffRecord:
+    if sender_role not in ROLE_NAMES or receiver_role not in ROLE_NAMES:
+        raise RoutingError("handoff roles must be registered roles")
+    if sender_role == receiver_role:
+        raise RoutingError("self-handoff is not permitted")
+    if not task_id.strip() or not model_profile_id.strip() or not model_revision.strip():
+        raise RoutingError("handoff identity fields are required")
+    if not _digest(input_digest) or not _digest(output_digest):
+        raise RoutingError("handoff input and output digests must be SHA-256")
+    if validation_status not in {"pending", "accepted", "rejected", "needs_review"}:
+        raise RoutingError("invalid handoff validation status")
+    instant = _now(timestamp)
+    payload = {
+        "task_id": task_id, "sender_role": sender_role, "receiver_role": receiver_role,
+        "input_digest": input_digest, "output_digest": output_digest,
+        "model_profile_id": model_profile_id, "model_revision": model_revision,
+        "timestamp": instant.isoformat(), "result": result,
+        "validation_status": validation_status, "evidence_refs": evidence_refs,
+    }
+    return HandoffRecord(**payload, record_digest=_canonical_digest(payload))
+
+
+def verify_handoff(record: HandoffRecord, *, expected_input_digest: str) -> bool:
+    if record.sender_role not in ROLE_NAMES or record.receiver_role not in ROLE_NAMES:
+        return False
+    if record.sender_role == record.receiver_role or record.input_digest != expected_input_digest:
+        return False
+    if not _digest(record.output_digest) or not _digest(record.input_digest):
+        return False
+    if record.validation_status not in {"pending", "accepted", "rejected", "needs_review"}:
+        return False
+    payload = asdict(record)
+    claimed = payload.pop("record_digest")
+    payload["timestamp"] = record.timestamp.isoformat()
+    return _canonical_digest(payload) == claimed

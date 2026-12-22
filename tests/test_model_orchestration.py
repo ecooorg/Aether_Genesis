@@ -1,0 +1,167 @@
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from aether_genesis.model_orchestration import (
+    ModelProfile,
+    ModelRegistry,
+    ModelRouter,
+    RoutingError,
+    TaskRequest,
+    create_handoff,
+    default_role_contracts,
+    verify_handoff,
+)
+
+NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)
+DIGEST = "a" * 64
+
+
+def profile(**changes: object) -> ModelProfile:
+    values: dict[str, object] = {
+        "provider": "test-provider",
+        "model_id": "reasoner",
+        "revision": "2026-12-01",
+        "tier": 2,
+        "capabilities": ("research", "critique"),
+        "modalities": ("text",),
+        "tools": ("search",),
+        "context_window": 32000,
+        "quality_score": 0.9,
+        "reliability": 0.98,
+        "latency_ms": 800,
+        "cost_per_1k_tokens": 0.02,
+        "max_input_tokens": 16000,
+        "max_output_tokens": 4000,
+        "available": True,
+        "data_classifications": ("public", "internal"),
+        "evaluated_at": NOW - timedelta(days=1),
+        "expires_at": NOW + timedelta(days=7),
+        "suite_digest": DIGEST,
+        "evaluator_digest": "b" * 64,
+        "prompt_digest": "c" * 64,
+        "config_digest": "d" * 64,
+        "run_id": "run-123",
+    }
+    values.update(changes)
+    return ModelProfile(**values)  # type: ignore[arg-type]
+
+
+def request(**changes: object) -> TaskRequest:
+    values: dict[str, object] = {
+        "task_id": "task-1",
+        "task_digest": DIGEST,
+        "task_family": "research",
+        "required_tier": 2,
+        "role": "researcher",
+        "data_classification": "internal",
+        "required_capabilities": ("research",),
+        "required_modalities": ("text",),
+        "allowed_tools": ("search",),
+        "input_tokens": 1000,
+        "output_tokens": 500,
+        "max_latency_ms": 2000,
+        "max_cost_per_1k_tokens": 0.05,
+        "min_quality": 0.8,
+        "min_reliability": 0.95,
+    }
+    values.update(changes)
+    return TaskRequest(**values)  # type: ignore[arg-type]
+
+
+def test_routes_to_highest_ranked_current_qualified_profile() -> None:
+    cheaper = profile(provider="provider-a", model_id="a", quality_score=0.85)
+    stronger = profile(provider="provider-b", model_id="b", quality_score=0.95)
+    decision = ModelRouter(ModelRegistry((cheaper, stronger))).route(request(), now=NOW)
+    assert decision.status == "ROUTED"
+    assert decision.selected_profile_id == stronger.profile_id
+    assert len(decision.decision_digest) == 64
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"tier": 1}, "below_minimum_tier"),
+        ({"available": False}, "unavailable"),
+        ({"capabilities": ("coding",)}, "missing_capability"),
+        ({"data_classifications": ("public",)}, "data_policy_mismatch"),
+        ({"tools": ()}, "tool_policy_mismatch"),
+        ({"latency_ms": 3000}, "latency_budget_exceeded"),
+        ({"quality_score": 0.5}, "quality_below_floor"),
+        ({"reliability": 0.5}, "reliability_below_floor"),
+        ({"expires_at": NOW}, "measurement_not_current"),
+    ],
+)
+def test_rejects_unqualified_profiles_without_downgrade(
+    change: dict[str, object], expected: str
+) -> None:
+    decision = ModelRouter(ModelRegistry((profile(**change),))).route(request(), now=NOW)
+    assert decision.status == "BLOCKED_MODEL_CAPABILITY"
+    assert decision.selected_profile_id is None
+    assert decision.rejected[0][1] == expected
+
+
+def test_never_downgrades_when_only_lower_tier_is_available() -> None:
+    decision = ModelRouter(ModelRegistry((profile(tier=1),))).route(
+        request(required_tier=3), now=NOW
+    )
+    assert decision.status == "BLOCKED_MODEL_CAPABILITY"
+    assert "below_minimum_tier" in {reason for _, reason in decision.rejected}
+
+
+def test_profile_requires_complete_measurement_provenance() -> None:
+    with pytest.raises(RoutingError, match="suite_digest"):
+        ModelRegistry((profile(suite_digest="not-a-digest"),))
+
+
+def test_exact_profile_revision_is_immutable() -> None:
+    registry = ModelRegistry((profile(),))
+    with pytest.raises(RoutingError, match="immutable"):
+        registry.register(profile(quality_score=0.99))
+
+
+def test_role_contracts_are_seven_distinct_least_authority_contracts() -> None:
+    contracts = default_role_contracts()
+    assert len(contracts) == 7
+    assert len({item.role_id for item in contracts}) == 7
+    assert all(item.version and item.input_schema and item.output_schema for item in contracts)
+    assert len({item.authority for item in contracts}) == 7
+    assert next(item for item in contracts if item.role_id == "routine_worker").required_tier == 0
+
+
+def test_handoff_is_digest_bound_and_receiver_checks_input() -> None:
+    record = create_handoff(
+        task_id="task-1",
+        sender_role="researcher",
+        receiver_role="strategic_architect",
+        input_digest=DIGEST,
+        output_digest="e" * 64,
+        model_profile_id="provider/model@revision",
+        model_revision="revision",
+        timestamp=NOW,
+        result="research brief",
+        validation_status="pending",
+        evidence_refs=("evidence://run/1",),
+    )
+    assert verify_handoff(record, expected_input_digest=DIGEST)
+    assert not verify_handoff(record, expected_input_digest="f" * 64)
+    assert not verify_handoff(replace(record, result="tampered"), expected_input_digest=DIGEST)
+
+
+def test_handoff_rejects_self_approval_identity() -> None:
+    with pytest.raises(RoutingError, match="self-handoff"):
+        create_handoff(
+            task_id="task-1",
+            sender_role="engineer",
+            receiver_role="engineer",
+            input_digest=DIGEST,
+            output_digest="e" * 64,
+            model_profile_id="provider/model@revision",
+            model_revision="revision",
+            timestamp=NOW,
+            result="done",
+            validation_status="accepted",
+        )
