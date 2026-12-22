@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.7] - 2026-12-22
+
+- Raised the fail-closed Aether-data source-tree ceiling to the Owner-approved 500 MiB in the Genesis guard and size-limit configuration. No private data was pruned and Stage B/self-evolution remain disabled.
+
+
 ## [0.12.6] - 2026-12-22
 
 - Corrected Stage B shadow policy to the current fail-closed NO-GO state; removed the obsolete blanket shadow authorization.
