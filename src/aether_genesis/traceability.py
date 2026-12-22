@@ -79,7 +79,7 @@ class TraceabilityDecision:
 
 
 class TraceabilityValidator:
-    """Evaluate the full requirement-to-independent-validation evidence chain."""
+    """Evaluate the full Requirement → Design → Code → Test → CI → SHA → Independent Validation chain."""
 
     def evaluate(
         self, evidence: RequirementEvidence, *, now: datetime | None = None
@@ -186,14 +186,16 @@ def persist_traceability_decision(
         raise TraceabilityError("requirement identity mismatch")
     if decision.status not in {"DONE", "INCOMPLETE", "BLOCKED"}:
         raise TraceabilityError("unknown traceability state")
+    evidence_payload = asdict(evidence)
+    evidence_payload["occurred_at"] = evidence.occurred_at.isoformat()
+    decision_payload = asdict(decision)
+    decision_payload["decided_at"] = decision.decided_at.isoformat()
     payload = {
-        "requirement_evidence": asdict(evidence),
-        "traceability_decision": asdict(decision),
+        "requirement_evidence": evidence_payload,
+        "traceability_decision": decision_payload,
         "execution_authorized": False,
         "promotion_authorized": False,
     }
-    payload["requirement_evidence"]["occurred_at"] = evidence.occurred_at.isoformat()
-    payload["traceability_decision"]["decided_at"] = decision.decided_at.isoformat()
     event = ResearchEvent(
         event_type="requirement.traceability_decided",
         payload=payload,
