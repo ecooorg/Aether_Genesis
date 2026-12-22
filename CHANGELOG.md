@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.6] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-arena-target-authority-docs-cleanup-2`.
+
+
 ## [0.12.5] - 2026-12-22
 
 - Completed change cycle: `2026-12-22-arena-target-authority-docs-cleanup-1`.
