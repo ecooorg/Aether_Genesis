@@ -97,6 +97,7 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
     assert twin_apply.run("reverse", data, twin) == []
     state = json.loads((twin / "APPLIED.json").read_text())
     assert state["rounds"]["S1"]["outcome"] == "missing_evaluator_provenance"
+    assert state["rounds"]["S1"]["lab_result_sha256"] == hashlib.sha256(result_path.read_bytes()).hexdigest()
     assert (twin / "m/a.py").read_text() == "PRIOR = 1\\n"
 
 
