@@ -384,7 +384,20 @@ def create_handoff(
         "timestamp": instant.isoformat(), "result": result,
         "validation_status": validation_status, "evidence_refs": evidence_refs,
     }
-    return HandoffRecord(**payload, record_digest=_canonical_digest(payload))
+    return HandoffRecord(
+        task_id=task_id,
+        sender_role=sender_role,
+        receiver_role=receiver_role,
+        input_digest=input_digest,
+        output_digest=output_digest,
+        model_profile_id=model_profile_id,
+        model_revision=model_revision,
+        timestamp=instant,
+        result=result,
+        validation_status=validation_status,
+        evidence_refs=evidence_refs,
+        record_digest=_canonical_digest(payload),
+    )
 
 
 def verify_handoff(record: HandoffRecord, *, expected_input_digest: str) -> bool:
@@ -398,6 +411,8 @@ def verify_handoff(record: HandoffRecord, *, expected_input_digest: str) -> bool
         return False
     payload = asdict(record)
     claimed = payload.pop("record_digest")
+    if not isinstance(claimed, str):
+        return False
     payload["timestamp"] = record.timestamp.isoformat()
     return _canonical_digest(payload) == claimed
 

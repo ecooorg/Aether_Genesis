@@ -237,14 +237,16 @@ def persist_transfer_decision(
         raise ValueError("transfer decision identity mismatch")
     if decision.status not in ACCEPTED_STATES:
         raise ValueError("unknown transfer decision state")
+    transfer_payload = asdict(envelope)
+    transfer_payload["created_at"] = envelope.created_at.isoformat()
+    decision_payload = asdict(decision)
+    decision_payload["decided_at"] = decision.decided_at.isoformat()
     payload = {
-        "transfer": asdict(envelope),
-        "decision": asdict(decision),
+        "transfer": transfer_payload,
+        "decision": decision_payload,
         "execution_authorized": False,
         "promotion_authorized": False,
     }
-    payload["transfer"]["created_at"] = envelope.created_at.isoformat()
-    payload["decision"]["decided_at"] = decision.decided_at.isoformat()
     event = ResearchEvent(
         event_type="transfer.validation_decided",
         payload=payload,
