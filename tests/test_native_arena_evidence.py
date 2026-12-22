@@ -1,0 +1,42 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import native_arena  # noqa: E402
+
+
+class _Runner:
+    @staticmethod
+    def evaluator_provenance():
+        return {"evaluator_revision": "b" * 40, "evaluator_version": "0.14.18"}
+
+
+def test_author_report_binds_source_and_lab_evaluator_revisions(monkeypatch):
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+    assert native_arena._evaluator_evidence(_Runner()) == {
+        "source_commit": "a" * 40,
+        "evaluator_revision": "b" * 40,
+        "evaluator_version": "0.14.18",
+    }
+
+
+def test_author_report_fails_closed_without_source_sha(monkeypatch):
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    with pytest.raises(RuntimeError, match="source_commit_missing_or_invalid"):
+        native_arena._evaluator_evidence(_Runner())
+
+
+def test_author_report_fails_closed_without_lab_evaluator_provenance(monkeypatch):
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+
+    class MissingProvenance:
+        @staticmethod
+        def evaluator_provenance():
+            return {"evaluator_revision": "bad", "evaluator_version": ""}
+
+    with pytest.raises(RuntimeError, match="lab_evaluator_provenance_invalid"):
+        native_arena._evaluator_evidence(MissingProvenance())

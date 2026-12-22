@@ -49,6 +49,32 @@ def _single_edit(before: str, after: str) -> dict[str, str] | None:
     return {"find": find, "replace": replacement}
 
 
+
+def _evaluator_evidence(runner: Any) -> dict[str, str]:
+    """Bind candidate-evaluation evidence to the exact source and Lab evaluator revisions."""
+    source_commit = os.environ.get("GITHUB_SHA", "")
+    if len(source_commit) != 40 or any(char not in "0123456789abcdef" for char in source_commit):
+        raise RuntimeError("author_workflow_source_commit_missing_or_invalid")
+    provenance = runner.evaluator_provenance()
+    if not isinstance(provenance, dict):
+        raise RuntimeError("lab_evaluator_provenance_missing")
+    revision = provenance.get("evaluator_revision")
+    version = provenance.get("evaluator_version")
+    if (
+        not isinstance(revision, str)
+        or len(revision) != 40
+        or any(char not in "0123456789abcdef" for char in revision)
+        or not isinstance(version, str)
+        or not version
+    ):
+        raise RuntimeError("lab_evaluator_provenance_invalid")
+    return {
+        "source_commit": source_commit,
+        "evaluator_revision": revision,
+        "evaluator_version": version,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--twin", type=Path)
@@ -200,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         "noise": noise,
         "result": result,
         "patches_written": written,
+        **_evaluator_evidence(runner),
     }
     (args.out / "arena-patch-report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n",
