@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.14] - 2026-12-22
+
+- Completed change cycle: `2026-12-22-genesis-arena-patch-extraction-r2`.
+
+
 ## [0.12.13] - 2026-12-22
 
 - Completed change cycle: `2026-12-22-genesis-arena-evidence-r2`.
