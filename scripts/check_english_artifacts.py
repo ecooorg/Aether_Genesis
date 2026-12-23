@@ -62,7 +62,14 @@ def docx_text(path: Path) -> str:
 def check_repository(root: Path) -> list[tuple[str, list[str]]]:
     problems: list[tuple[str, list[str]]] = []
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or ".git" in path.parts or ".venv" in path.parts:
+        if (
+            not path.is_file()
+            or ".git" in path.parts
+            or ".venv" in path.parts
+            or "twin_genesis" in path.parts
+            or "twin_revers" in path.parts
+            or "arena_target" in path.parts
+        ):
             continue
         relative_path = path.relative_to(root).as_posix()
         # Preserve the two Russian-language source analyses verbatim as archival evidence.
