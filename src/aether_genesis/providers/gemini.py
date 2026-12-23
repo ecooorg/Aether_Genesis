@@ -245,6 +245,11 @@ class GeminiClient:
     ) -> GeminiResult:
         if not prompt.strip():
             raise ValueError("prompt must not be empty")
+        input_bytes = len(prompt.encode("utf-8"))
+        if input_bytes > MAX_PROMPT_BYTES:
+            raise GeminiRequestError(
+                f"Gemini prompt exceeds the bounded input payload ({input_bytes} bytes)"
+            )
         budget = self._max_attempts if attempt_budget is None else min(
             self._max_attempts, attempt_budget
         )
