@@ -135,7 +135,7 @@ jobs:
           }
           with open(sys.argv[1], "w", encoding="utf-8") as stream:
               json.dump(result, stream, ensure_ascii=False, sort_keys=True, indent=2)
-              stream.write("\\n")
+              stream.write(chr(10))
           PY
             STATUS="candidate_snapshot_prepared"
             ERROR=""
