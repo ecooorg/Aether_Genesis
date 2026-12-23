@@ -502,3 +502,17 @@ def test_key_cursor_is_persisted_across_new_client_instances(tmp_path, monkeypat
     cursor = json.loads((tmp_path / "state/gemini-key-cursor.json").read_text())
     assert cursor["schema"] == "gemini-key-cursor@1"
     assert cursor["next_key_index"] == 0
+
+def test_full_prompt_byte_budget_fails_before_network_call():
+    client = GeminiClient.from_environment({"GEMINI_API_KEY": "test-key"})
+    with pytest.raises(GeminiRequestError, match="bounded input payload"):
+        client.generate("x" * (160 * 1024 + 1))
+
+
+def test_direct_client_constructor_rejects_unapproved_models():
+    with pytest.raises(ValueError, match="locked two-model"):
+        GeminiClient(
+            (_ApiKey(slot="GEMINI_API_KEY", value="test-key"),),
+            light_models=("gemini-3.8-flash",),
+            strong_models=DEFAULT_MODEL_CASCADE,
+        )
