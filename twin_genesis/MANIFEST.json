@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "fe5cc256e73a51c4856ac1fbd827589785f896ab",
+  "source_commit": "aef471aba0985a734b31b79b9102b7e6349bf242",
   "total_bytes": 1441002
 }
