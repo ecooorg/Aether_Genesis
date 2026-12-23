@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 KEY_ENV_NAMES = ("GEMINI_API_KEY",) + tuple(
@@ -57,6 +58,52 @@ def _require_ten_distinct_keys(environ: Mapping[str, str], keys: Sequence[_ApiKe
     if len(keys) != len(KEY_ENV_NAMES) or len({item.slot for item in keys}) != len(KEY_ENV_NAMES):
         missing = [name for name in KEY_ENV_NAMES if not environ.get(name, "").strip()]
         raise GeminiRequestError("Gemini requires ten distinct configured key slots; missing slots: " + (",".join(missing) or "duplicate key values"))
+
+
+def _key_cursor_path() -> Path | None:
+    raw = os.getenv("GEMINI_KEY_CURSOR_FILE", "").strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+        raise GeminiRequestError("Gemini key cursor path must be a safe repository-relative path")
+    if path.is_symlink():
+        raise GeminiRequestError("Gemini key cursor file must not be a symlink")
+    return path
+
+
+def _load_key_cursor(default: int) -> int:
+    path = _key_cursor_path()
+    if path is None or not path.exists():
+        return default
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("schema") != "gemini-key-cursor@1":
+            raise ValueError("unsupported cursor schema")
+        index = payload.get("next_key_index")
+        if not isinstance(index, int) or not 0 <= index < len(KEY_ENV_NAMES):
+            raise ValueError("invalid cursor index")
+        return index
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        raise GeminiRequestError("Gemini key cursor is invalid: " + type(exc).__name__) from None
+
+
+def _save_key_cursor(index: int, last_slot: str, last_model: str) -> None:
+    path = _key_cursor_path()
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema": "gemini-key-cursor@1",
+        "next_key_index": index,
+        "last_key_slot": last_slot,
+        "last_model": last_model,
+    }
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(payload, sort_keys=True, indent=2) + "\\n", encoding="utf-8"
+    )
+    temporary.replace(path)
 
 
 def _positive_budget(value: str | None, default: int, name: str) -> int:
@@ -193,7 +240,7 @@ class GeminiClient:
         global _NEXT_KEY_INDEX
         failures: list[str] = []
         attempts = 0
-        start_index = _NEXT_KEY_INDEX % len(self._api_keys)
+        start_index = _load_key_cursor(_NEXT_KEY_INDEX) % len(self._api_keys)
         ordered_keys = self._api_keys[start_index:] + self._api_keys[:start_index]
 
         for offset, key in enumerate(ordered_keys):
@@ -204,6 +251,8 @@ class GeminiClient:
                     break
                 attempts += 1
                 self._calls_this_cycle += 1
+                _NEXT_KEY_INDEX = (key_index + 1) % len(self._api_keys)
+                _save_key_cursor(_NEXT_KEY_INDEX, key.slot, model)
                 try:
                     payload = self._request(
                         key.value,
@@ -218,7 +267,6 @@ class GeminiClient:
                     if not isinstance(token_count, int) or token_count < 0:
                         token_count = 0
                     self._tokens_this_cycle += token_count
-                    _NEXT_KEY_INDEX = (key_index + 1) % len(self._api_keys)
                     if token_count > remaining_tokens:
                         raise GeminiRequestError(
                             "Gemini research-cycle token budget exceeded; response discarded"
@@ -241,7 +289,6 @@ class GeminiClient:
                     failures.append(f"{key.slot}/{model}:NETWORK")
                 except (ValueError, KeyError, TypeError):
                     failures.append(f"{key.slot}/{model}:INVALID_RESPONSE")
-            _NEXT_KEY_INDEX = (key_index + 1) % len(self._api_keys)
             if attempts >= budget:
                 break
 
