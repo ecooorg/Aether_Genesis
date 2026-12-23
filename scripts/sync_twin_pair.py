@@ -9,8 +9,8 @@ import os
 import shutil
 import subprocess
 import tempfile
-from pathlib import Path, PurePosixPath
 from collections.abc import Iterable
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 TWIN_FILES = {
