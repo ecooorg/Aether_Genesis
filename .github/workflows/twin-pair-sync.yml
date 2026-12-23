@@ -1,0 +1,56 @@
+name: Twin pair sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/aether_genesis/**"
+      - "scripts/native_arena.py"
+      - "scripts/twin_apply.py"
+      - "scripts/sync_twin_pair.py"
+      - ".github/workflows/twin-pair-sync.yml"
+  repository_dispatch:
+    types: [twin.snapshot.refresh]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twin-pair-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Reverse
+          ref: main
+          path: /tmp/aether-reverse
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Rebuild and verify both canonical twins
+        run: python scripts/sync_twin_pair.py --peer-root /tmp/aether-reverse
+      - name: Compile both source-only twins
+        run: |
+          python -m compileall -q twin_genesis twin_revers
+          find twin_genesis twin_revers -name __pycache__ -type d -prune -exec rm -rf {} +
+      - name: Commit updated twin snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add twin_genesis twin_revers
+          if git diff --cached --quiet; then echo "Twin pair unchanged."; exit 0; fi
+          git commit -m "twin: refresh canonical Genesis and Reverse snapshots [skip ci]"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
