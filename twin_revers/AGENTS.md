@@ -414,7 +414,8 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 |---|---|
 | `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits |
 | `aether_ci.yml` | Python tests, sandbox build/smoke checks and dispatch probes |
-| `aether_arena_patch.yml`, `twin-apply.yml`, `twin-sync.yml` | Isolated cross-evolution proposal, receiving-side apply and target synchronization |
+| `aether_arena_patch.yml`, `twin-apply.yml`, `twin-sync.yml` | Retired and inert legacy `arena_target` workflows; no execution authority |
+| `strategic-injection-intake.yml`, `twin-pair-sync.yml` | SIIE four-lane proposal intake and canonical twin synchronization |
 | `aether_rollback.yml`, `aether_rollback_drill.yml` | Rollback and disposable rollback verification |
 | `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | Measurement and read-only grounding probes |
 | `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | Chat pulse, memory consolidation and status digest |
@@ -479,7 +480,7 @@ The guard measures actual working-tree files (tracked plus non-ignored untracked
 
 ### Migration status — implementation present; qualification pending
 
-As of 2026-12-21, the native cross-evolution entrypoint is `scripts/native_arena.py`, and the Arena proposal workflow calls it instead of `scripts/arena_patch.py`. The engine adapter is `aether/core/evolution.py::run_project_evolution`: it retains Reverse's `generate_candidate_patch` generation path and Critic gate, generates file candidates inside disposable copies of a complete external project tree, refreshes the target manifest, evaluates candidates through Lab, and exports only accepted patch artifacts. It refuses the live Reverse root; future self-evolution must pass a disposable copy through the same engine, never write to main directly.
+As of 2026-12-23, the SIIE intake workflow is the active strategic proposal path. It invokes `scripts/native_arena.py` as the native adapter for bounded whole-tree candidate generation through `scripts/strategic_task_runner.py`; `scripts/arena_patch.py` is legacy compatibility code only. The engine adapter is `aether/core/evolution.py::run_project_evolution`: it retains Reverse's `generate_candidate_patch` generation path and Critic gate, generates file candidates inside disposable copies of a complete external project tree, refreshes the target manifest, evaluates candidates through Lab, and exports only accepted patch artifacts. The SIIE workflow materializes inert candidate snapshots; no candidate code is executed and no live core is modified.
 
 Tests cover whole-project candidate generation/export and isolated copies. The native Arena workflow completed a bounded run with eight candidates and no accepted patch; this is a successful run, not evidence that a candidate was applied. Lab's bidirectional drill exercised the real Reverse and Genesis `twin_apply.py` implementations on disposable checkouts: positive controls passed, negative controls were rejected, and rollback restored the exact baseline SHA-256.
 The project-wide target-file order is deterministically seeded per Arena run so repeated scheduled runs explore different modules without changing the Critic or candidate-generation strategy.
