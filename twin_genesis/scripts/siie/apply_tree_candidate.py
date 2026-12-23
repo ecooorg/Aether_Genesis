@@ -15,7 +15,10 @@ from pathlib import Path, PurePosixPath
 
 MAX_FILE_BYTES = 262144
 MAX_TREE_BYTES = 20 * 1024 * 1024
-ALLOWED_SUFFIXES = {".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt", ".ts", ".js", ".mjs", ".sh", ".sql"}
+ALLOWED_SUFFIXES = {
+    ".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt",
+    ".ts", ".js", ".mjs", ".sh", ".sql",
+}
 
 
 def digest(data: bytes) -> str:
@@ -66,14 +69,21 @@ def prepare(proposal: Path, snapshot_root: Path, candidate_root: Path, executor:
         "twin_genesis": "ecooorg/Aether_Genesis",
         "twin_revers": "ecooorg/Aether_Reverse",
     }[twin_name]
-    if manifest.get("schema") != "arena-twin-manifest@1" or manifest.get("repository") != expected_repository:
+    if (
+        manifest.get("schema") != "arena-twin-manifest@1"
+        or manifest.get("repository") != expected_repository
+    ):
         raise ValueError("twin_manifest_identity_mismatch")
     current: dict[str, bytes] = {}
     hashes: dict[str, str] = {}
     roots: set[str] = set()
     for row in manifest.get("files", []):
         relative = PurePosixPath(str(row.get("path", "")))
-        if relative.is_absolute() or not relative.parts or any(p in {"", ".", ".."} for p in relative.parts):
+        if (
+            relative.is_absolute()
+            or not relative.parts
+            or any(part in {"", ".", ".."} for part in relative.parts)
+        ):
             raise ValueError("unsafe_twin_manifest_path")
         name = relative.as_posix()
         path = twin / name
@@ -167,7 +177,10 @@ def prepare(proposal: Path, snapshot_root: Path, candidate_root: Path, executor:
             json.dumps(candidate_manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8",
         )
         (temporary / "RECEIPT.json").write_text(
-            json.dumps({"status": "candidate_snapshot_prepared", "candidate_executed": False}, indent=2) + "\n",
+            json.dumps(
+                {"status": "candidate_snapshot_prepared", "candidate_executed": False},
+                indent=2,
+            ) + "\n",
             encoding="utf-8",
         )
         os.replace(temporary, destination)
