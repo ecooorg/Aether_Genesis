@@ -93,6 +93,21 @@ jobs:
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
         run: |
           python scripts/arena_patch.py task --package "${{ steps.next.outputs.package }}" --task-id "${{ steps.next.outputs.task }}" --snapshot-root . --proposals out/sei-proposals
+      - name: Materialize isolated candidate snapshot
+        if: steps.next.outputs.done == 'false' && steps.task.outcome == 'success'
+        id: candidate
+        continue-on-error: true
+        run: |
+          python scripts/siie/apply_tree_candidate.py --proposal "out/sei-proposals/${{ steps.next.outputs.task }}.json" --snapshot-root . --candidate-root "artifacts/siie-candidates/${{ steps.next.outputs.task }}" --executor genesis
+      - name: Upload inert candidate snapshot for independent Lab evaluation
+        if: steps.candidate.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: siie-${{ github.run_id }}-genesis-${{ steps.next.outputs.task }}
+          path: |
+            artifacts/siie-candidates/${{ steps.next.outputs.task }}
+            out/sei-proposals/${{ steps.next.outputs.task }}.json
+          retention-days: 30
       - name: Record immutable result and advance cursor
         if: steps.next.outputs.done == 'false'
         env:
@@ -100,18 +115,33 @@ jobs:
           STATE: ${{ steps.next.outputs.state }}
           TASK: ${{ steps.next.outputs.task }}
           TASK_OUTCOME: ${{ steps.task.outcome }}
+          CANDIDATE_OUTCOME: ${{ steps.candidate.outcome }}
         run: |
           STEM="$(basename "$PACKAGE" .json)"
           RESULT_DIR="docs/strategic-injections/results/$STEM"
           mkdir -p "$RESULT_DIR"
           RESULT="$RESULT_DIR/$TASK.json"
-          if [ -f "out/sei-proposals/$TASK.json" ] && [ "$TASK_OUTCOME" = "success" ]; then
+          if [ -f "out/sei-proposals/$TASK.json" ] && [ "$TASK_OUTCOME" = "success" ] && [ "$CANDIDATE_OUTCOME" = "success" ]; then
             cp "out/sei-proposals/$TASK.json" "$RESULT"
-            STATUS="proposal_generated"
+            python - "$RESULT" "artifacts/siie-candidates/$TASK/MANIFEST.json" <<'PY'
+          import json, sys
+          result = json.load(open(sys.argv[1], encoding="utf-8"))
+          candidate = json.load(open(sys.argv[2], encoding="utf-8"))
+          result["candidate_snapshot"] = {
+              "status": "candidate_snapshot_prepared",
+              "candidate_tree_sha256": candidate["candidate_tree_sha256"],
+              "twin": candidate["twin"],
+              "candidate_executed": False,
+          }
+          with open(sys.argv[1], "w", encoding="utf-8") as stream:
+              json.dump(result, stream, ensure_ascii=False, sort_keys=True, indent=2)
+              stream.write("\\n")
+          PY
+            STATUS="candidate_snapshot_prepared"
             ERROR=""
           else
             STATUS="failed_closed"
-            ERROR="native candidate synthesis failed; see workflow run logs"
+            ERROR="tree proposal generation or isolated snapshot materialization failed; see workflow logs"
             printf '{"task_id":"%s","status":"failed_closed","candidate_executed":false,"error":"%s"}\n' "$TASK" "$ERROR" > "$RESULT"
           fi
           python scripts/strategic_injections.py record --state "$STATE" --task-id "$TASK" --status "$STATUS" --result-path "$RESULT" --error "$ERROR"
