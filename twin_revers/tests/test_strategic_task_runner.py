@@ -182,3 +182,49 @@ def test_synthesize_tree_rejects_path_traversal(tmp_path):
             output_root=tmp_path / "tree-proposals", task_id="R-001",
             executor="reverse", generate=generate,
         )
+
+
+def test_synthesize_tree_respects_small_context_budget(tmp_path, monkeypatch):
+    import scripts.strategic_task_runner as runner
+
+    twin_root, package, source, original = fixture(tmp_path)
+    extra = source.parent / "extra.py"
+    extra_content = "x = 1\n" * 8
+    extra.write_text(extra_content, encoding="utf-8")
+    manifest_path = source.parent.parent.parent / "MANIFEST.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    extra_raw = extra_content.encode("utf-8")
+    manifest["files"].append({
+        "path": "aether/core/extra.py",
+        "bytes": len(extra_raw),
+        "sha256": hashlib.sha256(extra_raw).hexdigest(),
+    })
+    manifest["total_bytes"] += len(extra_raw)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    parent_sha = hashlib.sha256(original.encode()).hexdigest()
+    monkeypatch.setattr(runner, "TREE_MAX_CONTEXT_BYTES", len(original.encode()) + 1)
+    captured = []
+
+    def generate(prompt):
+        captured.append(prompt)
+        return json.dumps({
+            "rationale": "Bounded context test.",
+            "changes": [{
+                "operation": "update",
+                "path": "aether/core/planner.py",
+                "parent_sha256": parent_sha,
+                "content": original.replace("value + 1", "value + 2"),
+            }],
+        }), {"requests": 1, "tokens": 10}
+
+    runner.synthesize_tree(
+        package_path=package,
+        twin_root=twin_root,
+        output_root=tmp_path / "bounded-proposals",
+        task_id="R-001",
+        executor="reverse",
+        generate=generate,
+    )
+    context = captured[0].split("TREE BEGIN\n", 1)[1].split("\nTREE END", 1)[0]
+    assert "FILE aether/core/planner.py" in context
+    assert "FILE aether/core/extra.py" not in context
