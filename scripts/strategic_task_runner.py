@@ -255,8 +255,8 @@ def synthesize_tree(
     parent_tree = hashlib.sha256(json.dumps(
         sorted(hashes.items()), separators=(",", ":")
     ).encode()).hexdigest()
-    context = "\\n\\n".join(
-        f"FILE {name} SHA256 {hashes[name]}\\n{content}"
+    context = "\n\n".join(
+        f"FILE {name} SHA256 {hashes[name]}\n{content}"
         for name, content in sorted(current.items())
     )
     prompt = (
@@ -264,17 +264,17 @@ def synthesize_tree(
         "You may make broad architectural and multi-file changes, create or delete files, "
         "but only within this pinned twin. Do not change security policy, secrets handling, "
         "CI permissions, deployment, external infrastructure, evaluation holdouts or authority. "
-        "Return JSON only: {\\"rationale\\":\\"...\\",\\"changes\\":["
-        "{\\"operation\\":\\"update|create|delete\\",\\"path\\":\\"relative path\\","
-        "\\"parent_sha256\\":\\"existing hash or null for create\\","
-        "\\"content\\":\\"full content; omitted for delete\\"}]}. "
-        f"Maximum {TREE_MAX_CHANGES} files; no code is executed.\\n"
-        f"TASK {task_id}: {task.get('title')}\\nPROBLEM {task.get('problem_statement')}\\n"
-        f"HYPOTHESIS {task.get('hypothesis')}\\nDESIGN {task.get('primary_design')}\\n"
-        f"STEPS {json.dumps(task.get('implementation_steps', []))}\\n"
-        f"ACCEPTANCE {json.dumps(task.get('acceptance_criteria', []))}\\n"
-        f"RISKS {json.dumps(task.get('risks_and_constraints', []))}\\n"
-        f"PARENT TREE SHA256 {parent_tree}\\nTREE BEGIN\\n{context}\\nTREE END"
+        'Return JSON only: {"rationale":"...","changes":['
+        '{"operation":"update|create|delete","path":"relative path",'
+        '"parent_sha256":"existing hash or null for create",'
+        '"content":"full content; omitted for delete"}]}. '
+        f"Maximum {TREE_MAX_CHANGES} files; no code is executed.\n"
+        f"TASK {task_id}: {task.get('title')}\nPROBLEM {task.get('problem_statement')}\n"
+        f"HYPOTHESIS {task.get('hypothesis')}\nDESIGN {task.get('primary_design')}\n"
+        f"STEPS {json.dumps(task.get('implementation_steps', []))}\n"
+        f"ACCEPTANCE {json.dumps(task.get('acceptance_criteria', []))}\n"
+        f"RISKS {json.dumps(task.get('risks_and_constraints', []))}\n"
+        f"PARENT TREE SHA256 {parent_tree}\nTREE BEGIN\n{context}\nTREE END"
     )
     answer, usage = generate(prompt)
     data = json.loads(answer.strip())
@@ -376,7 +376,7 @@ def synthesize_tree(
         ):
             return {"status": "already_generated", "task_id": task_id, "patch": str(destination)}
         raise TaskExecutionError("output_exists_with_different_tree_provenance")
-    encoded = json.dumps(patch, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+    encoded = json.dumps(patch, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     if len(encoded.encode()) > TREE_MAX_PATCH_BYTES:
         raise TaskExecutionError("tree_candidate_patch_exceeds_size_limit")
     temporary = destination.with_suffix(".json.tmp")
