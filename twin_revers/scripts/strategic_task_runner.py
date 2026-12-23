@@ -251,7 +251,11 @@ def synthesize_tree(
         sizes[name] = len(raw)
         roots.add(rel.parts[0])
         total += len(raw)
-        if rel.suffix.lower() in TREE_CONTEXT_SUFFIXES and context_bytes + len(raw) <= TREE_MAX_CONTEXT_BYTES:
+        if (
+            rel.suffix.lower() in TREE_CONTEXT_SUFFIXES
+            and not (rel.suffix.lower() == ".json" and len(raw) > 128 * 1024)
+            and context_bytes + len(raw) <= TREE_MAX_CONTEXT_BYTES
+        ):
             try:
                 current[name] = raw.decode("utf-8")
             except UnicodeDecodeError as exc:
