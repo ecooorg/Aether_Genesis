@@ -22,6 +22,11 @@ KEY_NAMES = (
 )
 
 
+@pytest.fixture(autouse=True)
+def _reset_key_rotation_cursor(monkeypatch):
+    monkeypatch.setattr(gemini_client, "_NEXT_KEY_INDEX", 0)
+
+
 def _runtime(max_calls=98):
     return {
         "runtime": {
@@ -105,7 +110,7 @@ def test_generate_falls_back_through_all_nine_secondary_keys(monkeypatch):
     keys = [f"credential-{index}" for index in range(10)]
     for name, value in zip(KEY_NAMES, keys, strict=True):
         monkeypatch.setenv(name, value)
-    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "one-model")
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
 
     class ServiceUnavailable(Exception):
@@ -136,7 +141,7 @@ def test_generate_falls_back_through_all_nine_secondary_keys(monkeypatch):
 
 def test_full_two_model_cascade_reaches_tenth_key_within_pulse_budget(monkeypatch):
     keys = [f"credential-{index}" for index in range(10)]
-    models = ["model-a", "model-b"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
     calls = []
     for name, value in zip(KEY_NAMES, keys, strict=True):
         monkeypatch.setenv(name, value)
@@ -176,11 +181,15 @@ def test_generate_fails_clearly_when_no_key_configured(monkeypatch):
         gemini_client.generate("hello")
 
 
-def test_model_cascade_uses_variables_and_deduplicates(monkeypatch):
-    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-a, gemini-b,gemini-a")
-    monkeypatch.setenv("MODEL_CASCADE_STRONG", "gemini-c, gemini-d")
-    assert gemini_client._model_cascade(False) == ["gemini-a", "gemini-b"]
-    assert gemini_client._model_cascade(True) == ["gemini-c", "gemini-d"]
+def test_model_cascade_is_locked_to_exactly_two_approved_models(monkeypatch):
+    allowed = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    monkeypatch.delenv("MODEL_CASCADE_LIGHT", raising=False)
+    monkeypatch.delenv("MODEL_CASCADE_STRONG", raising=False)
+    assert gemini_client._model_cascade(False) == allowed
+    assert gemini_client._model_cascade(True) == allowed
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-3.8-flash")
+    with pytest.raises(gemini_client.GeminiRequestError, match="locked"):
+        gemini_client._model_cascade(False)
 
 
 def test_generate_falls_back_across_models_before_second_key(monkeypatch):
@@ -193,14 +202,14 @@ def test_generate_falls_back_across_models_before_second_key(monkeypatch):
 
         def generate_content(self, model, **kwargs):
             calls.append((self.api_key, model))
-            if model == "bad-model":
+            if model == "gemini-3.5-flash-lite":
                 raise RuntimeError("model unavailable")
             return SimpleNamespace(text="cascade-ok", usage_metadata=None)
 
     monkeypatch.setenv("GEMINI_API_KEY", "first")
     for name in KEY_NAMES[1:]:
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "bad-model,good-model")
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
     monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
     monkeypatch.setattr("google.genai.Client", FakeClient)
@@ -210,7 +219,7 @@ def test_generate_falls_back_across_models_before_second_key(monkeypatch):
     gemini_client.reset_pulse_budget()
 
     assert gemini_client.generate("hello") == "cascade-ok"
-    assert calls == [("first", "bad-model"), ("first", "good-model")]
+    assert calls == [("first", "gemini-3.5-flash-lite"), ("first", "gemini-3.1-flash-lite")]
     assert len(recorded) == 2
 
 
@@ -225,7 +234,7 @@ def test_gemini_failure_is_sanitized(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "private-key")
     for name in KEY_NAMES[1:]:
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "bad-model")
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
     monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
     monkeypatch.setattr("google.genai.Client", BrokenClient)
@@ -236,7 +245,7 @@ def test_gemini_failure_is_sanitized(monkeypatch):
         gemini_client.generate("hello")
     assert "secret=" not in str(error.value)
     assert "private-key" not in str(error.value)
-    assert "key1/bad-model:SDK_ERROR" in str(error.value)
+    assert "key1/gemini-3.5-flash-lite:SDK_ERROR" in str(error.value)
 
 
 def test_model_fallback_attempts_consume_each_api_call_budget(monkeypatch):
@@ -253,7 +262,7 @@ def test_model_fallback_attempts_consume_each_api_call_budget(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "key")
     for name in KEY_NAMES[1:]:
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "first-model,second-model")
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
     monkeypatch.setattr(
         gemini_client, "load_settings", lambda: _runtime(max_calls=1)
@@ -264,7 +273,7 @@ def test_model_fallback_attempts_consume_each_api_call_budget(monkeypatch):
 
     with pytest.raises(gemini_client.GeminiRequestError, match="budget:EXHAUSTED"):
         gemini_client.generate("hello")
-    assert calls == ["first-model"]
+    assert calls == ["gemini-3.5-flash-lite"]
     assert gemini_client._CALLS_THIS_PULSE == 1
 
 
@@ -273,7 +282,7 @@ def _qualified_profile():
     now = datetime.now(UTC)
     return ModelProfile(
         provider="google-gemini",
-        model="measured-gemini-model",
+        model="gemini-3.5-flash-lite",
         revision="2026-12-22",
         tier=2,
         task_families=("researcher", "critic"),
@@ -314,7 +323,7 @@ def test_routed_generation_uses_only_the_measured_model(monkeypatch):
 
     _clear_keys(monkeypatch)
     monkeypatch.setenv("GEMINI_API_KEY", "route-key")
-    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "unqualified-a,unqualified-b")
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
     monkeypatch.setattr("google.genai.Client", FakeClient)
     monkeypatch.setattr(gemini_client, "record_api_call", lambda: None)
@@ -323,7 +332,7 @@ def test_routed_generation_uses_only_the_measured_model(monkeypatch):
 
     response = gemini_client.generate_routed("task", _qualified_profile())
     assert json.loads(response)["verdict"] == "passed"
-    assert calls == ["measured-gemini-model"]
+    assert calls == ["gemini-3.5-flash-lite"]
 
 
 def test_gemini_role_adapter_binds_role_and_returns_json_object(monkeypatch):
