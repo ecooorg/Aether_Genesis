@@ -67,17 +67,33 @@ def _model_cascade(deep=False):
 def _require_ten_distinct_keys(keys):
     if os.getenv("GEMINI_REQUIRE_ALL_KEYS", "").strip().casefold() not in {"1", "true", "yes"}:
         return
+    configured = {
+        name: os.getenv(name, "").strip()
+        for name in GEMINI_KEY_ENV_NAMES
+        if os.getenv(name, "").strip()
+    }
+    first_slot = {}
+    duplicate_slots = []
+    for name, value in configured.items():
+        if value in first_slot:
+            duplicate_slots.append(name)
+        else:
+            first_slot[value] = name
+    missing = [name for name in GEMINI_KEY_ENV_NAMES if name not in configured]
     if len(keys) != len(GEMINI_KEY_ENV_NAMES):
-        missing = [name for name in GEMINI_KEY_ENV_NAMES if not os.getenv(name, "").strip()]
+        details = []
+        if missing:
+            details.append("missing slots: " + ",".join(missing))
+        if duplicate_slots:
+            details.append("duplicate-value slots: " + ",".join(duplicate_slots))
         raise GeminiRequestError(
-            "Gemini requires ten distinct configured key slots; missing slots: "
-            + (",".join(missing) or "duplicate key values")
+            "Gemini requires ten distinct configured key slots; " + "; ".join(details)
         )
 
 
 def _safe_error_detail(exc, keys):
     """Expose provider status/message for diagnosis while redacting credentials."""
-    value = getattr(exc, "message", None) or str(exc)
+    value = getattr(exc, "message", None) or type(exc).__name__
     response = getattr(exc, "response", None)
     if response is not None:
         try:

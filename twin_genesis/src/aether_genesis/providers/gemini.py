@@ -58,11 +58,18 @@ def _model_names(value: str | None) -> tuple[str, ...]:
 def _require_ten_distinct_keys(environ: Mapping[str, str], keys: Sequence[_ApiKey]) -> None:
     if environ.get("GEMINI_REQUIRE_ALL_KEYS", "").strip().casefold() not in {"1", "true", "yes"}:
         return
-    if len(keys) != len(KEY_ENV_NAMES) or len({item.slot for item in keys}) != len(KEY_ENV_NAMES):
-        missing = [name for name in KEY_ENV_NAMES if not environ.get(name, "").strip()]
-        detail = ",".join(missing) or "duplicate key values"
+    configured = [name for name in KEY_ENV_NAMES if environ.get(name, "").strip()]
+    unique_slots = {item.slot for item in keys}
+    missing = [name for name in KEY_ENV_NAMES if name not in configured]
+    duplicate_slots = [name for name in configured if name not in unique_slots]
+    if len(keys) != len(KEY_ENV_NAMES):
+        details = []
+        if missing:
+            details.append("missing slots: " + ",".join(missing))
+        if duplicate_slots:
+            details.append("duplicate-value slots: " + ",".join(duplicate_slots))
         raise GeminiRequestError(
-            "Gemini requires ten distinct configured key slots; missing slots: " + detail
+            "Gemini requires ten distinct configured key slots; " + "; ".join(details)
         )
 
 
