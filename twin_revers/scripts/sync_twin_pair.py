@@ -105,6 +105,17 @@ def publish_snapshot(
                     "](../../docs/strategic-injections/",
                 )
                 target.write_text(text, encoding="utf-8")
+            elif rel.name == "biome.json":
+                # A project-root Biome config becomes a nested twin config.
+                # Preserve its rules but mark it as nested to avoid a second root.
+                config = json.loads(source.read_text(encoding="utf-8"))
+                if not isinstance(config, dict):
+                    raise ValueError(f"invalid_biome_config:{relative}")
+                config["root"] = False
+                target.write_text(
+                    json.dumps(config, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
             else:
                 shutil.copyfile(source, target)
             data = target.read_bytes()
