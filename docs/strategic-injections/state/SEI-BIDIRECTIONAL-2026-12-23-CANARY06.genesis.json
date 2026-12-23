@@ -1,0 +1,15 @@
+{
+  "completed": {
+    "G-001": {
+      "attempts": 1,
+      "error": "",
+      "history": [],
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-23-CANARY06/G-001.json",
+      "status": "candidate_snapshot_prepared"
+    }
+  },
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-23-CANARY06",
+  "package_sha256": "3ed21d06694b8e551c4ad0854ffc448ae5e32aa3ee7cbf366af9ad54f96b8fef",
+  "schema": "sei-progress@1"
+}
