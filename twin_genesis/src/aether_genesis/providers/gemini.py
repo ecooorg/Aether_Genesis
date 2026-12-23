@@ -48,7 +48,10 @@ def _model_names(value: str | None) -> tuple[str, ...]:
         return DEFAULT_MODEL_CASCADE
     names = tuple(dict.fromkeys(item.strip() for item in value.split(",") if item.strip()))
     if names != DEFAULT_MODEL_CASCADE:
-        raise ValueError("Gemini model policy is locked to gemini-3.5-flash-lite,gemini-3.1-flash-lite in that order")
+        raise ValueError(
+            "Gemini model policy is locked to gemini-3.5-flash-lite,"
+            "gemini-3.1-flash-lite in that order"
+        )
     return DEFAULT_MODEL_CASCADE
 
 
@@ -57,7 +60,10 @@ def _require_ten_distinct_keys(environ: Mapping[str, str], keys: Sequence[_ApiKe
         return
     if len(keys) != len(KEY_ENV_NAMES) or len({item.slot for item in keys}) != len(KEY_ENV_NAMES):
         missing = [name for name in KEY_ENV_NAMES if not environ.get(name, "").strip()]
-        raise GeminiRequestError("Gemini requires ten distinct configured key slots; missing slots: " + (",".join(missing) or "duplicate key values"))
+        detail = ",".join(missing) or "duplicate key values"
+        raise GeminiRequestError(
+            "Gemini requires ten distinct configured key slots; missing slots: " + detail
+        )
 
 
 def _key_cursor_path() -> Path | None:
@@ -233,7 +239,9 @@ class GeminiClient:
         if model_override is not None and not model_override.strip():
             raise ValueError("model_override must not be empty")
         if model_override is not None and model_override not in ALLOWED_MODELS:
-            raise GeminiRequestError("model_override is outside the locked two-model Gemini allowlist")
+            raise GeminiRequestError(
+                "model_override is outside the locked two-model Gemini allowlist"
+            )
         models = (model_override,) if model_override is not None else (
             self._strong_models if strong else self._light_models
         )

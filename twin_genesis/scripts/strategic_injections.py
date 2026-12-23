@@ -208,7 +208,9 @@ def claim(queue_path: Path, state_path: Path, task_id: str | None = None) -> dic
 
 
 
-def next_task(package_path: Path, state_path: Path, executor: str, task_id: str | None = None) -> dict[str, Any]:
+def next_task(
+    package_path: Path, state_path: Path, executor: str, task_id: str | None = None
+) -> dict[str, Any]:
     package, digest = validate_package(package_path)
     if executor not in TARGETS:
         raise PackageError("executor must be reverse or genesis")
@@ -304,7 +306,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--task-id", required=True)
     r.add_argument(
         "--status",
-        choices=("proposal_generated", "candidate_snapshot_prepared", "already_generated", "failed_closed"),
+        choices=(
+            "proposal_generated", "candidate_snapshot_prepared",
+            "already_generated", "failed_closed",
+        ),
         required=True,
     )
     r.add_argument("--result-path", default="")

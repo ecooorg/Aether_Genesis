@@ -368,7 +368,7 @@
     {
       "bytes": 4814,
       "path": "scripts/source_size_guard.py",
-      "sha256": "cc625bb2527ff838f46cc44ac8ee83d7bb11c7e1a7ff8eaec5f0c97d10c23372"
+      "sha256": "3bd685454f53957d6abc3abe5e0ee184ca78727a0e87d4270f78f3f4a03b1406"
     },
     {
       "bytes": 19548,
@@ -376,14 +376,14 @@
       "sha256": "1388302db837915e268c866a1f1546c196fe57f2c881faace5b81953c78aed2d"
     },
     {
-      "bytes": 14437,
+      "bytes": 14478,
       "path": "scripts/strategic_injections.py",
-      "sha256": "b5cdeef30b49953425260542d5a54fd054521bc0bdb420fb278cf22c89b78227"
+      "sha256": "18f6deb169d638bc5e5f315e49c40268593da621a3d7020fb76e7b4384e10ce5"
     },
     {
-      "bytes": 19311,
+      "bytes": 19447,
       "path": "scripts/strategic_task_runner.py",
-      "sha256": "20b73e9481eb510b45a47b50843d5ca92f5f803b5e55190c5cc90c74b2b12e0c"
+      "sha256": "77dd563fdaa0ec6922557acb0cf5105af76f98a7aea96e5c84a9171c2b01fd55"
     },
     {
       "bytes": 6772,
@@ -531,9 +531,9 @@
       "sha256": "484b803e011bdbb51bfd4bdc1420cf2b261fb79c827e8234b2d876a251acb664"
     },
     {
-      "bytes": 17454,
+      "bytes": 17565,
       "path": "src/aether_genesis/providers/gemini.py",
-      "sha256": "ed90cf9534cf0c20157ccccca22ed2401b1fbd868d70832a48bbd787233fd180"
+      "sha256": "3e336b5241234209928af44ddabb45650cc9a4f6ccf10595e6cde0c7a489af20"
     },
     {
       "bytes": 7813,
@@ -681,9 +681,9 @@
       "sha256": "bb8799304965a32ab682bcd619282a09b95615ce702d6eeb3ba66abef0cfd2e3"
     },
     {
-      "bytes": 16804,
+      "bytes": 16827,
       "path": "tests/test_gemini_provider.py",
-      "sha256": "db065384a41eea139464278170c1c7ad712a94fc825238c6576f359249fdb0e6"
+      "sha256": "3c279b4f8004de01f69984c992dfb74df5ede126047f4197efcaf4d5c6e5892f"
     },
     {
       "bytes": 5340,
@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "bd5812d916a8efff8e33d6e100c51f564aec4721",
-  "total_bytes": 1426222
+  "source_commit": "638240cd32f44f3b251ce924ed1d379f2f9297b0",
+  "total_bytes": 1426533
 }
