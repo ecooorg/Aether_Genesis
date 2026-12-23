@@ -143,6 +143,10 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ## Project rules — Aether Genesis
 
+## Shared competitive objective
+
+Aether_Genesis and Aether_Reverse are independent, competing research platforms with the same strategic objective: develop increasingly capable mechanisms for AI-system self-improvement. They began from different architectural foundations and must retain independent designs, evolutionary algorithms, internal strategies and implementation choices. Neither platform is a production counterpart, predecessor, read-only reference or subordinate implementation of the other. Reverse's additional program/code-analysis capabilities are properties of its architectural foundation; they do not define a different strategic mission. Competition exists to preserve meaningful choice, challenge conservative convergence and discover both better implementations and genuinely new mechanisms. Aether_Lab evaluates both under comparable, neutral conditions; it does not prescribe or unify their internal mechanisms. Strong results may inform the wider Aether ecosystem only through evidence-backed, explicitly governed adoption. A result winning one comparison does not terminate the other platform's independent development.
+
 ### Project notes on Core C2 and C3
 
 - C2 in Aether Genesis (current data layout): `main` is the only permanent branch. Genesis runtime state and local working data stay in this repository; candidate and population workflow artifacts are produced by Genesis Actions. `scripts/fetch_artifact_store.py` first restores the newest unexpired artifact from this repository and falls back only to the public Genesis shadow-population copy at `Aether_Lab/data/evolution/genesis/`. Public Aether_Lab retains that shadow population and its manifest, not the Lab evidence ledger. Lab/ACE ledgers, archived workflow artifacts, branch copies, slices, workflow logs and chat exports live in private `ecooorg/Aether-data`; authorized Lab workflows access operational stores through `ops/store.py`. Genesis does not read the private Lab ledger through a public raw URL. Private artifact/log/slice retention follows the shared path-specific policy; do not delete or trim other data.
@@ -151,13 +155,14 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ### Mission and operating model
 
-Aether Genesis is a standalone research system for evidence-driven cognitive improvement and controlled candidate evolution. Its core loop is observe → identify a capability gap → formulate falsifiable goals → propose experiments → execute isolated candidates → independently evaluate → retain or reject evidence-backed results. It is not currently an autonomous production self-modification system.
+Aether Genesis is one of two independent research platforms competing to develop better mechanisms for AI-system self-improvement. Genesis pursues this shared objective from its own architectural foundation and must preserve its independent evolutionary mechanism, research strategy, implementation and evidence lineage. Its research loop is observe → identify a capability gap → formulate falsifiable goals → propose experiments → execute only within authorized isolated boundaries → independently evaluate → retain or reject evidence-backed results.
 
 Related repositories:
-- `ecooorg/Aether_Reverse` is a sibling production system, not a predecessor. Together with Genesis it competes on the shared proving ground `ecooorg/Aether_Lab`. Its runtime autonomy level A2 does not grant self-evolution authority; both production and test self-evolution are disabled. Treat it as a read-only reference.
+- `ecooorg/Aether_Reverse` is Genesis's independent research competitor, not a production counterpart, predecessor or read-only reference. Both platforms pursue the same self-improvement objective from different architectural foundations. Reverse also provides additional program/code-analysis capabilities; this does not give it a different strategic mission.
+- `ecooorg/Aether_Lab` is the neutral proving ground and evaluator shared by Genesis and Reverse. It applies comparable external criteria but does not dictate, merge or standardize their internal mechanisms.
 - `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab` are archived. Their material is used only as pinned historical sources (for example the ACE curriculum import from an immutable `Cognitive_Lab` commit).
 
-Never modify any of these repositories as part of Genesis work unless the owner explicitly authorizes a separate task. Genesis must remain independently buildable and must not acquire runtime dependencies on them by assumption.
+Genesis must remain independently buildable and must not acquire runtime dependencies on the other research platform or Lab by assumption. Cross-repository work is permitted only within the Owner-authorized scope of the current task.
 
 ### Shared proving ground: `ecooorg/Aether_Lab`
 
