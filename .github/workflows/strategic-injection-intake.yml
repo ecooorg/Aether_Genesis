@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/strategic-injections/SEI-BIDIRECTIONAL-*.json"
+      - ".github/workflows/strategic-injection-intake.yml"
   workflow_dispatch:
     inputs:
       package:
@@ -14,7 +15,7 @@ on:
       task_id:
         description: "One explicit task for a controlled four-lane canary"
         required: false
-        default: "R-011"
+        default: "G-001"
       continue_queue:
         description: "Continue to the next queued task after this task (leave false for controlled canaries)"
         required: false
@@ -71,7 +72,7 @@ jobs:
         id: next
         env:
           PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY09.json' }}
-          TASK_ID: ${{ inputs.task_id || 'R-011' }}
+          TASK_ID: ${{ inputs.task_id || 'G-001' }}
         run: |
           STATE="docs/strategic-injections/state/$(basename "$PACKAGE" .json).genesis.json"
           mkdir -p docs/strategic-injections/state
