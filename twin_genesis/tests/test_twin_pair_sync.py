@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 from scripts.sync_twin_pair import copy_peer
@@ -14,6 +15,16 @@ def test_peer_source_tree_is_snapshotted_with_exact_commit(tmp_path: Path):
     apply_script = peer / "scripts/twin_apply.py"
     apply_script.parent.mkdir(parents=True)
     apply_script.write_text("from aether import core\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(peer), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(peer), "add", "-A"], check=True)
+    subprocess.run(
+        [
+            "git", "-C", str(peer), "-c", "user.name=Test", "-c",
+            "user.email=test@example.com", "commit", "-m", "fixture",
+        ],
+        check=True,
+        capture_output=True,
+    )
     destination = tmp_path / "repo" / "twin_revers"
     copy_peer(
         peer, "twin_revers", destination, "ecooorg/Aether_Reverse", "a" * 40,
