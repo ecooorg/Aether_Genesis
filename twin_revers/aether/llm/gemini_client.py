@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 from aether.config_loader import load_settings
 from aether.storage.db import record_api_call, record_tokens
@@ -91,6 +92,50 @@ def _safe_error_detail(exc, keys):
     return " ".join(str(value).split())[:220] or "provider_detail_unavailable"
 
 
+def _key_cursor_path():
+    raw = os.getenv("GEMINI_KEY_CURSOR_FILE", "").strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+        raise GeminiRequestError("Gemini key cursor path must be a safe repository-relative path")
+    if path.is_symlink():
+        raise GeminiRequestError("Gemini key cursor file must not be a symlink")
+    return path
+
+
+def _load_key_cursor(default):
+    path = _key_cursor_path()
+    if path is None or not path.exists():
+        return default
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("schema") != "gemini-key-cursor@1":
+            raise ValueError("unsupported cursor schema")
+        index = payload.get("next_key_index")
+        if not isinstance(index, int) or not 0 <= index < len(GEMINI_KEY_ENV_NAMES):
+            raise ValueError("invalid cursor index")
+        return index
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        raise GeminiRequestError("Gemini key cursor is invalid: " + type(exc).__name__) from None
+
+
+def _save_key_cursor(index, last_key_index, last_model):
+    path = _key_cursor_path()
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema": "gemini-key-cursor@1",
+        "next_key_index": index,
+        "last_key_slot": GEMINI_KEY_ENV_NAMES[last_key_index - 1],
+        "last_model": last_model,
+    }
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\\n", encoding="utf-8")
+    temporary.replace(path)
+
+
 def _safe_error_code(exc):
     """Extract only a numeric HTTP status or a generic SDK error category."""
     response = getattr(exc, "response", None)
@@ -152,27 +197,32 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
     response = None
     budget_exhausted = False
 
-    # Rotate the starting key across calls; after any used key, the next call starts
-    # with its successor. Within a call each key gets the complete two-model cascade.
+    # Rotate every provider attempt across keys and persist the next slot for later runs.
     global _NEXT_KEY_INDEX
-    start_index = _NEXT_KEY_INDEX % len(keys)
+    start_index = _load_key_cursor(_NEXT_KEY_INDEX) % len(keys)
     ordered_keys = keys[start_index:] + keys[:start_index]
-    for offset, key in enumerate(ordered_keys):
-        key_index = ((start_index + offset) % len(keys)) + 1
-        try:
-            client = genai.Client(api_key=key)
-        except Exception as exc:
-            failures.append(
-                f"key{key_index}:{_safe_error_code(exc)}:{_safe_error_detail(exc, keys)}"
-            )
-            _NEXT_KEY_INDEX = (start_index + offset + 1) % len(keys)
-            continue
-
-        for model in models:
+    blocked_keys = set()
+    for model in models:
+        for offset, key in enumerate(ordered_keys):
+            key_index = ((start_index + offset) % len(keys)) + 1
+            if key_index in blocked_keys:
+                continue
             if _CALLS_THIS_PULSE >= runtime["max_api_calls_per_pulse"]:
                 budget_exhausted = True
                 failures.append("budget:EXHAUSTED")
                 break
+            try:
+                client = genai.Client(api_key=key)
+            except Exception as exc:
+                failures.append(
+                    f"key{key_index}:{_safe_error_code(exc)}:{_safe_error_detail(exc, keys)}"
+                )
+                _NEXT_KEY_INDEX = key_index % len(keys)
+                _save_key_cursor(_NEXT_KEY_INDEX, key_index, model)
+                continue
+
+            _NEXT_KEY_INDEX = key_index % len(keys)
+            _save_key_cursor(_NEXT_KEY_INDEX, key_index, model)
             _CALLS_THIS_PULSE += 1
             record_api_call()
             try:
@@ -184,12 +234,8 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
                 code = _safe_error_code(exc)
                 detail = _safe_error_detail(exc, keys)
                 failures.append(f"key{key_index}/{model}:{code}:{detail}")
-                # A credential-specific auth failure will not improve by changing
-                # models; move directly to the next independently configured key.
                 if code in {"AUTH", "401", "403"}:
-                    break
-
-        _NEXT_KEY_INDEX = (start_index + offset + 1) % len(keys)
+                    blocked_keys.add(key_index)
         if response is not None or budget_exhausted:
             break
 
