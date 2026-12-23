@@ -158,7 +158,8 @@ def main(argv: list[str] | None = None) -> int:
             client = GeminiClient.from_environment()
             def generate_task(prompt: str):
                 result = client.generate(
-                    prompt, strong=True, response_mime_type="application/json"
+                    prompt, strong=True, response_mime_type="application/json",
+                    response_schema=TREE_RESPONSE_SCHEMA
                 )
                 return result.text, {"requests": result.attempts, "tokens": result.total_tokens,
                                      "model": result.model, "key_slot": result.key_slot}
