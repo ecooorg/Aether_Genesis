@@ -33,13 +33,13 @@ jobs:
         with:
           repository: ecooorg/Aether_Reverse
           ref: main
-          path: /tmp/aether-reverse
+          path: peer-reverse
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
       - name: Rebuild and verify both canonical twins
-        run: python scripts/sync_twin_pair.py --peer-root /tmp/aether-reverse
+        run: python scripts/sync_twin_pair.py --peer-root peer-reverse
       - name: Compile both source-only twins
         run: |
           python -m compileall -q twin_genesis twin_revers
