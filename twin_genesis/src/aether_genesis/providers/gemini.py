@@ -240,6 +240,7 @@ class GeminiClient:
         *,
         strong: bool = False,
         response_mime_type: str = "application/json",
+        response_schema: dict[str, Any] | None = None,
         attempt_budget: int | None = None,
         model_override: str | None = None,
     ) -> GeminiResult:
@@ -297,6 +298,7 @@ class GeminiClient:
                         model,
                         prompt,
                         response_mime_type=response_mime_type,
+                        response_schema=response_schema,
                         max_output_tokens=output_token_budget,
                     )
                     text = _extract_text(payload)
@@ -362,17 +364,21 @@ class GeminiClient:
         prompt: str,
         *,
         response_mime_type: str,
+        response_schema: dict[str, Any] | None,
         max_output_tokens: int,
     ) -> dict[str, Any]:
         model_path = urllib.parse.quote(model, safe="-_.")
         url = f"{GEMINI_API_ROOT}/{model_path}:generateContent"
+        generation_config: dict[str, Any] = {
+            "responseMimeType": response_mime_type,
+            "maxOutputTokens": max_output_tokens,
+            "temperature": 0.2,
+        }
+        if response_schema is not None:
+            generation_config["responseSchema"] = response_schema
         body = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "responseMimeType": response_mime_type,
-                "maxOutputTokens": max_output_tokens,
-                "temperature": 0.2,
-            },
+            "generationConfig": generation_config,
         }
         request = urllib.request.Request(
             url,
