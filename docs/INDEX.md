@@ -36,7 +36,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 - Each specialized document owns its detailed topic; the parent defines architecture and precedence.
 - These specifications define target behavior. They do not prove implementation, enablement or authorization.
 - Use code, configuration, tests, workflows and exact-SHA CI/evidence to establish implementation state; `NEXT.md` is task planning, not status evidence.
-- Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
+- For current safety and promotion gates, follow root `AGENTS.md` and `NEXT.md`; this index does not restate them.
 - Historical plans, dated snapshots, superseded launch descriptions and completed cycle reports are archived in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`; they are not current instructions. No historical archive directory is kept in this public repository.
 
 ## Cross-project strategy
