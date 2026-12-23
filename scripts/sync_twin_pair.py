@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Iterable
@@ -92,35 +93,22 @@ def publish_snapshot(
         raise
 
 
-def copy_peer(peer_root: Path, peer_twin: str, destination: Path, expected_repository: str) -> None:
-    source = peer_root / peer_twin
-    manifest_path = source / "MANIFEST.json"
-    if manifest_path.is_symlink() or not manifest_path.is_file():
-        raise ValueError("peer_manifest_missing_or_unsafe")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest_repository = manifest.get("repository") or manifest.get("source_repository")
-    if (
-        manifest.get("schema") != "arena-twin-manifest@1"
-        or manifest_repository != expected_repository
-        or manifest.get("snapshot", peer_twin) != peer_twin
-    ):
-        raise ValueError("peer_manifest_identity_mismatch")
-    commit = manifest.get("source_commit")
-    if not isinstance(commit, str) or len(commit) != 40:
-        raise ValueError("peer_source_commit_invalid")
-    files = []
-    for row in manifest.get("files", []):
-        rel = safe_relative(str(row.get("path", "")))
-        src = source.joinpath(*rel.parts)
-        if (
-            src.is_symlink()
-            or not src.is_file()
-            or src.stat().st_size != row.get("bytes")
-            or sha256(src) != row.get("sha256")
-        ):
-            raise ValueError(f"peer_file_integrity_failure:{rel}")
-        files.append((rel.as_posix(), src))
-    publish_snapshot(peer_twin, expected_repository, commit, files, destination)
+def copy_peer(
+    peer_root: Path,
+    peer_twin: str,
+    destination: Path,
+    expected_repository: str,
+    peer_commit: str,
+) -> None:
+    if expected_repository != "ecooorg/Aether_Reverse" or peer_twin != "twin_revers":
+        raise ValueError("unsupported_peer_snapshot_identity")
+    own_files = [("scripts/twin_apply.py", peer_root / "scripts/twin_apply.py")]
+    for source in sorted((peer_root / "aether").rglob("*.py")):
+        if "__pycache__" not in source.parts:
+            own_files.append((source.relative_to(peer_root).as_posix(), source))
+    publish_snapshot(
+        peer_twin, expected_repository, peer_commit, own_files, destination,
+    )
 
 
 def sync(root: Path, peer_root: Path) -> None:
@@ -137,7 +125,13 @@ def sync(root: Path, peer_root: Path) -> None:
         "twin_genesis", "ecooorg/Aether_Genesis", commit, own_files,
         root / "twin_genesis",
     )
-    copy_peer(peer_root, "twin_revers", root / "twin_revers", "ecooorg/Aether_Reverse")
+    peer_commit = subprocess.check_output(
+        ["git", "-C", str(peer_root), "rev-parse", "HEAD"], text=True,
+    ).strip()
+    copy_peer(
+        peer_root, "twin_revers", root / "twin_revers",
+        "ecooorg/Aether_Reverse", peer_commit,
+    )
 
 
 def main() -> int:
