@@ -170,11 +170,11 @@ class GeminiClient:
             or max_tokens_per_cycle <= 0
         ):
             raise ValueError("Gemini request budgets must be positive")
-        if not light_models or not strong_models:
-            raise ValueError("both Gemini model cascades must be non-empty")
+        if tuple(light_models) != DEFAULT_MODEL_CASCADE or tuple(strong_models) != DEFAULT_MODEL_CASCADE:
+            raise ValueError("GeminiClient accepts only the locked two-model cascade")
         self._api_keys = tuple(api_keys)
-        self._light_models = tuple(dict.fromkeys(light_models))
-        self._strong_models = tuple(dict.fromkeys(strong_models))
+        self._light_models = DEFAULT_MODEL_CASCADE
+        self._strong_models = DEFAULT_MODEL_CASCADE
         self._max_attempts = max_attempts
         self._timeout_seconds = timeout_seconds
         self._max_output_tokens = max_output_tokens
@@ -382,19 +382,36 @@ def _http_error_detail(exc: urllib.error.HTTPError, api_key: str) -> str:
         details = error.get("details", []) if isinstance(error, dict) else []
         reasons = []
         if isinstance(details, list):
-            for item in details[:3]:
-                if isinstance(item, dict):
-                    reason = item.get("reason")
-                    metadata = item.get("metadata", {})
-                    if not reason and isinstance(metadata, dict):
-                        reason = metadata.get("quota_metric")
-                    if reason:
-                        reasons.append(str(reason))
+            for item in details[:4]:
+                if not isinstance(item, dict):
+                    continue
+                reason = item.get("reason")
+                metadata = item.get("metadata", {})
+                if not reason and isinstance(metadata, dict):
+                    reason = metadata.get("quota_metric") or metadata.get("quota_id")
+                if reason:
+                    reasons.append(str(reason))
+                violations = item.get("violations", [])
+                if isinstance(violations, list):
+                    for violation in violations[:2]:
+                        if isinstance(violation, dict):
+                            metric = violation.get("quotaMetric")
+                            quota_id = violation.get("quotaId")
+                            description = violation.get("description")
+                            reasons.extend(str(value) for value in (metric, quota_id, description) if value)
+                retry = item.get("retryDelay")
+                if retry:
+                    reasons.append("retryDelay=" + str(retry))
+        retry_after = exc.headers.get("Retry-After") if exc.headers else None
+        if retry_after:
+            reasons.append("Retry-After=" + str(retry_after))
         value = " ".join(part for part in [str(status), ",".join(reasons), str(message)] if part)
     except (OSError, UnicodeError, json.JSONDecodeError, AttributeError):
         value = ""
     value = value.replace(api_key, "[REDACTED]")
-    return " ".join(value.split())[:240] or "provider_body_unavailable"
+    return " ".join(value.split())[:520] or "provider_body_unavailable"
+
+
 
 def _extract_text(payload: Mapping[str, Any]) -> str:
     candidates = payload.get("candidates")
