@@ -10,7 +10,7 @@ on:
       package:
         description: "Bidirectional SEI package JSON path"
         required: true
-        default: "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY05.json"
+        default: "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY06.json"
       task_id:
         description: "One explicit task for a controlled four-lane canary"
         required: false
@@ -70,7 +70,7 @@ jobs:
       - name: Resolve next injection
         id: next
         env:
-          PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY05.json' }}
+          PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY06.json' }}
           TASK_ID: ${{ inputs.task_id || 'G-001' }}
         run: |
           STATE="docs/strategic-injections/state/$(basename "$PACKAGE" .json).genesis.json"
@@ -99,6 +99,7 @@ jobs:
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           GEMINI_REQUIRE_ALL_KEYS: "true"
           GEMINI_MAX_TOKENS_PER_CYCLE: "60000"
+          GEMINI_MAX_OUTPUT_TOKENS: "8192"
           GEMINI_KEY_CURSOR_FILE: "docs/strategic-injections/state/gemini-key-cursor.genesis.json"
         run: |
           python scripts/arena_patch.py task --package "${{ steps.next.outputs.package }}" --task-id "${{ steps.next.outputs.task }}" --snapshot-root . --proposals out/sei-proposals
