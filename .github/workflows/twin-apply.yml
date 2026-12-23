@@ -4,6 +4,10 @@ name: Twin apply (retired)
 # This workflow is intentionally inert; use the SIIE candidate and Lab gates.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/twin-apply.yml"
   workflow_dispatch:
 
 permissions:
