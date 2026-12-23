@@ -10,11 +10,11 @@ on:
       package:
         description: "Bidirectional SEI package JSON path"
         required: true
-        default: "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY04.json"
+        default: "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY05.json"
       task_id:
         description: "One explicit task for a controlled four-lane canary"
         required: false
-        default: "R-011"
+        default: "G-001"
       continue_queue:
         description: "Continue to the next queued task after this task (leave false for controlled canaries)"
         required: false
@@ -70,8 +70,8 @@ jobs:
       - name: Resolve next injection
         id: next
         env:
-          PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY04.json' }}
-          TASK_ID: ${{ inputs.task_id || 'R-011' }}
+          PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY05.json' }}
+          TASK_ID: ${{ inputs.task_id || 'G-001' }}
         run: |
           STATE="docs/strategic-injections/state/$(basename "$PACKAGE" .json).genesis.json"
           mkdir -p docs/strategic-injections/state
