@@ -269,7 +269,7 @@ def synthesize_tree(
         str(task.get(field, ""))
         for field in ("primary_design", "problem_statement")
     )
-    requested_paths.extend(re.findall(r"`([A-Za-z0-9_./-]+\\.py)`", design_text))
+    requested_paths.extend(re.findall(r"`([A-Za-z0-9_./-]+[.]py)`", design_text))
     manifest_names = {
         str(row.get("path", "")) for row in rows if isinstance(row, dict)
     }
