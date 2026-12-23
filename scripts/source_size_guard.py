@@ -72,7 +72,7 @@ def data_tree_bytes(token: str) -> int:
         try:
             subprocess.run(
                 [
-                    "git", "clone", "--quiet", "--depth=1", "--filter=blob:none",
+                    "git", "clone", "--quiet", "--depth=1",
                     "--no-checkout", f"https://github.com/{DATA_REPO}.git", str(checkout),
                 ],
                 check=True,
