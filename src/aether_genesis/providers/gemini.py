@@ -19,6 +19,7 @@ KEY_ENV_NAMES = ("GEMINI_API_KEY",) + tuple(
 )
 DEFAULT_MODEL_CASCADE = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 ALLOWED_MODELS = frozenset(DEFAULT_MODEL_CASCADE)
+MAX_PROMPT_BYTES = 160 * 1024
 _NEXT_KEY_INDEX = 0
 GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
 
@@ -325,8 +326,9 @@ class GeminiClient:
 
         summary = ", ".join(failures[:20]) or "no successful request"
         raise GeminiRequestError(
-            f"Gemini request failed after {attempts} attempt(s); sanitized attempts: "
-            f"{summary}. Check key validity, API enablement, model access and quota."
+            f"Gemini request failed after {attempts} attempt(s); input_bytes={input_bytes}; "
+            f"sanitized attempts: {summary}. Check key validity, API enablement, "
+            "model access and quota."
         )
 
     def generate_routed(
