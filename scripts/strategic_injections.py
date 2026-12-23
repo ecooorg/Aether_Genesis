@@ -208,7 +208,7 @@ def claim(queue_path: Path, state_path: Path, task_id: str | None = None) -> dic
 
 
 
-def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, Any]:
+def next_task(package_path: Path, state_path: Path, executor: str, task_id: str | None = None) -> dict[str, Any]:
     package, digest = validate_package(package_path)
     if executor not in TARGETS:
         raise PackageError("executor must be reverse or genesis")
@@ -230,7 +230,12 @@ def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, 
         temporary = state_path.with_suffix(state_path.suffix + ".tmp")
         temporary.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
         os.replace(temporary, state_path)
-    for item in package["items"]:
+    selected = package["items"]
+    if task_id is not None:
+        selected = [item for item in package["items"] if item.get("id") == task_id]
+        if len(selected) != 1:
+            raise PackageError("requested task ID missing or duplicated in package")
+    for item in selected:
         prior = completed.get(item["id"])
         if prior is None or (
             prior.get("status") == "failed_closed" and int(prior.get("attempts", 1)) < 3
@@ -289,12 +294,13 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--package", type=Path, required=True)
     n.add_argument("--state", type=Path, required=True)
     n.add_argument("--executor", choices=sorted(TARGETS), required=True)
+    n.add_argument("--task-id")
     r = sub.add_parser("record")
     r.add_argument("--state", type=Path, required=True)
     r.add_argument("--task-id", required=True)
     r.add_argument(
         "--status",
-        choices=("proposal_generated", "already_generated", "failed_closed"),
+        choices=("proposal_generated", "candidate_snapshot_prepared", "already_generated", "failed_closed"),
         required=True,
     )
     r.add_argument("--result-path", default="")
@@ -306,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "claim":
             result = claim(args.queue, args.state, args.task_id)
         elif args.command == "next":
-            result = next_task(args.package, args.state, args.executor)
+            result = next_task(args.package, args.state, args.executor, args.task_id)
         else:
             result = record_task(
                 args.state, args.task_id, args.status, args.result_path, args.error
