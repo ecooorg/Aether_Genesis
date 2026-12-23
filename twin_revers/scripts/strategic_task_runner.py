@@ -198,7 +198,8 @@ def synthesize_one(
 TREE_MAX_CHANGES = 32
 TREE_MAX_FILE_BYTES = 262144
 TREE_MAX_TOTAL_BYTES = 20 * 1024 * 1024
-TREE_MAX_CONTEXT_BYTES = 3 * 1024 * 1024
+# Keep each model request comfortably below the Free Tier input-token/minute ceiling.
+TREE_MAX_CONTEXT_BYTES = 128 * 1024
 TREE_CONTEXT_SUFFIXES = {'.py', '.ts', '.tsx', '.js', '.mjs', '.json', '.toml', '.yaml', '.yml', '.sql', '.sh'}
 TREE_MAX_PATCH_BYTES = 4000000
 TREE_SUFFIXES = {".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt"}

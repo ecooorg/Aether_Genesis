@@ -381,9 +381,9 @@
       "sha256": "18f6deb169d638bc5e5f315e49c40268593da621a3d7020fb76e7b4384e10ce5"
     },
     {
-      "bytes": 19447,
+      "bytes": 19528,
       "path": "scripts/strategic_task_runner.py",
-      "sha256": "77dd563fdaa0ec6922557acb0cf5105af76f98a7aea96e5c84a9171c2b01fd55"
+      "sha256": "bc7d02aff079508b4845e66a1ba3c2878e79c462d10ae57e8ca17e7feb5ab610"
     },
     {
       "bytes": 6772,
@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "0e2198cd250bb62e40df1cca9dbf673cd1b587a6",
-  "total_bytes": 1427714
+  "source_commit": "518773cd740f665fa106df12bd8dc1d8c1b11293",
+  "total_bytes": 1427795
 }
