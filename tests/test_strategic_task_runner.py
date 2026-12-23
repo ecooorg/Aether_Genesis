@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from scripts.strategic_task_runner import TaskExecutionError, _parse_response, synthesize_one
+from scripts.strategic_task_runner import (
+    TaskExecutionError, _parse_response, synthesize_one, synthesize_tree,
+)
 
 
 def fixture(tmp_path: Path):
@@ -114,3 +116,66 @@ def test_parse_response_accepts_fenced_json_and_surrounding_text():
 
     rationale, edits = _parse_response(f"Model response:\n{payload}\nEnd.")
     assert rationale == "A bounded improvement."
+
+
+def test_synthesize_tree_proposes_multi_file_architecture_change_without_mutation(tmp_path):
+    twin_root, package, source, original = fixture(tmp_path)
+    parent_sha = hashlib.sha256(original.encode()).hexdigest()
+    new_content = "def helper(value):\\n    return value * 2\\n"
+
+    def generate(prompt):
+        assert "broad architectural and multi-file changes" in prompt
+        return json.dumps({
+            "rationale": "Separate a helper and update the planner.",
+            "changes": [
+                {
+                    "operation": "update",
+                    "path": "aether/core/planner.py",
+                    "parent_sha256": parent_sha,
+                    "content": "def plan(value):\\n    return value + 2\\n",
+                },
+                {
+                    "operation": "create",
+                    "path": "aether/core/new_helper.py",
+                    "parent_sha256": None,
+                    "content": new_content,
+                },
+            ],
+        }), {"requests": 1, "tokens": 90}
+
+    result = synthesize_tree(
+        package_path=package, twin_root=twin_root,
+        output_root=tmp_path / "tree-proposals", task_id="R-001",
+        executor="reverse", generate=generate,
+    )
+    patch = json.loads(Path(result["patch"]).read_text(encoding="utf-8"))
+    assert result["status"] == "tree_proposal_generated"
+    assert result["changed_files"] == 2
+    assert patch["schema"] == "sei-tree-candidate@1"
+    assert patch["trust"]["candidate_executed"] is False
+    assert patch["trust"]["twin_modified"] is False
+    assert source.read_text(encoding="utf-8") == original
+    assert not (source.parent / "new_helper.py").exists()
+
+
+def test_synthesize_tree_rejects_path_traversal(tmp_path):
+    twin_root, package, _, original = fixture(tmp_path)
+    parent_sha = hashlib.sha256(original.encode()).hexdigest()
+
+    def generate(_prompt):
+        return json.dumps({
+            "rationale": "Unsafe attempt.",
+            "changes": [{
+                "operation": "update",
+                "path": "../outside.py",
+                "parent_sha256": parent_sha,
+                "content": "unsafe = True\\n",
+            }],
+        }), {"requests": 1}
+
+    with pytest.raises(TaskExecutionError, match="candidate_path_outside"):
+        synthesize_tree(
+            package_path=package, twin_root=twin_root,
+            output_root=tmp_path / "tree-proposals", task_id="R-001",
+            executor="reverse", generate=generate,
+        )
