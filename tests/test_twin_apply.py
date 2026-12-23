@@ -102,10 +102,11 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
     assert (twin / "m/a.py").read_text().splitlines() == ["PRIOR = 1"]
 
 
-def test_workflow_binds_lab_postcheck_to_applied_receipt():
+def test_legacy_twin_apply_workflow_is_retired_and_inert():
     workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "twin-apply.yml"
     workflow = workflow_path.read_text(encoding="utf-8")
-    assert "Bind the Lab post-check to the APPLIED.json receiver receipt" in workflow
-    assert 'lab_postcheck_sha256' in workflow
-    assert 'pyproject.toml' in workflow
-    assert 'polygon/__init__.py' in workflow
+    assert "RETIRED" in workflow
+    assert "workflow_dispatch" in workflow
+    assert "arena_target" in workflow
+    assert "rollback_tree" not in workflow
+    assert "apply_tree_candidate.py" not in workflow
