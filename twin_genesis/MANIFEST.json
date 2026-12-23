@@ -531,9 +531,9 @@
       "sha256": "484b803e011bdbb51bfd4bdc1420cf2b261fb79c827e8234b2d876a251acb664"
     },
     {
-      "bytes": 19188,
+      "bytes": 19422,
       "path": "src/aether_genesis/providers/gemini.py",
-      "sha256": "27793439e7266fbbbabf8802071ee3d1978a29a9f38242fef9ff68d8e6316a8e"
+      "sha256": "df714e6f46e6eaa7a89f3906a26974ef9d4e278bdc4c12c525faca9b959b2e6a"
     },
     {
       "bytes": 7813,
@@ -681,9 +681,9 @@
       "sha256": "bb8799304965a32ab682bcd619282a09b95615ce702d6eeb3ba66abef0cfd2e3"
     },
     {
-      "bytes": 16827,
+      "bytes": 17410,
       "path": "tests/test_gemini_provider.py",
-      "sha256": "3c279b4f8004de01f69984c992dfb74df5ede126047f4197efcaf4d5c6e5892f"
+      "sha256": "b394c3a3b6bdd5f4eb74b2c9006d4d45936893588f600399e6a23a8b06020c47"
     },
     {
       "bytes": 5340,
@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "9a6ebb9ce5225d3de0261c02aa67c8c1d98c48d0",
-  "total_bytes": 1430629
+  "source_commit": "bbd735d49f1a1e14b2bd15cdde6f25c768c475cd",
+  "total_bytes": 1431446
 }
