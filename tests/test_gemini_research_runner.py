@@ -34,7 +34,7 @@ def test_runner_persists_triage_and_deduplicates_across_cycles(
     repository = tmp_path / "repo"
     (repository / "docs").mkdir(parents=True)
     (repository / "AGENTS.md").write_text("Aether Genesis research system", encoding="utf-8")
-    (repository / "docs" / "ROADMAP.md").write_text("Research roadmap", encoding="utf-8")
+    (repository / "NEXT.md").write_text("Research execution queue", encoding="utf-8")
     proposals = [
         _proposal(
             "seed",
@@ -120,3 +120,13 @@ def test_empty_optional_proposal_fields_are_flagged_for_human_refinement() -> No
     )
     assert document["proposals"][0]["intervention"] == ("Unspecified; human refinement required")
     assert document["proposals"][0]["schema_warnings"] == ["intervention"]
+
+
+def test_runner_uses_local_execution_queue_not_a_roadmap(tmp_path: Path) -> None:
+    repository = tmp_path / "repo"
+    (repository / "docs").mkdir(parents=True)
+    (repository / "AGENTS.md").write_text("Agent instructions", encoding="utf-8")
+    (repository / "NEXT.md").write_text("Local execution queue", encoding="utf-8")
+    prompt = run_gemini_research._prompt("Agent instructions", "Local execution queue")
+    assert "Local execution queue" in prompt
+    assert "Roadmap context" not in prompt

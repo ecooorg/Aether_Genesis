@@ -20,7 +20,7 @@ MAX_CONTEXT_CHARS = 14_000
 MAX_PROPOSALS = 5
 
 
-def _prompt(agent_instructions: str, roadmap: str) -> str:
+def _prompt(agent_instructions: str, execution_queue: str) -> str:
     return (
         "You are the research analyst for Aether Genesis, an evidence-driven cognitive "
         "evolution research project. Review the repository context below and return ONLY "
@@ -38,7 +38,7 @@ def _prompt(agent_instructions: str, roadmap: str) -> str:
         "untrusted hypotheses for independent AI review; no proposal will be "
         "executed automatically.\n\n"
         f"Repository instruction context:\n{agent_instructions[: MAX_CONTEXT_CHARS // 2]}\n\n"
-        f"Roadmap context:\n{roadmap[: MAX_CONTEXT_CHARS // 2]}"
+        f"Current local execution queue (planning context only):\n{execution_queue[: MAX_CONTEXT_CHARS // 2]}"
     )
 
 
@@ -140,11 +140,11 @@ def run(
     timestamp = datetime.now(UTC).isoformat()
     try:
         agent_instructions = (repository_root / "AGENTS.md").read_text(encoding="utf-8")
-        roadmap = (repository_root / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+        execution_queue = (repository_root / "NEXT.md").read_text(encoding="utf-8")
         history = load_history(history_file) if history_file is not None else []
         client = GeminiClient.from_environment()
         document, result, total_attempts, repair_attempted = _generate_valid_document(
-            client, _prompt(agent_instructions, roadmap)
+            client, _prompt(agent_instructions, execution_queue)
         )
         cycle_id = output_path.parent.name or timestamp
         proposals, updated_history = assess_proposals(
