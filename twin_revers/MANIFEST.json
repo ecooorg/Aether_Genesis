@@ -1796,6 +1796,11 @@
       "sha256": "10f0907417d707517e8e9651eb8f2939389a98d36b5d7ff3d1866e9e4771cd25"
     },
     {
+      "bytes": 7934,
+      "path": "scripts/siie/apply_tree_candidate.py",
+      "sha256": "806f165281fd7b407740e647e7473a0c0f2a6ffc32bd5a488d28a6da60cea540"
+    },
+    {
       "bytes": 13769,
       "path": "scripts/strategic_injections.py",
       "sha256": "ff556dc0f6b34b57c8fee030b699e28a129b139e6923a47b950cc18b6dde23b0"
@@ -3296,6 +3301,11 @@
       "sha256": "5c55802e25703d67480d30b5f03aeb0d6f0a94ad50714e0991d6d2f76228ec9f"
     },
     {
+      "bytes": 1708,
+      "path": "tests/test_apply_tree_candidate.py",
+      "sha256": "2c6b50c01e40d26a99dfa38b4971978307db41b6eaf11f0781ceff52adf74e48"
+    },
+    {
       "bytes": 3293,
       "path": "tests/test_native_arena_evidence.py",
       "sha256": "f04ed3af9281961e3925d50aaa8a8767634b391ded4043717569da68bf36d9c3"
@@ -3339,6 +3349,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "c3f13af5882ceafeb799bc717bce1c190c7f19a5",
-  "total_bytes": 7932139
+  "source_commit": "6e6b1b0789b8803ef9d17e4241529fa2ac707d24",
+  "total_bytes": 7941781
 }
