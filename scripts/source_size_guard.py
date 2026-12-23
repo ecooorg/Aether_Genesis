@@ -101,14 +101,17 @@ def data_tree_bytes(token: str) -> int:
         if tab < 0:
             raise RuntimeError("Aether-data Git tree returned a malformed entry")
         fields = record[:tab].split(" ")
+        if len(fields) < 3:
+            raise RuntimeError("Aether-data Git tree returned an invalid object record")
+        _, object_type, _ = fields[:3]
+        if object_type != "blob":
+            continue
         if len(fields) != 4:
             raise RuntimeError("Aether-data Git tree returned an invalid blob record")
-        _, object_type, _, size_text = fields
-        if object_type == "blob":
-            try:
-                total += int(size_text)
-            except ValueError:
-                raise RuntimeError("Aether-data Git tree returned an invalid blob size") from None
+        try:
+            total += int(fields[3])
+        except ValueError:
+            raise RuntimeError("Aether-data Git tree returned an invalid blob size") from None
     return total
 
 
