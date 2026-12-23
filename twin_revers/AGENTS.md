@@ -454,7 +454,7 @@ Connectors the AI assistant should have enabled for this project:
 - Do not merge or copy Genesis's mechanism into Reverse. Preserve the distinct mechanisms as the basis of the competition.
 - `scripts/arena_patch.py` is retained only as a legacy compatibility path; no active Arena workflow invokes it. The canonical workflow entrypoint is `scripts/native_arena.py`, which delegates to `aether/core/evolution.py`.
 - Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
-- All accepted changes during this trial are restricted to isolated `twin_genesis/ or twin_revers/` copies; never modify the live core.
+- `arena_target/` is retired and must not be used. The canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`. All accepted changes during this trial are restricted to those isolated copies; never modify the live core.
 ### Mandatory source-payload growth guard
 
 Before any evolution candidate is applied or published, run `python -m aether.core.size_limits`.
