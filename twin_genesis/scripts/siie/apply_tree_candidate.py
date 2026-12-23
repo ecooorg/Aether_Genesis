@@ -166,6 +166,7 @@ def prepare(proposal: Path, snapshot_root: Path, candidate_root: Path, executor:
             "repository": manifest.get("repository"),
             "source_commit": manifest.get("source_commit"),
             "parent_tree_sha256": patch["parent_tree_sha256"],
+            "parent_files": hashes,
             "candidate_tree_sha256": candidate_digest,
             "total_bytes": total,
             "files": rows,
