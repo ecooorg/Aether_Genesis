@@ -137,7 +137,10 @@ def run(
             raise ValueError(
                 "independent review cascade must contain a model different from the generator"
             )
-        os.environ["MODEL_CASCADE_STRONG"] = ",".join(reviewer_models)
+        # Keep GeminiClient's immutable two-model project policy intact. Select
+        # the first model that differs from the generator at request time rather
+        # than rewriting MODEL_CASCADE_STRONG to an invalid one-model cascade.
+        reviewer_model = reviewer_models[0]
         client = GeminiClient.from_environment()
 
         reviews: list[dict[str, Any]] = []
@@ -177,7 +180,12 @@ def run(
                 f"Proposal reference: {ref}\n"
                 f"Proposal JSON:\n{_canonical(proposal)}"
             )
-            result = client.generate(prompt, strong=True, response_mime_type="application/json")
+            result = client.generate(
+                prompt,
+                strong=True,
+                response_mime_type="application/json",
+                model_override=reviewer_model,
+            )
             review = _parse_review_response(result.text)
             pending.append(
                 {
