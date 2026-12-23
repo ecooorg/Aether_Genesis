@@ -515,3 +515,23 @@ def test_direct_client_constructor_rejects_unapproved_models():
             "GEMINI_API_KEY": "test-key",
             "MODEL_CASCADE_LIGHT": "gemini-3.8-flash",
         })
+
+
+def test_generate_sends_structured_response_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    schema = {
+        "type": "OBJECT",
+        "properties": {"rationale": {"type": "STRING"}},
+        "required": ["rationale"],
+    }
+    client = GeminiClient.from_environment({"GEMINI_API_KEY": "test-key"})
+    captured: dict[str, Any] = {}
+
+    def fake_urlopen(request: Any, timeout: float) -> _Response:
+        captured.update(json.loads(request.data.decode("utf-8")))
+        return _Response(_success('{"rationale":"bounded"}'))
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    result = client.generate("bounded prompt", response_schema=schema)
+    assert result.text == '{"rationale":"bounded"}'
+    assert captured["generationConfig"]["responseMimeType"] == "application/json"
+    assert captured["generationConfig"]["responseSchema"] == schema

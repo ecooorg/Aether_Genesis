@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         from strategic_task_runner import synthesize_tree
         before = (gemini_client._CALLS_THIS_PULSE, gemini_client._TOKENS_THIS_PULSE)
         def generate_task(prompt: str):
-            answer = gemini_client.generate(prompt, deep=True)
+            answer = gemini_client.generate(prompt, deep=True, response_schema=TREE_RESPONSE_SCHEMA)
             after = (gemini_client._CALLS_THIS_PULSE, gemini_client._TOKENS_THIS_PULSE)
             return answer, {"requests": after[0] - before[0], "tokens": after[1] - before[1]}
         try:
