@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 
 from scripts.strategic_task_runner import (
-    TaskExecutionError, _parse_response, synthesize_one, synthesize_tree,
+    TaskExecutionError,
+    _parse_response,
+    synthesize_one,
+    synthesize_tree,
 )
 
 
