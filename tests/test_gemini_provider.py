@@ -107,7 +107,10 @@ def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     assert result.attempts == 20
     assert result.total_tokens == 17
     assert len(seen) == 20
-    assert seen[-2:] == [("private-8", "gemini-3.1-flash-lite"), ("private-9", "gemini-3.1-flash-lite")]
+    assert seen[-2:] == [
+        ("private-8", "gemini-3.1-flash-lite"),
+        ("private-9", "gemini-3.1-flash-lite"),
+    ]
 
 
 def test_research_cycle_call_budget_persists_across_generate_calls(
