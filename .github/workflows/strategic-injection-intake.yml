@@ -118,6 +118,7 @@ jobs:
             artifacts/siie-candidates/${{ steps.next.outputs.task }}
             out/sei-proposals/${{ steps.next.outputs.task }}.json
           retention-days: 30
+          include-hidden-files: true
       - name: Record immutable result and advance cursor
         if: steps.next.outputs.done == 'false'
         env:
