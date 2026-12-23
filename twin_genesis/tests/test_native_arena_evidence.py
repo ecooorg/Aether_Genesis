@@ -46,7 +46,9 @@ def test_author_report_fails_closed_without_lab_evaluator_provenance(monkeypatch
 def test_legacy_arena_workflow_is_retired_and_siie_intake_is_inert():
     root = Path(__file__).resolve().parents[1]
     legacy = (root / ".github" / "workflows" / "arena-patch.yml").read_text(encoding="utf-8")
-    intake = (root / ".github" / "workflows" / "strategic-injection-intake.yml").read_text(encoding="utf-8")
+    intake = (
+        root / ".github" / "workflows" / "strategic-injection-intake.yml"
+    ).read_text(encoding="utf-8")
     assert "RETIRED" in legacy
     assert "workflow_dispatch" in legacy
     assert "arena_target" in legacy
