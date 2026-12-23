@@ -55,40 +55,48 @@ def local_sizes(root: Path = ROOT) -> dict[str, int]:
 
 
 def data_tree_bytes(token: str) -> int:
-    """Count the private repository's actual blob sizes without checking out files."""
-    import base64
-    import tempfile
+    """Count private-repository blob sizes through Git trees without cloning or fetching blobs."""
+    environment = dict(os.environ, GH_TOKEN=token)
+    command_timeout = 60
 
-    credential = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-    environment = os.environ.copy()
-    environment.update({
-        "GIT_CONFIG_COUNT": "1",
-        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
-        "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {credential}",
-        "GIT_TERMINAL_PROMPT": "0",
-    })
-    with tempfile.TemporaryDirectory(prefix="aether-data-tree-") as temporary:
-        repository = Path(temporary) / "repo"
-        subprocess.run(
-            [
-                "git", "clone", "--quiet", "--depth=1", "--filter=blob:none",
-                "--no-checkout", f"https://github.com/{DATA_REPO}.git",
-                str(repository),
-            ],
-            check=True, capture_output=True, text=True, timeout=300,
+    def tree(endpoint: str) -> dict:
+        result = subprocess.run(
+            ["gh", "api", endpoint],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=command_timeout,
             env=environment,
         )
-        listing = subprocess.run(
-            ["git", "-C", str(repository), "ls-tree", "-r", "-l", "HEAD"],
-            check=True, capture_output=True, text=True, timeout=900,
-            env=environment,
+        if result.returncode:
+            raise RuntimeError(
+                "Aether-data Git tree API failed: " + result.stderr.strip()[:240]
+            )
+        payload = json.loads(result.stdout)
+        if not isinstance(payload, dict) or not isinstance(payload.get("tree"), list):
+            raise RuntimeError("Aether-data Git tree response is invalid")
+        return payload
+
+    root = tree(f"repos/{DATA_REPO}/git/trees/main")
+    total = sum(
+        int(item.get("size", 0))
+        for item in root["tree"]
+        if item.get("type") == "blob"
+    )
+    for item in root["tree"]:
+        if item.get("type") != "tree":
+            continue
+        subtree = tree(f"repos/{DATA_REPO}/git/trees/{item['sha']}?recursive=1")
+        if subtree.get("truncated"):
+            raise RuntimeError(
+                "Aether-data subtree listing was truncated; refusing an incomplete size measurement"
+            )
+        total += sum(
+            int(row.get("size", 0))
+            for row in subtree["tree"]
+            if row.get("type") == "blob"
         )
-        total = 0
-        for line in listing.stdout.splitlines():
-            metadata = line.split("\\t", 1)[0].split()
-            if len(metadata) >= 4 and metadata[1] == "blob":
-                total += int(metadata[3])
-        return total
+    return total
 
 
 def check(root: Path = ROOT, require_data: bool = True) -> dict:
