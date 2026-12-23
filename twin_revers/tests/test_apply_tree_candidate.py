@@ -43,4 +43,6 @@ def test_candidate_is_materialized_without_mutating_twin(tmp_path: Path):
     assert result["status"] == "candidate_snapshot_prepared"
     assert source.read_bytes() == original
     assert (root / "aether/core/planner.py").read_text() == "def plan(): return 2\n"
-    assert json.loads((root / "MANIFEST.json").read_text())["candidate_executed"] is False
+    candidate_manifest = json.loads((root / "MANIFEST.json").read_text())
+    assert candidate_manifest["candidate_executed"] is False
+    assert candidate_manifest["parent_files"] == {"aether/core/planner.py": parent}
