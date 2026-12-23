@@ -218,6 +218,7 @@ class GeminiClient:
                     if not isinstance(token_count, int) or token_count < 0:
                         token_count = 0
                     self._tokens_this_cycle += token_count
+                    _NEXT_KEY_INDEX = (key_index + 1) % len(self._api_keys)
                     if token_count > remaining_tokens:
                         raise GeminiRequestError(
                             "Gemini research-cycle token budget exceeded; response discarded"

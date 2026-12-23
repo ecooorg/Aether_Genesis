@@ -19,6 +19,8 @@ GEMINI_KEY_ENV_NAMES = (
     "GEMINI_API_KEY_8",
     "GEMINI_API_KEY_9",
 )
+ALLOWED_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+_NEXT_KEY_INDEX = 0
 
 
 class GeminiRequestError(RuntimeError):
@@ -47,16 +49,46 @@ def _configured_api_keys():
 
 
 def _model_cascade(deep=False):
-    """Read the configured model cascade, preserving the repository fallback."""
-    settings = load_settings()["runtime"]
-    variable = "MODEL_CASCADE_STRONG" if deep else "MODEL_CASCADE_LIGHT"
-    configured = os.getenv(variable, "")
-    if configured.strip():
-        candidates = [item.strip() for item in configured.split(",") if item.strip()]
-    else:
-        legacy = os.getenv("AETHER_DEEP_MODEL" if deep else "AETHER_FAST_MODEL", "").strip()
-        candidates = [legacy or settings["deep_model" if deep else "fast_model"]]
-    return list(dict.fromkeys(candidates))
+    """Return the only two permitted models; environment cannot add or replace either."""
+    configured = os.getenv("MODEL_CASCADE_STRONG" if deep else "MODEL_CASCADE_LIGHT", "").strip()
+    if configured:
+        candidates = tuple(dict.fromkeys(item.strip() for item in configured.split(",") if item.strip()))
+        if candidates != ALLOWED_GEMINI_MODELS:
+            raise GeminiRequestError(
+                "Gemini model policy is locked to gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+            )
+    legacy = os.getenv("AETHER_DEEP_MODEL" if deep else "AETHER_FAST_MODEL", "").strip()
+    if legacy and legacy not in ALLOWED_GEMINI_MODELS:
+        raise GeminiRequestError("legacy Gemini model override is outside the locked allowlist")
+    return list(ALLOWED_GEMINI_MODELS)
+
+
+def _require_ten_distinct_keys(keys):
+    if os.getenv("GEMINI_REQUIRE_ALL_KEYS", "").strip().casefold() not in {"1", "true", "yes"}:
+        return
+    if len(keys) != len(GEMINI_KEY_ENV_NAMES):
+        missing = [name for name in GEMINI_KEY_ENV_NAMES if not os.getenv(name, "").strip()]
+        raise GeminiRequestError(
+            "Gemini requires ten distinct configured key slots; missing slots: "
+            + (",".join(missing) or "duplicate key values")
+        )
+
+
+def _safe_error_detail(exc, keys):
+    """Expose provider status/message for diagnosis while redacting credentials."""
+    value = getattr(exc, "message", None) or str(exc)
+    response = getattr(exc, "response", None)
+    if response is not None:
+        try:
+            payload = response.json()
+            error = payload.get("error", payload) if isinstance(payload, dict) else {}
+            if isinstance(error, dict):
+                value = error.get("message") or error.get("status") or value
+        except Exception:
+            pass
+    for key in keys:
+        value = value.replace(key, "[REDACTED]")
+    return " ".join(str(value).split())[:220] or "provider_detail_unavailable"
 
 
 def _safe_error_code(exc):
@@ -89,6 +121,7 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
             "Gemini is not configured: add GEMINI_API_KEY or one of "
             "GEMINI_API_KEY_1 through GEMINI_API_KEY_9 to Actions secrets"
         )
+    _require_ten_distinct_keys(keys)
     if _CALLS_THIS_PULSE >= runtime["max_api_calls_per_pulse"]:
         raise GeminiRequestError("Aether per-pulse API call budget exhausted")
     if _TOKENS_THIS_PULSE >= runtime["max_tokens_per_pulse"]:
@@ -108,6 +141,8 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
 
     if model_override is not None and not str(model_override).strip():
         raise ValueError("model_override must not be empty")
+    if model_override is not None and model_override not in ALLOWED_GEMINI_MODELS:
+        raise GeminiRequestError("model_override is outside the locked two-model Gemini allowlist")
     models = [model_override] if model_override is not None else _model_cascade(deep)
     config = (
         {"response_mime_type": "application/json", "response_schema": response_schema}
@@ -117,14 +152,20 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
     response = None
     budget_exhausted = False
 
-    # Each key is tried in priority order, with the complete model cascade before
-    # moving to the next project. Ten keys × two models need at most 20 calls and fit the
-    # configured per-pulse cap (settings.yaml: runtime.max_api_calls_per_pulse).
-    for key_index, key in enumerate(keys, 1):
+    # Rotate the starting key across calls; after any used key, the next call starts
+    # with its successor. Within a call each key gets the complete two-model cascade.
+    global _NEXT_KEY_INDEX
+    start_index = _NEXT_KEY_INDEX % len(keys)
+    ordered_keys = keys[start_index:] + keys[:start_index]
+    for offset, key in enumerate(ordered_keys):
+        key_index = ((start_index + offset) % len(keys)) + 1
         try:
             client = genai.Client(api_key=key)
         except Exception as exc:
-            failures.append(f"key{key_index}:{_safe_error_code(exc)}")
+            failures.append(
+                f"key{key_index}:{_safe_error_code(exc)}:{_safe_error_detail(exc, keys)}"
+            )
+            _NEXT_KEY_INDEX = (start_index + offset + 1) % len(keys)
             continue
 
         for model in models:
@@ -141,12 +182,14 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
                 break
             except Exception as exc:
                 code = _safe_error_code(exc)
-                failures.append(f"key{key_index}/{model}:{code}")
+                detail = _safe_error_detail(exc, keys)
+                failures.append(f"key{key_index}/{model}:{code}:{detail}")
                 # A credential-specific auth failure will not improve by changing
                 # models; move directly to the next independently configured key.
                 if code in {"AUTH", "401", "403"}:
                     break
 
+        _NEXT_KEY_INDEX = (start_index + offset + 1) % len(keys)
         if response is not None or budget_exhausted:
             break
 
