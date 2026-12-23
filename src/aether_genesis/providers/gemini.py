@@ -243,11 +243,16 @@ class GeminiClient:
         start_index = _load_key_cursor(_NEXT_KEY_INDEX) % len(self._api_keys)
         ordered_keys = self._api_keys[start_index:] + self._api_keys[:start_index]
 
-        for offset, key in enumerate(ordered_keys):
-            key_index = (start_index + offset) % len(self._api_keys)
-            for model in models:
+        blocked_keys: set[str] = set()
+        exhausted = False
+        for model in models:
+            for offset, key in enumerate(ordered_keys):
+                key_index = (start_index + offset) % len(self._api_keys)
+                if key.slot in blocked_keys:
+                    continue
                 if attempts >= budget or self._calls_this_cycle >= self._max_calls_per_cycle:
                     failures.append("budget:EXHAUSTED")
+                    exhausted = True
                     break
                 attempts += 1
                 self._calls_this_cycle += 1
@@ -280,16 +285,15 @@ class GeminiClient:
                     )
                 except urllib.error.HTTPError as exc:
                     status = int(exc.code)
-                    failures.append(f"{key.slot}/{model}:HTTP_{status}")
                     detail = _http_error_detail(exc, key.value)
-                    failures[-1] = f"{key.slot}/{model}:HTTP_{status}:{detail}"
+                    failures.append(f"{key.slot}/{model}:HTTP_{status}:{detail}")
                     if status in {401, 403}:
-                        break
+                        blocked_keys.add(key.slot)
                 except (urllib.error.URLError, TimeoutError, OSError):
                     failures.append(f"{key.slot}/{model}:NETWORK")
                 except (ValueError, KeyError, TypeError):
                     failures.append(f"{key.slot}/{model}:INVALID_RESPONSE")
-            if attempts >= budget:
+            if exhausted:
                 break
 
         summary = ", ".join(failures[:20]) or "no successful request"
