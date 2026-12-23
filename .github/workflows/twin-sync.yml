@@ -1,84 +1,15 @@
-name: Twin sync
+name: Twin sync (retired)
+# RETIRED: arena_target workflow. Canonical targets are twin_genesis/ and twin_revers/.
 
-# Rebuilds only the isolated receiver target from the current trusted package.
-# The live core and its release state are never modified by this workflow.
 on:
-  push:
-    branches: [main]
-    paths: [".github/workflows/twin-sync.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: twin-sync
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  sync:\n    if: ${{ false }} # RETIRED: arena_target workflow\n    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      TWIN_REPO: Aether_Genesis
+  retired:
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-      - name: Build arena_target/ and its manifest
-        run: |
-          python3 - <<'PY'
-          import glob, hashlib, json, os, shutil, subprocess, sys
-          from pathlib import Path
-
-          package = Path("arena_target/src/aether_genesis")
-          shutil.rmtree(package, ignore_errors=True)
-          files = sorted(
-              f for f in glob.glob("src/aether_genesis/**/*.py", recursive=True)
-              if "__pycache__" not in f
-          )
-          entries, total = [], 0
-          for source in files:
-              dst = Path("arena_target") / source
-              dst.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(source, dst)
-              data = dst.read_bytes()
-              total += len(data)
-              entries.append({
-                  "path": source,
-                  "bytes": len(data),
-                  "sha256": hashlib.sha256(data).hexdigest(),
-              })
-          if not entries or total > 2 * 1024 * 1024:
-              sys.exit("arena_target package is empty or exceeds 2 MB")
-          commit = subprocess.check_output(
-              ["git", "rev-parse", "HEAD"], text=True
-          ).strip()
-          manifest = {
-              "schema": "arena-twin-manifest@1",
-              "repository": "ecooorg/" + os.environ["TWIN_REPO"],
-              "source_commit": commit,
-              "total_bytes": total,
-              "files": entries,
-          }
-          Path("arena_target/MANIFEST.json").write_text(
-              json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-              encoding="utf-8",
-          )
-          PY
-          python3 -m compileall -q arena_target
-      - name: Isolation check (the target package must import on its own)
-        run: |
-          python3 -I -B -c "import sys; sys.path.insert(0, 'arena_target/src'); from aether_genesis import evolution; print('selector ok', evolution.ParentSelector().novelty_weight)"
-      - name: Commit and push
-        run: |
-          find arena_target -name __pycache__ -type d -prune -exec rm -rf {} +
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A arena_target
-          if git diff --cached --quiet; then echo "Arena target unchanged."; exit 0; fi
-          git commit -q -m "twin: sync arena_target from live core [skip ci]"
-          for attempt in 1 2 3; do
-            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
-            sleep 5
-          done
-          exit 1
+      - name: Explain retirement
+        run: echo "::notice::This legacy arena_target workflow is retired; use twin-pair-sync.yml."
