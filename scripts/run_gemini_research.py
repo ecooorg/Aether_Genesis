@@ -38,7 +38,8 @@ def _prompt(agent_instructions: str, execution_queue: str) -> str:
         "untrusted hypotheses for independent AI review; no proposal will be "
         "executed automatically.\n\n"
         f"Repository instruction context:\n{agent_instructions[: MAX_CONTEXT_CHARS // 2]}\n\n"
-        f"Current local execution queue (planning context only):\n{execution_queue[: MAX_CONTEXT_CHARS // 2]}"
+        "Current local execution queue (planning context only):\n"
+        f"{execution_queue[: MAX_CONTEXT_CHARS // 2]}"
     )
 
 
