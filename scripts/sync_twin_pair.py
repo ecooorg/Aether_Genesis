@@ -60,7 +60,11 @@ def publish_snapshot(name: str, source_repository: str, source_commit: str, file
             shutil.copyfile(source, target)
             data = target.read_bytes()
             total += len(data)
-            rows.append({"path": rel.as_posix(), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+            rows.append({
+                "path": rel.as_posix(),
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            })
         if not rows or total > MAX_TWIN_BYTES:
             raise ValueError("empty_or_oversized_twin")
         manifest = {
@@ -71,10 +75,12 @@ def publish_snapshot(name: str, source_repository: str, source_commit: str, file
             "total_bytes": total,
             "files": rows,
         }
-        (temporary / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        (temporary / "MANIFEST.json").write_text(manifest_text, encoding="utf-8")
         (temporary / "README.md").write_text(
             f"# {name}\n\nPinned source-only snapshot of {source_repository} at {source_commit}. "
-            "No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.\n",
+            "No Git history, CI, credentials, or private data. "
+            "Candidate execution must use disposable sandboxes.\n",
             encoding="utf-8",
         )
         if backup.exists():
@@ -97,7 +103,12 @@ def copy_peer(peer_root: Path, peer_twin: str, destination: Path, expected_repos
     if manifest_path.is_symlink() or not manifest_path.is_file():
         raise ValueError("peer_manifest_missing_or_unsafe")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("repository") != expected_repository or manifest.get("snapshot") != peer_twin:
+    manifest_repository = manifest.get("repository") or manifest.get("source_repository")
+    if (
+        manifest.get("schema") != "arena-twin-manifest@1"
+        or manifest_repository != expected_repository
+        or manifest.get("snapshot", peer_twin) != peer_twin
+    ):
         raise ValueError("peer_manifest_identity_mismatch")
     commit = manifest.get("source_commit")
     if not isinstance(commit, str) or len(commit) != 40:
@@ -106,7 +117,12 @@ def copy_peer(peer_root: Path, peer_twin: str, destination: Path, expected_repos
     for row in manifest.get("files", []):
         rel = safe_relative(str(row.get("path", "")))
         src = source.joinpath(*rel.parts)
-        if src.is_symlink() or not src.is_file() or src.stat().st_size != row.get("bytes") or sha256(src) != row.get("sha256"):
+        if (
+            src.is_symlink()
+            or not src.is_file()
+            or src.stat().st_size != row.get("bytes")
+            or sha256(src) != row.get("sha256")
+        ):
             raise ValueError(f"peer_file_integrity_failure:{rel}")
         files.append((rel.as_posix(), src))
     publish_snapshot(peer_twin, expected_repository, commit, files, destination)
@@ -122,7 +138,10 @@ def sync(root: Path, peer_root: Path) -> None:
     for source in sorted((root / "src/aether_genesis").rglob("*.py")):
         if "__pycache__" not in source.parts:
             own_files.append((source.relative_to(root).as_posix(), source))
-    publish_snapshot("twin_genesis", "ecooorg/Aether_Genesis", commit, own_files, root / "twin_genesis")
+    publish_snapshot(
+        "twin_genesis", "ecooorg/Aether_Genesis", commit, own_files,
+        root / "twin_genesis",
+    )
     copy_peer(peer_root, "twin_revers", root / "twin_revers", "ecooorg/Aether_Reverse")
 
 
@@ -132,7 +151,10 @@ def main() -> int:
     parser.add_argument("--peer-root", type=Path, required=True)
     args = parser.parse_args()
     sync(args.root.resolve(), args.peer_root.resolve())
-    print(json.dumps({"status": "synced", "twins": ["twin_genesis", "twin_revers"]}, sort_keys=True))
+    print(json.dumps(
+        {"status": "synced", "twins": ["twin_genesis", "twin_revers"]},
+        sort_keys=True,
+    ))
     return 0
 
 
