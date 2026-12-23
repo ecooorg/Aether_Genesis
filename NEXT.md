@@ -10,7 +10,7 @@
 
 ## 2. Current state
 
-**Verified partial implementation at baseline SHA `8cbd506c63bd7834ceebf1ed1ede569a4e747252`:**
+**Historical implementation snapshot at baseline SHA `8cbd506c63bd7834ceebf1ed1ede569a4e747252` (not current status evidence):**
 
 - `LifecycleOrchestrator` in `src/aether_genesis/model_orchestration.py` executes the bounded eight-stage Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator flow using seven distinct injected role handlers. It verifies output digests at receiver boundaries, returns rejected work to Architect/Engineer within a bounded rework budget, requires Evaluator/final Critic profiles distinct from the Engineer profile, and ends at `AWAITING_EXTERNAL_ACCEPTANCE`; Coordinator cannot self-certify.
 - `src/aether_genesis/model_orchestration.py` implements provenance-validated immutable model profiles, deterministic capability/task-family routing, strict MR floor, budget/privacy/tool checks, seven 15-field role contracts, distinct injected role handlers and digest-bound handoffs. It is not provider-integrated: no measured production model profiles are registered, so real model selection and MR2 optimization are not claimed.
