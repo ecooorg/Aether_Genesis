@@ -39,14 +39,14 @@
       "Latest arena baseline validity needs diagnosis before most performance-oriented injections can be fairly evaluated.",
       "Exact deeper implementation/test context must be re-read by the receiving agent at execution time."
     ],
-    "execution_policy": "Two-task controlled canary only: R-001 targets twin_revers and G-001 targets twin_genesis. Both executors process both tasks, producing all four executor→twin lanes. One task per workflow run; no queue chaining. Candidate code remains inert and is never executed.",
+    "execution_policy": "Two-task controlled canary only: R-011 targets twin_revers and G-001 targets twin_genesis. Both executors process both tasks, producing all four executor→twin lanes. One task per workflow run; no queue chaining. Candidate code remains inert and is never executed.",
     "item_ids": [
-      "R-001",
+      "R-011",
       "G-001"
     ],
     "dependency_graph": [
       {
-        "id": "R-001",
+        "id": "R-011",
         "depends_on": []
       },
       {
@@ -55,7 +55,7 @@
       }
     ],
     "theme_counts": {
-      "Search and candidate quality": 1,
+      "Evaluation and measurement": 1,
       "Baseline and task validity": 1
     },
     "handler_revision": "sei-intake@1.1",
@@ -74,25 +74,25 @@
   },
   "items": [
     {
-      "id": "R-001",
-      "title": "Two-stage plan-before-edit candidate synthesis",
+      "id": "R-011",
+      "title": "Baseline qualification before search",
       "target": "reverse",
-      "theme": "Search and candidate quality",
-      "problem_statement": "Current arena candidates are constrained to literal SEARCH/REPLACE edits and recent results show no measurable gain. This injection addresses the distinct subproblem \"Two-stage plan-before-edit candidate synthesis\".",
+      "theme": "Evaluation and measurement",
+      "problem_statement": "The latest fresh-set baseline is zero, so candidate deltas alone cannot diagnose evaluator or task-adapter validity. This injection addresses the distinct subproblem \"Baseline qualification before search\".",
       "evidence": [
         "Source snapshot: ecooorg/Aether_Reverse@805e3e688a9ba28ffa10514d6f2a187d7aea3683.",
         "Lab snapshot: ecooorg/Aether_Lab@019508ecf2d1c1da336bff2a2fd22dce5c2d2cba.",
         "Run 50789273996, round 83233: 8 candidates; 6 evaluated with zero gain; 2 CandidateGenerationError; patches_written=0. Anchor baseline 0.0065633; fresh baseline 0.0; threshold 0.010104; noise 0.005052. Critic approval 0.9 was static counterfactual risk scan only.",
-        "Relevant implementation surface: aether/core/candidate_generation.py."
+        "Relevant implementation surface: aether/core/evidence.py."
       ],
-      "hypothesis": "A bounded, independently evaluated implementation of \"Two-stage plan-before-edit candidate synthesis\" will improve reverse's measurable quality, reliability or learning efficiency without weakening existing safety or evaluation gates.",
-      "primary_design": "Implement \"Two-stage plan-before-edit candidate synthesis\" within or adjacent to `aether/core/candidate_generation.py`. Use a typed plan/edit protocol with AST-aware validation, bounded alternatives and explicit invariant mapping. Define a versioned typed contract, deterministic configuration, immutable provenance (source/parent SHA, suite/evaluator versions, seed and strategy identity), explicit resource limits and an abstain/no-op path. Keep all candidate execution in the existing isolated twin/research plane; the generator and implementer must not evaluate or promote their own work.",
+      "hypothesis": "A bounded, independently evaluated implementation of \"Baseline qualification before search\" will improve reverse's measurable quality, reliability or learning efficiency without weakening existing safety or evaluation gates.",
+      "primary_design": "Implement \"Baseline qualification before search\" within or adjacent to `aether/core/evidence.py`. Qualify baseline, separate infrastructure/evaluator/candidate statuses, and add matched controls and distribution reporting. Define a versioned typed contract, deterministic configuration, immutable provenance (source/parent SHA, suite/evaluator versions, seed and strategy identity), explicit resource limits and an abstain/no-op path. Keep all candidate execution in the existing isolated twin/research plane; the generator and implementer must not evaluate or promote their own work.",
       "alternatives": [
-        "A smaller deterministic implementation confined to aether/core/candidate_generation.py; prefer the proposed design when a controlled comparison shows better coverage or information yield.",
+        "A smaller deterministic implementation confined to aether/core/evidence.py; prefer the proposed design when a controlled comparison shows better coverage or information yield.",
         "Defer implementation and run read-only diagnosis first if the required baseline, evaluator or interface contract is not valid."
       ],
       "implementation_steps": [
-        "Inspect aether/core/candidate_generation.py, its callers and tests at the pinned revision; document the current contract and any overlap with existing code.",
+        "Inspect aether/core/evidence.py, its callers and tests at the pinned revision; document the current contract and any overlap with existing code.",
         "Define a versioned schema and deterministic fixtures, including negative and boundary cases.",
         "Implement a bounded prototype behind an explicit opt-in configuration in a disposable twin/workspace.",
         "Add property, regression, adversarial and resource-limit tests; preserve all current trust boundaries.",
@@ -106,7 +106,7 @@
         "Invalid baseline, evaluator drift, incomplete or underpowered evidence is inconclusive, never a success."
       ],
       "tests_and_experiments": [
-        "Unit and property tests for aether/core/candidate_generation.py contract.",
+        "Unit and property tests for aether/core/evidence.py contract.",
         "Negative tests for malformed data, stale hashes, duplicate/replayed records and budget exhaustion.",
         "Matched candidate-vs-parent trial with unchanged control and public holdout.",
         "Crash/rollback/replay test proving exact restoration and evidence lineage."
@@ -123,11 +123,11 @@
         "Existing Lab schema, independent evaluator and twin isolation gates.",
         "Any external signing, secret or owner authorization remains a separate prerequisite; this proposal grants none."
       ],
-      "novelty_and_overlap": "Distinct scope: Two-stage plan-before-edit candidate synthesis. The receiving agent must compare against existing modules, open tasks and earlier injections; do not implement if an equivalent capability already exists without a measurable gap.",
+      "novelty_and_overlap": "Distinct scope: Baseline qualification before search. The receiving agent must compare against existing modules, open tasks and earlier injections; do not implement if an equivalent capability already exists without a measurable gap.",
       "scores": {
-        "impact": 5,
-        "evidence_strength": 5,
-        "feasibility": 4,
+        "impact": 4,
+        "evidence_strength": 4,
+        "feasibility": 3,
         "testability": 5
       },
       "provenance": {
