@@ -1,3 +1,3 @@
 # twin_genesis
 
-Source-only copy of this repository's existing `twin/` snapshot. Its original MANIFEST.json pins the source revision and per-file SHA-256 values. No .git, CI, credentials, or private data are included.
+Pinned source-only snapshot of ecooorg/Aether_Genesis at 109aaece0047606792b00415502302c66dd802b6. No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.

@@ -83,12 +83,33 @@ def apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None
     return None
 
 
+
+def tree_digest(root: Path) -> str:
+    """Canonical target-tree digest shared with the independent Lab post-check."""
+    # Keep this algorithm aligned with Aether_Lab.ops.arena.runner._tree_digest.
+    digest = hashlib.sha256()
+    for item in sorted(root.rglob("*")):
+        relative = item.relative_to(root).as_posix()
+        if any(part in {".git", "__pycache__"} for part in item.relative_to(root).parts):
+            continue
+        if relative == "APPLIED.json":
+            continue
+        if item.is_symlink():
+            raise ValueError("symlink_in_candidate_tree:" + relative)
+        if item.is_file():
+            digest.update(relative.encode("utf-8") + b"\\0")
+            digest.update(item.read_bytes())
+            digest.update(b"\\0")
+    return digest.hexdigest()
+
+
 def run(family: str, data: Path, twin: Path) -> list[str]:
     state_path = twin / "APPLIED.json"
-    if state_path.exists():
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-    else:
-        state = {"schema": "twin-applied@1", "rounds": {}}
+    state = (
+        json.loads(state_path.read_text(encoding="utf-8"))
+        if state_path.exists()
+        else {"schema": "twin-applied@1", "rounds": {}}
+    )
     messages = []
     result_files = sorted((data / "arena" / "results").glob(f"round-{family}-*.json"))
     for result_path in result_files:
@@ -96,33 +117,82 @@ def run(family: str, data: Path, twin: Path) -> list[str]:
         if stamp in state["rounds"]:
             continue
         try:
-            patches = json.loads(result_path.read_text(encoding="utf-8")).get("patches") or {}
-        except (OSError, ValueError):
-            state["rounds"][stamp] = {"outcome": "bad_result_file"}
+            result_bytes = result_path.read_bytes()
+            result = json.loads(result_bytes)
+            if result.get("schema") != "arena-result@1" or result.get("family") != family:
+                state["rounds"][stamp] = {"outcome": "wrong_result_identity"}
+                continue
+            patches = result.get("patches")
+            if not isinstance(patches, dict):
+                state["rounds"][stamp] = {"outcome": "invalid_patch_map"}
+                continue
+            baseline_digest = tree_digest(twin)
+        except (OSError, ValueError, TypeError) as error:
+            state["rounds"][stamp] = {"outcome": f"bad_result_or_tree:{type(error).__name__}"}
             continue
+
+        result_digest = hashlib.sha256(result_bytes).hexdigest()
+        evaluator_revision = result.get("evaluator_revision")
+        evaluator_version = result.get("evaluator_version")
         accepted = sorted(
             (
-                name for name, result in patches.items()
-                if result.get("accepted") is True
+                name for name, verdict in patches.items()
+                if (
+                    isinstance(name, str)
+                    and isinstance(verdict, dict)
+                    and verdict.get("accepted") is True
+                )
             ),
-            key=lambda name: -patches[name].get("gain_round", 0.0),
+            key=lambda name: -float(patches[name].get("gain_round") or 0.0),
         )
-        entry: dict[str, Any] = {"accepted": accepted, "outcome": "none_accepted"}
+        entry = {
+            "round_stamp": stamp,
+            "accepted": accepted,
+            "outcome": "none_accepted",
+            "lab_result_sha256": result_digest,
+            "baseline_tree_sha256": baseline_digest,
+            "resulting_tree_sha256": baseline_digest,
+            "tree_digest_schema": "aether-tree-sha256@1",
+            "evaluator_revision": evaluator_revision,
+            "evaluator_version": evaluator_version,
+        }
+        if (
+            not isinstance(evaluator_revision, str)
+            or len(evaluator_revision) != 40
+            or not evaluator_version
+        ):
+            entry["outcome"] = "missing_evaluator_provenance"
+            state["rounds"][stamp] = entry
+            continue
+
         for name in accepted:
+            if Path(name).name != name or name in {".", ".."}:
+                entry.setdefault("skipped", {})[name] = "unsafe_patch_name"
+                entry["outcome"] = "skipped"
+                continue
             patch_path = data / "arena" / "patches" / stamp / name
             try:
-                patch = json.loads(patch_path.read_text(encoding="utf-8"))
+                patch_bytes = patch_path.read_bytes()
+                patch = json.loads(patch_bytes)
                 problem = apply_edits(twin, patch, "aether_" + family)
-            except (OSError, ValueError, KeyError) as error:
-                problem = f"unreadable:{error}"
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                problem = f"unreadable:{type(error).__name__}:{error}"
+                patch_bytes = b""
             if problem is None:
-                entry.update(
-                    outcome="applied",
-                    patch=name,
-                    gain_round=patches[name].get("gain_round"),
-                )
-                messages.append(f"applied {stamp}/{name}")
-                break
+                try:
+                    resulting_digest = tree_digest(twin)
+                except (OSError, ValueError) as error:
+                    problem = f"result_tree_unverifiable:{error}"
+                else:
+                    entry.update(
+                        outcome="applied",
+                        patch=name,
+                        gain_round=patches[name].get("gain_round"),
+                        patch_sha256=hashlib.sha256(patch_bytes).hexdigest(),
+                        resulting_tree_sha256=resulting_digest,
+                    )
+                    messages.append(f"applied {stamp}/{name}")
+                    break
             entry.setdefault("skipped", {})[name] = problem
             entry["outcome"] = "skipped"
         state["rounds"][stamp] = entry
@@ -137,7 +207,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--family", choices=["reverse", "genesis"], required=True)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--twin", type=Path, default=Path("twin"))
+    parser.add_argument(
+        "--twin",
+        type=Path,
+        choices=[Path("twin_genesis"), Path("twin_revers")],
+        required=True,
+    )
     args = parser.parse_args(argv)
     for message in run(args.family, args.data, args.twin):
         print(message)

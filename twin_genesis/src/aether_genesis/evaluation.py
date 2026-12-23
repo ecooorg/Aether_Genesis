@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from statistics import fmean, stdev
 from typing import Protocol
 
+from .self_improvement_outcomes import OutcomeDecision, classify_outcome
+
 
 def json_values_equal(left: object, right: object) -> bool:
     """Compare JSON-compatible values without Python's bool/int coercion."""
@@ -77,6 +79,18 @@ class EvaluationReport:
             raise ValueError("a passed evaluation cannot contain failures")
         if self.status == "completed" and "accuracy" not in self.metrics:
             raise ValueError("a completed evaluation requires an accuracy metric")
+
+    def classify(self, *, identity_match: bool, authorized: bool = False) -> OutcomeDecision:
+        """Normalize this report; callers must explicitly confirm candidate identity."""
+        incomplete = self.status in {"failed", "inconclusive", "timed_out"}
+        return classify_outcome(
+            self.status,
+            complete=not incomplete,
+            identity_match=identity_match,
+            authorized=authorized,
+            evaluator_error=incomplete,
+            failures=self.failures,
+        )
 
 
 

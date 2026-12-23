@@ -6,12 +6,15 @@ sandbox with syscall, filesystem and network isolation for hostile candidates.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import os
+import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
@@ -29,6 +32,8 @@ from .evaluation import (
 )
 from .evidence import EvidenceLedger
 from .experiment_queue import ExperimentQueue
+from .parent_selection import NoveltySearch as NoveltySearch
+from .parent_selection import ParentSelector as ParentSelector
 from .research import ResearchOrchestrator
 from .research_controls import CandidateAttemptRegistry, SearchSaturationController
 
@@ -387,30 +392,6 @@ class PopulationArchive:
         }
 
 
-class NoveltySearch:
-    """Deterministic k-nearest-neighbor novelty score over behavior descriptors."""
-
-    def __init__(self, neighbors: int = 5) -> None:
-        if neighbors <= 0:
-            raise ValueError("neighbors must be positive")
-        self.neighbors = neighbors
-
-    def score(self, descriptor: tuple[float, ...],
-              population: list[CandidateRecord]) -> float:
-        distances = []
-        for record in population:
-            if len(record.descriptor) != len(descriptor):
-                continue
-            distances.append(math.sqrt(sum(
-                (left - right) ** 2
-                for left, right in zip(descriptor, record.descriptor, strict=True)
-            )))
-        if not distances:
-            return 1.0
-        nearest = sorted(distances)[:self.neighbors]
-        return sum(nearest) / len(nearest)
-
-
 class MapElitesArchive:
     """Small MAP-Elites grid retaining the highest-quality candidate per cell."""
 
@@ -495,34 +476,6 @@ def compare_candidate(
     return CandidateComparison(not reasons, tuple(reasons), delta)
 
  
-class ParentSelector:
-    """Deterministic quality/novelty selector; selection never bypasses evaluation."""
-
-    def __init__(self, novelty_weight: float = 0.25, neighbors: int = 5) -> None:
-        if not math.isfinite(novelty_weight) or novelty_weight < 0:
-            raise ValueError("novelty_weight must be finite and non-negative")
-        self.novelty_weight = novelty_weight
-        self.novelty = NoveltySearch(neighbors)
-
-    def select(self, population: list[CandidateRecord]) -> CandidateRecord:
-        if not population:
-            raise ValueError("cannot select a parent from an empty population")
-        ranked = [
-            (
-                record.quality + self.novelty_weight * self.novelty.score(
-                    record.descriptor,
-                    [
-                        other for other in population
-                        if other.candidate_sha256 != record.candidate_sha256
-                    ],
-                ),
-                record.candidate_sha256,
-                record,
-            )
-            for record in population
-        ]
-        return max(ranked, key=lambda item: (item[0], item[1]))[2]
-
 
 @dataclass(frozen=True, slots=True)
 class EvolutionTrial:
@@ -645,6 +598,236 @@ class EvolutionEngine:
         if self.stop_file is not None and self.stop_file.exists():
             self.stop_lane("out-of-band stop file detected")
             raise RuntimeError("evolution lane stopped by out-of-band stop file")
+
+
+    def evolve_project_tree(
+        self,
+        project_root: str | Path,
+        *,
+        evaluate_tree: Callable[[Path], float],
+        experiment_id: str,
+        max_candidates: int = 4,
+        seed: int = 0,
+        max_source_bytes: int = 20 * 1024 * 1024,
+        minimum_quality_delta: float = 0.0,
+        candidate_output_dir: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Evolve an isolated whole project tree with Genesis' native strategy.
+
+        The evaluator must be an independent sandbox (normally Aether_Lab); this method never
+        executes candidate code itself and never publishes or changes the supplied project.
+        """
+        from .mutations import DeterministicPythonMutator
+
+        self._assert_lane_running()
+        if (
+            not experiment_id.strip()
+            or not 1 <= max_candidates <= 8
+            or seed < 0
+            or not math.isfinite(minimum_quality_delta)
+        ):
+            raise ValueError("invalid project evolution bounds or experiment identity")
+        supplied_root = Path(project_root)
+        if supplied_root.is_symlink() or not supplied_root.is_dir():
+            raise ValueError("project target must be a real directory")
+        root = supplied_root.resolve()
+        if not root.is_dir():
+            raise ValueError("project target must be a real directory")
+        repository_root = Path(__file__).resolve().parents[2]
+        tracked = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=repository_root,
+            capture_output=True,
+            check=True,
+        ).stdout.decode("utf-8").split("\0")
+        main_bytes = sum(
+            (repository_root / name).stat().st_size
+            for name in tracked
+            if name
+            and name != "twin"
+            and not name.startswith("twin/")
+            and (repository_root / name).is_file()
+        )
+
+        def pack(directory: Path) -> bytes:
+            buffer = io.BytesIO()
+            total = 0
+            with tarfile.open(fileobj=buffer, mode="w") as archive:
+                for file in sorted(directory.rglob("*")):
+                    rel = file.relative_to(directory)
+                    ignored = {".git", "node_modules", "__pycache__", ".venv"}
+                    if any(part in ignored for part in rel.parts):
+                        continue
+                    if file.is_symlink():
+                        raise ValueError(f"project tree contains symlink: {rel.as_posix()}")
+                    if file.is_file():
+                        total += file.stat().st_size
+                        if total > max_source_bytes or main_bytes + total > max_source_bytes:
+                            raise ValueError(
+                                "project plus agent main source exceeds configured byte limit"
+                            )
+                        info = archive.gettarinfo(str(file), arcname=rel.as_posix())
+                        info.uid = info.gid = 0
+                        info.uname = info.gname = ""
+                        info.mtime = 0
+                        with file.open("rb") as stream:
+                            archive.addfile(info, stream)
+            return buffer.getvalue()
+        def unpack(data: bytes, destination: Path) -> None:
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+                for member in archive.getmembers():
+                    target = (destination / member.name).resolve()
+                    if (
+                        destination.resolve() not in target.parents
+                        and target != destination.resolve()
+                    ):
+                        raise ValueError("candidate archive path escapes project root")
+                    if not member.isfile() and not member.isdir():
+                        raise ValueError("candidate archive contains a non-regular entry")
+                archive.extractall(destination, filter="data")
+        baseline_tree = pack(root)
+        with tempfile.TemporaryDirectory(prefix="genesis-project-baseline-") as tmp:
+            baseline_root = Path(tmp) / "tree"
+            baseline_root.mkdir()
+            unpack(baseline_tree, baseline_root)
+            baseline_quality = float(evaluate_tree(baseline_root))
+        if not math.isfinite(baseline_quality):
+            raise ValueError("project baseline evaluator returned a non-finite score")
+        baseline_digest = hashlib.sha256(baseline_tree).hexdigest()
+        records = {record.candidate_sha256: record for record in self.archive.records()}
+        parent = records.get(baseline_digest)
+        if parent is None:
+            parent = self.archive.register(
+                baseline_tree, parent_sha256=None, quality=baseline_quality,
+                descriptor=(baseline_quality,), experiment_id=experiment_id + ":baseline",
+            )
+        output_root = (
+            Path(candidate_output_dir).resolve()
+            if candidate_output_dir is not None else None
+        )
+        if output_root is not None:
+            output_root.mkdir(parents=True, exist_ok=True)
+        proposals: list[tuple[bytes, str]] = []
+        mutator = DeterministicPythonMutator(max_candidates=max_candidates)
+        ordinal = 0
+        source_files = list(root.rglob("*.py"))
+        source_files.sort(
+            key=lambda item: hashlib.sha256(
+                f"{seed}:{item.relative_to(root).as_posix()}".encode()
+            ).digest()
+        )
+        for source_file in source_files:
+            relative = source_file.relative_to(root)
+            ignored = {".git", "node_modules", "__pycache__", ".venv"}
+            if any(part in ignored for part in relative.parts):
+                continue
+            if source_file.is_symlink():
+                raise ValueError(f"project tree contains symlink: {relative.as_posix()}")
+            source = source_file.read_bytes()
+            digest = hashlib.sha256(source).hexdigest()
+            per_file_budget = min(2, max_candidates - len(proposals))
+            selected_variants: dict[str, Any] = {}
+            for attempt in range(16):
+                try:
+                    generated = mutator.generate(
+                        source,
+                        parent_sha256=digest,
+                        max_candidates=per_file_budget,
+                        seed=seed + ordinal * 17 + attempt,
+                    )
+                except (ValueError, UnicodeDecodeError):
+                    generated = ()
+                if not generated:
+                    break
+                for variant in generated:
+                    if variant.mutation_id.endswith("plus-one"):
+                        selected_variants.setdefault("plus", variant)
+                    elif variant.mutation_id.endswith("minus-one"):
+                        selected_variants.setdefault("minus", variant)
+                if len(selected_variants) >= per_file_budget:
+                    break
+            variants = tuple(selected_variants.values())
+            for variant in variants:
+                with tempfile.TemporaryDirectory(prefix="genesis-project-") as tmp:
+                    candidate_root = Path(tmp) / "tree"
+                    shutil.copytree(root, candidate_root, ignore=shutil.ignore_patterns(
+                        ".git", "node_modules", "__pycache__", ".venv"
+                    ))
+                    candidate_file = candidate_root / relative
+                    candidate_file.write_bytes(variant.source)
+                    manifest_path = candidate_root / "MANIFEST.json"
+                    if manifest_path.is_file():
+                        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                        rows = []
+                        for row in manifest.get("files", []):
+                            listed = candidate_root / row["path"]
+                            if not listed.is_file() or listed.is_symlink():
+                                raise ValueError(
+                                    "project manifest contains a missing or unsafe file"
+                                )
+                            data = listed.read_bytes()
+                            rows.append({
+                                **row,
+                                "bytes": len(data),
+                                "sha256": hashlib.sha256(data).hexdigest(),
+                            })
+                        manifest["files"] = rows
+                        manifest["total_bytes"] = sum(row["bytes"] for row in rows)
+                        manifest_path.write_text(
+                            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+                            encoding="utf-8",
+                        )
+                    candidate_bytes = pack(candidate_root)
+                proposals.append((candidate_bytes, f"{relative.as_posix()}:{variant.mutation_id}"))
+                if len(proposals) >= max_candidates:
+                    break
+            ordinal += 1
+            if len(proposals) >= max_candidates:
+                break
+        results = []
+        archived_candidates = []
+        for index, (candidate_bytes, mutation_id) in enumerate(proposals):
+            with tempfile.TemporaryDirectory(prefix="genesis-project-eval-") as tmp:
+                candidate_root = Path(tmp) / "tree"
+                candidate_root.mkdir()
+                unpack(candidate_bytes, candidate_root)
+                quality = float(evaluate_tree(candidate_root))
+                if output_root is not None:
+                    export = output_root / f"candidate-{index:03d}"
+                    shutil.copytree(candidate_root, export)
+            if not math.isfinite(quality):
+                raise ValueError("project candidate evaluator returned a non-finite score")
+            digest = hashlib.sha256(candidate_bytes).hexdigest()
+            accepted = quality > baseline_quality + minimum_quality_delta
+            archived = None
+            if accepted and self.archive_writes_enabled:
+                archived = self.archive.register(
+                    candidate_bytes, parent_sha256=parent.candidate_sha256,
+                    quality=quality, descriptor=(quality,),
+                    experiment_id=f"{experiment_id}:{index}:{mutation_id}",
+                )
+                archived_candidates.append(archived)
+            results.append({
+                "candidate_sha256": digest,
+                "target": mutation_id.split(":", 1)[0],
+                "mutation": mutation_id,
+                "quality": quality,
+                "quality_delta": quality - baseline_quality,
+                "accepted": accepted,
+                "archived": archived is not None,
+            })
+        selected_parent = ParentSelector().select([parent, *archived_candidates])
+        if self._verify_ledger():
+            raise ValueError("evidence ledger integrity check failed after project evolution")
+        return {
+            "status": "completed",
+            "strategy": "genesis.deterministic-python-mutator+population-archive",
+            "baseline_sha256": baseline_digest, "baseline_quality": baseline_quality,
+            "candidate_count": len(results),
+            "selected_parent_sha256": selected_parent.candidate_sha256,
+            "candidate_output_dir": str(output_root) if output_root is not None else None,
+            "results": results,
+        }
 
     def trial(
         self,

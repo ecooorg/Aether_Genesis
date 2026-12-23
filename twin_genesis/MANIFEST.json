@@ -1,19 +1,19 @@
 {
   "files": [
     {
+      "bytes": 15841,
       "path": "scripts/native_arena.py",
-      "bytes": 6754,
-      "sha256": null
+      "sha256": "5c0a6424705a2be2b6f9e03519f49ba79b1dec3f617c53c2f63836ba0fa4747e"
     },
     {
+      "bytes": 8645,
       "path": "scripts/twin_apply.py",
-      "bytes": 5595,
-      "sha256": null
+      "sha256": "6b0a6c9a66e5ad2f60f433e38c7a71f0081256c9cef3b042d174e581160f18a2"
     },
     {
-      "bytes": 94,
+      "bytes": 95,
       "path": "src/aether_genesis/__init__.py",
-      "sha256": "82cafda51f7090ffb9b11e621532ae79f8ff06ecd312e746633478bae3743d19"
+      "sha256": "07e5d9e66ea948bef52293e13ab0a5a2848edafc5bf3bce094e65533951193ac"
     },
     {
       "bytes": 4137,
@@ -41,9 +41,9 @@
       "sha256": "1c8cd3679e55da4a1cf47a47d812f546074e9a87a0073197f44255061a6ab2b1"
     },
     {
-      "bytes": 8583,
+      "bytes": 9176,
       "path": "src/aether_genesis/evaluation.py",
-      "sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19"
+      "sha256": "ce78e6c5ba1c256338408a645eab5882e584c6a8e3c413b88ff3edcf58989fe6"
     },
     {
       "bytes": 14702,
@@ -51,9 +51,9 @@
       "sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f"
     },
     {
-      "bytes": 56726,
+      "bytes": 66373,
       "path": "src/aether_genesis/evolution.py",
-      "sha256": "94d161283ea5bd918acd3878427ac0da522ecd761430247179d8748395b976bc"
+      "sha256": "f282fd42b025022483e7b9bafd4057dc851cccface3e25a3011b456a7502f079"
     },
     {
       "bytes": 27762,
@@ -106,6 +106,11 @@
       "sha256": "70d9cb59a273b62d61717a2899f8cbd9b01ee6d3325f518a2734358a84b31941"
     },
     {
+      "bytes": 31758,
+      "path": "src/aether_genesis/model_orchestration.py",
+      "sha256": "c1ab56c63e374c808a22e80d2d3bc1ed4c8fe66e5ddc757946790928ab9b5c32"
+    },
+    {
       "bytes": 5432,
       "path": "src/aether_genesis/mutations.py",
       "sha256": "8f70569ec17ab21f18e95765595fb64bb1f83735aaa759d504872513bb7c9348"
@@ -114,6 +119,11 @@
       "bytes": 3067,
       "path": "src/aether_genesis/observation.py",
       "sha256": "8edc15d92c38cc589276e71911caf5db66b90b510da9fc4de6f6282cf4f94a61"
+    },
+    {
+      "bytes": 2491,
+      "path": "src/aether_genesis/parent_selection.py",
+      "sha256": "9ac37d68c2bd1200df96b10bd59cf3381390a93d564337ee9e6b4d59460670b3"
     },
     {
       "bytes": 4054,
@@ -131,9 +141,14 @@
       "sha256": "484b803e011bdbb51bfd4bdc1420cf2b261fb79c827e8234b2d876a251acb664"
     },
     {
-      "bytes": 10637,
+      "bytes": 12755,
       "path": "src/aether_genesis/providers/gemini.py",
-      "sha256": "7ab1a8306f64dc86fcf15741b0193169ae4584ebd2e90c93cdcf4d0c9e038b67"
+      "sha256": "b55f15d01d6d67d8d3b388da4155cf36312d06e66263eb46d7d0c66e18b1ab2c"
+    },
+    {
+      "bytes": 7813,
+      "path": "src/aether_genesis/research.py",
+      "sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb"
     },
     {
       "bytes": 45509,
@@ -146,11 +161,6 @@
       "sha256": "12a71004a62b4cccebe095c6f4e10617829c5af62639f25fd92b8bd4bb8e1869"
     },
     {
-      "bytes": 7813,
-      "path": "src/aether_genesis/research.py",
-      "sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb"
-    },
-    {
       "bytes": 25891,
       "path": "src/aether_genesis/sandbox.py",
       "sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd"
@@ -161,14 +171,29 @@
       "sha256": "c14bd50321cc788f96d49587880c0e5415e603038f5edd45257889533c7366d9"
     },
     {
+      "bytes": 3589,
+      "path": "src/aether_genesis/self_improvement_outcomes.py",
+      "sha256": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d"
+    },
+    {
       "bytes": 21753,
       "path": "src/aether_genesis/skill_learning.py",
       "sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026"
+    },
+    {
+      "bytes": 7526,
+      "path": "src/aether_genesis/traceability.py",
+      "sha256": "872ead54f783982e92c3d00c975c49232b9e50822a6a3f05c7719a94452586e9"
+    },
+    {
+      "bytes": 9696,
+      "path": "src/aether_genesis/transfer_validation.py",
+      "sha256": "7dcc339b395cc7d963872b6e65d7531e5fc0b3ab4648525934b777ef0a28e092"
     }
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
-  "source_commit": "5755a0b4ecef0b6f347b97d95e42aca748ccc251",
-  "total_bytes": 344832,
-  "source_repository": "ecooorg/Aether_Genesis"
+  "snapshot": "twin_genesis",
+  "source_commit": "109aaece0047606792b00415502302c66dd802b6",
+  "total_bytes": 424388
 }

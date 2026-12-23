@@ -1,9 +1,64 @@
 {
   "files": [
     {
+      "bytes": 8181,
+      "path": "scripts/twin_apply.py",
+      "sha256": "e52e28f56a697dcd6291b9191c40654a377bbb2dcc54a3b67ed75c4de466fdca"
+    },
+    {
       "bytes": 100,
       "path": "aether/__init__.py",
       "sha256": "02436b19f727a4a88400929a133fbce3f30fd7a2b1b311b6c42d77a6b3b5de70"
+    },
+    {
+      "bytes": 27,
+      "path": "aether/bridge/__init__.py",
+      "sha256": "0fd495bdcb5c2192a8da1ae723b0cbebd879902aee0483cc089ef22be040b5e0"
+    },
+    {
+      "bytes": 13989,
+      "path": "aether/bridge/accelerated_acceptance.py",
+      "sha256": "ef3795d3357bfc31c79ec29d3ea29822c3caa801541450e56307b3f3f1ca8f02"
+    },
+    {
+      "bytes": 3356,
+      "path": "aether/bridge/ci_metrics.py",
+      "sha256": "87be723e201bb51cdaf786858a073e0cdd9f72733afe6bba68b7aecffdf3a6bf"
+    },
+    {
+      "bytes": 13263,
+      "path": "aether/bridge/controlled.py",
+      "sha256": "a438161c0879c2a11be328fdc1a16cf9d0eda9da0e6cc5c01bf900b42491d2d3"
+    },
+    {
+      "bytes": 25863,
+      "path": "aether/bridge/measurement.py",
+      "sha256": "744d5be5fb37cb94184ed97d99255315b926b3aa62cdba350d3d9dface7a8f3d"
+    },
+    {
+      "bytes": 3378,
+      "path": "aether/bridge/profiles.py",
+      "sha256": "a3fce025fa691cd87760194a2a853601cd91c510ee655005184cc48f012413e3"
+    },
+    {
+      "bytes": 948,
+      "path": "aether/bridge/reverse_adapter.py",
+      "sha256": "864809004ec832da9e5979e8f3b18248c171001395a9461dc4e7aff53a2b5e5d"
+    },
+    {
+      "bytes": 43,
+      "path": "aether/comms/__init__.py",
+      "sha256": "b4a07c8221eb2c9fa9b8757dc865bd6e8ca33b05c70108b046d3ab8757d82604"
+    },
+    {
+      "bytes": 1765,
+      "path": "aether/comms/github_issues.py",
+      "sha256": "f7a77d0c185e7950b746b95719895ce54d05e07763b2795abb9240fc24e86242"
+    },
+    {
+      "bytes": 642,
+      "path": "aether/config_loader.py",
+      "sha256": "6da7b877d56aad3b1bb0ae85544138f4bb7f9d94c963a6a6d99b388d061d191e"
     },
     {
       "bytes": 45,
@@ -14,6 +69,16 @@
       "bytes": 5355,
       "path": "aether/core/admission_forecast.py",
       "sha256": "ca587c8b55352c87ed395a246e3263da48ec3818c7c3e9d071c7483ad08e703b"
+    },
+    {
+      "bytes": 9870,
+      "path": "aether/core/attention.py",
+      "sha256": "841225ec9957066e978030f52d07ce4a1158d80d8d024e06346fa63526513d3a"
+    },
+    {
+      "bytes": 12164,
+      "path": "aether/core/autonomy.py",
+      "sha256": "6316cc3b42c55a79808231769b16bfdb76dda1593ea9058bf98ac4165cb360ec"
     },
     {
       "bytes": 9979,
@@ -31,9 +96,24 @@
       "sha256": "e4569c683d62b08951b03ea8ad912a3b078714543c861cad70a389cd47417368"
     },
     {
-      "path": "aether/core/evidence.py",
+      "bytes": 9697,
+      "path": "aether/core/e4_producer.py",
+      "sha256": "c6d98c490e4d880b2fdcb93d17c0c73dafdfa2b5f83d1256a344708f3d6b8499"
+    },
+    {
+      "bytes": 29704,
+      "path": "aether/core/e4_sandbox.py",
+      "sha256": "893c1dfc9616a644fff32b38e37feebfeabbccd7b7cbf1c00b618aee21a57e16"
+    },
+    {
       "bytes": 19873,
-      "sha256": null
+      "path": "aether/core/evidence.py",
+      "sha256": "4648f720c4ffc03e1c0ae7e477bf8118f9ac8ef392be46dffd39b018b5a5cc5f"
+    },
+    {
+      "bytes": 66896,
+      "path": "aether/core/evolution.py",
+      "sha256": "80199920bae03fcafc789579d7d23f95b86ba97c00b49d163dc3a3cafe8c3578"
     },
     {
       "bytes": 2923,
@@ -41,14 +121,89 @@
       "sha256": "4553e99071df9efb9fc7a5acd75cb1ab78ca52edd0da7c231e62b2a7dd87edc4"
     },
     {
-      "path": "aether/core/goals.py",
+      "bytes": 9557,
+      "path": "aether/core/evolution_lineage.py",
+      "sha256": "659356f63cba462bc5cbaf3352584d834b73dc8b409548fd808843c0a9b37396"
+    },
+    {
+      "bytes": 25222,
+      "path": "aether/core/experiment.py",
+      "sha256": "285d6ffca5a57fc9f4e9ae2d15239586f78ea7d39dbf6e18b538a4f62598923a"
+    },
+    {
+      "bytes": 6435,
+      "path": "aether/core/g5_activation.py",
+      "sha256": "e606797a27851756e4dfde3c2124633808ed7939dc79aa08b3d19affcc06d69a"
+    },
+    {
+      "bytes": 17247,
+      "path": "aether/core/git_sync.py",
+      "sha256": "474f0c8a58204860bd5a54d2bde0196c09db30482ae77ab98eab7bdade79256b"
+    },
+    {
       "bytes": 7799,
-      "sha256": null
+      "path": "aether/core/goals.py",
+      "sha256": "60cf3cf8cbd13f013e3db2eaeb31d48e6fdcff9514374a0f70d32ec94ed0d029"
+    },
+    {
+      "bytes": 9655,
+      "path": "aether/core/homeostasis.py",
+      "sha256": "8f1573035a8ffd9c6ed0177d5c31cde93154ae5ea5df9b8d093f79143700917a"
+    },
+    {
+      "bytes": 7236,
+      "path": "aether/core/hypergraph.py",
+      "sha256": "e0c26d74d64bee66a077ec0ab6ec5d6e9ac10a23c2b0bcc3f5e4a28cdaf7240c"
     },
     {
       "bytes": 6903,
       "path": "aether/core/independent_critic.py",
       "sha256": "9147958a8ad772e15bf6249108571bf75b0adc84dafc9ffaed3c16daf73d0e52"
+    },
+    {
+      "bytes": 13254,
+      "path": "aether/core/initiative.py",
+      "sha256": "d285d9ea78e590eceea6700d7063f88d657accb9c0d9d98913b0aeac9b4103dd"
+    },
+    {
+      "bytes": 5080,
+      "path": "aether/core/initiative_trace.py",
+      "sha256": "8c26a3552a2de5cfcdda4b8a20dca84cbaaad16dee1786d9c5970556d9dd322e"
+    },
+    {
+      "bytes": 12914,
+      "path": "aether/core/iteration_verification.py",
+      "sha256": "b9414481cca00f0df22318f13fab763e2c43f3713cf4c484d935776e1a634ca9"
+    },
+    {
+      "bytes": 12383,
+      "path": "aether/core/launch_gates.py",
+      "sha256": "e784c292f417197740f32d07918cec6c808d94b7c4ef5df017d64ee3a4898fce"
+    },
+    {
+      "bytes": 15978,
+      "path": "aether/core/loop.py",
+      "sha256": "89c491904358a2fbf9e288bc067745c6b34c63c0116875a913e668fa95d844c3"
+    },
+    {
+      "bytes": 3190,
+      "path": "aether/core/memory.py",
+      "sha256": "aed4d88ec32ae9191fa5f5c11b385d0d2e10eee0c926bf109197669422b929c7"
+    },
+    {
+      "bytes": 13629,
+      "path": "aether/core/metrics.py",
+      "sha256": "ef1f9e18f6907c9235e794e5e10ef5d5360d2b243d65566711b73a684980702b"
+    },
+    {
+      "bytes": 28088,
+      "path": "aether/core/model_orchestration.py",
+      "sha256": "4a0c0c03d14fe791d63f9369069f826e518c885ab4b4cc94efae8fb065b35c26"
+    },
+    {
+      "bytes": 4081,
+      "path": "aether/core/motivation.py",
+      "sha256": "59597f65422c525623966979d3a3bbc017fc2680bef187a6df83abdceacfbf26"
     },
     {
       "bytes": 4141,
@@ -61,6 +216,11 @@
       "sha256": "af348c635d5def32dc957744a1dd9f79b77677ec94ed91a3ae350c89d01b87c4"
     },
     {
+      "bytes": 6131,
+      "path": "aether/core/patch_ingestion.py",
+      "sha256": "da065e40006c0b5c7283cab8b78b7602dfa8a40fefd0cf793fa1a1e1a953d177"
+    },
+    {
       "bytes": 22987,
       "path": "aether/core/planner.py",
       "sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae"
@@ -71,43 +231,189 @@
       "sha256": "53122846ed2b093eabcf299b12441e25182e1c74c2e3076a201f276606131733"
     },
     {
-      "path": "aether/core/publication_gate.py",
       "bytes": 5520,
-      "sha256": null
+      "path": "aether/core/publication_gate.py",
+      "sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3"
     },
     {
-      "path": "aether/core/reflexion.py",
       "bytes": 6629,
-      "sha256": null
+      "path": "aether/core/reflexion.py",
+      "sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617"
     },
     {
-      "path": "aether/core/telemetry.py",
+      "bytes": 5746,
+      "path": "aether/core/reproducibility.py",
+      "sha256": "5a120b0230d63f8d41981082f4b0dc389915b7abfe9710f705a735e9fc8e227b"
+    },
+    {
+      "bytes": 14210,
+      "path": "aether/core/retrodict.py",
+      "sha256": "a72914a65394a6199981bf218dbfa874098258110172ac4ed0b46295bfdd8a0b"
+    },
+    {
+      "bytes": 3589,
+      "path": "aether/core/self_improvement_outcomes.py",
+      "sha256": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d"
+    },
+    {
+      "bytes": 6144,
+      "path": "aether/core/self_model.py",
+      "sha256": "e885691c75a9a3ae4e5c62375632c3d5619f976c8c15de87893f8b806d2e7d5b"
+    },
+    {
+      "bytes": 3105,
+      "path": "aether/core/shadow_a1.py",
+      "sha256": "771a1540f52d5a6fa83b5359bf499c99bed9df5dca1c81b9e898ccae08633ea4"
+    },
+    {
+      "bytes": 1591,
+      "path": "aether/core/size_limits.py",
+      "sha256": "3fa6168ef13f585b07dc6c1cdcb7a37ec10a034ffc2e4cf5baa01a6e231e6d0c"
+    },
+    {
+      "bytes": 28293,
+      "path": "aether/core/sleep_engine.py",
+      "sha256": "8311f59328efe0d40470c12247b2b25f31c7734cf1491591bf405f9d4f4a1f08"
+    },
+    {
+      "bytes": 4522,
+      "path": "aether/core/source_size_guard.py",
+      "sha256": "8a7febc3dfd8aec301d1dfe72209ef0b1bd21d118706f807ac5cd7eaeddc07f5"
+    },
+    {
       "bytes": 7397,
-      "sha256": null
+      "path": "aether/core/telemetry.py",
+      "sha256": "23e517e083e89784ee039295a303a08cbe6655ecc25cb7ea281f5865f927557a"
     },
     {
-      "path": "aether/core/trace_planner.py",
+      "bytes": 2046,
+      "path": "aether/core/trace_candidate_scenarios.py",
+      "sha256": "60f99c1c6504011398ea8daec0225d644bf9c82f47d4362a9ecd648f360abcb9"
+    },
+    {
+      "bytes": 6709,
+      "path": "aether/core/trace_critic.py",
+      "sha256": "23a6bb7821e745b1becf423d9184f55d5c2ee1e0f78dc011ee13f040142ce5d3"
+    },
+    {
+      "bytes": 8721,
+      "path": "aether/core/trace_launch_gate_manifest.py",
+      "sha256": "57c6ba082e629d92bab4df5c997abbaf74c62f71c4e5f02b0c61502fd900d703"
+    },
+    {
+      "bytes": 4192,
+      "path": "aether/core/trace_launch_gate_registry.py",
+      "sha256": "04834318a3e444782fcc530f029896d52bc5ae749977fd91dfb6d7b2e8b666f1"
+    },
+    {
       "bytes": 3873,
-      "sha256": null
+      "path": "aether/core/trace_planner.py",
+      "sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275"
     },
     {
-      "path": "scripts/twin_apply.py",
-      "bytes": 4570,
-      "sha256": null
+      "bytes": 13159,
+      "path": "aether/core/trace_preregistration.py",
+      "sha256": "55240aa77129d54c033d8d295790f45442da35d3a1d9c5a82e8ca163a3d620a9"
+    },
+    {
+      "bytes": 7865,
+      "path": "aether/core/trace_safety_scenarios.py",
+      "sha256": "d9aa53e5607ca11596da0f26a28a909b2f33f78d84d57e946ba703c080c6e975"
+    },
+    {
+      "bytes": 3456,
+      "path": "aether/core/trace_scorecard.py",
+      "sha256": "42a3269f080912e54250c8b4d141e216fd3935df3ffee1919919310ac9d81913"
+    },
+    {
+      "bytes": 11086,
+      "path": "aether/core/trace_uncertainty.py",
+      "sha256": "25f32d7cd0e3658e1f726ca17b0423b57e17fb0826c904918c10d7bc78b76b9a"
+    },
+    {
+      "bytes": 17132,
+      "path": "aether/core/transfer_validation.py",
+      "sha256": "001ecb00b5e882895af3cc5715ec129870fca6d8c85e73434757f5523de0fa6b"
+    },
+    {
+      "bytes": 5009,
+      "path": "aether/core/verification_cost.py",
+      "sha256": "cb5b13ef5b409bffe9e766ef6d7418b13da4358ce774023a0d523919ad707de8"
+    },
+    {
+      "bytes": 41,
+      "path": "aether/llm/__init__.py",
+      "sha256": "5e433029926ca4f0dddd2ccb69fb58cd3be91e1e591f167c7dd947b097d5b004"
+    },
+    {
+      "bytes": 8415,
+      "path": "aether/llm/gemini_client.py",
+      "sha256": "f130e4ca24ee091509e5c47ba03711ea1cca8baea1a30318231fe95bbc2c7287"
+    },
+    {
+      "bytes": 28203,
+      "path": "aether/main.py",
+      "sha256": "c02207020a17a56daca345b00f97dd8717d3ca9130a2589bd7de8ddb70010659"
+    },
+    {
+      "bytes": 42,
+      "path": "aether/memory/__init__.py",
+      "sha256": "8ea9b2d3a1478d6c19a15c942bdaa853ccf69ac7cb48486ee2b39697433067fc"
+    },
+    {
+      "bytes": 7289,
+      "path": "aether/scripts/run_test_evolution.py",
+      "sha256": "5bd40c9f71b9dbe46d96e9a17bf327f376656e027aceb2e8d6239093f5adea53"
+    },
+    {
+      "bytes": 7466,
+      "path": "aether/scripts/sign_iteration_artifact.py",
+      "sha256": "c215658489c0afd5f9760c1bbcf3e11ab1667f6e7ca5df7127ead08e09edb6c1"
+    },
+    {
+      "bytes": 45,
+      "path": "aether/skills/__init__.py",
+      "sha256": "1b8f4f48241d49b530e951bbbf807fff1d144f7950d8b6fb6271e615827a8d46"
+    },
+    {
+      "bytes": 2456,
+      "path": "aether/skills/repo_inspector.py",
+      "sha256": "efbeac52d630dca896b08d89db69c04b6ee74efb807e3772118172b65bdb9b0a"
+    },
+    {
+      "bytes": 5077,
+      "path": "aether/skills/retrodiction.py",
+      "sha256": "0fe250a5e325b508d09b232b4554cea2d31e95710ee1596dd17a3083faaaffcd"
+    },
+    {
+      "bytes": 12990,
+      "path": "aether/skills/structural_indexer.py",
+      "sha256": "7f9fa69a93b2f579b08884b0d125cbd0e7c53d7be11e65efe62c0922a80783a8"
+    },
+    {
+      "bytes": 3339,
+      "path": "aether/skills/web_search.py",
+      "sha256": "a4769710b3a58217b1b08b138c9863420ea979be3ac0343bee1c8dd34634cb43"
+    },
+    {
+      "bytes": 44,
+      "path": "aether/storage/__init__.py",
+      "sha256": "62d46bd873d92898b15e7166d02b70a9dbb173aab2ccf3a52f923377166ada37"
+    },
+    {
+      "bytes": 38354,
+      "path": "aether/storage/db.py",
+      "sha256": "4657968c0cc4417b21c813f0e5d5cb42c8c18fef319b924cc3d156c489e3c81b"
+    },
+    {
+      "bytes": 6527,
+      "path": "aether/storage/schemas.py",
+      "sha256": "46becd0434f58ed83d1c5154e5a07412079b59afabcd2a7679f046a5e3fa2da7"
     }
   ],
   "repository": "ecooorg/Aether_Reverse",
-  "schema": "aether-isolated-twin@1",
-  "source_commit": "39c6ea656b82a90f4723ed7f06380dd1ffae5c57",
-  "total_bytes": 142759,
+  "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_repository": "ecooorg/Aether_Reverse",
-  "policy": {
-    "source_only": true,
-    "no_git_history": true,
-    "no_secrets": true,
-    "no_ci": true,
-    "no_private_data": true,
-    "execution_workspace": "disposable copy only"
-  }
+  "source_commit": "ea79fa67bcd98a57a0fcb20e33d8002ffd2231ed",
+  "total_bytes": 794918
 }
