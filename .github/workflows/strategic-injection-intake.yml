@@ -103,6 +103,7 @@ jobs:
           GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_REQUIRE_ALL_KEYS: "true"
         run: |
           python scripts/arena_patch.py task --package "${{ steps.next.outputs.package }}" --task-id "${{ steps.next.outputs.task }}" --snapshot-root . --proposals out/sei-proposals
       - name: Materialize isolated candidate snapshot
