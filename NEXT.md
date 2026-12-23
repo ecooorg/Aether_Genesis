@@ -115,6 +115,14 @@ A Genesis package is accepted only when:
 - The CI result verifies the documented partial implementation and documentation baseline only; it does not close G1–G3 or authorize Stage B.
 - Record future evidence by exact SHA and run ID in this queue or the relevant local evidence record. Do not paste full logs.
 
+### 9.1 Current verification snapshot — 2026-12-23 18:10 UTC
+
+- Current `main` HEAD: `e92bd6419111d8748537d85fad4851ec8e0dc194` (twin-snapshot refresh). The latest source/queue verification SHA is `23344a0a9a54d63199f7b51ee5e14710bef7d21a`.
+- Exact-SHA CI run `51391442943` passed: Ruff, mypy, security-policy checks and pytest (`465 passed, 13 skipped`, 84.03% coverage).
+- Source payload size guard `51391442955` and twin-pair synchronization `51391443096` passed on the same source SHA.
+- Lab submission workflow `51403229037` completed on current HEAD, but explicitly reported **0 submissions** because Lab's task manifest was not published. Do not count this as a Genesis candidate evaluation or an accepted four-lane result.
+- Both canonical twins remain the only experimental targets. The old `arena_target/` path is retired. Candidate generation/materialization remains proposal-only/static; no candidate execution, live-source mutation, promotion or Stage B authorization is implied.
+- G1-03, G2-02 and G2-03 remain completed as implementation-scope tasks. G1/G2 acceptance and final G3 verification remain open.
 ## 10. Next transition
 
-Proceed with the next unblocked G1 task: extend the Genesis-owned `EvolutionEngine` to the authorized isolated project-tree target while preserving the existing mechanism and all fail-closed gates. Do not begin Stage B or self-evolution work without the exact required evidence and separate Owner authorization.
+Proceed with the next unblocked G1 task: extend the Genesis-owned `EvolutionEngine` to both authorized isolated twin targets (`twin_genesis/` and `twin_revers/`) while preserving the existing mechanism and all fail-closed gates. Do not begin Stage B or self-evolution work without the exact required evidence and separate Owner authorization.
