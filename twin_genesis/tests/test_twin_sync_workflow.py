@@ -13,8 +13,8 @@ def test_legacy_twin_sync_workflow_is_retired_and_pair_sync_is_canonical() -> No
     assert "RETIRED" in arena_workflow
     assert "workflow_dispatch" in arena_workflow
     assert "sparse-checkout" not in arena_workflow
-    assert "twin_genesis/" in pair_workflow
-    assert "twin_revers/" in pair_workflow
+    assert "scripts/sync_twin_pair.py" in pair_workflow
+    assert "python -m compileall -q twin_genesis twin_revers" in pair_workflow
 
 
 def test_legacy_twin_apply_workflow_is_retired() -> None:
