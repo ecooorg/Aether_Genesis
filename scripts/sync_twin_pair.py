@@ -18,6 +18,57 @@ TWIN_FILES = {
 }
 MAX_TWIN_BYTES = 20 * 1024 * 1024
 
+TEXT_SUFFIXES = {
+    ".py", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".toml",
+    ".yaml", ".yml", ".md", ".txt", ".sh", ".sql", ".html", ".css",
+    ".xml", ".ini", ".cfg", ".go", ".rs", ".java", ".kt", ".swift",
+    ".ps1", ".bat", ".lock",
+}
+NO_SUFFIX_TEXT = {"LICENSE", "Makefile", "Dockerfile", "Procfile"}
+EXCLUDED_PARTS = {
+    ".git", ".github", "node_modules", "dist", "build", ".venv", ".tox",
+    ".pytest_cache", "__pycache__", "coverage", "artifacts", "state",
+    "data", "logs", "arena_target", "twin_genesis", "twin_revers",
+}
+
+
+def tracked_source_files(root: Path) -> list[tuple[str, Path]]:
+    output = subprocess.check_output(
+        ["git", "-C", str(root), "ls-files", "-z"], text=False,
+    )
+    files = []
+    for raw in output.split(b"\\0"):
+        if not raw:
+            continue
+        relative = raw.decode("utf-8")
+        path = PurePosixPath(relative)
+        if any(part in EXCLUDED_PARTS for part in path.parts):
+            continue
+        if path.name.startswith(".env") or path.name in {
+            "CODEOWNERS", "credentials.json", "secrets.json",
+        }:
+            continue
+        if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in NO_SUFFIX_TEXT:
+            continue
+        if path.suffix.lower() in {
+            ".db", ".sqlite", ".sqlite3", ".pem", ".key", ".p12",
+            ".pfx", ".zip", ".gz", ".pdf", ".png", ".jpg", ".jpeg",
+            ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf",
+        }:
+            continue
+        source = root.joinpath(*path.parts)
+        if source.is_symlink():
+            raise ValueError(f"symlink_in_source_tree:{relative}")
+        if source.is_file():
+            try:
+                source.read_bytes().decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            files.append((path.as_posix(), source))
+    if not files:
+        raise ValueError("source_tree_has_no_text_files")
+    return files
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -102,12 +153,9 @@ def copy_peer(
 ) -> None:
     if expected_repository != "ecooorg/Aether_Reverse" or peer_twin != "twin_revers":
         raise ValueError("unsupported_peer_snapshot_identity")
-    own_files = [("scripts/twin_apply.py", peer_root / "scripts/twin_apply.py")]
-    for source in sorted((peer_root / "aether").rglob("*.py")):
-        if "__pycache__" not in source.parts:
-            own_files.append((source.relative_to(peer_root).as_posix(), source))
+    files = tracked_source_files(peer_root)
     publish_snapshot(
-        peer_twin, expected_repository, peer_commit, own_files, destination,
+        peer_twin, expected_repository, peer_commit, files, destination,
     )
 
 
@@ -115,12 +163,7 @@ def sync(root: Path, peer_root: Path) -> None:
     commit = os.environ.get("GITHUB_SHA", "")
     if len(commit) != 40:
         raise ValueError("GITHUB_SHA_missing_or_invalid")
-    own_files = []
-    for relative in TWIN_FILES["twin_genesis"]:
-        own_files.append((relative, root / relative))
-    for source in sorted((root / "src/aether_genesis").rglob("*.py")):
-        if "__pycache__" not in source.parts:
-            own_files.append((source.relative_to(root).as_posix(), source))
+    own_files = tracked_source_files(root)
     publish_snapshot(
         "twin_genesis", "ecooorg/Aether_Genesis", commit, own_files,
         root / "twin_genesis",
