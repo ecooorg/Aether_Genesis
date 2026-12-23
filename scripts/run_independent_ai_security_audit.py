@@ -528,7 +528,9 @@ def run(
         ).strip()
         if not auditor_model or auditor_model == generator_model:
             raise ValueError("security auditor model must differ from generator model")
-        os.environ["MODEL_CASCADE_STRONG"] = auditor_model
+        # Preserve the immutable project-wide two-model cascade. The audit role
+        # selects its independently configured model per request instead of
+        # replacing MODEL_CASCADE_STRONG with a forbidden single-model value.
         client = GeminiClient.from_environment()
 
         all_findings: list[dict[str, Any]] = []
@@ -551,7 +553,12 @@ def run(
             # 2026-12-18: a reply that is not JSON or breaks the schema is regenerated (at most 3);
             # the checks themselves are unchanged and the third failure fails closed.
             for generation in range(3):
-                result = client.generate(prompt, strong=True, response_mime_type="application/json")
+                result = client.generate(
+                    prompt,
+                    strong=True,
+                    response_mime_type="application/json",
+                    model_override=auditor_model,
+                )
                 auditor_models.add(result.model)
                 provider_attempts += result.attempts
                 try:
@@ -595,7 +602,6 @@ def run(
         ).strip()
         if not critic_model or critic_model == auditor_model:
             raise ValueError("second AI critic model must differ from the primary auditor")
-        os.environ["MODEL_CASCADE_STRONG"] = critic_model
         critic_client = GeminiClient.from_environment()
         critic_prompt = (
             "You are the second, independent AI security critic. You did not implement "
@@ -623,7 +629,10 @@ def run(
         )
         for generation in range(3):
             critic_result = critic_client.generate(
-                critic_prompt, strong=True, response_mime_type="application/json"
+                critic_prompt,
+                strong=True,
+                response_mime_type="application/json",
+                model_override=critic_model,
             )
             try:
                 critic_report = _parse_critic_response(critic_result.text)
