@@ -1,0 +1,15 @@
+{
+  "completed": {
+    "G-001": {
+      "attempts": 1,
+      "error": "tree proposal generation or isolated snapshot materialization failed; see workflow logs",
+      "history": [],
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-23-CANARY05/G-001.json",
+      "status": "failed_closed"
+    }
+  },
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-23-CANARY05",
+  "package_sha256": "21391ba91753e156acced4fcb1dadd9ec38260535c84e0026e9b5b046a8a62ac",
+  "schema": "sei-progress@1"
+}
