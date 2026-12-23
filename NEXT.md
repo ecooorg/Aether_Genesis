@@ -18,7 +18,7 @@
 - Gemini research now loads `AGENTS.md` rather than a prohibited or missing root README; regression coverage is in `tests/test_gemini_research_runner.py`.
 - `docs/ROADMAP.md` exists as Genesis's capability/status ledger, and `docs/EXPERIMENT_QUEUE.md` defines the event-sourced queue contract, at-least-once semantics and current integration limits.
 - The Genesis-owned `EvolutionEngine` remains the canonical Genesis mechanism. Its project-tree/twin target mode must be completed and verified before cross-evolution results can be treated as evidence of the future self-evolution pipeline.
-- `docs/ROADMAP.md` and exact-SHA CI/evidence remain the source for implementation status and P0–P6 acceptance. Do not infer implementation from the shared target specifications.
+- Current implementation status and P0–P6 acceptance MUST be derived from code, configuration, workflows, tests and exact-SHA CI/evidence. `docs/ROADMAP.md` is a subordinate capability/status index only; this `NEXT.md` is the local task queue, and the central Aether Roadmap is the cross-project milestone sequence. Do not infer implementation from either planning document or shared target specifications.
 
 ## 3. Current development phase
 
