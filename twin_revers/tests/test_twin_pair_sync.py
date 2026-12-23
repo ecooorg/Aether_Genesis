@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 from scripts.sync_twin_pair import copy_peer
@@ -20,6 +21,8 @@ def test_genesis_source_tree_is_snapshotted_with_exact_commit(tmp_path: Path):
         json.dumps({"root": True, "linter": {"enabled": True}}),
         encoding="utf-8",
     )
+    subprocess.run(["git", "init", "-q"], cwd=peer, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=peer, check=True)
     destination = tmp_path / "repo/twin_genesis"
     copy_peer(peer, destination, "b" * 40)
     manifest = json.loads((destination / "MANIFEST.json").read_text())
