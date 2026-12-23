@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gemini-ai-proposal-review-${{ github.event.workflow_run.id || inputs.source_run_id }}
+  group: gemini-ai-proposal-review-${{ env.SOURCE_RUN_ID }}
   cancel-in-progress: false
 
 jobs:
@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SOURCE_RUN_ID="${{ github.event.workflow_run.id || inputs.source_run_id }}"
+          SOURCE_RUN_ID="${{ env.SOURCE_RUN_ID }}"
           if [ -z "$SOURCE_RUN_ID" ]; then
             SOURCE_RUN_ID="$(gh run list --workflow gemini-research.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
           fi
@@ -61,8 +61,8 @@ jobs:
       - name: Download source proposal and evidence ledger
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: gemini-research-${{ github.event.workflow_run.id || inputs.source_run_id }}
-          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+          name: gemini-research-${{ env.SOURCE_RUN_ID }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           path: artifacts/proposal-review/source
@@ -187,7 +187,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: independent-ai-proposal-review-${{ github.event.workflow_run.id || inputs.source_run_id }}
+          name: independent-ai-proposal-review-${{ env.SOURCE_RUN_ID }}
           path: |
             artifacts/proposal-review/
           if-no-files-found: warn
