@@ -64,7 +64,7 @@ jobs:
           name: gemini-research-${{ github.event.workflow_run.id || inputs.source_run_id }}
           run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
           repository: ${{ github.repository }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
           path: artifacts/proposal-review/source
 
       - name: Locate source proposal and evidence ledger
