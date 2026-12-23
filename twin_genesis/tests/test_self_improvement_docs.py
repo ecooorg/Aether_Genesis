@@ -90,10 +90,10 @@ def test_stage_b_shadow_policy_is_fail_closed_and_not_blanket_authorized() -> No
 
 def test_cross_evolution_target_path_matches_current_workflow() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "isolated Reverse `arena_target/` copy" in agents
-    assert "isolated `arena_target/` copies in Aether_Reverse and Aether_Genesis" in agents
-    assert "Aether_Reverse/twin/" not in agents
-    assert "main/arena_target" in agents
+    assert "`twin_genesis/`" in agents
+    assert "`twin_revers/`" in agents
+    assert "`arena_target/` is retired" in agents
+    assert "never modify live source trees" in agents
 
 
 def test_genesis_arena_target_is_not_a_self_evolution_target() -> None:
