@@ -421,3 +421,32 @@ def test_full_prompt_byte_budget_fails_before_network_call(monkeypatch):
     monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
     with pytest.raises(gemini_client.GeminiRequestError, match="bounded input payload"):
         gemini_client.generate("x" * (160 * 1024 + 1))
+
+
+def test_generate_passes_structured_response_schema(monkeypatch):
+    _clear_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "schema-key")
+    monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
+    monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
+    monkeypatch.setattr(gemini_client, "record_api_call", lambda: None)
+    monkeypatch.setattr(gemini_client, "record_tokens", lambda count: None)
+    schema = {
+        "type": "OBJECT",
+        "properties": {"rationale": {"type": "STRING"}},
+        "required": ["rationale"],
+    }
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.models = self
+
+        def generate_content(self, model, **kwargs):
+            captured.update(kwargs)
+            return SimpleNamespace(text='{"rationale":"bounded"}', usage_metadata=None)
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    result = gemini_client.generate("bounded prompt", response_schema=schema)
+    assert result == '{"rationale":"bounded"}'
+    assert captured["config"]["response_mime_type"] == "application/json"
+    assert captured["config"]["response_schema"] == schema
