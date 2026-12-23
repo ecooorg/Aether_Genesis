@@ -1,4 +1,4 @@
-"""Run Genesis' native whole-project evolution against Reverse arena_target, measured by Lab."""
+"""Run Genesis' native whole-project evolution against a canonical project twin, measured by Lab."""
 # Native arena entry point with task-aware SEI candidate synthesis.
 from __future__ import annotations
 
