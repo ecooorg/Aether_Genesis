@@ -38,3 +38,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 - Use ROADMAP.md and exact code/test/CI evidence for current implementation status.
 - Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
 - Historical plans, dated snapshots, superseded launch descriptions and completed cycle reports are archived in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`; they are not current instructions. No historical archive directory is kept in this public repository.
+
+## Cross-project strategy
+
+- [Aether Development Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) — canonical cross-project milestones and dependencies.

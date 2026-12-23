@@ -55,9 +55,12 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
         "ecooorg/Aether_Lab",
         "ecooorg/Aether-data",
     ]
-    assert manifest["shared_core"]["version"] == "v7"
+    assert manifest["schema_version"] == "1.1.0"
+    assert manifest["canonical_source"]["repository"] == "ecooorg/Aether"
+    assert manifest["canonical_source"]["mirror_repositories"] == manifest["repositories"]
+    assert manifest["shared_core"]["version"] == "v8"
     assert manifest["shared_core"]["sha256"] == (
-        "e4cfaf9377d2332e521bdeadb17bfdb45d701e73b4e14e0acf5423bc3862c4c8"
+        "2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36"
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
