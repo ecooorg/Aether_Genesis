@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from scripts.sync_twin_pair import copy_peer, publish_snapshot
+from scripts.sync_twin_pair import copy_peer
 
 
 def test_peer_snapshot_is_copied_only_after_manifest_verification(tmp_path: Path):
