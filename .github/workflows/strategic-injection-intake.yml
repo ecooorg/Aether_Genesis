@@ -9,6 +9,9 @@ on:
       - "scripts/arena_patch.py"
       - "scripts/strategic_injections.py"
       - "scripts/strategic_task_runner.py"
+      - "src/aether_genesis/providers/gemini.py"
+      - "tests/test_gemini_provider.py"
+      - "AGENTS.md"
       - "scripts/refresh_snapshot_manifest.py"
       - ".github/workflows/strategic-injection-intake.yml"
   workflow_dispatch:
