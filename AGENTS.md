@@ -289,9 +289,7 @@ Connectors the AI assistant should have enabled for this project:
 
 - **github**: commit directly to main (rule 0), read workflow runs and files
 - **Cloudflare**: Workers and cron schedules used by the Aether projects: deployments and logs
-- **Render**: only when a Render service is part of the task: deploy status and logs
 
-Check what is actually connected with `ListConnectors` at the start of a session; if a needed connector is missing, say which one in one line instead of asking the owner to edit files. Bright Data is not a connector here: its key is a Worker secret (`BRIGHTDATA_API_KEY`) and it is reached only through the Mosaic Worker. Secret values are never printed or committed.
 ## Owner architecture decision — cross-evolution trial
 
 - Genesis has exactly one project-specific evolution mechanism. The canonical mechanism must be Genesis's own evolution engine; it must remain distinct from Reverse's mechanism.
