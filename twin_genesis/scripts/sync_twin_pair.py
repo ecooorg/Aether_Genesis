@@ -28,7 +28,7 @@ NO_SUFFIX_TEXT = {"LICENSE", "Makefile", "Dockerfile", "Procfile"}
 EXCLUDED_PARTS = {
     ".git", ".github", "node_modules", "dist", "build", ".venv", ".tox",
     ".pytest_cache", "__pycache__", "coverage", "artifacts", "state",
-    "data", "logs", "arena_target", "twin_genesis", "twin_revers",
+    "data", "logs", "strategic-injections", "arena_target", "twin_genesis", "twin_revers",
 }
 
 
