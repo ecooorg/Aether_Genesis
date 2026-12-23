@@ -116,7 +116,7 @@ def test_research_cycle_call_budget_persists_across_generate_calls(
     client = GeminiClient.from_environment(
         {
             "GEMINI_API_KEY": "cycle-key",
-            "MODEL_CASCADE_LIGHT": "model-a",
+            "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
             "GEMINI_MAX_CALLS_PER_CYCLE": "1",
             "GEMINI_MAX_TOKENS_PER_CYCLE": "100",
         }
@@ -142,7 +142,7 @@ def test_research_cycle_token_budget_caps_requested_output_tokens(
     client = GeminiClient.from_environment(
         {
             "GEMINI_API_KEY": "token-key",
-            "MODEL_CASCADE_LIGHT": "model-a",
+            "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
             "GEMINI_MAX_TOKENS_PER_CYCLE": "23",
         }
     )
@@ -201,7 +201,7 @@ def test_error_messages_never_include_key_or_provider_body(
     client = GeminiClient.from_environment(
         {
             "GEMINI_API_KEY": "do-not-leak-this",
-            "MODEL_CASCADE_LIGHT": "model-a",
+            "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
         }
     )
 
@@ -433,7 +433,7 @@ def test_routed_gemini_uses_only_the_qualified_model_not_the_cascade(
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     result = client.generate_routed("task", _qualified_profile())
-    assert result.model == "measured-gemini-model"
+    assert result.model == "gemini-3.5-flash-lite"
     assert selected == ["gemini-3.5-flash-lite"]
 
 
