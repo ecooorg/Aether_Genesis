@@ -1,4 +1,5 @@
 name: Strategic injection intake
+# Controlled canary: one explicit task per workflow run; queue chaining is opt-in.
 on:
   push:
     branches: [main]
