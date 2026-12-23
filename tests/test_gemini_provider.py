@@ -19,6 +19,11 @@ from aether_genesis.providers.gemini import (
 from scripts.run_gemini_research import _validate_proposal_document
 
 
+@pytest.fixture(autouse=True)
+def _reset_key_rotation_cursor(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("aether_genesis.providers.gemini._NEXT_KEY_INDEX", 0)
+
+
 def _success(text: str = "ok") -> bytes:
     return json.dumps(
         {
@@ -56,11 +61,11 @@ def test_ten_key_slots_are_ordered_and_duplicate_values_are_removed() -> None:
     assert keys[-1].slot == "GEMINI_API_KEY_9"
 
 
-def test_model_cascades_parse_and_deduplicate() -> None:
-    assert _model_names("gemini-a, gemini-b,gemini-a") == ("gemini-a", "gemini-b")
+def test_model_cascade_is_locked_to_exactly_two_approved_models() -> None:
     assert _model_names("") == DEFAULT_MODEL_CASCADE
-    with pytest.raises(ValueError, match="eight"):
-        _model_names(",".join(f"model-{i}" for i in range(9)))
+    assert _model_names("gemini-3.5-flash-lite,gemini-3.1-flash-lite") == DEFAULT_MODEL_CASCADE
+    with pytest.raises(ValueError, match="locked"):
+        _model_names("gemini-3.8-flash")
 
 
 def test_missing_credentials_fail_closed() -> None:
@@ -79,8 +84,8 @@ def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     }
     env = {
         **keys,
-        "MODEL_CASCADE_LIGHT": "model-a,model-b",
-        "MODEL_CASCADE_STRONG": "model-c,model-d",
+        "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
+        "MODEL_CASCADE_STRONG": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
     }
     client = GeminiClient.from_environment(env)
     seen: list[tuple[str, str]] = []
@@ -102,7 +107,7 @@ def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     assert result.attempts == 20
     assert result.total_tokens == 17
     assert len(seen) == 20
-    assert seen[-2:] == [("private-9", "model-a"), ("private-9", "model-b")]
+    assert seen[-2:] == [("private-9", "gemini-3.5-flash-lite"), ("private-9", "gemini-3.1-flash-lite")]
 
 
 def test_research_cycle_call_budget_persists_across_generate_calls(
@@ -169,7 +174,7 @@ def test_auth_failure_skips_remaining_models_for_that_key(
     env = {
         "GEMINI_API_KEY": "invalid-key",
         "GEMINI_API_KEY_1": "valid-key",
-        "MODEL_CASCADE_LIGHT": "model-a,model-b",
+        "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
     }
     client = GeminiClient.from_environment(env)
     calls: list[str] = []
@@ -216,8 +221,8 @@ def test_strong_requests_use_strong_cascade(monkeypatch: pytest.MonkeyPatch) -> 
     client = GeminiClient.from_environment(
         {
             "GEMINI_API_KEY": "key",
-            "MODEL_CASCADE_LIGHT": "light-model",
-            "MODEL_CASCADE_STRONG": "strong-model",
+            "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
+            "MODEL_CASCADE_STRONG": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
         }
     )
     seen: list[str] = []
@@ -228,8 +233,8 @@ def test_strong_requests_use_strong_cascade(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     result = client.generate("prompt", strong=True)
-    assert "strong-model" in seen[0]
-    assert result.model == "strong-model"
+    assert "gemini-3.5-flash-lite" in seen[0]
+    assert result.model == "gemini-3.5-flash-lite"
 
 
 def test_proposal_schema_is_bounded_and_requires_falsification() -> None:
@@ -383,7 +388,7 @@ def _qualified_profile() -> ModelProfile:
     now = datetime.now(UTC)
     return ModelProfile(
         provider="google-gemini",
-        model_id="measured-gemini-model",
+        model_id="gemini-3.5-flash-lite",
         revision="2026-12-22",
         tier=2,
         capabilities=("research", "critique"),
@@ -417,7 +422,7 @@ def test_routed_gemini_uses_only_the_qualified_model_not_the_cascade(
     client = GeminiClient.from_environment(
         {
             "GEMINI_API_KEY": "route-key",
-            "MODEL_CASCADE_LIGHT": "unqualified-a,unqualified-b",
+            "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
         }
     )
     selected: list[str] = []
@@ -429,14 +434,14 @@ def test_routed_gemini_uses_only_the_qualified_model_not_the_cascade(
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     result = client.generate_routed("task", _qualified_profile())
     assert result.model == "measured-gemini-model"
-    assert selected == ["measured-gemini-model"]
+    assert selected == ["gemini-3.5-flash-lite"]
 
 
 def test_gemini_role_adapter_returns_only_json_object_and_keeps_output_untrusted() -> None:
     class FakeClient:
         def generate_routed(self, prompt: str, profile: ModelProfile) -> Any:
             assert "trust_boundary" in prompt
-            assert profile.model_id == "measured-gemini-model"
+            assert profile.model_id == "gemini-3.5-flash-lite"
             return type("Result", (), {"text": '{"verdict":"passed"}'})()
 
     adapter = GeminiRoleAdapter(FakeClient())  # type: ignore[arg-type]
