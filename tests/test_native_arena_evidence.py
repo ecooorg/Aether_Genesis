@@ -53,7 +53,8 @@ def test_legacy_arena_workflow_is_retired_and_siie_intake_is_inert():
     assert "workflow_dispatch" in legacy
     assert "arena_target" in legacy
     assert "candidate code is never executed" in intake or "candidate_executed" in intake
-    assert "scripts/native_arena.py" in intake
+    assert "scripts/arena_patch.py task" in intake
+    assert "scripts/siie/apply_tree_candidate.py" in intake
 
 
 def test_single_edit_expands_context_until_repeated_literal_is_unique():
