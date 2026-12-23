@@ -16,9 +16,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 15900,
+      "bytes": 16082,
       "path": "NEXT.md",
-      "sha256": "b63f759188c72c11066fbac18f89fdfc7a86ee623a9fa950334a98a0eee4018d"
+      "sha256": "4e9eaa28db08a6bdb758ec6599776d0c7af778ae4f109a230970c46aaace719e"
     },
     {
       "bytes": 10850,
@@ -331,9 +331,9 @@
       "sha256": "5fd5e2511bffad4a926675f9ef5bf5e47a8781f6a6e3176c65e4386aa1f76414"
     },
     {
-      "bytes": 11640,
+      "bytes": 11963,
       "path": "scripts/review_gemini_proposal.py",
-      "sha256": "1e90c42a0f4f08aeab110c245de95903f2cea2a84c22b09d6b02f121f10fb98f"
+      "sha256": "763a21ae51324574d9affd1384d894a80aefb343f192b9543cc9005e69ead218"
     },
     {
       "bytes": 10783,
@@ -366,9 +366,9 @@
       "sha256": "4a06681a304dd36327b10dc3b3e529a0ee50bd3e9181c14ada410345bc27d7c9"
     },
     {
-      "bytes": 4803,
+      "bytes": 5355,
       "path": "scripts/source_size_guard.py",
-      "sha256": "3a0cdfd3c8ab10639ec07b464c353be6279b94fc8dc7ade2a64f8e0927265da6"
+      "sha256": "4426da533eb33b43363c00be3c7e742cf4eb1110ba07d3bacdca1c88220e8fe8"
     },
     {
       "bytes": 19548,
@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "90727db347a98dcc05844e69a5bc2023a61b87de",
-  "total_bytes": 1439945
+  "source_commit": "64987f92f3a1d4dfc413bdbcc8d17a1cff64bc43",
+  "total_bytes": 1441002
 }

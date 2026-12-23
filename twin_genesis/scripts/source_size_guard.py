@@ -78,6 +78,18 @@ def data_tree_bytes(token: str) -> int:
             raise RuntimeError("Aether-data Git tree response is invalid")
         return payload
 
+    # A single recursive tree request is both exact (when not truncated) and
+    # substantially cheaper than one API request for every first-level folder.
+    root = tree(f"repos/{DATA_REPO}/git/trees/main?recursive=1")
+    if not root.get("truncated"):
+        return sum(
+            int(item.get("size", 0))
+            for item in root["tree"]
+            if item.get("type") == "blob"
+        )
+
+    # Very large repositories can exceed GitHub's 100k-entry recursive cap.
+    # Fall back to per-directory traversal only in that exceptional case.
     root = tree(f"repos/{DATA_REPO}/git/trees/main")
     total = sum(
         int(item.get("size", 0))
