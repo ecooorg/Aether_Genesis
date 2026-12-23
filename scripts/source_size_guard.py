@@ -1,8 +1,8 @@
 """Fail-closed source-code growth guard for Aether_Genesis.
 
 Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
-The main tree (excluding both canonical twins) and aggregate twin payload are measured separately; their combined
-tracked source payload must remain below the 20 MiB hard cap. Aether-data is
+The main tree (excluding both canonical twins) and aggregate twin payload
+are measured separately; their combined tracked source payload must remain below the 20 MiB hard cap. Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
 metadata. Missing remote evidence fails closed.
 """
@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
