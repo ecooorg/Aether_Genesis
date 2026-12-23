@@ -9,9 +9,11 @@ metadata. Missing remote evidence fails closed.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,59 +58,57 @@ def local_sizes(root: Path = ROOT) -> dict[str, int]:
 
 
 def data_tree_bytes(token: str) -> int:
-    """Count private-repository blob sizes through Git trees without cloning or fetching blobs."""
-    environment = dict(os.environ, GH_TOKEN=token)
-    command_timeout = 60
-
-    def tree(endpoint: str) -> dict:
-        result = subprocess.run(
-            ["gh", "api", endpoint],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=command_timeout,
-            env=environment,
-        )
-        if result.returncode:
-            raise RuntimeError(
-                "Aether-data Git tree API failed: " + result.stderr.strip()[:240]
-            )
-        payload = json.loads(result.stdout)
-        if not isinstance(payload, dict) or not isinstance(payload.get("tree"), list):
-            raise RuntimeError("Aether-data Git tree response is invalid")
-        return payload
-
-    # A single recursive tree request is both exact (when not truncated) and
-    # substantially cheaper than one API request for every first-level folder.
-    root = tree(f"repos/{DATA_REPO}/git/trees/main?recursive=1")
-    if not root.get("truncated"):
-        return sum(
-            int(item.get("size", 0))
-            for item in root["tree"]
-            if item.get("type") == "blob"
-        )
-
-    # Very large repositories can exceed GitHub's 100k-entry recursive cap.
-    # Fall back to per-directory traversal only in that exceptional case.
-    root = tree(f"repos/{DATA_REPO}/git/trees/main")
-    total = sum(
-        int(item.get("size", 0))
-        for item in root["tree"]
-        if item.get("type") == "blob"
+    """Count private-repository blob sizes from Git tree objects, without REST API quota."""
+    basic = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+    environment = dict(
+        os.environ,
+        GIT_TERMINAL_PROMPT="0",
+        GIT_CONFIG_COUNT="1",
+        GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+        GIT_CONFIG_VALUE_0=f"AUTHORIZATION: basic {basic}",
     )
-    for item in root["tree"]:
-        if item.get("type") != "tree":
-            continue
-        subtree = tree(f"repos/{DATA_REPO}/git/trees/{item['sha']}?recursive=1")
-        if subtree.get("truncated"):
-            raise RuntimeError(
-                "Aether-data subtree listing was truncated; refusing an incomplete size measurement"
+    with tempfile.TemporaryDirectory(prefix="aether-data-size-") as temporary:
+        checkout = Path(temporary) / "data"
+        try:
+            subprocess.run(
+                [
+                    "git", "clone", "--quiet", "--depth=1", "--filter=blob:none",
+                    "--no-checkout", f"https://github.com/{DATA_REPO}.git", str(checkout),
+                ],
+                check=True,
+                capture_output=True,
+                timeout=120,
+                env=environment,
             )
-        total += sum(
-            int(row.get("size", 0))
-            for row in subtree["tree"]
-            if row.get("type") == "blob"
-        )
+            listing = subprocess.run(
+                ["git", "-C", str(checkout), "ls-tree", "-r", "-l", "-z", "origin/main"],
+                check=True,
+                capture_output=True,
+                timeout=120,
+                env=environment,
+            ).stdout
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            raise RuntimeError(
+                "Aether-data Git tree could not be read through authenticated Git: "
+                + type(exc).__name__
+            ) from None
+
+    total = 0
+    for record in listing.decode("utf-8").split("\\0"):
+        if not record:
+            continue
+        tab = record.find("\\t")
+        if tab < 0:
+            raise RuntimeError("Aether-data Git tree returned a malformed entry")
+        fields = record[:tab].split(" ")
+        if len(fields) != 4:
+            raise RuntimeError("Aether-data Git tree returned an invalid blob record")
+        _, object_type, _, size_text = fields
+        if object_type == "blob":
+            try:
+                total += int(size_text)
+            except ValueError:
+                raise RuntimeError("Aether-data Git tree returned an invalid blob size") from None
     return total
 
 
