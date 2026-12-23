@@ -42,7 +42,7 @@ The legacy `arena_target/` model is retired. Genesis and Reverse each process th
 
 - [ ] Extend Genesis `EvolutionEngine` to operate on complete project trees and both isolated `twin_genesis/` and `twin_revers/` copies.
 - [ ] Use the same substantive generation, validation, evaluation/Critic, selection, publication/application-gate, post-check and rollback pipeline for cross-evolution and any future self-target mode. Only target context, permissions and necessary adapters may differ.
-- [ ] Keep the Genesis mechanism independent from Reverse; do not copy or merge Reverse's algorithm.
+- [x] Keep the Genesis mechanism independent from Reverse; do not copy or merge Reverse's algorithm.
 - [ ] Keep all current trial writes confined to Owner-authorized isolated targets; never mutate either live core or `main`.
 - [ ] Prove failure handling, digest binding, rollback and receiver-side evidence with focused tests.
 
@@ -108,6 +108,7 @@ A Genesis package is accepted only when:
 ## 9. Evidence and verification
 
 - Baseline commit: `8cbd506c63bd7834ceebf1ed1ede569a4e747252`.
+- Architecture review at `ce33fdda4e39151773bd9d92e48070dfb6e74200`: Genesis's canonical engine remains implemented in `src/aether_genesis/evolution.py` with Genesis-owned modules (`parent_selection`, `research`, `experiment_queue`, `evaluation`); Reverse retains its separate `aether/core/evolution.py` and own candidate pipeline. No Reverse runtime/package dependency or algorithm import was found.
 - Exact-SHA verification: Genesis code SHA `ce33fdda4e39151773bd9d92e48070dfb6e74200`, CI run `51381222010` passed (Ruff, mypy, English-language and security-policy checks; pytest `465 passed, 13 skipped`, coverage `84.03%`). Source payload size guard `51381222025`, twin-pair sync `51381221997`, separately operated evaluator `51381221993`, rootless Docker integration `51381221977`, recovery drills `51381221968`, adversarial containment `51381221960`, and holdout manifest `51381222047` all passed on the same SHA. The subsequent main advance `0ea05337c67a479db99bf43b2cd6692393180ef3` was a twin-snapshot refresh only.
 - Exact-SHA Genesis CI: run `51242142727` passed, including Shared Core check, English-language check, automated security policy review, Ruff, mypy, pytest and signed security-evidence provenance.
 - Source-payload size guard: run `51242142746` passed.
