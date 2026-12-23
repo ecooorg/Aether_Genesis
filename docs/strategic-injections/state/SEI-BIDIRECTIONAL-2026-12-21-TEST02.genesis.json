@@ -1139,7 +1139,7 @@
       "status": "proposal_generated"
     },
     "R-001": {
-      "attempts": 4,
+      "attempts": 5,
       "error": "tree proposal generation or isolated snapshot materialization failed; see workflow logs",
       "history": [
         {
@@ -1151,6 +1151,11 @@
           "error": "",
           "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-001.json",
           "status": "proposal_generated"
+        },
+        {
+          "error": "tree proposal generation or isolated snapshot materialization failed; see workflow logs",
+          "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-001.json",
+          "status": "failed_closed"
         },
         {
           "error": "tree proposal generation or isolated snapshot materialization failed; see workflow logs",
