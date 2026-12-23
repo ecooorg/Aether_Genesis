@@ -73,10 +73,10 @@ def _require_ten_distinct_keys(keys):
         if os.getenv(name, "").strip()
     }
     first_slot = {}
-    duplicate_slots = []
+    duplicate_pairs = []
     for name, value in configured.items():
         if value in first_slot:
-            duplicate_slots.append(name)
+            duplicate_pairs.append(f"{name} duplicates {first_slot[value]}")
         else:
             first_slot[value] = name
     missing = [name for name in GEMINI_KEY_ENV_NAMES if name not in configured]
@@ -84,8 +84,8 @@ def _require_ten_distinct_keys(keys):
         details = []
         if missing:
             details.append("missing slots: " + ",".join(missing))
-        if duplicate_slots:
-            details.append("duplicate-value slots: " + ",".join(duplicate_slots))
+        if duplicate_pairs:
+            details.append("duplicate-value slots: " + ",".join(duplicate_pairs))
         raise GeminiRequestError(
             "Gemini requires ten distinct configured key slots; " + "; ".join(details)
         )
