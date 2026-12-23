@@ -107,7 +107,7 @@ def test_full_ten_key_two_model_cascade_uses_twenty_attempts(
     assert result.attempts == 20
     assert result.total_tokens == 17
     assert len(seen) == 20
-    assert seen[-2:] == [("private-9", "gemini-3.5-flash-lite"), ("private-9", "gemini-3.1-flash-lite")]
+    assert seen[-2:] == [("private-8", "gemini-3.1-flash-lite"), ("private-9", "gemini-3.1-flash-lite")]
 
 
 def test_research_cycle_call_budget_persists_across_generate_calls(
@@ -474,3 +474,28 @@ def test_required_ten_keys_fail_closed_when_a_slot_is_missing() -> None:
             "GEMINI_API_KEY": "slot-zero",
             "GEMINI_REQUIRE_ALL_KEYS": "true",
         })
+
+
+def test_key_cursor_is_persisted_across_new_client_instances(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GEMINI_KEY_CURSOR_FILE", "state/gemini-key-cursor.json")
+    env = {
+        "GEMINI_API_KEY": "persist-zero",
+        "GEMINI_API_KEY_1": "persist-one",
+        "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
+    }
+    first_client = GeminiClient.from_environment(env)
+    seen = []
+
+    def fake_urlopen(request, timeout):
+        seen.append(request.get_header("X-goog-api-key"))
+        return _Response(_success())
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    first_client.generate("first")
+    second_client = GeminiClient.from_environment(env)
+    second_client.generate("second")
+    assert seen == ["persist-zero", "persist-one"]
+    cursor = json.loads((tmp_path / "state/gemini-key-cursor.json").read_text())
+    assert cursor["schema"] == "gemini-key-cursor@1"
+    assert cursor["next_key_index"] == 0

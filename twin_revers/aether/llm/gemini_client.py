@@ -132,7 +132,7 @@ def _save_key_cursor(index, last_key_index, last_model):
         "last_model": last_model,
     }
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 

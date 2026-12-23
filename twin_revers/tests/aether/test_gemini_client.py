@@ -169,9 +169,7 @@ def test_full_two_model_cascade_reaches_tenth_key_within_pulse_budget(monkeypatc
     gemini_client.reset_pulse_budget()
 
     assert gemini_client.generate("hello") == "last-key-ok"
-    assert calls == [
-        (key, model) for key in keys[:-1] for model in models
-    ] + [(keys[-1], models[0])]
+    assert calls == [(key, models[0]) for key in keys]
     assert gemini_client._CALLS_THIS_PULSE == 19
 
 
@@ -385,3 +383,34 @@ def test_required_ten_keys_fail_closed_when_a_slot_is_missing(monkeypatch):
     monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
     with pytest.raises(gemini_client.GeminiRequestError, match="ten distinct"):
         gemini_client.generate("hello")
+
+
+def test_key_cursor_is_persisted_across_separate_calls_and_runs(tmp_path, monkeypatch):
+    _clear_keys(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GEMINI_KEY_CURSOR_FILE", "state/gemini-key-cursor.json")
+    monkeypatch.setenv("GEMINI_API_KEY", "persist-zero")
+    monkeypatch.setenv("GEMINI_API_KEY_1", "persist-one")
+    monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
+    monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
+    used = []
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.api_key = api_key
+            self.models = self
+
+        def generate_content(self, model, **kwargs):
+            used.append(self.api_key)
+            return SimpleNamespace(text="ok", usage_metadata=None)
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    monkeypatch.setattr(gemini_client, "record_api_call", lambda: None)
+    monkeypatch.setattr(gemini_client, "record_tokens", lambda count: None)
+    gemini_client.generate("first")
+    gemini_client._NEXT_KEY_INDEX = 0
+    gemini_client.generate("second")
+    assert used == ["persist-zero", "persist-one"]
+    cursor = json.loads((tmp_path / "state/gemini-key-cursor.json").read_text())
+    assert cursor["schema"] == "gemini-key-cursor@1"
+    assert cursor["next_key_index"] == 0
