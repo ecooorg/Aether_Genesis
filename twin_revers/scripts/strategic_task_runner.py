@@ -296,6 +296,7 @@ def synthesize_tree(
     if not isinstance(changes, list) or not 1 <= len(changes) <= TREE_MAX_CHANGES:
         raise TaskExecutionError("tree_change_count_outside_bounds")
     candidate_hashes = dict(hashes)
+    candidate_sizes = dict(sizes)
     candidate_total = total
     seen: set[str] = set()
     clean = []
@@ -336,6 +337,7 @@ def synthesize_tree(
             if content is not None:
                 raise TaskExecutionError("delete_must_not_include_content")
             candidate_hashes.pop(name, None)
+            candidate_sizes.pop(name, None)
             candidate_total -= sizes[name]
             clean.append({"operation": op, "path": name, "parent_sha256": parent_sha})
             continue
@@ -358,18 +360,19 @@ def synthesize_tree(
                 tomllib.loads(content)
             except tomllib.TOMLDecodeError as exc:
                 raise TaskExecutionError(f"candidate_toml_invalid:{name}") from exc
-        candidate[name] = content
+        candidate_hashes[name] = hashlib.sha256(content.encode()).hexdigest()
+        candidate_sizes[name] = len(content.encode())
         clean.append({
             "operation": op, "path": name, "parent_sha256": parent_sha,
             "content": content,
             "candidate_sha256": hashlib.sha256(content.encode()).hexdigest(),
         })
-    candidate_total = sum(len(v.encode()) for v in candidate.values())
+    candidate_total = sum(candidate_sizes.values())
     if candidate_total > TREE_MAX_TOTAL_BYTES:
         raise TaskExecutionError("candidate_tree_exceeds_limit")
     candidate_tree = hashlib.sha256(json.dumps(sorted(
-        (name, hashlib.sha256(content.encode()).hexdigest())
-        for name, content in candidate.items()
+        (name, digest)
+        for name, digest in candidate_hashes.items()
     ), separators=(",", ":")).encode()).hexdigest()
     patch = {
         "schema": "sei-tree-candidate@1", "task_id": task_id,

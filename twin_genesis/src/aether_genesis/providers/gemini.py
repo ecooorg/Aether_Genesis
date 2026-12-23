@@ -170,7 +170,10 @@ class GeminiClient:
             or max_tokens_per_cycle <= 0
         ):
             raise ValueError("Gemini request budgets must be positive")
-        if tuple(light_models) != DEFAULT_MODEL_CASCADE or tuple(strong_models) != DEFAULT_MODEL_CASCADE:
+        if (
+            tuple(light_models) != DEFAULT_MODEL_CASCADE
+            or tuple(strong_models) != DEFAULT_MODEL_CASCADE
+        ):
             raise ValueError("GeminiClient accepts only the locked two-model cascade")
         self._api_keys = tuple(api_keys)
         self._light_models = DEFAULT_MODEL_CASCADE
@@ -398,7 +401,11 @@ def _http_error_detail(exc: urllib.error.HTTPError, api_key: str) -> str:
                             metric = violation.get("quotaMetric")
                             quota_id = violation.get("quotaId")
                             description = violation.get("description")
-                            reasons.extend(str(value) for value in (metric, quota_id, description) if value)
+                            reasons.extend(
+                                str(value)
+                                for value in (metric, quota_id, description)
+                                if value
+                            )
                 retry = item.get("retryDelay")
                 if retry:
                     reasons.append("retryDelay=" + str(retry))
