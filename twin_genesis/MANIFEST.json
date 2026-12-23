@@ -886,14 +886,14 @@
       "sha256": "96f6474852dcbea9798f2179cc1d69c3c4c953bef5412593ce207fd79b48a0cb"
     },
     {
-      "bytes": 844,
+      "bytes": 1075,
       "path": "tests/test_twin_sync_workflow.py",
-      "sha256": "a16450b71b97b78718f9a2b5835562ad61e7bdc1ec66176503c6e11caad42224"
+      "sha256": "e24e65e12dea76acea06c0b320282cb55742f425d65b6e87efef026088ce0b35"
     }
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "760a5abaf227e36905cd0fe6a85d61dacd3b191b",
-  "total_bytes": 1431695
+  "source_commit": "1b7e0bf2159326469301fc4fae16fe6af0734798",
+  "total_bytes": 1431926
 }
