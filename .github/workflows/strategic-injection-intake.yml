@@ -107,6 +107,7 @@ jobs:
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           GEMINI_REQUIRE_ALL_KEYS: "true"
+          GEMINI_KEY_CURSOR_FILE: "docs/strategic-injections/state/gemini-key-cursor.genesis.json"
         run: |
           python scripts/arena_patch.py task --package "${{ steps.next.outputs.package }}" --task-id "${{ steps.next.outputs.task }}" --snapshot-root . --proposals out/sei-proposals
       - name: Materialize isolated candidate snapshot
@@ -132,6 +133,7 @@ jobs:
           TASK: ${{ steps.next.outputs.task }}
           TASK_OUTCOME: ${{ steps.task.outcome }}
           CANDIDATE_OUTCOME: ${{ steps.candidate.outcome }}
+          KEY_CURSOR_FILE: "docs/strategic-injections/state/gemini-key-cursor.genesis.json"
         run: |
           STEM="$(basename "$PACKAGE" .json)"
           RESULT_DIR="docs/strategic-injections/results/$STEM"
@@ -164,6 +166,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$STATE" "$RESULT"
+          if [ -f "$KEY_CURSOR_FILE" ]; then git add "$KEY_CURSOR_FILE"; fi
           git commit -m "data: record SEI task $TASK result"
           STASHED=0
           if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
