@@ -341,3 +341,12 @@ The migration is not yet qualified. Continue collecting cross-direction candidat
 ## Strategic evolution injections
 
 - When the Owner requests a new strategic injection package, follow the canonical protocol in [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Genesis/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Genesis's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
+
+
+## Mandatory Gemini provider policy
+
+- The only permitted Gemini API model IDs are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, in that order. Both normal and deep/strong calls use this same two-model cascade. No other model ID, legacy override, profile override, hidden fallback, or silent substitution is allowed.
+- Every strategic-injection workflow must expose all ten distinct secrets `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`. The intake workflow enables `GEMINI_REQUIRE_ALL_KEYS=true` and must fail closed if any slot is absent or duplicated.
+- Key selection is a persistent round-robin cursor within the running process: after a key is used, the next generation call starts with the next configured key, wrapping after slot 10. Never restart each generation call at slot 1.
+- Gemini failures must preserve sanitized provider HTTP status, provider error status/reason/message, and request diagnostics while redacting all key material. Do not infer quota exhaustion from HTTP 429 alone; distinguish model/path errors, invalid request/schema, permission, quota, and transient service errors.
+- Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
