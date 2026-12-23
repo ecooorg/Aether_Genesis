@@ -33,18 +33,13 @@ def safe_relative(value: str) -> PurePosixPath:
     return path
 
 
-def inventory(root: Path) -> list[dict]:
-    rows = []
-    for item in sorted(root.rglob("*")):
-        if item.is_symlink():
-            raise ValueError(f"symlink_in_snapshot:{item.relative_to(root)}")
-        if item.is_file() and item.name != "MANIFEST.json" and "__pycache__" not in item.parts:
-            data = item.read_bytes()
-            rows.append({"path": item.relative_to(root).as_posix(), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-    return rows
-
-
-def publish_snapshot(name: str, source_repository: str, source_commit: str, files: Iterable[tuple[str, Path]], destination: Path) -> None:
+def publish_snapshot(
+    name: str,
+    source_repository: str,
+    source_commit: str,
+    files: Iterable[tuple[str, Path]],
+    destination: Path,
+) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=f".{name}-", dir=destination.parent))
     backup = destination.with_name(destination.name + ".previous")
