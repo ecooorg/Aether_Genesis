@@ -237,6 +237,10 @@ def next_task(package_path: Path, state_path: Path, executor: str, task_id: str 
             raise PackageError("requested task ID missing or duplicated in package")
     for item in selected:
         prior = completed.get(item["id"])
+        if task_id is not None:
+            if prior and prior.get("status") == "candidate_snapshot_prepared":
+                raise PackageError("explicit task already has a prepared candidate snapshot")
+            return {"done": False, "task_id": item["id"], "state": state}
         if prior is None or (
             prior.get("status") == "failed_closed" and int(prior.get("attempts", 1)) < 3
         ):
@@ -255,10 +259,10 @@ def record_task(state_path: Path, task_id: str, status: str, result_path: str = 
     completed = state.setdefault("completed", {})
     previous = completed.get(task_id)
     if previous is not None:
-        if previous.get("status") != "failed_closed" or int(previous.get("attempts", 1)) >= 3:
+        if previous.get("status") == "candidate_snapshot_prepared":
             if previous.get("status") == status and previous.get("result_path") == result_path:
                 return {"status": "already_recorded", "task_id": task_id}
-            raise PackageError("task already has a final recorded outcome")
+            raise PackageError("task already has a prepared candidate snapshot")
         history = list(previous.get("history", []))
         history.append({key: previous.get(key) for key in ("status", "result_path", "error")})
         attempts = int(previous.get("attempts", 1)) + 1
