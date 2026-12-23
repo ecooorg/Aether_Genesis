@@ -21,6 +21,7 @@ GEMINI_KEY_ENV_NAMES = (
     "GEMINI_API_KEY_9",
 )
 ALLOWED_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+MAX_PROMPT_BYTES = 160 * 1024
 _NEXT_KEY_INDEX = 0
 
 
@@ -187,6 +188,11 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
         raise GeminiRequestError("Aether per-pulse API call budget exhausted")
     if _TOKENS_THIS_PULSE >= runtime["max_tokens_per_pulse"]:
         raise GeminiRequestError("Aether per-pulse token budget exhausted")
+    input_bytes = len(prompt.encode("utf-8"))
+    if input_bytes > MAX_PROMPT_BYTES:
+        raise GeminiRequestError(
+            f"Gemini prompt exceeds the bounded input payload ({input_bytes} bytes)"
+        )
 
     # Direct mode deliberately uses Google's official SDK endpoint. The Jina Reader
     # integration is for web retrieval only and never proxies Gemini requests.
@@ -259,7 +265,8 @@ def generate(prompt, deep=False, response_schema=None, model_override=None):
         attempts = ", ".join(failures[:14]) or "no successful request"
         raise GeminiRequestError(
             f"Gemini request failed after {len(keys)} key(s) and {len(models)} model(s); "
-            f"sanitized attempts: {attempts}. Check key validity, API enablement, "
+            f"input_bytes={input_bytes}; sanitized attempts: {attempts}. "
+            "Check key validity, API enablement, "
             "model access and quota."
         )
 
