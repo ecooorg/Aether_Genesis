@@ -207,8 +207,8 @@ def synthesize_tree(
     executor: str, generate: Callable[[str], tuple[str, dict[str, Any]]],
 ) -> dict[str, Any]:
     """Propose broad multi-file changes to a pinned twin without mutating or executing it."""
-    from pathlib import PurePosixPath
     import tomllib
+    from pathlib import PurePosixPath
 
     package = json.loads(package_path.read_text(encoding="utf-8"))
     items = package.get("items")
