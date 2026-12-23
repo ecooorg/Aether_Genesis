@@ -43,9 +43,15 @@ def test_author_report_fails_closed_without_lab_evaluator_provenance(monkeypatch
         native_arena._evaluator_evidence(MissingProvenance())
 
 
-def test_author_workflow_checks_out_lab_evaluator_version_source():
-    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "arena-patch.yml"
-    assert "polygon" in workflow.read_text(encoding="utf-8")
+def test_legacy_arena_workflow_is_retired_and_siie_intake_is_inert():
+    root = Path(__file__).resolve().parents[1]
+    legacy = (root / ".github" / "workflows" / "arena-patch.yml").read_text(encoding="utf-8")
+    intake = (root / ".github" / "workflows" / "strategic-injection-intake.yml").read_text(encoding="utf-8")
+    assert "RETIRED" in legacy
+    assert "workflow_dispatch" in legacy
+    assert "arena_target" in legacy
+    assert "candidate code is never executed" in intake or "candidate_executed" in intake
+    assert "arena-patch.py" in intake
 
 
 def test_single_edit_expands_context_until_repeated_literal_is_unique():
