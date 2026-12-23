@@ -450,3 +450,27 @@ def test_gemini_role_adapter_returns_only_json_object_and_keeps_output_untrusted
     )
     output = adapter(contract, _qualified_profile(), {"question": "measure"})
     assert output == {"verdict": "passed"}
+
+
+def test_next_generation_starts_after_last_successful_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = GeminiClient.from_environment({
+        "GEMINI_API_KEY": "slot-zero",
+        "GEMINI_API_KEY_1": "slot-one",
+        "MODEL_CASCADE_LIGHT": "gemini-3.5-flash-lite,gemini-3.1-flash-lite",
+    })
+    used = []
+    def fake_urlopen(request: Any, timeout: float) -> _Response:
+        used.append(request.get_header("X-goog-api-key"))
+        return _Response(_success())
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    client.generate("first")
+    client.generate("second")
+    assert used == ["slot-zero", "slot-one"]
+
+
+def test_required_ten_keys_fail_closed_when_a_slot_is_missing() -> None:
+    with pytest.raises(GeminiRequestError, match="ten distinct"):
+        GeminiClient.from_environment({
+            "GEMINI_API_KEY": "slot-zero",
+            "GEMINI_REQUIRE_ALL_KEYS": "true",
+        })

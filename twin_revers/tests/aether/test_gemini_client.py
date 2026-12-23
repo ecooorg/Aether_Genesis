@@ -351,3 +351,37 @@ def test_gemini_role_adapter_binds_role_and_returns_json_object(monkeypatch):
     with pytest.raises(ValueError, match="does not match"):
         adapter(next(item for item in role_contracts() if item.role_id == "critic"), profile, {})
     assert len(gemini_client.build_gemini_role_handlers()) == 7
+
+
+def test_next_generation_starts_after_last_successful_key(monkeypatch):
+    _clear_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "slot-zero")
+    monkeypatch.setenv("GEMINI_API_KEY_1", "slot-one")
+    monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE", "true")
+    monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
+    used = []
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.api_key = api_key
+            self.models = self
+
+        def generate_content(self, model, **kwargs):
+            used.append(self.api_key)
+            return SimpleNamespace(text="ok", usage_metadata=None)
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    monkeypatch.setattr(gemini_client, "record_api_call", lambda: None)
+    monkeypatch.setattr(gemini_client, "record_tokens", lambda count: None)
+    gemini_client.generate("first")
+    gemini_client.generate("second")
+    assert used == ["slot-zero", "slot-one"]
+
+
+def test_required_ten_keys_fail_closed_when_a_slot_is_missing(monkeypatch):
+    _clear_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "slot-zero")
+    monkeypatch.setenv("GEMINI_REQUIRE_ALL_KEYS", "true")
+    monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
+    with pytest.raises(gemini_client.GeminiRequestError, match="ten distinct"):
+        gemini_client.generate("hello")
