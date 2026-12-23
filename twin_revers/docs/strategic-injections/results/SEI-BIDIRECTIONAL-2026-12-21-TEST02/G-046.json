@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "72c801a1d78eb7a0d54d6f0585320a4decf816dc1f91f94739fd851f18cc6701",
+  "edits": [
+    {
+      "find": "    def verify_against_checkpoint(self, path: str | Path) -> list[str]:\n        \"\"\"Verify the ledger still contains the prefix captured by a local checkpoint.\"\"\"",
+      "replace": "    def verify_registry_consistency(self, registry: dict[str, Any] | str | Path) -> list[str]:\n        \"\"\"Verify ledger consistency against an external reference registry mapping or payload.\"\"\"\n        problems = self.verify()\n        if problems:\n            return problems\n        reg_data = registry\n        if isinstance(reg_data, (str, Path)):\n            try:\n                reg_data = json.loads(Path(reg_data).read_text(encoding=\"utf-8\"))\n            except (OSError, json.JSONDecodeError) as exc:\n                return [f\"registry cannot be read: {exc}\"]\n        if not isinstance(reg_data, dict):\n            return [\"registry must be a JSON object\"]\n        expected_seq = reg_data.get(\"sequence\")\n        expected_head = reg_data.get(\"head_record_sha256\")\n        if expected_seq is not None and expected_head is not None:\n            with self._connection() as connection:\n                row = connection.execute(\n                    \"SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1\"\n                ).fetchone()\n            current_seq = int(row[\"seq\"]) if row is not None else 0\n            current_head = str(row[\"record_hash\"]) if row is not None else self.GENESIS_HASH\n            if current_seq != expected_seq:\n                problems.append(f\"registry sequence mismatch: expected {expected_seq}, found {current_seq}\")\n            if current_head != expected_head:\n                problems.append(f\"registry head hash mismatch: expected {expected_head}, found {current_head}\")\n        events_registry = reg_data.get(\"events\")\n        if isinstance(events_registry, list):\n            local_events = self.events()\n            if len(events_registry) > len(local_events):\n                problems.append(\"registry contains more events than local ledger\")\n            else:\n                for idx, ev in enumerate(events_registry):\n                    if idx < len(local_events) and isinstance(ev, dict):\n                        reg_id = ev.get(\"event_id\")\n                        if reg_id and reg_id != local_events[idx].get(\"event_id\"):\n                            problems.append(f\"event {idx + 1}: registry event ID mismatch\")\n        return problems\n\n    def verify_against_checkpoint(self, path: str | Path) -> list[str]:\n        \"\"\"Verify the ledger still contains the prefix captured by a local checkpoint.\"\"\""
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+  "path": "src/aether_genesis/evidence.py",
+  "rationale": "Implement a ledger-to-registry consistency checker method on EvidenceLedger that cross-references checkpoint head records or exported ledger hashes against an external registry source or dictionary, returning structural consistency validation results and problem lists without modifying historical records.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-046",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 5146
+  }
+}

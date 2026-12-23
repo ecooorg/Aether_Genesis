@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "77ffd10fa03142bf670b0a3860e986c69f7f5cb17588c9f68e95878d17d22e4e",
+  "edits": [
+    {
+      "find": "class CurriculumProposal:\n    suite_id: str\n    suite_version: str\n    objective: str\n    priority: float\n    estimated_difficulty: float\n    evidence_samples: int\n    previous_accuracy: float | None",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass ResidualCluster:\n    cluster_id: str\n    error_pattern: str\n    frequency: int\n    sample_tasks: tuple[str, ...]\n\n\n@dataclass(frozen=True, slots=True)\nclass ResidualClusterDiscoveryReport:\n    suite_id: str\n    suite_version: str\n    total_errors: int\n    clusters: tuple[ResidualCluster, ...]\n\n\nclass ResidualClusterDiscoverer:\n    \"\"\"Discover task sub-families and patterns from residual error clusters.\"\"\"\n\n    def discover(self, reports: Sequence[SkillEvaluationReport]) -> tuple[ResidualClusterDiscoveryReport, ...]:\n        results: list[ResidualClusterDiscoveryReport] = []\n        for report in reports:\n            if not report.counterexamples:\n                continue\n            error_groups: dict[str, list[str]] = defaultdict(list)\n            for ce in report.counterexamples:\n                key = ce.error or (str(ce.actual_value) if ce.actual_value is not None else \"none\")\n                error_groups[key].append(ce.task_id)\n            clusters = tuple(\n                ResidualCluster(\n                    cluster_id=hashlib.sha256(pattern.encode(\"utf-8\")).hexdigest()[:12],\n                    error_pattern=pattern,\n                    frequency=len(tasks),\n                    sample_tasks=tuple(tasks),\n                )\n                for pattern, tasks in sorted(error_groups.items())\n            )\n            results.append(\n                ResidualClusterDiscoveryReport(\n                    suite_id=report.suite_id,\n                    suite_version=report.suite_version,\n                    total_errors=len(report.counterexamples),\n                    clusters=clusters,\n                )\n            )\n        return tuple(results)\n\n\n@dataclass(frozen=True, slots=True)\nclass CurriculumProposal:\n    suite_id: str\n    suite_version: str\n    objective: str\n    priority: float\n    estimated_difficulty: float\n    evidence_samples: int\n    previous_accuracy: float | None"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Implement task-family discovery from residual error clusters by adding ResidualClusterDiscovery and supporting types within src/aether_genesis/skill_learning.py, enabling bounded analysis of error patterns and curriculum induction.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-087",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 6538
+  }
+}

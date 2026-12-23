@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "40a6e3a133188c328dc3978f712c466437271d3dca6bb0efc3364725e5a3edc6",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass AblationReport:\n    strategy_id: str\n    baseline_strategy_id: str\n    task_family: str\n    task_suite_version: str\n    seeds: tuple[int, ...]\n    sample_count: int\n    mean_score: float\n    baseline_mean_score: float\n    mean_score_delta: float\n    paired_win_rate: float",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass AblationReport:\n    strategy_id: str\n    baseline_strategy_id: str\n    task_family: str\n    task_suite_version: str\n    seeds: tuple[int, ...]\n    sample_count: int\n    mean_score: float\n    baseline_mean_score: float\n    mean_score_delta: float\n    paired_win_rate: float\n    confidence_interval_delta: tuple[float, float] = (0.0, 0.0)"
+    },
+    {
+      "find": "        deltas = [scores[seed] - baseline_scores[seed] for seed in seeds]\n        report = AblationReport(\n            strategy_id=first.strategy_id,\n            baseline_strategy_id=baseline.strategy_id,\n            task_family=first.task_family,\n            task_suite_version=first.task_suite_version,\n            seeds=seeds,\n            sample_count=len(seeds),\n            mean_score=sum(scores.values()) / len(seeds),\n            baseline_mean_score=sum(baseline_scores.values()) / len(seeds),\n            mean_score_delta=sum(deltas) / len(deltas),\n            paired_win_rate=sum(delta > 0 for delta in deltas) / len(deltas),\n        )",
+      "replace": "        deltas = [scores[seed] - baseline_scores[seed] for seed in seeds]\n        mean_delta = sum(deltas) / len(deltas)\n        if len(deltas) > 1:\n            variance = sum((d - mean_delta) ** 2 for d in deltas) / (len(deltas) - 1)\n            std_err = math.sqrt(variance / len(deltas))\n            ci_margin = 1.96 * std_err\n            ci = (mean_delta - ci_margin, mean_delta + ci_margin)\n        else:\n            ci = (mean_delta, mean_delta)\n        report = AblationReport(\n            strategy_id=first.strategy_id,\n            baseline_strategy_id=baseline.strategy_id,\n            task_family=first.task_family,\n            task_suite_version=first.task_suite_version,\n            seeds=seeds,\n            sample_count=len(seeds),\n            mean_score=sum(scores.values()) / len(seeds),\n            baseline_mean_score=sum(baseline_scores.values()) / len(seeds),\n            mean_score_delta=mean_delta,\n            paired_win_rate=sum(delta > 0 for delta in deltas) / len(deltas),\n            confidence_interval_delta=ci,\n        )"
+    },
+    {
+      "find": "                    \"mean_score_delta\": report.mean_score_delta,\n                    \"paired_win_rate\": report.paired_win_rate,\n                },\n            )\n        )\n        return report",
+      "replace": "                    \"mean_score_delta\": report.mean_score_delta,\n                    \"paired_win_rate\": report.paired_win_rate,\n                    \"confidence_interval_delta\": list(report.confidence_interval_delta),\n                },\n            )\n        )\n        return report"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "70d9cb59a273b62d61717a2899f8cbd9b01ee6d3325f518a2734358a84b31941",
+  "path": "src/aether_genesis/meta_learning.py",
+  "rationale": "Add robust interval estimation (confidence intervals) for matched-seed strategy comparisons in AblationReport and MetaLearningEngine to satisfy task G-022 without breaking any public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-022",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 5764
+  }
+}

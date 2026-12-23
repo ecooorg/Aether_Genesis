@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "a0464dbdd6e2df914f7cdf18b1260292c43246ee7979ea0ae5ecce02fd600add",
+  "edits": [
+    {
+      "find": "def retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None):",
+      "replace": "def retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None, require_ablation=False):"
+    },
+    {
+      "find": "        applicable_target = applicability.get(\"target_component\", target_component)\n        applicable_metric = applicability.get(\"metric_id\", metric_id)\n        if (\n            record.get(\"schema\") != \"reflexion@1\"\n            or record.get(\"status\") != \"active\"\n            or expires <= current\n            or uncertainty > threshold\n            or not record.get(\"evidence_ids\")\n            or record.get(\"target_component\") != target_component\n            or record.get(\"metric_id\") != metric_id\n            or applicable_target not in {target_component, \"*\"}\n            or applicable_metric not in {metric_id, \"*\"}\n        ):\n            continue",
+      "replace": "        applicable_target = applicability.get(\"target_component\", target_component)\n        applicable_metric = applicability.get(\"metric_id\", metric_id)\n        is_ablation = bool(applicability.get(\"ablation_based\") or record.get(\"ablation_based\"))\n        if require_ablation and not is_ablation:\n            continue\n        if (\n            record.get(\"schema\") != \"reflexion@1\"\n            or record.get(\"status\") != \"active\"\n            or expires <= current\n            or uncertainty > threshold\n            or not record.get(\"evidence_ids\")\n            or record.get(\"target_component\") != target_component\n            or record.get(\"metric_id\") != metric_id\n            or applicable_target not in {target_component, \"*\"}\n            or applicable_metric not in {metric_id, \"*\"}\n        ):\n            continue"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617",
+  "path": "aether/core/reflexion.py",
+  "rationale": "Add support for ablation-based causal attribution in retrieve_lessons by filtering and prioritizing lessons with ablation evidence, ensuring strict validation and preserving public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-022",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3030
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "7bc3dd2a405b85bac7a92ad9eb4e9dbae27740a14d4e0484ce70a846a47ea446",
+  "edits": [
+    {
+      "find": "def main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])\n    parser.add_argument(\"--family\", choices=[\"reverse\", \"genesis\"], required=True)\n    parser.add_argument(\"--data\", type=Path, required=True)\n    parser.add_argument(\"--twin\", type=Path, default=Path(\"twin\"))\n    args = parser.parse_args(argv)\n    for message in run(args.family, args.data, args.twin):\n        print(message)\n    return 0",
+      "replace": "def run_dry(family: str, data: Path, twin: Path) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}}\n    messages = []\n    result_files = sorted((data / \"arena\" / \"results\").glob(f\"round-{family}-*.json\"))\n    for result_path in result_files:\n        stamp = result_path.stem.rsplit(\"-\", 1)[1]\n        if stamp in state[\"rounds\"]:\n            continue\n        try:\n            patches = json.loads(result_path.read_text(encoding=\"utf-8\")).get(\"patches\") or {}\n        except (OSError, ValueError):\n            messages.append(f\"dry-run {stamp}: bad_result_file\")\n            continue\n        accepted = sorted(\n            (\n                name for name, result in patches.items()\n                if result.get(\"accepted\") is True\n            ),\n            key=lambda name: -patches[name].get(\"gain_round\", 0.0),\n        )\n        if not accepted:\n            messages.append(f\"dry-run {stamp}: none_accepted\")\n            continue\n        for name in accepted:\n            patch_path = data / \"arena\" / \"patches\" / stamp / name\n            try:\n                patch = json.loads(patch_path.read_text(encoding=\"utf-8\"))\n                if patch.get(\"schema\") != \"arena-patch@1\" or patch.get(\"twin\") != \"aether_\" + family:\n                    problem = \"bad_schema_or_twin\"\n                else:\n                    edits = patch.get(\"edits\")\n                    if not isinstance(edits, list) or not 0 < len(edits) <= MAX_EDITS:\n                        problem = \"bad_edit_count\"\n                    else:\n                        manifest = json.loads((twin / \"MANIFEST.json\").read_text(encoding=\"utf-8\"))\n                        allowed = {row[\"path\"] for row in manifest[\"files\"]}\n                        problem = None\n                        for edit in edits:\n                            path = edit.get(\"path\")\n                            if path not in allowed:\n                                problem = f\"path_not_in_twin:{path}\"\n                                break\n            except (OSError, ValueError, KeyError) as error:\n                problem = f\"unreadable:{error}\"\n            if problem is None:\n                messages.append(f\"dry-run {stamp}/{name}: would_apply\")\n                break\n            else:\n                messages.append(f\"dry-run {stamp}/{name}: precondition_failed({problem})\")\n    return messages\n\n\ndef main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])\n    parser.add_argument(\"--family\", choices=[\"reverse\", \"genesis\"], required=True)\n    parser.add_argument(\"--data\", type=Path, required=True)\n    parser.add_argument(\"--twin\", type=Path, default=Path(\"twin\"))\n    parser.add_argument(\"--dry-run\", action=\"store_true\")\n    args = parser.parse_args(argv)\n    runner = run_dry if args.dry_run else run\n    for message in runner(args.family, args.data, args.twin):\n        print(message)\n    return 0"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Add dry-run support to scripts/twin_apply.py to report preconditions and validation outcomes without modifying the twin workspace.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-092",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3426
+  }
+}

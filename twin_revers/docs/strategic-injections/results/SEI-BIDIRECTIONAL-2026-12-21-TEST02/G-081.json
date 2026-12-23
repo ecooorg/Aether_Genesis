@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "248579f1c110f9eaaf17c8f24ee6c1dac6bdb0af553d661294d11f78472a9330",
+  "edits": [
+    {
+      "find": "    OPERATIONS = frozenset({\n        \"identity\", \"increment\", \"add_constant\", \"lowercase\", \"reverse\", \"sort_numbers\",\n        \"ace_count_above_2\", \"ace_sorted_unique\", \"ace_sum_even\",\n        \"ace_sum_top3_unique\", \"ace_top3_desc\", \"ace_value_span\",\n    })",
+      "replace": "    OPERATIONS = frozenset({\n        \"identity\", \"increment\", \"add_constant\", \"lowercase\", \"reverse\", \"sort_numbers\",\n        \"ace_count_above_2\", \"ace_sorted_unique\", \"ace_sum_even\",\n        \"ace_sum_top3_unique\", \"ace_top3_desc\", \"ace_value_span\",\n        \"collection_map_increment\", \"collection_filter_positive\", \"collection_sum\",\n    })"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Add typed collection operators (map, filter, reduce/fold equivalents) to SkillDefinition OPERATIONS and apply method while strictly preserving safety bounds and serialization contracts.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-081",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 6121
+  }
+}

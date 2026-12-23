@@ -1,0 +1,35 @@
+{
+  "candidate_sha256": "f45950bd1c2fe54701864ed11470d4acfd2465ab9dd059d9879aa7365172fb80",
+  "edits": [
+    {
+      "find": "        \"ace_count_above_2\", \"ace_sorted_unique\", \"ace_sum_even\",\n        \"ace_sum_top3_unique\", \"ace_top3_desc\", \"ace_value_span\",\n    })",
+      "replace": "        \"ace_count_above_2\", \"ace_sorted_unique\", \"ace_sum_even\",\n        \"ace_sum_top3_unique\", \"ace_top3_desc\", \"ace_value_span\",\n        \"list_map_increment\", \"list_filter_positive\", \"list_reduce_sum\",\n    })"
+    },
+    {
+      "find": "            if self.operation == \"ace_value_span\":\n                if not value:\n                    raise ValueError(\"ACE value_span requires a non-empty list\")\n                return max(value) - min(value)\n        raise ValueError(\"unsupported skill operation\")",
+      "replace": "            if self.operation == \"ace_value_span\":\n                if not value:\n                    raise ValueError(\"ACE value_span requires a non-empty list\")\n                return max(value) - min(value)\n        if self.operation.startswith(\"list_\"):\n            if not isinstance(value, list) or not all(isinstance(x, (int, float)) for x in value):\n                raise TypeError(\"list operator requires a numeric list\")\n            if self.operation == \"list_map_increment\":\n                return [x + 1 for x in value]\n            if self.operation == \"list_filter_positive\":\n                return [x for x in value if x > 0]\n            if self.operation == \"list_reduce_sum\":\n                return sum(value)\n        raise ValueError(\"unsupported skill operation\")"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Extends the declarative skill set with typed collection operators (map, filter, reduce) to support more complex data transformations while maintaining the existing safety and isolation constraints. The implementation uses a bounded, deterministic approach within the `apply` method, ensuring no arbitrary code execution.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-081",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY_1",
+    "model": "gemini-3.1-flash-lite",
+    "requests": 4,
+    "tokens": 6383
+  }
+}

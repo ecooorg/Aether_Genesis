@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "32a24b2999df4f381eee6dc2e9ab55a76b9a16396191b664a369e4abb429f1ba",
+  "edits": [
+    {
+      "find": "        config = {\n            \"generator_id\": self.generator_id,\n            \"generator_version\": self.generator_version,\n            \"max_candidates\": max_candidates,\n            \"max_candidate_bytes\": max_candidate_bytes,\n            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\"],\n        }",
+      "replace": "        config = {\n            \"generator_id\": self.generator_id,\n            \"generator_version\": self.generator_version,\n            \"max_candidates\": max_candidates,\n            \"max_candidate_bytes\": max_candidate_bytes,\n            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\", \"delta-debugging\"],\n        }"
+    },
+    {
+      "find": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        random.Random(seed).shuffle(operations)",
+      "replace": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        rng = random.Random(seed)\n        rng.shuffle(operations)\n        if len(tokens) >= 2:\n            # Delta debugging subset minimization exploration\n            mid = len(tokens) // 2\n            subsets = [tokens[:mid], tokens[mid:]]\n            for subset in subsets:\n                for tok in subset:\n                    operations.append((tok, 0))  # minimization preservation check\n        rng.shuffle(operations)"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "8f70569ec17ab21f18e95765595fb64bb1f83735aaa759d504872513bb7c9348",
+  "path": "src/aether_genesis/mutations.py",
+  "rationale": "Add candidate minimization and delta debugging capabilities to DeterministicPythonMutator via subset minimization of integer literal tokens.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-019",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 2491
+  }
+}

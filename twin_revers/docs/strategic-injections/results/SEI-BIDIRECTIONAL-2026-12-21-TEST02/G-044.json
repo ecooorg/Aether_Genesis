@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "374c51c971c9c65d886b00480e6ff4d83bf11600a536e2247a24d13907687e10",
+  "edits": [
+    {
+      "find": "    def __len__(self) -> int:\n        with self._connection() as connection:\n            row = connection.execute(\"SELECT COUNT(*) AS count FROM evidence_events\").fetchone()\n        return int(row[\"count\"])",
+      "replace": "    def __len__(self) -> int:\n        with self._connection() as connection:\n            row = connection.execute(\"SELECT COUNT(*) AS count FROM evidence_events\").fetchone()\n        return int(row[\"count\"])\n\n    def atomic_write_artifact(self, path: str | Path, data: bytes | str) -> Path:\n        target = Path(path)\n        target.parent.mkdir(parents=True, exist_ok=True)\n        payload = data.encode(\"utf-8\") if isinstance(data, str) else data\n        descriptor, temporary = tempfile.mkstemp(prefix=\".artifact-atomic-\", dir=target.parent)\n        try:\n            with os.fdopen(descriptor, \"wb\") as stream:\n                stream.write(payload)\n                stream.flush()\n                os.fsync(stream.fileno())\n            os.replace(temporary, target)\n        finally:\n            Path(temporary).unlink(missing_ok=True)\n        return target\n\n    def recover_and_verify_artifact(self, path: str | Path, expected_sha256: str | None = None) -> bytes:\n        target = Path(path)\n        if not target.exists():\n            raise FileNotFoundError(f\"artifact missing: {target}\")\n        content = target.read_bytes()\n        if expected_sha256 is not None:\n            actual = hashlib.sha256(content).hexdigest()\n            if actual != expected_sha256:\n                raise ValueError(f\"artifact integrity check failed for {target}: expected {expected_sha256}, got {actual}\")\n        return content"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+  "path": "src/aether_genesis/evidence.py",
+  "rationale": "Implement atomic artifact writes and crash recovery using atomic file replacement patterns, fsync guarantees, and non-destructive repair mechanisms for artifacts adjacent to the evidence ledger.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-044",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 4938
+  }
+}

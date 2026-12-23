@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "adc9be2763928646b8d8e1d27e3d20b45acf1038b403b069ab0cbaabdf62d913",
+  "edits": [
+    {
+      "find": "def build_plan(budget_runs=5, budget_seconds=1200, now=None):",
+      "replace": "def static_suitability_preflight(graph, metric):\n    \"\"\"Static suitability preflight before generation or planning.\"\"\"\n    if not isinstance(graph, dict):\n        return False, \"invalid_graph\"\n    sensitivity = metric.get(\"sensitivity\") if isinstance(metric, dict) else None\n    specificity = metric.get(\"specificity\") if isinstance(metric, dict) else None\n    if (\n        isinstance(sensitivity, bool) or not isinstance(sensitivity, (int, float))\n        or isinstance(specificity, bool) or not isinstance(specificity, (int, float))\n        or not math.isfinite(float(sensitivity)) or not math.isfinite(float(specificity))\n        or not 0.0 <= float(sensitivity) <= 1.0\n        or not 0.0 <= float(specificity) <= 1.0\n    ):\n        return False, \"uncalibrated_measurement_accuracy\"\n    nodes = graph.get(\"nodes\")\n    if not isinstance(nodes, list):\n        return False, \"invalid_nodes\"\n    return True, \"suitable\"\n\n\ndef build_plan(budget_runs=5, budget_seconds=1200, now=None):"
+    },
+    {
+      "find": "    graph = load_graph()\n    centrality = _graph_centrality(graph)",
+      "replace": "    graph = load_graph()\n    metric = load_metric_registry().get(\"M-05\", {})\n    suitable, preflight_reason = static_suitability_preflight(graph, metric)\n    if not suitable:\n        now = now or datetime.now(timezone.utc)\n        if now.tzinfo is None:\n            now = now.replace(tzinfo=timezone.utc)\n        now = now.astimezone(timezone.utc)\n        repo_sha = _repo_sha(ROOT) or os.getenv(\"GITHUB_SHA\", \"unknown\")\n        return {\n            \"status\": \"abstain\",\n            \"plan_id\": \"plan_abstain_\" + uuid.uuid4().hex[:16],\n            \"created_at\": now.isoformat(),\n            \"repo_sha\": repo_sha,\n            \"graph_schema_version\": graph.get(\"schema_version\", 1),\n            \"score_weights\": WEIGHTS,\n            \"effective_score_weights\": {k: 0.0 for k in WEIGHTS},\n            \"budget\": {\"max_runs\": budget_runs, \"max_seconds\": float(budget_seconds)},\n            \"summary\": {\n                \"eligible_candidates\": 0,\n                \"selected_runs\": 0,\n                \"deferred_runs\": 0,\n                \"estimated_seconds\": 0.0,\n                \"preflight_status\": \"abstain\",\n                \"preflight_reason\": preflight_reason,\n            },\n            \"selected\": [],\n            \"deferred\": [],\n            \"trace_eig_shadow\": {\"status\": \"abstain\", \"reason\": preflight_reason, \"mode\": \"shadow\"},\n        }\n    centrality = _graph_centrality(graph)"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae",
+  "path": "aether/core/planner.py",
+  "rationale": "Add a static suitability preflight check prior to generation or plan construction, ensuring invalid or uncalibrated targets are abstained cleanly without altering existing trust boundaries or breaking public APIs.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-094",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 2,
+    "tokens": 7633
+  }
+}

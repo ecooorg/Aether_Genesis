@@ -1,0 +1,43 @@
+{
+  "candidate_sha256": "c45002ec329fecc95ed844aeb28b4133896622b388f3ae2228b23e38eb1828de",
+  "edits": [
+    {
+      "find": "def build_prompt(target, hypothesis, source_text, feedback=None, context=None):",
+      "replace": "def build_prompt(target, hypothesis, source_text, feedback=None, context=None, call_graph_context=None):"
+    },
+    {
+      "find": "    if context:\n        lines.append(\"Measurement: \" + context)",
+      "replace": "    if context:\n        lines.append(\"Measurement: \" + context)\n    if call_graph_context:\n        lines.append(\"Call-graph context:\\n\" + call_graph_context)"
+    },
+    {
+      "find": "def generate_candidate_patch(target, hypothesis, source_text, generate_fn, max_repairs=MAX_REPAIRS,\n                             verify_fn=None, context=None):",
+      "replace": "def generate_candidate_patch(target, hypothesis, source_text, generate_fn, max_repairs=MAX_REPAIRS,\n                             verify_fn=None, context=None, call_graph_context=None):"
+    },
+    {
+      "find": "        response = generate_fn(\n            build_prompt(target, hypothesis, source_text, feedback, context),\n            deep=True,\n            response_schema=EDIT_SCHEMA,\n        )",
+      "replace": "        response = generate_fn(\n            build_prompt(target, hypothesis, source_text, feedback, context, call_graph_context),\n            deep=True,\n            response_schema=EDIT_SCHEMA,\n        )"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "32259691edec0b5184d1bba4580dd99f898924a20bca771229574df8da8015da",
+  "path": "aether/core/candidate_generation.py",
+  "rationale": "Add optional call-graph context retrieval parameter to build_prompt to support context-enriched candidate generation while preserving backwards compatibility and interface definitions.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-003",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY_1",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 3,
+    "tokens": 3789
+  }
+}

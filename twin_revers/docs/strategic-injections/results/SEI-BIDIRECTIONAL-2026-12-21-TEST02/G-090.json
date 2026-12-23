@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "1d883e27d674840db5b9e7aebbf33a52a635bc87c64c8174cacca3fb87b3689b",
+  "edits": [
+    {
+      "find": "    def is_verified(self, skill: SkillDefinition, source_suite: TaskSuite) -> bool:\n        if self.ledger.verify():\n            return False\n        return any(\n            event.get(\"event_type\") == \"learning.skill.verified\"\n            and event.get(\"payload\", {}).get(\"skill_sha256\") == skill.digest\n            and event.get(\"payload\", {}).get(\"suite_sha256\") == source_suite.digest\n            for event in self.ledger.events()\n        )",
+      "replace": "    def is_verified(self, skill: SkillDefinition, source_suite: TaskSuite) -> bool:\n        if self.ledger.verify():\n            return False\n        return any(\n            event.get(\"event_type\") == \"learning.skill.verified\"\n            and event.get(\"payload\", {}).get(\"skill_sha256\") == skill.digest\n            and event.get(\"payload\", {}).get(\"suite_sha256\") == source_suite.digest\n            for event in self.ledger.events()\n        )\n\n    def evaluate_distribution_shift_transfer(\n        self,\n        skill: SkillDefinition,\n        source_suite: TaskSuite,\n        target_suite: TaskSuite,\n        *,\n        shift_tolerance: float = 0.2,\n    ) -> TransferReport:\n        \"\"\"Evaluate cross-domain transfer under distribution shift with bounded fallback/abstention.\"\"\"\n        if not 0.0 <= shift_tolerance <= 1.0:\n            raise ValueError(\"shift_tolerance must be between 0.0 and 1.0\")\n        if source_suite.suite_id == target_suite.suite_id:\n            raise ValueError(\"transfer benchmark requires a different target task family\")\n        if not self.is_verified(skill, source_suite):\n            return TransferReport(\n                skill_sha256=skill.digest,\n                source_suite_id=source_suite.suite_id,\n                target_suite_id=target_suite.suite_id,\n                source_accuracy=0.0,\n                target_accuracy=0.0,\n                retention_accuracy=0.0,\n                transfer_gap=-1.0,\n                retention_delta=-1.0,\n            )\n        report = self.evaluate_transfer(skill, source_suite, target_suite)\n        if report.transfer_gap < -shift_tolerance:\n            self.ledger.append(\n                ResearchEvent(\n                    event_type=\"learning.skill.transfer.abstain\",\n                    payload={\n                        \"skill_sha256\": skill.digest,\n                        \"source_suite_id\": source_suite.suite_id,\n                        \"target_suite_id\": target_suite.suite_id,\n                        \"transfer_gap\": report.transfer_gap,\n                        \"shift_tolerance\": shift_tolerance,\n                    },\n                )\n            )\n        return report"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Implement cross-domain transfer under distribution shift by adding distribution shift evaluation primitives, robust schema validation for shifted metrics, bounded fallback abstention paths, and explicit provenance recording.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-090",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 6634
+  }
+}

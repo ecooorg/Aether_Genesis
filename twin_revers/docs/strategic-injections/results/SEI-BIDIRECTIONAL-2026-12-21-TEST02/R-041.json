@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "05289efecdd818a2c6457bf241de8b68df0b71a50eacb3f9df9c9a3f53057273",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True)\nclass Goal:\n    id: str\n    kind: str\n    title: str\n    rationale: str\n    expected_value: float\n    uncertainty: float\n    budget_seconds: int\n    stop_condition: str\n    safe_method: str\n    parent_goal_ids: tuple[str, ...] = ()\n    evidence_ids: tuple[str, ...] = ()",
+      "replace": "@dataclass(frozen=True)\nclass CapabilityContract:\n    contract_version: str\n    subsystem: str\n    required_capabilities: tuple[str, ...]\n    resource_limits_seconds: int\n    abstain_on_uncertainty: bool = True\n\n\n@dataclass(frozen=True)\nclass Goal:\n    id: str\n    kind: str\n    title: str\n    rationale: str\n    expected_value: float\n    uncertainty: float\n    budget_seconds: int\n    stop_condition: str\n    safe_method: str\n    parent_goal_ids: tuple[str, ...] = ()\n    evidence_ids: tuple[str, ...] = ()\n    capability_contract: CapabilityContract | None = None"
+    },
+    {
+      "find": "def _validate_goal(goal):\n    if goal.kind not in GOAL_PRIORITY:\n        raise ValueError(\"invalid_goal_kind\")",
+      "replace": "def _validate_capability_contract(contract: CapabilityContract):\n    if not contract.contract_version.strip() or not contract.subsystem.strip():\n        raise ValueError(\"invalid_contract_identity\")\n    if isinstance(contract.resource_limits_seconds, bool) or not isinstance(contract.resource_limits_seconds, int):\n        raise ValueError(\"invalid_resource_limits\")\n    if not 1 <= contract.resource_limits_seconds <= 86400:\n        raise ValueError(\"resource_limits_out_of_range\")\n    if not isinstance(contract.required_capabilities, tuple):\n        raise ValueError(\"invalid_required_capabilities\")\n\n\ndef _validate_goal(goal):\n    if goal.kind not in GOAL_PRIORITY:\n        raise ValueError(\"invalid_goal_kind\")\n    if goal.capability_contract is not None:\n        _validate_capability_contract(goal.capability_contract)"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "60cf3cf8cbd13f013e3db2eaeb31d48e6fdcff9514374a0f70d32ec94ed0d029",
+  "path": "aether/core/goals.py",
+  "rationale": "Implement typed subsystem capability contracts with versioning, explicit resource limits, deterministic configuration, and immutable validation within aether/core/goals.py.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-041",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3487
+  }
+}

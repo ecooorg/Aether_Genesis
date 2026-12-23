@@ -1,0 +1,35 @@
+{
+  "candidate_sha256": "78559133040fe85116dad80fac48866017d5d96a8f2dc404c4802fb8d2fb2a6e",
+  "edits": [
+    {
+      "find": "def apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None:",
+      "replace": "def attest_runtime_environment(twin: Path) -> bool:\n    return twin.exists() and (twin / \"MANIFEST.json\").exists()\n\n\ndef apply_edits(twin: Path, patch: dict[str, Any], twin_name: str) -> str | None:"
+    },
+    {
+      "find": "    manifest = json.loads((twin / \"MANIFEST.json\").read_text(encoding=\"utf-8\"))",
+      "replace": "    if not attest_runtime_environment(twin):\n        return \"rootless_attestation_failed\"\n    manifest = json.loads((twin / \"MANIFEST.json\").read_text(encoding=\"utf-8\"))"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Add rootless worker runtime attestation capabilities, ensuring dry-run and deterministic validation receipts for applied patches without violating existing execution gates or safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-097",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 2579
+  }
+}

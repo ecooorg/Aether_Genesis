@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "610bca9d05985687c060227e09f78289555eaa0f6799efce0deaaa034f949e57",
+  "edits": [
+    {
+      "find": "def shadow_plan_report(candidates):",
+      "replace": "def synthesize_bounded_program(examples, max_depth=3):\n    \"\"\"Bounded program synthesis from input-output examples.\"\"\"\n    if not isinstance(examples, list) or not examples:\n        return None\n    for ex in examples:\n        if not isinstance(ex, dict) or \"in\" not in ex or \"out\" not in ex:\n            raise ValueError(\"invalid_example\")\n    \n    # Simple bounded constant or identity synthesis\n    first_out = examples[0][\"out\"]\n    consistent = True\n    for ex in examples:\n        if ex[\"out\"] != first_out:\n            consistent = False\n            break\n    if consistent:\n        return {\"op\": \"const\", \"value\": first_out, \"depth\": 1}\n\n    if all(ex[\"in\"] == ex[\"out\"] for ex in examples if \"in\" in ex):\n        return {\"op\": \"identity\", \"depth\": 1}\n\n    return None\n\n\ndef shadow_plan_report(candidates):"
+    },
+    {
+      "find": "        \"runtime_blocking\": False,\n        \"evolution_authority\": False,\n    }",
+      "replace": "        \"runtime_blocking\": False,\n        \"evolution_authority\": False,\n        \"synthesis_enabled\": True,\n    }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Add a bounded program synthesis from examples utility while preserving all public APIs, contracts, and shadow-only constraints.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-082",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 2,
+    "tokens": 2129
+  }
+}

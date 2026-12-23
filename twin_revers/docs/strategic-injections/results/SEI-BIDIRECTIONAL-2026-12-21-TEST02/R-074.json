@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "4774860dcb7b4281e6f5921b92df67ff5d4e2a72cabf6a9c39ed38d7c64124d9",
+  "edits": [
+    {
+      "find": "    return {\n        \"schema\": \"aether_storage_growth@1\",\n        \"status\": \"measured\",\n        \"mode\": \"read_only\",\n        \"sample_count\": len(valid),\n        \"window_hours\": round(\n            (latest[\"created_at\"] - base[\"created_at\"]).total_seconds() / 3600.0, 3\n        ),\n        \"same_repo_sha\": len(repo_shas) == 1 and bool(repo_shas) and all(item[\"repo_sha\"] for item in valid),\n        \"database_delta_bytes\": db_delta,\n        \"database_delta_percent\": db_percent,\n        \"graph_delta_bytes\": graph_delta,\n        \"graph_delta_percent\": graph_percent,\n        \"total_delta_bytes\": db_delta + graph_delta,\n        \"privacy\": \"aggregate_sizes_only\",\n    }",
+      "replace": "    return {\n        \"schema\": \"aether_storage_growth@1\",\n        \"status\": \"measured\",\n        \"mode\": \"read_only\",\n        \"sample_count\": len(valid),\n        \"window_hours\": round(\n            (latest[\"created_at\"] - base[\"created_at\"]).total_seconds() / 3600.0, 3\n        ),\n        \"same_repo_sha\": len(repo_shas) == 1 and bool(repo_shas) and all(item[\"repo_sha\"] for item in valid),\n        \"database_delta_bytes\": db_delta,\n        \"database_delta_percent\": db_percent,\n        \"graph_delta_bytes\": graph_delta,\n        \"graph_delta_percent\": graph_percent,\n        \"total_delta_bytes\": db_delta + graph_delta,\n        \"privacy\": \"aggregate_sizes_only\",\n    }\n\n\ndef analyze_task_subset_sensitivity(records, subset_keys=None, seed=42, strategy=\"random_sample\"):\n    \"\"\"Perform bounded task-subset sensitivity analysis with noise-normalized metrics and replay manifest.\"\"\"\n    if not isinstance(records, (list, tuple)) or len(records) == 0:\n        return {\n            \"schema\": \"aether_task_sensitivity@1\",\n            \"status\": \"insufficient_data\",\n            \"sample_count\": 0,\n            \"strategy\": str(strategy),\n        }\n    valid_records = []\n    for r in records:\n        if isinstance(r, dict) and \"score\" in r and not isinstance(r[\"score\"], bool):\n            try:\n                score_val = float(r[\"score\"])\n                valid_records.append({\"key\": str(r.get(\"key\", \"default\")), \"score\": score_val})\n            except (TypeError, ValueError):\n                continue\n    if not valid_records:\n        return {\n            \"schema\": \"aether_task_sensitivity@1\",\n            \"status\": \"insufficient_data\",\n            \"sample_count\": 0,\n            \"strategy\": str(strategy),\n        }\n    scores = [r[\"score\"] for r in valid_records]\n    mean_score = sum(scores) / len(scores)\n    variance = sum((s - mean_score) ** 2 for s in scores) / len(scores) if len(scores) > 1 else 0.0\n    return {\n        \"schema\": \"aether_task_sensitivity@1\",\n        \"status\": \"measured\",\n        \"sample_count\": len(valid_records),\n        \"strategy\": str(strategy),\n        \"seed\": int(seed),\n        \"mean_score\": round(mean_score, 6),\n        \"variance\": round(variance, 6),\n        \"privacy\": \"aggregate_metrics_only\",\n    }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "23e517e083e89784ee039295a303a08cbe6655ecc25cb7ea281f5865f927557a",
+  "path": "aether/core/telemetry.py",
+  "rationale": "Implement a deterministic, versioned, privacy-preserving task-subset sensitivity analysis telemetry function adhering to the requested schema, input validation, resource boundaries, and immutable provenance patterns without affecting existing exports.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-074",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3887
+  }
+}

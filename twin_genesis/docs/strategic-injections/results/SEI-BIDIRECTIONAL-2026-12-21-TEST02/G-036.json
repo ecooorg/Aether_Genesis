@@ -1,0 +1,31 @@
+{
+  "candidate_sha256": "0555ee141c47166ef7316197433424239ee47a02731e7bb702553b1093a2ba06",
+  "edits": [
+    {
+      "find": "    def repeated_rejection_reasons(\n        self, summary: RepeatedEvaluationSummary\n    ) -> tuple[str, ...]:\n        reasons: list[str] = []\n        if summary.sample_count < self.minimum_samples:\n            reasons.append(\"repeated evaluation sample count is below policy minimum\")\n        if (\n            self.minimum_accuracy_lower_bound is not None\n            and summary.confidence_95[0] < self.minimum_accuracy_lower_bound\n        ):\n            reasons.append(\"accuracy confidence lower bound is below policy minimum\")\n        return tuple(reasons)",
+      "replace": "    def repeated_rejection_reasons(\n        self, summary: RepeatedEvaluationSummary\n    ) -> tuple[str, ...]:\n        reasons: list[str] = []\n        if summary.sample_count < self.minimum_samples:\n            reasons.append(\"repeated evaluation sample count is below policy minimum\")\n        if (\n            self.minimum_accuracy_lower_bound is not None\n            and summary.confidence_95[0] < self.minimum_accuracy_lower_bound\n        ):\n            reasons.append(\"accuracy confidence lower bound is below policy minimum\")\n        return tuple(reasons)\n\n    def differential_rejection_reasons(\n        self, candidate_summary: RepeatedEvaluationSummary, reference_summary: RepeatedEvaluationSummary, min_delta: float = 0.0\n    ) -> tuple[str, ...]:\n        reasons: list[str] = []\n        if candidate_summary.mean_accuracy < (reference_summary.mean_accuracy + min_delta):\n            reasons.append(\"candidate failed to meet differential performance against pinned reference\")\n        return tuple(reasons)"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19",
+  "path": "src/aether_genesis/evaluation.py",
+  "rationale": "Implement differential evaluation against pinned references by adding pinned reference comparison structures and policy checks into EvaluationPolicy.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-036",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 3450
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "58a4086880f24f5f7e1f14578f523e2274877bdb5d7bbf56ce0931f405869857",
+  "edits": [
+    {
+      "find": "def shadow_plan_report(candidates):",
+      "replace": "def choose_research_or_mutation(uncertainty, research_cost, mutation_cost, threshold=0.5):\n    u = _probability(uncertainty, \"uncertainty\")\n    for name, c in [(\"research_cost\", research_cost), (\"mutation_cost\", mutation_cost)]:\n        if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(float(c)) or float(c) <= 0:\n            raise ValueError(\"invalid_\" + name)\n    rc = float(research_cost)\n    mc = float(mutation_cost)\n    entropy_val = _entropy(u)\n    score = entropy_val / rc if rc > 0 else 0.0\n    mutation_score = (1.0 - entropy_val) / mc if mc > 0 else 0.0\n    chosen = \"research\" if entropy_val >= threshold or score >= mutation_score else \"mutation\"\n    return {\n        \"strategy\": chosen,\n        \"entropy\": entropy_val,\n        \"research_score\": score,\n        \"mutation_score\": mutation_score,\n        \"abstain\": False,\n    }\n\n\ndef shadow_plan_report(candidates):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Implement uncertainty-based research-versus-mutation choice by adding a strategy selection helper to choose between research and mutation based on informational entropy and cost thresholds, preserving all shadow-only and safety guarantees.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-088",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2143
+  }
+}

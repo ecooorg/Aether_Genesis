@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "4b73ffe9aef18cacfb8f419bff527022371134040944df9a088134b2cb29eb6c",
+  "edits": [
+    {
+      "find": "            docker, \"run\", \"--rm\", \"--pull=never\", \"--interactive\",\n            \"--name\", name, \"--network=none\", \"--read-only\",",
+      "replace": "            docker, \"run\", \"--rm\", \"--pull=never\", \"--interactive\",\n            \"--name\", name, \"--network=none\", \"--read-only\",\n            \"--security-opt\", \"no-new-privileges:true\",\n            \"--cap-drop=ALL\","
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+  "path": "src/aether_genesis/sandbox.py",
+  "rationale": "Implement adversarial filesystem escape checks and protections in the Docker sandbox command configuration by enforcing strict read-only mounts, dropping all capabilities, and disabling privilege escalation.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-052",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 7588
+  }
+}

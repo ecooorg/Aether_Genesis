@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "fc6c7b69fb6a89b410fad1f56b7bf1efe55b85f941c35220fc6728df8823d069",
+  "edits": [
+    {
+      "find": "class CurriculumPlanner:\n    \"\"\"Deterministically prioritize weak or unmeasured public task families.\"\"\"",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass CurriculumExpansionEvaluation:\n    expansion_id: str\n    curriculum_suites_evaluated: int\n    retained_skills_count: int\n    retention_rate: float\n    expansion_robustness: float\n\nclass CurriculumPlanner:\n    \"\"\"Deterministically prioritize weak or unmeasured public task families.\"\"\""
+    },
+    {
+      "find": "    def is_verified(self, skill: SkillDefinition, source_suite: TaskSuite) -> bool:\n        if self.ledger.verify():\n            return False\n        return any(\n            event.get(\"event_type\") == \"learning.skill.verified\"\n            and event.get(\"payload\", {}).get(\"skill_sha256\") == skill.digest\n            and event.get(\"payload\", {}).get(\"suite_sha256\") == source_suite.digest\n            for event in self.ledger.events()\n        )",
+      "replace": "    def is_verified(self, skill: SkillDefinition, source_suite: TaskSuite) -> bool:\n        if self.ledger.verify():\n            return False\n        return any(\n            event.get(\"event_type\") == \"learning.skill.verified\"\n            and event.get(\"payload\", {}).get(\"skill_sha256\") == skill.digest\n            and event.get(\"payload\", {}).get(\"suite_sha256\") == source_suite.digest\n            for event in self.ledger.events()\n        )\n\n    def evaluate_curriculum_retention(\n        self, skill: SkillDefinition, base_suite: TaskSuite, expansion_suites: Sequence[TaskSuite]\n    ) -> CurriculumExpansionEvaluation:\n        if not self.is_verified(skill, base_suite):\n            raise ValueError(\"skill must be verified against base suite before expansion evaluation\")\n        retained = 0\n        for suite in expansion_suites:\n            if suite.protected:\n                continue\n            rep = self.checker.evaluate(skill, suite)\n            if rep.accuracy >= 1.0:\n                retained += 1\n        total = len([s for s in expansion_suites if not s.protected])\n        rate = (retained / total) if total > 0 else 1.0\n        eval_report = CurriculumExpansionEvaluation(\n            expansion_id=hashlib.sha256(json.dumps([s.suite_id for s in expansion_suites], sort_keys=True).encode()).hexdigest()[:16],\n            curriculum_suites_evaluated=total,\n            retained_skills_count=retained,\n            retention_rate=rate,\n            expansion_robustness=rate * skill.digest.__len__(),\n        )\n        self.ledger.append(\n            ResearchEvent(\n                event_type=\"learning.curriculum.retention_evaluated\",\n                payload={\n                    \"skill_sha256\": skill.digest,\n                    \"base_suite_id\": base_suite.suite_id,\n                    \"expansion_suites_count\": total,\n                    \"retained_count\": retained,\n                    \"retention_rate\": rate,\n                },\n            )\n        )\n        return eval_report"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Implement skill retention tracking and curriculum expansion validation in SkillLearningEngine and CurriculumPlanner without breaking existing public interfaces or trust boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-086",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 6736
+  }
+}

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aether-genesis"
+version = "0.12.19"
+description = "Autonomous cognitive evolution research system"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "AI agents" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "mypy>=1.14",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aether_genesis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["twin_revers", "twin_genesis"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/health_check.py" = ["E501", "I001", "UP017"]  # shared byte-identical copy of the Aether_Lab / Aether_Reverse health check
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]

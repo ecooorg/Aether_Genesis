@@ -1,0 +1,31 @@
+{
+  "candidate_sha256": "7ebd67ef98784f49eb8ebe2ec61c13c8a5b5dc4be000eb5e10324b11833442b9",
+  "edits": [
+    {
+      "find": "experiment_event = self.ledger.append(\n                    ResearchEvent(\n                        event_type=\"research.experiment.proposed\",\n                        payload={\n                            \"experiment_id\": experiment_id,\n                            \"goal_id\": goal.goal_id,\n                            \"hypothesis_id\": hypothesis.hypothesis_id,\n                            \"budget_seconds\": max(1, budget_seconds // max_hypotheses_per_gap),\n                            \"execution_mode\": \"offline_only\",\n                            \"requires_candidate_execution\": False,\n                        },\n                    )\n                )",
+      "replace": "experiment_event = self.ledger.append(\n                    ResearchEvent(\n                        event_type=\"research.experiment.proposed\",\n                        payload={\n                            \"experiment_id\": experiment_id,\n                            \"goal_id\": goal.goal_id,\n                            \"hypothesis_id\": hypothesis.hypothesis_id,\n                            \"traceability_id\": f\"{goal.goal_id}:{hypothesis.hypothesis_id}\",\n                            \"budget_seconds\": max(1, budget_seconds // max_hypotheses_per_gap),\n                            \"execution_mode\": \"offline_only\",\n                            \"requires_candidate_execution\": False,\n                        },\n                    )\n                )"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb",
+  "path": "src/aether_genesis/research.py",
+  "rationale": "To improve proposal-to-experiment traceability, I am adding a 'traceability_id' to the experiment proposal event. This links the experiment directly to the specific research cycle and the parent hypothesis, ensuring that every experiment can be mapped back to its origin in the ledger. This maintains the existing schema while adding the necessary metadata for auditing and deduplication.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-075",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY_1",
+    "model": "gemini-3.1-flash-lite",
+    "requests": 4,
+    "tokens": 2846
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "e54e25cd30207231d8420cc4de194df8660ca607c3043639bb9918bb72360569",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True)\nclass Goal:\n    id: str\n    kind: str\n    title: str\n    rationale: str\n    expected_value: float\n    uncertainty: float\n    budget_seconds: int\n    stop_condition: str\n    safe_method: str\n    parent_goal_ids: tuple[str, ...] = ()\n    evidence_ids: tuple[str, ...] = ()",
+      "replace": "@dataclass(frozen=True)\nclass Goal:\n    id: str\n    kind: str\n    title: str\n    rationale: str\n    expected_value: float\n    uncertainty: float\n    budget_seconds: int\n    stop_condition: str\n    safe_method: str\n    parent_goal_ids: tuple[str, ...] = ()\n    evidence_ids: tuple[str, ...] = ()\n    contract_version: int = 1\n    subgoals: tuple[str, ...] = ()\n    dependency_map: tuple[str, ...] = ()\n    falsifiable: bool = True"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "60cf3cf8cbd13f013e3db2eaeb31d48e6fdcff9514374a0f70d32ec94ed0d029",
+  "path": "aether/core/goals.py",
+  "rationale": "Implement executable subgoal contracts with versioned schema, dependency mapping, and deterministic verification helpers within aether/core/goals.py.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-043",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3182
+  }
+}

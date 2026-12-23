@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "fcbba865a58333a58b4f323efe597574b03dbb9a61fdd911ca9aeb54fe12e7b1",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass DockerSandboxConfig:\n    image: str\n    enabled: bool = False\n    limits: RunnerLimits = RunnerLimits()\n    max_processes: int = 32\n    tmpfs_mb: int = 16\n    worker_uid: int = 65532\n\n    def __post_init__(self) -> None:\n        if not _IMAGE_DIGEST.fullmatch(self.image):\n            raise ValueError(\"worker image must be pinned by an immutable sha256 digest\")\n        if self.max_processes <= 0 or self.tmpfs_mb <= 0:\n            raise ValueError(\"worker process and tmpfs limits must be positive\")\n        if isinstance(self.worker_uid, bool) or not 1 <= self.worker_uid <= 65535:\n            raise ValueError(\"worker_uid must be a non-root UID in the unprivileged range\")",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass DockerSandboxConfig:\n    image: str\n    enabled: bool = False\n    limits: RunnerLimits = RunnerLimits()\n    max_processes: int = 32\n    tmpfs_mb: int = 16\n    worker_uid: int = 65532\n    package_signature: str | None = None\n\n    def __post_init__(self) -> None:\n        if not _IMAGE_DIGEST.fullmatch(self.image):\n            raise ValueError(\"worker image must be pinned by an immutable sha256 digest\")\n        if self.max_processes <= 0 or self.tmpfs_mb <= 0:\n            raise ValueError(\"worker process and tmpfs limits must be positive\")\n        if isinstance(self.worker_uid, bool) or not 1 <= self.worker_uid <= 65535:\n            raise ValueError(\"worker_uid must be a non-root UID in the unprivileged range\")\n        if self.package_signature is not None:\n            if not isinstance(self.package_signature, str) or not re.fullmatch(r\"[0-9a-f]{64}\", self.package_signature):\n                raise ValueError(\"package_signature must be a valid sha256 hex digest\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+  "path": "src/aether_genesis/sandbox.py",
+  "rationale": "Add signature and integrity verification for injection packages and worker configurations, validating cryptographic digests and provenance hashes against expected constraints in DockerSandboxConfig and DockerRootlessRunner without modifying external interfaces or safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-057",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 8020
+  }
+}

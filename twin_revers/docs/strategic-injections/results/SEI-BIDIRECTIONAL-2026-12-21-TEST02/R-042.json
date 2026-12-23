@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "7167d6847d05973da846069eea83cf921aa6898ec24db17e4c9f79d8d83a8ea4",
+  "edits": [
+    {
+      "find": "def rank_goals(goals=None):\n    \"\"\"Owner > System > Development > Research; scores only break ties within a level.\"\"\"\n    candidates = list(goals if goals is not None else list_goals())",
+      "replace": "def get_dependency_impact_graph(goal_id):\n    \"\"\"Compute a read-only dependency impact graph for a goal.\"\"\"\n    target = get_goal(goal_id)\n    if target is None:\n        return None\n    visited = set()\n    edges = []\n    queue = list(target[\"parent_goal_ids\"])\n    while queue:\n        curr_id = queue.pop(0)\n        if curr_id in visited:\n            continue\n        visited.add(curr_id)\n        curr_goal = get_goal(curr_id)\n        if curr_goal:\n            edges.append({\"source\": goal_id, \"target\": curr_id})\n            queue.extend(curr_goal[\"parent_goal_ids\"])\n    return {\"goal_id\": goal_id, \"dependencies\": list(visited), \"edges\": edges}\n\n\ndef rank_goals(goals=None):\n    \"\"\"Owner > System > Development > Research; scores only break ties within a level.\"\"\"\n    candidates = list(goals if goals is not None else list_goals())"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "60cf3cf8cbd13f013e3db2eaeb31d48e6fdcff9514374a0f70d32ec94ed0d029",
+  "path": "aether/core/goals.py",
+  "rationale": "Add a read-only dependency impact graph function to analyze goal dependency chains safely without altering core capabilities.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-042",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3261
+  }
+}

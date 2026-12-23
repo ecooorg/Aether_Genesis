@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "4101d4a67f6f1481c5d01762fa06bb5f3a2586ac577f97beedbbd6fec8cd10da",
+  "edits": [
+    {
+      "find": "def summarize_storage_growth(snapshots, limit=100):",
+      "replace": "def evaluate_semantic_regression_corpus(snapshots, corpus_version=\"v1\"):\n    \"\"\"Validate storage growth records against boundary and negative control edge cases.\"\"\"\n    if not isinstance(snapshots, (list, tuple)) or not snapshots:\n        return {\n            \"schema\": \"aether_semantic_regression@1\",\n            \"status\": \"abstain\",\n            \"reason\": \"invalid_or_empty_corpus\",\n            \"corpus_version\": corpus_version,\n        }\n    controls_passed = 0\n    anomalies = 0\n    for item in snapshots:\n        if not isinstance(item, dict):\n            anomalies += 1\n            continue\n        schema = item.get(\"schema\")\n        if schema != \"aether_storage_snapshot@1\":\n            anomalies += 1\n            continue\n        db = item.get(\"database\", {})\n        if isinstance(db.get(\"total_bytes\"), int) and db.get(\"total_bytes\") >= 0:\n            controls_passed += 1\n        else:\n            anomalies += 1\n    return {\n        \"schema\": \"aether_semantic_regression@1\",\n        \"status\": \"evaluated\",\n        \"corpus_version\": corpus_version,\n        \"controls_passed\": controls_passed,\n        \"anomalies_detected\": anomalies,\n        \"privacy\": \"aggregate_sizes_only\",\n    }\n\n\ndef summarize_storage_growth(snapshots, limit=100):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "23e517e083e89784ee039295a303a08cbe6655ecc25cb7ea281f5865f927557a",
+  "path": "aether/core/telemetry.py",
+  "rationale": "Add a semantic edge-case regression corpus and deterministic evaluation validator for storage snapshots and growth telemetry, preserving all privacy bounds and type safety.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-080",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3367
+  }
+}

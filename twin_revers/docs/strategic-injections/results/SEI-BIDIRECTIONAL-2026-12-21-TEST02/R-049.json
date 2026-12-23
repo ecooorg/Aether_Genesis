@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "2c5aac6c0fc3ede0860842f040c71b74d61e5698cae3e444a4faa973383b684f",
+  "edits": [
+    {
+      "find": "def rank_goals(goals=None):",
+      "replace": "@dataclass(frozen=True)\nclass TwinLiveBoundaryMap:\n    version: str\n    twin_capabilities: tuple[str, ...]\n    live_capabilities: tuple[str, ...]\n    strict_isolation: bool\n\n\ndef get_twin_live_boundary_map() -> dict:\n    return {\n        \"version\": \"1.0.0\",\n        \"twin_capabilities\": (\"research\", \"simulation\", \"falsifiable_subgoals\"),\n        \"live_capabilities\": (\"owner\", \"system\", \"development\"),\n        \"strict_isolation\": True,\n    }\n\n\ndef rank_goals(goals=None):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "60cf3cf8cbd13f013e3db2eaeb31d48e6fdcff9514374a0f70d32ec94ed0d029",
+  "path": "aether/core/goals.py",
+  "rationale": "Add a machine-readable twin/live boundary map API to support verifiable capability contracts and isolate research planning boundaries without violating safety or execution policies.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-049",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3110
+  }
+}

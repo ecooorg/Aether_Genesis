@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "17a0381dc021051498c116c65902567bf1ef1318da96cc9fd7f258421ede0186",
+  "edits": [
+    {
+      "find": "FAILURE_OUTCOMES = {\"failed\", \"regression\", \"regressed\", \"rolled_back\"}",
+      "replace": "FAILURE_OUTCOMES = {\"failed\", \"regression\", \"regressed\", \"rolled_back\"}\n\n\ndef record_experiment_recipe(\n    recipe_id,\n    task_family,\n    evaluator_epoch,\n    component,\n    hypothesis,\n    configuration,\n    provenance,\n    expected_gain=None,\n    resource_limits=None,\n):\n    if not isinstance(recipe_id, str) or not recipe_id.strip():\n        raise ValueError(\"recipe_id_required\")\n    if not isinstance(task_family, str) or not task_family.strip():\n        raise ValueError(\"task_family_required\")\n    if not isinstance(evaluator_epoch, str) or not evaluator_epoch.strip():\n        raise ValueError(\"evaluator_epoch_required\")\n    if not isinstance(component, str) or not component.strip():\n        raise ValueError(\"component_required\")\n    if not isinstance(hypothesis, str) or not hypothesis.strip():\n        raise ValueError(\"hypothesis_required\")\n    if not isinstance(configuration, dict):\n        raise ValueError(\"configuration_must_be_dict\")\n    if not isinstance(provenance, dict):\n        raise ValueError(\"provenance_must_be_dict\")\n    for key in (\"source_sha\", \"parent_sha\", \"suite_version\", \"evaluator_version\", \"seed\", \"strategy_identity\"):\n        if not provenance.get(key):\n            raise ValueError(f\"provenance_missing_{key}\")\n    limits = resource_limits or {\"max_steps\": 1000, \"max_time_seconds\": 300}\n    if not isinstance(limits, dict):\n        raise ValueError(\"invalid_resource_limits\")\n    recipe = {\n        \"schema\": \"experiment_recipe@1\",\n        \"recipe_id\": recipe_id.strip(),\n        \"task_family\": task_family.strip(),\n        \"evaluator_epoch\": evaluator_epoch.strip(),\n        \"component\": component.strip(),\n        \"hypothesis\": hypothesis.strip(),\n        \"configuration\": configuration,\n        \"provenance\": provenance,\n        \"expected_gain\": expected_gain,\n        \"resource_limits\": limits,\n        \"status\": \"active\",\n        \"created_at\": datetime.now(timezone.utc).isoformat(),\n    }\n    content = json.dumps(recipe, ensure_ascii=False, sort_keys=True)\n    content_hash = hashlib.sha256(content.encode(\"utf-8\")).hexdigest()\n    with connect() as db:\n        cursor = db.execute(\n            \"INSERT OR IGNORE INTO reflections(content,outcome,content_hash) VALUES(?,?,?)\",\n            (content, \"experiment_recipe\", content_hash),\n        )\n        if cursor.rowcount == 0:\n            existing = db.execute(\n                \"SELECT id FROM reflections WHERE outcome=? AND content_hash=?\",\n                (\"experiment_recipe\", content_hash),\n            ).fetchone()\n            return {\"id\": existing[\"id\"] if existing else None, \"recipe\": recipe, \"status\": \"duplicate\"}\n        recipe_db_id = cursor.lastrowid\n    return {\"id\": recipe_db_id, \"recipe\": recipe}\n\n\ndef retrieve_experiment_recipes(task_family, evaluator_epoch, component, limit=10):\n    \"\"\"Return only active, matching declarative experiment recipes.\"\"\"\n    bounded_limit = max(1, min(int(limit), 50))\n    with connect() as db:\n        rows = db.execute(\n            \"\"\"SELECT id,content,outcome,created_at FROM reflections\n               WHERE outcome='experiment_recipe' ORDER BY id DESC LIMIT 200\"\"\"\n        ).fetchall()\n    results = []\n    for row in rows:\n        try:\n            record = json.loads(row[\"content\"] or \"{}\")\n        except (TypeError, ValueError, json.JSONDecodeError):\n            continue\n        if (\n            record.get(\"schema\") != \"experiment_recipe@1\"\n            or record.get(\"status\") != \"active\"\n            or record.get(\"task_family\") != task_family\n            or record.get(\"evaluator_epoch\") != evaluator_epoch\n            or record.get(\"component\") != component\n        ):\n            continue\n        results.append({\n            \"id\": row[\"id\"],\n            \"content\": row[\"content\"],\n            \"outcome\": row[\"outcome\"],\n            \"created_at\": row[\"created_at\"],\n        })\n        if len(results) >= bounded_limit:\n            break\n    return results"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617",
+  "path": "aether/core/reflexion.py",
+  "rationale": "Implement declarative experiment recipe library within aether/core/reflexion.py to store and retrieve scoped causal experiment recipes with versioned schema, deterministic hashing, provenance tracking, and strict resource bounds.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-027",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3729
+  }
+}

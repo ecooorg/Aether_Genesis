@@ -1,0 +1,45 @@
+{
+  "candidate_sha256": "2f79a94ccec8aba5ae2fb3de87feabbc5d900c311631e5800e92d1c96fc918a5",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass CurriculumProposal:\n    suite_id: str\n    suite_version: str\n    objective: str\n    priority: float\n    estimated_difficulty: float\n    evidence_samples: int\n    previous_accuracy: float | None",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass CurriculumProposal:\n    suite_id: str\n    suite_version: str\n    objective: str\n    priority: float\n    estimated_difficulty: float\n    evidence_samples: int\n    previous_accuracy: float | None\n    prerequisites: tuple[str, ...] = ()\n    prerequisite_satisfied: bool = True"
+    },
+    {
+      "find": "class CurriculumPlanner:\n    \"\"\"Deterministically prioritize weak or unmeasured public task families.\"\"\"\n\n    def __init__(self, ledger: EvidenceLedger) -> None:\n        self.ledger = ledger",
+      "replace": "class CurriculumPlanner:\n    \"\"\"Deterministically prioritize weak or unmeasured public task families with prerequisite awareness.\"\"\"\n\n    def __init__(self, ledger: EvidenceLedger, prerequisites_map: dict[str, tuple[str, ...]] | None = None) -> None:\n        self.ledger = ledger\n        self.prerequisites_map = prerequisites_map or {}"
+    },
+    {
+      "find": "        by_suite: dict[tuple[str, str], list[float]] = defaultdict(list)\n        for report in reports:\n            by_suite[(report.suite_id, report.suite_version)].append(report.accuracy)",
+      "replace": "        by_suite: dict[tuple[str, str], list[float]] = defaultdict(list)\n        verified_suites: set[str] = set()\n        for report in reports:\n            by_suite[(report.suite_id, report.suite_version)].append(report.accuracy)\n            if report.accuracy >= 1.0:\n                verified_suites.add(report.suite_id)"
+    },
+    {
+      "find": "        for suite in suites:\n            if suite.protected or suite.holdout:\n                continue\n            scores = by_suite.get((suite.suite_id, suite.version), [])\n            average = sum(scores) / len(scores) if scores else None\n            if average is not None and average >= 1.0:\n                continue\n            priority = 0.5 if average is None else 1.0 - average\n            difficulty = min(1.0, 0.1 + len(suite.cases) / 20.0)\n            proposals.append(\n                CurriculumProposal(\n                    suite_id=suite.suite_id,\n                    suite_version=suite.version,\n                    objective=\"Acquire a checker-verified skill with full task-suite accuracy\",\n                    priority=priority,\n                    estimated_difficulty=difficulty,\n                    evidence_samples=len(scores),\n                    previous_accuracy=average,\n                )\n            )",
+      "replace": "        for suite in suites:\n            if suite.protected or suite.holdout:\n                continue\n            scores = by_suite.get((suite.suite_id, suite.version), [])\n            average = sum(scores) / len(scores) if scores else None\n            if average is not None and average >= 1.0:\n                continue\n            reqs = tuple(self.prerequisites_map.get(suite.suite_id, ()))\n            satisfied = all(req in verified_suites for req in reqs)\n            base_priority = 0.5 if average is None else 1.0 - average\n            priority = base_priority * (1.2 if satisfied else 0.5)\n            difficulty = min(1.0, 0.1 + len(suite.cases) / 20.0 + 0.1 * len(reqs))\n            proposals.append(\n                CurriculumProposal(\n                    suite_id=suite.suite_id,\n                    suite_version=suite.version,\n                    objective=\"Acquire a checker-verified skill with prerequisite-aware transfer curriculum\",\n                    priority=priority,\n                    estimated_difficulty=difficulty,\n                    evidence_samples=len(scores),\n                    previous_accuracy=average,\n                    prerequisites=reqs,\n                    prerequisite_satisfied=satisfied,\n                )\n            )"
+    },
+    {
+      "find": "                            \"evidence_samples\": item.evidence_samples,\n                            \"previous_accuracy\": item.previous_accuracy,\n                        }\n                        for item in selected",
+      "replace": "                            \"evidence_samples\": item.evidence_samples,\n                            \"previous_accuracy\": item.previous_accuracy,\n                            \"prerequisites\": list(item.prerequisites),\n                            \"prerequisite_satisfied\": item.prerequisite_satisfied,\n                        }\n                        for item in selected"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "58a385d7ff792202f84511483e1c08e3def096b3a8db8bd21765a85ce1ca5026",
+  "path": "src/aether_genesis/skill_learning.py",
+  "rationale": "Implement prerequisite-aware transfer curriculum planning within CurriculumPlanner by analyzing prerequisite dependencies, skill coverage history, and prerequisite satisfaction before prioritizing transfer curriculum proposals.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-089",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 7093
+  }
+}

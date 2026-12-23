@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "9f58ca073bcde7dcba5a7840f9441a4826b6bef88f75251e2b6e150be579b27d",
+  "edits": [
+    {
+      "find": "def retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None):",
+      "replace": "def retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None, evaluator_epoch=None, task_family=None):"
+    },
+    {
+      "find": "        applicability = record.get(\"applicability\") or {}",
+      "replace": "        applicability = record.get(\"applicability\") or {}\n        if evaluator_epoch is not None and applicability.get(\"evaluator_epoch\") and applicability.get(\"evaluator_epoch\") != evaluator_epoch:\n            continue\n        if task_family is not None and applicability.get(\"task_family\") and applicability.get(\"task_family\") != task_family:\n            continue"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617",
+  "path": "aether/core/reflexion.py",
+  "rationale": "Implement scoped negative-result learning by checking negative/zero-gain outcomes and filtering retrieved lessons strictly by component, metric family, and evaluator epoch applicability.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-025",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 3,
+    "tokens": 2772
+  }
+}

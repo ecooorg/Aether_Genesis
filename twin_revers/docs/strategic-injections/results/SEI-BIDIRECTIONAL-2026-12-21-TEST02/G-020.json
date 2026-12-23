@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "5f6bc78f449c76ab0277aff0d2c112195498eda06aa39d987df2cf9d3544d141",
+  "edits": [
+    {
+      "find": "            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\"],",
+      "replace": "            \"operators\": [\n                \"integer-literal-plus-one\",\n                \"integer-literal-minus-one\",\n                \"precondition-contract-assert\",\n                \"postcondition-contract-assert\",\n            ],"
+    },
+    {
+      "find": "    @staticmethod\n    def _integer_tokens(source: str) -> list[_IntegerToken]:",
+      "replace": "    @staticmethod\n    def _contract_mutated_sources(text: str) -> list[str]:\n        try:\n            tree = ast.parse(text)\n        except SyntaxError:\n            return []\n        mutations: list[str] = []\n        class ContractTransformer(ast.NodeTransformer):\n            def visit_FunctionDef(self, node: ast.FunctionDef):\n                self.generic_visit(node)\n                if node.args.args:\n                    arg_name = node.args.args[0].arg\n                    pre = ast.parse(f\"assert {arg_name} is not None, 'precondition'\").body[0]\n                    new_body = [pre] + node.body\n                    mutated = ast.FunctionDef(\n                        name=node.name,\n                        args=node.args,\n                        body=new_body,\n                        decorator_list=node.decorator_list,\n                        returns=node.returns,\n                        lineno=node.lineno,\n                        col_offset=node.col_offset,\n                    );\n                    try:\n                        mutations.append(ast.unparse(mutated))\n                    except Exception:\n                        pass\n                return node\n        transformed = ContractTransformer().visit(tree)\n        try:\n            mutations.append(ast.unparse(transformed))\n        except Exception:\n            pass\n        return mutations\n\n    @staticmethod\n    def _integer_tokens(source: str) -> list[_IntegerToken]:"
+    },
+    {
+      "find": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        random.Random(seed).shuffle(operations)\n        proposals: list[CandidateProposal] = []\n        seen: set[str] = set()\n        for token, delta in operations:\n            mutated_text = (\n                text[: token.start] + str(token.value + delta) + text[token.end :]\n            )\n            candidate_source = mutated_text.encode(\"utf-8\")\n            if len(candidate_source) > self.max_candidate_bytes:\n                continue\n            try:\n                compile(candidate_source, \"<mutated-candidate>\", \"exec\")\n            except SyntaxError:\n                continue\n            digest = hashlib.sha256(candidate_source).hexdigest()\n            if digest in seen or digest == parent_sha256:\n                continue\n            seen.add(digest)\n            operator = \"plus-one\" if delta > 0 else \"minus-one\"\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"integer-literal-{token.index}-{operator}\",\n                )\n            )\n            if len(proposals) == max_candidates:\n                break",
+      "replace": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        contract_texts = self._contract_mutated_sources(text)\n        random.Random(seed).shuffle(operations)\n        proposals: list[CandidateProposal] = []\n        seen: set[str] = set()\n        for mut_text in contract_texts:\n            candidate_source = mut_text.encode(\"utf-8\")\n            if len(candidate_source) > self.max_candidate_bytes:\n                continue\n            try:\n                compile(candidate_source, \"<mutated-candidate>\", \"exec\")\n            except SyntaxError:\n                continue\n            digest = hashlib.sha256(candidate_source).hexdigest()\n            if digest in seen or digest == parent_sha256:\n                continue\n            seen.add(digest)\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"contract-assert-{len(proposals)}\",\n                )\n            )\n            if len(proposals) == max_candidates:\n                break\n        for token, delta in operations:\n            if len(proposals) >= max_candidates:\n                break\n            mutated_text = (\n                text[: token.start] + str(token.value + delta) + text[token.end :]\n            )\n            candidate_source = mutated_text.encode(\"utf-8\")\n            if len(candidate_source) > self.max_candidate_bytes:\n                continue\n            try:\n                compile(candidate_source, \"<mutated-candidate>\", \"exec\")\n            except SyntaxError:\n                continue\n            digest = hashlib.sha256(candidate_source).hexdigest()\n            if digest in seen or digest == parent_sha256:\n                continue\n            seen.add(digest)\n            operator = \"plus-one\" if delta > 0 else \"minus-one\"\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"integer-literal-{token.index}-{operator}\",\n                )\n            )"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "8f70569ec17ab21f18e95765595fb64bb1f83735aaa759d504872513bb7c9348",
+  "path": "src/aether_genesis/mutations.py",
+  "rationale": "Implement mutation precondition/postcondition contracts by adding contract-based assertion insertion operators (e.g. checking function input bounds or return invariants via AST transformation) while maintaining full backward compatibility, explicit resource limits, and determinism.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-020",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 2,
+    "tokens": 3695
+  }
+}

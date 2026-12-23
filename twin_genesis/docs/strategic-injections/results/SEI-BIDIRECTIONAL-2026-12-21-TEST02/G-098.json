@@ -1,0 +1,39 @@
+{
+  "candidate_sha256": "ba839dc792a0f4f92af872012260c7b01cb1d6b8ac253be90e35892a90102c66",
+  "edits": [
+    {
+      "find": "def run(family: str, data: Path, twin: Path) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}}",
+      "replace": "def run(family: str, data: Path, twin: Path, dry_run: bool = False) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}}"
+    },
+    {
+      "find": "def main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])\n    parser.add_argument(\"--family\", choices=[\"reverse\", \"genesis\"], required=True)\n    parser.add_argument(\"--data\", type=Path, required=True)\n    parser.add_argument(\"--twin\", type=Path, default=Path(\"twin\"))\n    args = parser.parse_args(argv)\n    for message in run(args.family, args.data, args.twin):\n        print(message)\n    return 0",
+      "replace": "def main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])\n    parser.add_argument(\"--family\", choices=[\"reverse\", \"genesis\"], required=True)\n    parser.add_argument(\"--data\", type=Path, required=True)\n    parser.add_argument(\"--twin\", type=Path, default=Path(\"twin\"))\n    parser.add_argument(\"--dry-run\", action=\"store_true\", help=\"Perform deterministic replay dry-run without mutating state\")\n    args = parser.parse_args(argv)\n    messages = run(args.family, args.data, args.twin, dry_run=args.dry_run)\n    for message in messages:\n        print(message)\n    return 0"
+    },
+    {
+      "find": "    state_path.write_text(\n        json.dumps(state, indent=2, sort_keys=True) + \"\\n\",\n        encoding=\"utf-8\",\n    )\n    return messages",
+      "replace": "    if not dry_run:\n        state_path.write_text(\n            json.dumps(state, indent=2, sort_keys=True) + \"\\n\",\n            encoding=\"utf-8\",\n        )\n    return messages"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Implement deterministic workflow replay fixtures and structured dry-run / failure classification in scripts/twin_apply.py to support crash-safe recovery and replay without modifying public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-098",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 3067
+  }
+}

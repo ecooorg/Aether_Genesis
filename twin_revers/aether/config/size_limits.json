@@ -1,0 +1,7 @@
+{
+  "schema": "size-limits@1",
+  "note": "Owner decision 2026-12-22: Aether-data source payload ceiling is 500 MiB; all other limits remain unchanged.",
+  "src_mb": 3,
+  "repo_mb": 20,
+  "data_repo_mb": 500
+}

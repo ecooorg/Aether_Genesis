@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "3b832e504288d2dc0502c9ceadcd7281d9b4a0f47be1339c9fa540f1b3624ac5",
+  "edits": [
+    {
+      "find": "def sys_platform_linux() -> bool:\n    return os.name == \"posix\" and os.uname().sysname == \"Linux\"",
+      "replace": "def sys_platform_linux() -> bool:\n    return os.name == \"posix\" and os.uname().sysname == \"Linux\"\n\n\ndef verify_proposal_boundary(config: DockerSandboxConfig, source: bytes, seed: int) -> bool:\n    \"\"\"Verify proposal-to-experiment policy boundaries prior to execution.\"\"\"\n    if not config.enabled:\n        return False\n    if len(source) > config.limits.max_input_bytes:\n        return False\n    if isinstance(seed, bool) or not isinstance(seed, int):\n        return False\n    return _IMAGE_DIGEST.fullmatch(config.image) is not None"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+  "path": "src/aether_genesis/sandbox.py",
+  "rationale": "Implement proposal-to-experiment policy boundary verification tests in sandbox.py to validate isolation, resource caps, deterministic configuration, and provenance invariants before candidate execution.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-058",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 7669
+  }
+}

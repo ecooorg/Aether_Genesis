@@ -1,0 +1,10 @@
+{
+  "name": "reverse",
+  "description": "Local analysis, profiling, benchmarking and evidence core (MCP stdio).",
+  "command": "reverse",
+  "args": [
+    "mcp"
+  ],
+  "version": "4.175.0",
+  "transport": "stdio"
+}

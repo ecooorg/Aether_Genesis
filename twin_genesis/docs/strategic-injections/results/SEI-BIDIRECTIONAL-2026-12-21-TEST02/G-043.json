@@ -1,0 +1,31 @@
+{
+  "candidate_sha256": "366e12990a8ab0305e42b716004bd0047445577f22beed0950a262dbf1cb266d",
+  "edits": [
+    {
+      "find": "    def __len__(self) -> int:\n        with self._connection() as connection:\n            row = connection.execute(\"SELECT COUNT(*) AS count FROM evidence_events\").fetchone()\n        return int(row[\"count\"])",
+      "replace": "    def __len__(self) -> int:\n        with self._connection() as connection:\n            row = connection.execute(\"SELECT COUNT(*) AS count FROM evidence_events\").fetchone()\n        return int(row[\"count\"])\n\n    def manifest(self) -> dict[str, Any]:\n        \"\"\"Generate a versioned integrity manifest for audit.\"\"\"\n        with self._connection() as connection:\n            row = connection.execute(\n                \"SELECT seq, record_hash FROM evidence_events ORDER BY seq DESC LIMIT 1\"\n            ).fetchone()\n        seq = int(row[\"seq\"]) if row is not None else 0\n        root = str(row[\"record_hash\"]) if row is not None else self.GENESIS_HASH\n        return {\n            \"version\": self.SCHEMA_VERSION,\n            \"count\": seq,\n            \"root_hash\": root,\n            \"ledger_path\": str(self.path.absolute())\n        }"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+  "path": "src/aether_genesis/evidence.py",
+  "rationale": "Implements a versioned artifact retention manifest and integrity audit mechanism. This adds a 'manifest' method to EvidenceLedger that captures the ledger state, including schema version, record count, and a root hash, providing a verifiable anchor for audit trails without modifying existing append-only constraints.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-043",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.1-flash-lite",
+    "requests": 2,
+    "tokens": 4793
+  }
+}

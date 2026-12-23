@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "95acc03d1a5541b6e425c7ca73920c4e1b8b6f17e4f1340c1f5b0d5df91763ac",
+  "edits": [
+    {
+      "find": "    def __post_init__(self) -> None:\n        if not _IMAGE_DIGEST.fullmatch(self.image):\n            raise ValueError(\"worker image must be pinned by an immutable sha256 digest\")\n        if self.max_processes <= 0 or self.tmpfs_mb <= 0:\n            raise ValueError(\"worker process and tmpfs limits must be positive\")\n        if isinstance(self.worker_uid, bool) or not 1 <= self.worker_uid <= 65535:\n            raise ValueError(\"worker_uid must be a non-root UID in the unprivileged range\")",
+      "replace": "    def __post_init__(self) -> None:\n        if not _IMAGE_DIGEST.fullmatch(self.image):\n            raise ValueError(\"worker image must be pinned by an immutable sha256 digest\")\n        if self.max_processes <= 0 or self.tmpfs_mb <= 0:\n            raise ValueError(\"worker process and tmpfs limits must be positive\")\n        if isinstance(self.worker_uid, bool) or not 1 <= self.worker_uid <= 65535:\n            raise ValueError(\"worker_uid must be a non-root UID in the unprivileged range\")\n        if self.worker_uid == 65533:\n            raise ValueError(\"worker_uid must not collide with reserved evaluator trust zone UID 65533\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+  "path": "src/aether_genesis/sandbox.py",
+  "rationale": "Enforce strict credential and trust zone separation in sandbox execution by ensuring distinct unprivileged user isolation between candidate worker UIDs and evaluator UIDs, validating environment constraints, and enforcing secure defaults and configuration parameter boundaries across trust boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-055",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 7814
+  }
+}

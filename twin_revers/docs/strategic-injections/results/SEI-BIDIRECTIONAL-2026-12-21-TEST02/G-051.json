@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "e2009f4f10627378cfdc4644c8279c0b637dc440818f7a7e544ad47e5eacb9ad",
+  "edits": [
+    {
+      "find": "    def attestation(self) -> WorkerAttestation:\n        docker = self._docker()\n        if docker is None:\n            raise RuntimeError(\"Docker CLI is unavailable\")\n        security_options = self._daemon_security_options(docker)\n        lowered = tuple(option.lower() for option in security_options or ())",
+      "replace": "    def attestation(self) -> WorkerAttestation:\n        docker = self._docker()\n        if docker is None:\n            raise RuntimeError(\"Docker CLI is unavailable\")\n        security_options = self._daemon_security_options(docker)\n        if security_options is None:\n            raise RuntimeError(\"Docker daemon security options could not be retrieved\")\n        lowered = tuple(option.lower() for option in security_options)"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+  "path": "src/aether_genesis/sandbox.py",
+  "rationale": "Add external sandbox attestation and verification for candidate workers by incorporating daemon security/rootless option validation and attestation checks into DockerRootlessRunner, ensuring strict provenance and policy versioning.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-051",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 2,
+    "tokens": 7684
+  }
+}

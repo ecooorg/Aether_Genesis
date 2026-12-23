@@ -1,0 +1,39 @@
+{
+  "candidate_sha256": "80dd9a591abc9de2846ae0a8e4efb0790417f0de9212409a497db56b4bc8d765",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass ResearchCycleResult:\n    gaps_detected: int\n    goals_created: int\n    hypotheses_created: int\n    experiments_proposed: int\n    experiments_scheduled: int\n    event_sequences: tuple[int, ...]",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass ResearchCycleResult:\n    gaps_detected: int\n    goals_created: int\n    hypotheses_created: int\n    experiments_proposed: int\n    experiments_scheduled: int\n    event_sequences: tuple[int, ...]\n    family_budgets: dict[str, int]"
+    },
+    {
+      "find": "        scheduled = self.scheduler.schedule(\n            proposals,\n            total_budget_seconds=budget_seconds,\n            max_experiments=max_hypotheses_per_gap,\n        )",
+      "replace": "        scheduled = self.scheduler.schedule(\n            proposals,\n            total_budget_seconds=budget_seconds,\n            max_experiments=max_hypotheses_per_gap,\n        )\n        family_budgets: dict[str, int] = {}\n        for item in scheduled:\n            fam = item.experiment_id[:4]\n            family_budgets[fam] = family_budgets.get(fam, 0) + item.budget_seconds"
+    },
+    {
+      "find": "        return ResearchCycleResult(\n            len(gaps),\n            goals_count,\n            hypotheses_count,\n            experiments_count,\n            len(scheduled),\n            tuple(sequences),\n        )",
+      "replace": "        return ResearchCycleResult(\n            len(gaps),\n            goals_count,\n            hypotheses_count,\n            experiments_count,\n            len(scheduled),\n            tuple(sequences),\n            family_budgets,\n        )"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb",
+  "path": "src/aether_genesis/research.py",
+  "rationale": "Add research budget accounting by hypothesis family to track allocated vs consumed budgets across hypotheses.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-077",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 2961
+  }
+}

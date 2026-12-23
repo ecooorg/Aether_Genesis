@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "3bd933c959016ac4b9de2f1209e1758a88edf88fc41113b04e6b5a602ac7f039",
+  "edits": [
+    {
+      "find": "        existing_goal_ids = {\n            event.get(\"payload\", {}).get(\"goal_id\")\n            for event in self.ledger.events()\n            if event.get(\"event_type\") == \"research.goal.proposed\"\n        }",
+      "replace": "        existing_goal_ids = {\n            event.get(\"payload\", {}).get(\"goal_id\")\n            for event in self.ledger.events()\n            if event.get(\"event_type\") == \"research.goal.proposed\"\n        }\n        existing_hypothesis_ids = {\n            event.get(\"payload\", {}).get(\"hypothesis_id\")\n            for event in self.ledger.events()\n            if event.get(\"event_type\") == \"research.hypothesis.proposed\"\n        }"
+    },
+    {
+      "find": "            for hypothesis in self.hypothesis_generator.generate(goal)[:max_hypotheses_per_gap]:\n                hypothesis_event = self.ledger.append(",
+      "replace": "            for hypothesis in self.hypothesis_generator.generate(goal)[:max_hypotheses_per_gap]:\n                if hypothesis.hypothesis_id in existing_hypothesis_ids:\n                    continue\n                hypothesis_event = self.ledger.append("
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb",
+  "path": "src/aether_genesis/research.py",
+  "rationale": "Implement duplicate detection across proposal history for both goals and hypotheses to avoid redundant research cycles.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-076",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 2809
+  }
+}

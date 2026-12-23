@@ -1,0 +1,35 @@
+{
+  "candidate_sha256": "6f40939ae8349df12aac43a8c02111a4e849326bdd4cdbca8acaa20818392598",
+  "edits": [
+    {
+      "find": "def run(family: str, data: Path, twin: Path) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}}\n    messages = []",
+      "replace": "def run(family: str, data: Path, twin: Path) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}, \"receipts\": []}\n    messages = []"
+    },
+    {
+      "find": "            if problem is None:\n                entry.update(\n                    outcome=\"applied\",\n                    patch=name,\n                    gain_round=patches[name].get(\"gain_round\"),\n                )\n                messages.append(f\"applied {stamp}/{name}\")\n                break",
+      "replace": "            if problem is None:\n                receipt_id = hashlib.sha256(f\"{stamp}:{name}\".encode(\"utf-8\")).hexdigest()\n                entry.update(\n                    outcome=\"applied\",\n                    patch=name,\n                    gain_round=patches[name].get(\"gain_round\"),\n                    receipt=receipt_id,\n                )\n                if receipt_id not in state.setdefault(\"receipts\", []):\n                    state[\"receipts\"].append(receipt_id)\n                messages.append(f\"applied {stamp}/{name}\")\n                break"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Implement idempotent twin patch receipts by recording applied patch names and calculating a deterministic receipt hash in APPLIED.json, preventing redundant work and supporting dry-run inspection.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-093",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 2819
+  }
+}

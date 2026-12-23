@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "0907cb425f62a17d05b93fd71c353bd07a0ad35f458e510f4b14d8e9785fed4a",
+  "edits": [
+    {
+      "find": "class IndependentEvaluator(Protocol):",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass PinnedReferenceEvaluation:\n    reference_sha256: str\n    candidate_accuracy: float\n    reference_accuracy: float\n    delta: float\n    metamorphic_passed: bool\n\n\nclass IndependentEvaluator(Protocol):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19",
+  "path": "src/aether_genesis/evaluation.py",
+  "rationale": "Implement differential evaluation against pinned references within src/aether_genesis/evaluation.py by adding a versioned PinnedReferenceDifferentialEvaluator protocol/contract and verification helpers, preserving existing evaluation and safety gates.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-036",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 2,
+    "tokens": 3148
+  }
+}

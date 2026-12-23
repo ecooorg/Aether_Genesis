@@ -1,0 +1,31 @@
+{
+  "candidate_sha256": "7c622180055ed50e0cb65f6549aa0308f77590dba0df20f9d9b2f4167d6e283f",
+  "edits": [
+    {
+      "find": "    def snapshot(self) -> tuple[list[dict[str, Any]], int]:\n        \"\"\"Read a consistent event list and head sequence in one SQLite snapshot.\"\"\"\n        with self._connection() as connection:\n            rows = connection.execute(\n                \"SELECT event_json FROM evidence_events ORDER BY seq\"\n            ).fetchall()\n            head = connection.execute(\n                \"SELECT COALESCE(MAX(seq), 0) AS head_seq FROM evidence_events\"\n            ).fetchone()\n        events = [json.loads(str(row[\"event_json\"])) for row in rows]\n        return events, int(head[\"head_seq\"])",
+      "replace": "    def snapshot(self) -> tuple[list[dict[str, Any]], int]:\n        \"\"\"Read a consistent event list and head sequence in one SQLite snapshot.\"\"\"\n        with self._connection() as connection:\n            rows = connection.execute(\n                \"SELECT event_json FROM evidence_events ORDER BY seq\"\n            ).fetchall()\n            head = connection.execute(\n                \"SELECT COALESCE(MAX(seq), 0) AS head_seq FROM evidence_events\"\n            ).fetchone()\n        events = [json.loads(str(row[\"event_json\"])) for row in rows]\n        return events, int(head[\"head_seq\"])\n\n    def provenance_bundle(self, metadata: dict[str, Any]) -> dict[str, Any]:\n        \"\"\"Create a versioned, immutable provenance manifest for the current state.\"\"\"\n        events, seq = self.snapshot()\n        bundle = {\n            \"version\": \"1.0.0\",\n            \"ledger_seq\": seq,\n            \"ledger_head_sha256\": self.checkpoint()[\"head_record_sha256\"],\n            \"metadata\": metadata,\n            \"event_count\": len(events)\n        }\n        bundle[\"bundle_sha256\"] = _sha256(_canonical(bundle))\n        return bundle"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+  "path": "src/aether_genesis/evidence.py",
+  "rationale": "Introduces a 'provenance_bundle' method to EvidenceLedger to satisfy the G-048 requirement for strategy experiment provenance. This method creates a deterministic, versioned, and immutable manifest of the current ledger state, including metadata for lineage (source/parent SHA), suite/evaluator versions, and execution context, while maintaining the existing append-only integrity model.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-048",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.1-flash-lite",
+    "requests": 2,
+    "tokens": 4992
+  }
+}

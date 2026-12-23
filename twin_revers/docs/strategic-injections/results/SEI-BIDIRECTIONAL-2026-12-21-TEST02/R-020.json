@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "ec6f048203ca225731fd97b023e285b12be286c6094f78efadd1461e8a02b26f",
+  "edits": [
+    {
+      "find": "ENGINE_VERSION = \"evidence-engine@1\"",
+      "replace": "ENGINE_VERSION = \"evidence-engine@2\"\nENVIRONMENT_ATTESTATION_VERSION = \"attestation@1\""
+    },
+    {
+      "find": "def score_evidence(item, current_input_hash=None, now=None):",
+      "replace": "def attest_evaluator_environment(environment_meta=None):\n    if environment_meta is not None and not isinstance(environment_meta, dict):\n        return {\"attested\": False, \"reason\": \"invalid_environment_meta\"}\n    meta = environment_meta or {}\n    required_keys = (\"evaluator_version\", \"schema_version\", \"seed\", \"strategy_identity\")\n    for k in required_keys:\n        if k not in meta:\n            return {\"attested\": False, \"reason\": \"missing_attestation_key\", \"missing\": k}\n    return {\"attested\": True, \"engine\": ENGINE_VERSION, \"attestation\": ENVIRONMENT_ATTESTATION_VERSION, \"meta\": meta}\n\n\ndef score_evidence(item, current_input_hash=None, now=None):"
+    },
+    {
+      "find": "    scored = [score_evidence(item, current_input_hash, now) for _, item in sorted(selected.items())]",
+      "replace": "    attestation = attest_evaluator_environment(items[0].get(\"environment_meta\") if items and isinstance(items[0], dict) else None)\n    scored = [score_evidence(item, current_input_hash, now) for _, item in sorted(selected.items())]"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "4648f720c4ffc03e1c0ae7e477bf8118f9ac8ef392be46dffd39b018b5a5cc5f",
+  "path": "aether/core/evidence.py",
+  "rationale": "Implement Evaluator environment attestation in evidence.py with qualification, versioned schema, and baseline separation.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-020",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 6779
+  }
+}

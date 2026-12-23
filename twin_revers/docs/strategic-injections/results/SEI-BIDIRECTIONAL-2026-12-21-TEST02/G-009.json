@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "939d93954f98f0a6991a9099c5ad99e37b9a8875d4b38b589fd7faa8eb0a3022",
+  "edits": [
+    {
+      "find": "    baseline_scores = {}\n    for stream in stream_scores:\n        measured = runner.score_project_tree(\n            args.twin, seed, args.round_id, args.count, stream=stream\n        )\n        if measured.get(\"status\") != \"scored\":\n            print(\"Lab rejected baseline twin: \" + str(measured.get(\"reason\")), file=sys.stderr)\n            return 4\n        baseline_scores[stream] = float(measured[\"score\"])",
+      "replace": "    baseline_scores = {}\n    baseline_distributions = {}\n    for stream in stream_scores:\n        measured = runner.score_project_tree(\n            args.twin, seed, args.round_id, args.count, stream=stream\n        )\n        if measured.get(\"status\") != \"scored\":\n            print(\"Lab rejected baseline twin: \" + str(measured.get(\"reason\")), file=sys.stderr)\n            return 4\n        baseline_scores[stream] = float(measured[\"score\"])\n        cases = measured.get(\"cases\", [])\n        baseline_distributions[stream] = {\n            \"scores\": [float(c.get(\"score\", 0.0)) for c in cases],\n            \"uncertainty\": float(measured.get(\"uncertainty\", 0.0))\n        }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3f6228f2b0349dc2484bb04acc17332a2a0176bc6ffd35fb95fad3a0edfe34dc",
+  "path": "scripts/native_arena.py",
+  "rationale": "Implement per-case score distributions and uncertainty tracking in native_arena.py to record evaluation variance and handle invalid baselines gracefully without changing safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-009",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3090
+  }
+}

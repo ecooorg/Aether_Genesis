@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "42be8fd8d00cd8c4ef8902f387f9763120a4eecbb081c50da66368abc0664973",
+  "edits": [
+    {
+      "find": "    return {\n        \"mode\": \"shadow\",\n        \"legacy_order\": legacy_order,\n        \"eig_order\": eig_order,\n        \"runtime_order\": legacy_order,\n        \"would_change_order\": legacy_order != eig_order,\n        \"candidates\": [\n            {key: value for key, value in row.items() if key != \"input_index\"}\n            for row in rows\n        ],\n        \"runtime_blocking\": False,\n        \"evolution_authority\": False,\n    }",
+      "replace": "    stable_order = [item.get(\"stable_priority\", row[\"legacy_priority\"]) for item, row in zip(candidates, rows)] # differential stable baseline\n    stable_sorted = [\n        row[\"id\"] for row, stable_val in sorted(\n            zip(rows, [item.get(\"stable_priority\", row[\"legacy_priority\"]) for item in candidates]),\n            key=lambda pair: (-float(pair[1]) if not isinstance(pair[1], bool) and isinstance(pair[1], (int, float)) else 0.0, pair[0][\"input_index\"])\n        )\n    ]\n    return {\n        \"mode\": \"shadow\",\n        \"legacy_order\": legacy_order,\n        \"eig_order\": eig_order,\n        \"stable_order\": stable_sorted,\n        \"runtime_order\": legacy_order,\n        \"would_change_order\": legacy_order != eig_order,\n        \"diff_from_stable\": legacy_order != stable_sorted,\n        \"candidates\": [\n            {key: value for key, value in row.items() if key != \"input_index\"}\n            for row in rows\n        ],\n        \"runtime_blocking\": False,\n        \"evolution_authority\": False,\n    }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Add differential testing analysis against a stable release baseline to shadow_plan_report in trace_planner.py, maintaining shadow-only constraints and strict input validation.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-090",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2247
+  }
+}

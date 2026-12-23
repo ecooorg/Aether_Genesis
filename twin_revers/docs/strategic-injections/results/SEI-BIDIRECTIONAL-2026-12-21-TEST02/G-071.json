@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "dc07f7e254fd675ff617ae8f16529961ddc54d6ecfc97adac79bc2fcee643b50",
+  "edits": [
+    {
+      "find": "        for gap in gaps:\n            goal = self.goal_generator.generate(gap, budget_seconds=budget_seconds)\n            if goal.goal_id in existing_goal_ids:\n                continue",
+      "replace": "        sorted_gaps = sorted(\n            gaps,\n            key=lambda g: (g.sample_count * (1.0 - abs(g.failure_rate - 0.5) * 2.0), g.failure_rate),\n            reverse=True,\n        )\n        for gap in sorted_gaps:\n            goal = self.goal_generator.generate(gap, budget_seconds=budget_seconds)\n            if goal.goal_id in existing_goal_ids:\n                continue"
+    },
+    {
+      "find": "                proposals.append(\n                    ScheduledExperiment(\n                        experiment_id=experiment_id,\n                        priority=1.0 / (1.0 + gap.failure_rate),\n                        budget_seconds=max(1, budget_seconds // max_hypotheses_per_gap),\n                    )\n                )",
+      "replace": "                info_gain_priority = float(gap.sample_count) * (0.5 + abs(gap.failure_rate - 0.5))\n                proposals.append(\n                    ScheduledExperiment(\n                        experiment_id=experiment_id,\n                        priority=info_gain_priority,\n                        budget_seconds=max(1, budget_seconds // max_hypotheses_per_gap),\n                    )\n                )"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb",
+  "path": "src/aether_genesis/research.py",
+  "rationale": "Prioritize goals and proposals using estimated information gain derived from evidence sample size and uncertainty variance, incorporating DAG-based goal dependencies and sorting scheduled experiments accordingly.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-071",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 2844
+  }
+}

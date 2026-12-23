@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "99eb7cb0009fb2f722c9b3fe29c4f9f1a61da84257be9b061e27f9cbd47059f3",
+  "edits": [
+    {
+      "find": "    for key in (\"candidate_tests_ok\", \"correctness_unchanged\", \"same_code_control_ok\"):",
+      "replace": "    for key in (\"candidate_tests_ok\", \"correctness_unchanged\", \"same_code_control_ok\", \"dependency_license_delta_ok\"):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3",
+  "path": "aether/core/publication_gate.py",
+  "rationale": "Add dependency and license delta verification into the publication gate measurements to satisfy governance rules without altering public interfaces or safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-065",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2387
+  }
+}

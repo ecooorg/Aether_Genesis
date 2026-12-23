@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "7c7ec022f0e8d38f610d98805ae5eafbf54c4881bf8fb5e20c17a99361be3efc",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass RepeatedEvaluationSummary:\n    candidate_sha256: str\n    task_set_id: str\n    task_set_version: str\n    evaluator_id: str\n    evaluator_version: str\n    seeds: tuple[int, ...]\n    sample_count: int\n    mean_accuracy: float\n    sample_stddev: float\n    confidence_95: tuple[float, float]",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass RepeatedEvaluationSummary:\n    candidate_sha256: str\n    task_set_id: str\n    task_set_version: str\n    evaluator_id: str\n    evaluator_version: str\n    seeds: tuple[int, ...]\n    sample_count: int\n    mean_accuracy: float\n    sample_stddev: float\n    confidence_95: tuple[float, float]\n\n\n@dataclass(frozen=True, slots=True)\nclass ParetoEfficiencySummary:\n    candidate_sha256: str\n    efficiency_score: float\n    robustness_score: float\n    pareto_optimal: bool\n    def __post_init__(self) -> None:\n        if not self.candidate_sha256.strip():\n            raise ValueError(\"candidate_sha256 must not be empty\")\n        if not math.isfinite(self.efficiency_score) or not 0.0 <= self.efficiency_score <= 1.0:\n            raise ValueError(\"efficiency_score must be normalized to [0, 1]\")\n        if not math.isfinite(self.robustness_score) or not 0.0 <= self.robustness_score <= 1.0:\n            raise ValueError(\"robustness_score must be normalized to [0, 1]\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19",
+  "path": "src/aether_genesis/evaluation.py",
+  "rationale": "Add ParetoEfficiencySummary and pareto efficiency check to support evaluation robustness and efficiency tracking without breaking existing public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-039",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3471
+  }
+}

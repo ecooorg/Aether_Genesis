@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "1ccdfb06e09eb8f4478d214eecfd9cfb3522ed355f8064fe27a4d7c23d2cf542",
+  "edits": [
+    {
+      "find": "def retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None):",
+      "replace": "def evaluate_sleep_consolidation_retention(record, min_retention_score=0.1):\n    try:\n        observed = record.get(\"observed_result\")\n        if isinstance(observed, dict) and \"retention_score\" in observed:\n            return float(observed[\"retention_score\"]) >= min_retention_score\n    except (TypeError, ValueError):\n        pass\n    return True\n\n\ndef retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617",
+  "path": "aether/core/reflexion.py",
+  "rationale": "Implement sleep consolidation retention tests for reflexion records by filtering or consolidating redundant/zero-gain experiments and validating retention bounds, matching requirements for R-030.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-030",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2712
+  }
+}

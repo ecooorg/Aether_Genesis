@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "67b36f4b3f4ec3faaaca1365d1bc278471611d9e7c8fd10503a5dec201aba5f3",
+  "edits": [
+    {
+      "find": "def shadow_plan_report(candidates):",
+      "replace": "def multi_objective_capability_frontier(candidates):\n    \"\"\"Compute Pareto optimality frontier across eig_per_cost and legacy priority.\"\"\"\n    if not isinstance(candidates, list):\n        raise ValueError(\"candidates_must_be_list\")\n    rows = []\n    for item in candidates:\n        if not isinstance(item, dict):\n            raise ValueError(\"candidate_must_be_object\")\n        candidate_id = item.get(\"id\")\n        if not isinstance(candidate_id, str) or not candidate_id:\n            raise ValueError(\"invalid_candidate_id\")\n        cost = item.get(\"cost\", 1.0)\n        legacy_priority = item.get(\"legacy_priority\", 0.0)\n        eig = expected_information_gain(\n            item.get(\"confidence\", 0.5),\n            item.get(\"sensitivity\", 0.5),\n            item.get(\"specificity\", 0.5),\n        )\n        rows.append({\n            \"id\": candidate_id,\n            \"eig\": eig,\n            \"cost\": float(cost),\n            \"legacy_priority\": float(legacy_priority),\n            \"eig_per_cost\": eig / float(cost) if float(cost) > 0 else 0.0,\n        })\n    \n    frontier = []\n    for i, r in enumerate(rows):\n        dominated = False\n        for j, other in enumerate(rows):\n            if i == j:\n                continue\n            if (other[\"eig_per_cost\"] >= r[\"eig_per_cost\"] and other[\"legacy_priority\"] >= r[\"legacy_priority\"]) and \\\n               (other[\"eig_per_cost\"] > r[\"eig_per_cost\"] or other[\"legacy_priority\"] > r[\"legacy_priority\"]):\n                dominated = True\n                break\n        if not dominated:\n            frontier.append(r[\"id\"])\n    return {\n        \"version\": \"1.0.0\",\n        \"frontier_ids\": sorted(frontier),\n        \"total_candidates\": len(rows),\n    }\n\n\ndef shadow_plan_report(candidates):"
+    },
+    {
+      "find": "        \"runtime_blocking\": False,\n        \"evolution_authority\": False,\n    }",
+      "replace": "        \"runtime_blocking\": False,\n        \"evolution_authority\": False,\n        \"multi_objective_frontier\": multi_objective_capability_frontier(candidates),\n    }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Implement a multi-objective capability frontier Pareto evaluation alongside the shadow plan report in trace_planner.py, maintaining strict immutability, bounded operations, and non-interfering shadow-only execution.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-085",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2419
+  }
+}

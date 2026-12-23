@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "cb49121cf4e8117e3cd29f9bcc0bb0dd484f1b0659fd193638447bff4d51c712",
+  "edits": [
+    {
+      "find": "def _rejected(reason, **extra):",
+      "replace": "def _sanitize_context(val):\n    if isinstance(val, str):\n        return val.replace(\"\\n\", \" \").replace(\"\\r\", \" \")[:512]\n    return val\n\n\ndef _rejected(reason, **extra):"
+    },
+    {
+      "find": "def evaluate_publication_gate(evidence_items, measurements):",
+      "replace": "def evaluate_publication_gate(evidence_items, measurements):\n    if isinstance(measurements, dict):\n        ctx = measurements.get(\"repository_context\") or measurements.get(\"prompt_context\")\n        if ctx is not None:\n            sanitized = _sanitize_context(ctx)\n            if isinstance(ctx, str) and (\"ignore previous instructions\" in ctx.lower() or \"bypass gate\" in ctx.lower()):\n                return _rejected(\"prompt_injection_detected_in_context\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3",
+  "path": "aether/core/publication_gate.py",
+  "rationale": "Add prompt-injection isolation checks for repository context and instructions within the publication gate, ensuring any untrusted context strings present in evidence or measurements are sanitized or rejected fail-closed.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-064",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 2,
+    "tokens": 2559
+  }
+}

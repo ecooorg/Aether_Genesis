@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "f3a57259f50ff2133d1d0c9f72b79ff112c5cb76dc0ae2914d7ee37bf4faccef",
+  "edits": [
+    {
+      "find": "    with connect() as db:\n        queued_ids = {\n            row[\"node_id\"] for row in db.execute(\n                \"SELECT node_id FROM measure_queue WHERE status IN ('queued','running')\"\n            ).fetchall()\n        }\n        queued_targets = {\n            Path(node.get(\"path\") or node.get(\"id\", \"\").removeprefix(\"module:\")).parent.as_posix()\n            for node in graph.get(\"nodes\", []) if node.get(\"id\") in queued_ids\n        }",
+      "replace": "    with connect() as db:\n        failed_families = {}\n        try:\n            family_rows = db.execute(\n                \"\"\"SELECT target, COUNT(*) as fail_count FROM measure_queue \\\n                   WHERE status='failed' AND enqueued_at >= datetime('now', '-7 days') \\\n                   GROUP BY target\"\"\"\n            ).fetchall()\n            failed_families = {row[\"target\"]: int(row[\"fail_count\"]) for row in family_rows}\n        except Exception:\n            failed_families = {}\n        queued_ids = {\n            row[\"node_id\"] for row in db.execute(\n                \"SELECT node_id FROM measure_queue WHERE status IN ('queued','running')\"\n            ).fetchall()\n        }\n        queued_targets = {\n            Path(node.get(\"path\") or node.get(\"id\", \"\").removeprefix(\"module:\")).parent.as_posix()\n            for node in graph.get(\"nodes\", []) if node.get(\"id\") in queued_ids\n        }"
+    },
+    {
+      "find": "            measurement_target = Path(path).parent.as_posix()\n            if measurement_target in queued_targets:\n                continue",
+      "replace": "            measurement_target = Path(path).parent.as_posix()\n            if measurement_target in queued_targets or failed_families.get(measurement_target, 0) >= 3:\n                continue"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae",
+  "path": "aether/core/planner.py",
+  "rationale": "Implement family-level stopping rules for repeated failures within aether/core/planner.py by checking recent failure counts per target family and withholding candidate selection when failures exceed a configured threshold, preserving all existing schema, interfaces, and safety guarantees.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-099",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 7367
+  }
+}

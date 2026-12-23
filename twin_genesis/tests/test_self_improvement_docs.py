@@ -1,0 +1,130 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+
+def test_self_improvement_requirements_registry_is_traceable() -> None:
+    registry = json.loads((DOCS / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
+    assert registry["schema_version"] == "1.0.0"
+    requirements = registry["requirements"]
+    ids = [item["id"] for item in requirements]
+    assert len(ids) == len(set(ids))
+    assert len(requirements) >= 10
+    for item in requirements:
+        assert item["status"] == "normative"
+        assert item["rule"].strip()
+        assert item["verification"].strip()
+        expected_scope = (
+            ["genesis", "reverse"]
+            if item["id"] != "SIS-017"
+            else ["genesis", "reverse", "lab", "aether-data"]
+        )
+        assert item["applies_to"] == expected_scope
+        assert (ROOT / item["source"]).is_file()
+
+
+def test_self_improvement_documentation_map_lists_all_specifications() -> None:
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    required = (
+        "SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md",
+        "AI_MODEL_ORCHESTRATION.md",
+        "AI_AGENT_ROLES_AND_RESPONSIBILITIES.md",
+        "SELF_IMPROVEMENT_LIFECYCLE.md",
+        "CAPABILITY_EVALUATION.md",
+        "EVOLUTION_MEMORY_AND_KNOWLEDGE.md",
+        "DOCUMENTATION_COMPLIANCE.md",
+        "SELF_IMPROVEMENT_REQUIREMENTS.json",
+        "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
+        "SELF_IMPROVEMENT_SYNC.md",
+        "SELF_IMPROVEMENT_SYNC.json",
+    )
+    for name in required:
+        assert name in index
+        assert (DOCS / name).is_file()
+
+
+def test_four_repository_sync_manifest_and_matrix() -> None:
+    manifest = json.loads((DOCS / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8"))
+    assert manifest["repositories"] == [
+        "ecooorg/Aether_Genesis",
+        "ecooorg/Aether_Reverse",
+        "ecooorg/Aether_Lab",
+        "ecooorg/Aether-data",
+    ]
+    assert manifest["schema_version"] == "1.1.0"
+    assert manifest["canonical_source"]["repository"] == "ecooorg/Aether"
+    assert manifest["canonical_source"]["mirror_repositories"] == manifest["repositories"]
+    assert manifest["shared_core"]["version"] == "v8"
+    assert manifest["shared_core"]["sha256"] == (
+        "2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36"
+    )
+    matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
+    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
+    assert "Aether-data" in matrix and "| Lab |" in matrix
+
+
+def test_aether_data_source_ceiling_matches_owner_authorization() -> None:
+    config = json.loads((ROOT / "config" / "size_limits.json").read_text(encoding="utf-8"))
+    from scripts.source_size_guard import DATA_CAP, MB
+
+    assert config["data_repo_mb"] == 500
+    assert DATA_CAP == 500 * MB
+
+
+def test_historical_docs_are_not_kept_in_the_public_repository() -> None:
+    assert not (ROOT / "archive").exists()
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    assert "private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`" in index
+
+
+def test_stage_b_shadow_policy_is_fail_closed_and_not_blanket_authorized() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "GO for every shadow task" not in agents
+    assert "shadow execution is disabled" in agents
+    assert "current gate state is NO-GO" in agents
+
+
+def test_cross_evolution_target_path_matches_current_workflow() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "isolated Reverse `arena_target/` copy" in agents
+    assert "isolated `arena_target/` copies in Aether_Reverse and Aether_Genesis" in agents
+    assert "Aether_Reverse/twin/" not in agents
+    assert "main/arena_target" in agents
+
+
+def test_genesis_arena_target_is_not_a_self_evolution_target() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "may be modified only by Reverse-originated patches" in agents
+    assert "must never receive Genesis self-target mutations" in agents
+
+
+def test_ai_only_documentation_entrypoint():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert not (ROOT / "README.md").exists()
+    assert "AI-only development and documentation contract" in agents
+    assert "Owner evaluates project state" in agents
+    assert "only through conversations with AI assistants" in agents
+    assert "AGENTS.md is the first and sole authoritative entry point" in agents
+
+
+def test_local_execution_queue_is_the_only_genesis_plan_and_no_local_roadmap_exists() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    audit_task = (DOCS / "INDEPENDENT_AI_SECURITY_AUDIT_TASK.md").read_text(encoding="utf-8")
+    assert not (DOCS / "ROADMAP.md").exists()
+    assert "sole local execution queue" in agents
+    assert "[NEXT.md](../NEXT.md)" in index
+    assert "docs/ROADMAP.md" not in next_doc
+    assert "capability/status ledger" not in next_doc
+    assert "signed checkpoints anchored in independently controlled storage" in next_doc
+    assert "separately operated evaluator service" in next_doc
+    assert "confidential benchmark corpus" in next_doc
+    assert "adversarial container-escape tests" in next_doc
+    assert "physical host power-loss and daemon-loss drills" in next_doc
+    assert "independent AI security audit" in next_doc
+    assert "NEXT.md" in audit_task

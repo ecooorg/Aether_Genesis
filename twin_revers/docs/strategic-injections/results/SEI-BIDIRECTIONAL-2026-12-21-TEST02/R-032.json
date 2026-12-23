@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "ebef4a921e4f9ed8585f474d5a06e3fa34cdc50473737fe3b99b1ffa3c3c7c02",
+  "edits": [
+    {
+      "find": "    components = {\n        \"gate\": gate,\n        \"ops\": _share(ops_m, ops.get(\"status\"), floor_matters=False),\n        \"wall\": _share(wall, shadow.get(\"status\"), floor_matters=True),\n        \"correctness_changed\": changed,\n    }",
+      "replace": "    cap_desc = str(details.get(\"capability_descriptor\") or \"default\")\n    components = {\n        \"gate\": gate,\n        \"ops\": _share(ops_m, ops.get(\"status\"), floor_matters=False),\n        \"wall\": _share(wall, shadow.get(\"status\"), floor_matters=True),\n        \"correctness_changed\": changed,\n        \"capability_descriptor\": cap_desc,\n    }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "4553e99071df9efb9fc7a5acd75cb1ab78ca52edd0da7c231e62b2a7dd87edc4",
+  "path": "aether/core/evolution_fitness.py",
+  "rationale": "Add capability-aligned MAP-Elites descriptor tracking to candidate fitness calculation without altering existing public functions or failing on malformed inputs.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-032",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 1830
+  }
+}

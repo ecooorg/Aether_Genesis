@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "6c7ae066f7e52fe10520c65ac39bb3031a8c064c0280c866071cf7dd21891c68",
+  "edits": [
+    {
+      "find": "def candidate_fitness(details):",
+      "replace": "def behavioral_archive_update(archive, candidate, behavior_key):\n    if not isinstance(archive, dict) or not isinstance(candidate, dict):\n        return archive\n    bk = str(behavior_key or \"default\")\n    score = float(candidate.get(\"score\", 0.0))\n    existing = archive.get(bk)\n    if existing is None or score > float(existing.get(\"score\", 0.0)):\n        archive[bk] = candidate\n    return archive\n\n\ndef candidate_fitness(details):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "4553e99071df9efb9fc7a5acd75cb1ab78ca52edd0da7c231e62b2a7dd87edc4",
+  "path": "aether/core/evolution_fitness.py",
+  "rationale": "Implement a deterministic behavioral quality-diversity archive helper within evolution_fitness.py to maintain diverse high-performing candidates without altering public interfaces or safety gates.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-031",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 1778
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "a2dde6e1a96fd3b46af7e35473c4fb2f152ec1697c078a4264514265fafb1866",
+  "edits": [
+    {
+      "find": "def summarize_storage_growth(snapshots, limit=100):",
+      "replace": "def summarize_mutation_effectiveness(records, limit=100):\n    \"\"\"Return noise-normalized mutation effectiveness metrics matching a versioned typed contract.\"\"\"\n    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:\n        raise ValueError(\"invalid_mutation_contract_limit\")\n    if not isinstance(records, (list, tuple)):\n        return {\n            \"schema\": \"aether_mutation_dashboard@1\", \"status\": \"insufficient_data\",\n            \"sample_count\": 0, \"mode\": \"read_only\", \"metrics\": {}\n        }\n    valid = []\n    for item in records[-limit:]:\n        if not isinstance(item, dict) or item.get(\"schema\") != \"aether_mutation_record@1\":\n            continue\n        try:\n            cost = item.get(\"cost_units\", 0)\n            outcome = item.get(\"outcome\", \"\")\n            if outcome not in (\"accepted\", \"rejected\", \"inconclusive\"):\n                continue\n            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:\n                continue\n            valid.append({\n                \"outcome\": outcome,\n                \"cost_units\": float(cost),\n                \"strategy\": str(item.get(\"strategy\", \"default\")),\n                \"seed\": item.get(\"seed\", 0),\n            })\n        except (TypeError, ValueError):\n            continue\n    total = len(valid)\n    if total == 0:\n        return {\n            \"schema\": \"aether_mutation_dashboard@1\", \"status\": \"insufficient_data\",\n            \"sample_count\": 0, \"mode\": \"read_only\", \"metrics\": {}\n        }\n    counts = {\"accepted\": 0, \"rejected\": 0, \"inconclusive\": 0}\n    total_cost = 0.0\n    for v in valid:\n        counts[v[\"outcome\"]] += 1\n        total_cost += v[\"cost_units\"]\n    return {\n        \"schema\": \"aether_mutation_dashboard@1\",\n        \"status\": \"measured\",\n        \"mode\": \"read_only\",\n        \"sample_count\": total,\n        \"acceptance_rate\": round(counts[\"accepted\"] / total, 4),\n        \"rejection_rate\": round(counts[\"rejected\"] / total, 4),\n        \"inconclusive_rate\": round(counts[\"inconclusive\"] / total, 4),\n        \"mean_cost_units\": round(total_cost / total, 2),\n        \"privacy\": \"aggregate_counts_and_costs_only\"\n    }\n\n\ndef summarize_storage_growth(snapshots, limit=100):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "23e517e083e89784ee039295a303a08cbe6655ecc25cb7ea281f5865f927557a",
+  "path": "aether/core/telemetry.py",
+  "rationale": "Implement mutation effectiveness dashboard contract supporting versioned typed telemetry, deterministic metrics, and resource bounds without exposing private content or modifying trust boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-078",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 3636
+  }
+}

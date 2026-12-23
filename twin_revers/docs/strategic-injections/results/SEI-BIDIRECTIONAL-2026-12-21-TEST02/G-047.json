@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "8c93ebf8f78f17b72960e665ca6e7f4a61752de0e0b7e220d950684c78b967d6",
+  "edits": [
+    {
+      "find": "    def verify(self) -> list[str]:",
+      "replace": "    def verify_lineage(self) -> list[str]:\n        problems: list[str] = []\n        seen_event_ids: set[str] = set()\n        parent_map: dict[str, str] = {}\n        try:\n            events, _ = self.snapshot()\n        except Exception as exc:\n            return [f\"lineage cannot be read: {exc}\"]\n        for idx, data in enumerate(events, start=1):\n            if not isinstance(data, dict):\n                problems.append(f\"event {idx}: payload must be an object\")\n                continue\n            event_id = data.get(\"event_id\")\n            if not isinstance(event_id, str) or not event_id:\n                problems.append(f\"event {idx}: missing or invalid event_id\")\n                continue\n            if event_id in seen_event_ids:\n                problems.append(f\"event {idx}: duplicate event_id {event_id}\")\n            seen_event_ids.add(event_id)\n            parent_id = data.get(\"parent_event_id\")\n            if parent_id is not None:\n                if not isinstance(parent_id, str):\n                    problems.append(f\"event {idx}: parent_event_id must be a string\")\n                elif parent_id not in seen_event_ids:\n                    problems.append(f\"event {idx}: references unknown or unlinked parent {parent_id}\")\n            source_sha = data.get(\"source_sha256\")\n            if source_sha is not None and (not isinstance(source_sha, str) or len(source_sha) != 64):\n                problems.append(f\"event {idx}: invalid source_sha256 format\")\n        return problems\n\n    def verify(self) -> list[str]:"
+    },
+    {
+      "find": "    def checkpoint(self) -> dict[str, Any]:\n        \"\"\"Return a verifiable local checkpoint; it is not a signed external anchor.\"\"\"\n        problems = self.verify()",
+      "replace": "    def checkpoint(self) -> dict[str, Any]:\n        \"\"\"Return a verifiable local checkpoint; it is not a signed external anchor.\"\"\"\n        problems = self.verify() + self.verify_lineage()"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+  "path": "src/aether_genesis/evidence.py",
+  "rationale": "Implement candidate lineage graph integrity validation within EvidenceLedger to verify lineage parentage, source SHA provenance, and append-only state transition sequences without breaking public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-047",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 5108
+  }
+}

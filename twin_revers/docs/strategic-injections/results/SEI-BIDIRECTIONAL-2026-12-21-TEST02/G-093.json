@@ -1,0 +1,41 @@
+{
+  "candidate_sha256": "d54ee4f2562d75112d057bb6a161e7ce8d7ea33d762186a47d0ed8472c930096",
+  "edits": [
+    {
+      "find": "def run(family: str, data: Path, twin: Path) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}}\n    messages = []",
+      "replace": "def run(family: str, data: Path, twin: Path, dry_run: bool = False) -> list[str]:\n    state_path = twin / \"APPLIED.json\"\n    if state_path.exists():\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n    else:\n        state = {\"schema\": \"twin-applied@1\", \"rounds\": {}, \"receipts\": {}}\n    messages = []"
+    },
+    {
+      "find": "        try:\n            patches = json.loads(result_path.read_text(encoding=\"utf-8\")).get(\"patches\") or {}\n        except (OSError, ValueError):\n            state[\"rounds\"][stamp] = {\"outcome\": \"bad_result_file\"}\n            continue",
+      "replace": "        try:\n            result_content = result_path.read_bytes()\n            result_hash = hashlib.sha256(result_content).hexdigest()\n            if result_hash in state.setdefault(\"receipts\", {}):\n                state[\"rounds\"][stamp] = {\"outcome\": \"idempotent_receipt\", \"receipt_hash\": result_hash}\n                continue\n            patches = json.loads(result_content.decode(\"utf-8\")).get(\"patches\") or {}\n        except (OSError, ValueError):\n            state[\"rounds\"][stamp] = {\"outcome\": \"bad_result_file\"}\n            continue"
+    },
+    {
+      "find": "        state[\"rounds\"][stamp] = entry\n    state_path.write_text(\n        json.dumps(state, indent=2, sort_keys=True) + \"\\n\",\n        encoding=\"utf-8\",\n    )\n    return messages",
+      "replace": "        state[\"rounds\"][stamp] = entry\n        if entry.get(\"outcome\") == \"applied\":\n            state.setdefault(\"receipts\", {})[result_hash] = {\"patch\": entry.get(\"patch\"), \"stamp\": stamp}\n    if not dry_run:\n        state_path.write_text(\n            json.dumps(state, indent=2, sort_keys=True) + \"\\n\",\n            encoding=\"utf-8\",\n        )\n    return messages"
+    },
+    {
+      "find": "def main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])\n    parser.add_argument(\"--family\", choices=[\"reverse\", \"genesis\"], required=True)\n    parser.add_argument(\"--data\", type=Path, required=True)\n    parser.add_argument(\"--twin\", type=Path, default=Path(\"twin\"))\n    args = parser.parse_args(argv)\n    for message in run(args.family, args.data, args.twin):\n        print(message)\n    return 0",
+      "replace": "def main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])\n    parser.add_argument(\"--family\", choices=[\"reverse\", \"genesis\"], required=True)\n    parser.add_argument(\"--data\", type=Path, required=True)\n    parser.add_argument(\"--twin\", type=Path, default=Path(\"twin\"))\n    parser.add_argument(\"--dry-run\", action=\"store_true\")\n    args = parser.parse_args(argv)\n    for message in run(args.family, args.data, args.twin, dry_run=args.dry_run):\n        print(message)\n    return 0"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Implement idempotent twin patch receipts by recording receipt hashes and supporting dry-run/idempotency checks in APPLIED.json state.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-093",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3384
+  }
+}

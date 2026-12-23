@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "24352c0c9639d652676def839460554179e5a7766fe3a436eaaa378be54b3407",
+  "edits": [
+    {
+      "find": "def shadow_plan_report(candidates):",
+      "replace": "def compile_goal_experiment(goal):\n    if not isinstance(goal, str) or not goal.strip():\n        return {\"compiled\": False, \"reason\": \"invalid_goal\"}\n    return {\n        \"version\": \"1.0.0\",\n        \"compiled\": True,\n        \"goal\": goal.strip(),\n        \"strategy\": \"bounded_synthesis\",\n        \"constraints\": {\"resource_limit\": True, \"isolation\": \"twin_workspace\"}\n    }\n\n\ndef shadow_plan_report(candidates):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Add a bounded natural-language goal to experiment compiler helper function inside trace_planner.py that converts textual goals into structured experiment specs while preserving all existing public interfaces, types, and shadow planning behavior.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-081",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 1976
+  }
+}

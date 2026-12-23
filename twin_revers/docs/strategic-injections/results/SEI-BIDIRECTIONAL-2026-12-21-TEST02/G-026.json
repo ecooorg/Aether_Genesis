@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "3d177ad9547e7685d50ba527c6b9024d0898194539bc4427481c0c418915ef64",
+  "edits": [
+    {
+      "find": "class StrategySummary:\n    strategy_id: str\n    task_family: str\n    sample_count: int\n    mean_score: float\n    success_rate: float\n    mean_cost_seconds: float",
+      "replace": "class StrategySummary:\n    strategy_id: str\n    task_family: str\n    sample_count: int\n    mean_score: float\n    success_rate: float\n    mean_cost_seconds: float\n    negative_count: int = 0\n    negative_lesson_summary: str = \"\"\n    uncertainty_score: float = 0.0"
+    },
+    {
+      "find": "    def summarize_strategy(\n        self, strategy_id: str, task_family: str\n    ) -> StrategySummary:\n        if not strategy_id.strip() or not task_family.strip():\n            raise ValueError(\"strategy and task-family identities are required\")\n        all_outcomes = [\n            event[\"payload\"]\n            for event in self._events()\n            if event.get(\"event_type\") == \"meta.strategy.outcome.recorded\"\n            and event.get(\"payload\", {}).get(\"strategy_id\") == strategy_id\n            and event.get(\"payload\", {}).get(\"task_family\") == task_family\n        ]\n        outcomes = [\n            item for item in all_outcomes if item.get(\"status\") in {\"passed\", \"failed\"}\n        ]\n        mean_cost = (\n            sum(float(item[\"cost_seconds\"]) for item in all_outcomes) / len(all_outcomes)\n            if all_outcomes else 1.0\n        )\n        if not outcomes:\n            return StrategySummary(strategy_id, task_family, 0, 0.5, 0.5, mean_cost)\n        return StrategySummary(\n            strategy_id=strategy_id,\n            task_family=task_family,\n            sample_count=len(outcomes),\n            mean_score=sum(float(item[\"score\"]) for item in outcomes) / len(outcomes),\n            success_rate=sum(item[\"status\"] == \"passed\" for item in outcomes) / len(outcomes),\n            mean_cost_seconds=mean_cost,\n        )",
+      "replace": "    def summarize_strategy(\n        self, strategy_id: str, task_family: str\n    ) -> StrategySummary:\n        if not strategy_id.strip() or not task_family.strip():\n            raise ValueError(\"strategy and task-family identities are required\")\n        all_outcomes = [\n            event[\"payload\"]\n            for event in self._events()\n            if event.get(\"event_type\") == \"meta.strategy.outcome.recorded\"\n            and event.get(\"payload\", {}).get(\"strategy_id\") == strategy_id\n            and event.get(\"payload\", {}).get(\"task_family\") == task_family\n        ]\n        outcomes = [\n            item for item in all_outcomes if item.get(\"status\") in {\"passed\", \"failed\"}\n        ]\n        negatives = [\n            item for item in all_outcomes if item.get(\"status\") in {\"failed\", \"timed_out\", \"cancelled\"}\n        ]\n        mean_cost = (\n            sum(float(item[\"cost_seconds\"]) for item in all_outcomes) / len(all_outcomes)\n            if all_outcomes else 1.0\n        )\n        n_samples = len(outcomes)\n        uncertainty = 1.0 / math.sqrt(n_samples + 1.0)\n        lesson = f\"{len(negatives)} negative or non-passing outcomes recorded.\" if negatives else \"\"\n        if not outcomes:\n            return StrategySummary(strategy_id, task_family, 0, 0.5, 0.5, mean_cost, len(negatives), lesson, 1.0)\n        return StrategySummary(\n            strategy_id=strategy_id,\n            task_family=task_family,\n            sample_count=n_samples,\n            mean_score=sum(float(item[\"score\"]) for item in outcomes) / n_samples,\n            success_rate=sum(item[\"status\"] == \"passed\" for item in outcomes) / n_samples,\n            mean_cost_seconds=mean_cost,\n            negative_count=len(negatives),\n            negative_lesson_summary=lesson,\n            uncertainty_score=uncertainty,\n        )"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "70d9cb59a273b62d61717a2899f8cbd9b01ee6d3325f518a2734358a84b31941",
+  "path": "src/aether_genesis/meta_learning.py",
+  "rationale": "Implement negative-result retention, retrieval, family-scoped priors, and uncertainty calibration within MetaLearningEngine while preserving all interfaces and type signatures.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-026",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 5987
+  }
+}

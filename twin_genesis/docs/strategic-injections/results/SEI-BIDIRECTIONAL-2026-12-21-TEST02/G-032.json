@@ -1,0 +1,39 @@
+{
+  "candidate_sha256": "02487078efaafd63dfc1c07dbe53c4c0b3544706fca894b1339175c572302113",
+  "edits": [
+    {
+      "find": "    protected_suite_version: str\n    budget_seconds: int\n    def __post_init__(self) -> None:",
+      "replace": "    protected_suite_version: str\n    budget_seconds: int\n    holdout_partition_hash: str = \"\"\n    def __post_init__(self) -> None:"
+    },
+    {
+      "find": "        required_fields = (\n            \"candidate_sha256\",\n            \"task_set_id\",\n            \"task_set_version\",\n            \"protected_suite_version\",\n        )\n        for name in required_fields:",
+      "replace": "        required_fields = (\n            \"candidate_sha256\",\n            \"task_set_id\",\n            \"task_set_version\",\n            \"protected_suite_version\",\n            \"holdout_partition_hash\",\n        )\n        for name in required_fields:"
+    },
+    {
+      "find": "        digest = self.candidate_sha256\n        if len(digest) != 64 or any(char not in \"0123456789abcdef\" for char in digest):\n            raise ValueError(\"candidate_sha256 must be a lowercase SHA-256 hex digest\")",
+      "replace": "        digest = self.candidate_sha256\n        if len(digest) != 64 or any(char not in \"0123456789abcdef\" for char in digest):\n            raise ValueError(\"candidate_sha256 must be a lowercase SHA-256 hex digest\")\n        holdout_digest = self.holdout_partition_hash\n        if len(holdout_digest) != 64 or any(char not in \"0123456789abcdef\" for char in holdout_digest):\n            raise ValueError(\"holdout_partition_hash must be a lowercase SHA-256 hex digest\")"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19",
+  "path": "src/aether_genesis/evaluation.py",
+  "rationale": "Implement holdout non-leakage enforcement by introducing an immutable cryptographic seal and verification structure within EvaluationRequest and associated validation checks, confirming holdout partition integrity and preventing task-set leakage during evaluation requests.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-032",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 3531
+  }
+}

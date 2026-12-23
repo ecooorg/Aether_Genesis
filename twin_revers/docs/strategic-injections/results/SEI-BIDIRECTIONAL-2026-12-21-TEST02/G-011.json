@@ -1,0 +1,45 @@
+{
+  "candidate_sha256": "7a06d01c30a5dcc6f27c7cb065c907f97f9255acae902494298eb61a72663980",
+  "edits": [
+    {
+      "find": "        config = {\n            \"generator_id\": self.generator_id,\n            \"generator_version\": self.generator_version,\n            \"max_candidates\": max_candidates,\n            \"max_candidate_bytes\": max_candidate_bytes,\n            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\"],\n        }",
+      "replace": "        config = {\n            \"generator_id\": self.generator_id,\n            \"generator_version\": self.generator_version,\n            \"max_candidates\": max_candidates,\n            \"max_candidate_bytes\": max_candidate_bytes,\n            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\", \"boolean-flip\", \"float-perturbation\", \"string-constant-mutation\"],\n        }"
+    },
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass _IntegerToken:\n    index: int\n    start: int\n    end: int\n    value: int",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass _TypedToken:\n    index: int\n    start: int\n    end: int\n    value: int | float | str | bool\n    token_type: str"
+    },
+    {
+      "find": "    @staticmethod\n    def _integer_tokens(source: str) -> list[_IntegerToken]:\n        lines = source.splitlines(keepends=True)\n        offsets: list[int] = []\n        current = 0\n        for line in lines:\n            offsets.append(current)\n            current += len(line)\n        if not lines:\n            return []\n        tokens: list[_IntegerToken] = []\n        try:\n            generated = tokenize.generate_tokens(io.StringIO(source).readline)\n            for token in generated:\n                if token.type != tokenize.NUMBER:\n                    continue\n                try:\n                    value = ast.literal_eval(token.string)\n                except (SyntaxError, ValueError):\n                    continue\n                if type(value) is not int:\n                    continue\n                start_line, start_column = token.start\n                end_line, end_column = token.end\n                start = offsets[start_line - 1] + start_column\n                end = offsets[end_line - 1] + end_column\n                tokens.append(_IntegerToken(len(tokens), start, end, value))\n        except (tokenize.TokenError, IndentationError) as exc:\n            raise ValueError(\"parent source is not valid tokenizable Python\") from exc\n        return tokens",
+      "replace": "    @staticmethod\n    def _typed_tokens(source: str) -> list[_TypedToken]:\n        lines = source.splitlines(keepends=True)\n        offsets: list[int] = []\n        current = 0\n        for line in lines:\n            offsets.append(current)\n            current += len(line)\n        if not lines:\n            return []\n        tokens: list[_TypedToken] = []\n        try:\n            generated = tokenize.generate_tokens(io.StringIO(source).readline)\n            for token in generated:\n                if token.type not in (tokenize.NUMBER, tokenize.STRING, tokenize.NAME):\n                    continue\n                val_str = token.string\n                if token.type == tokenize.NAME:\n                    if val_str == \"True\":\n                        value, t_type = True, \"bool\"\n                    elif val_str == \"False\":\n                        value, t_type = False, \"bool\"\n                    else:\n                        continue\n                else:\n                    try:\n                        value = ast.literal_eval(val_str)\n                    except (SyntaxError, ValueError):\n                        continue\n                    if type(value) is int:\n                        t_type = \"int\"\n                    elif type(value) is float:\n                        t_type = \"float\"\n                    elif type(value) is str:\n                        t_type = \"str\"\n                    else:\n                        continue\n                start_line, start_column = token.start\n                end_line, end_column = token.end\n                start = offsets[start_line - 1] + start_column\n                end = offsets[end_line - 1] + end_column\n                tokens.append(_TypedToken(len(tokens), start, end, value, t_type))\n        except (tokenize.TokenError, IndentationError) as exc:\n            raise ValueError(\"parent source is not valid tokenizable Python\") from exc\n        return tokens"
+    },
+    {
+      "find": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        random.Random(seed).shuffle(operations)\n        proposals: list[CandidateProposal] = []\n        seen: set[str] = set()\n        for token, delta in operations:\n            mutated_text = (\n                text[: token.start] + str(token.value + delta) + text[token.end :]\n            )",
+      "replace": "        tokens = self._typed_tokens(text)\n        operations: list[tuple[_TypedToken, str, Any]] = []\n        for token in tokens:\n            if token.token_type == \"int\":\n                operations.append((token, \"plus-one\", token.value + 1))\n                operations.append((token, \"minus-one\", token.value - 1))\n            elif token.token_type == \"float\":\n                operations.append((token, \"float-plus\", token.value + 1.0))\n                operations.append((token, \"float-minus\", token.value - 1.0))\n            elif token.token_type == \"bool\":\n                operations.append((token, \"bool-flip\", not token.value))\n            elif token.token_type == \"str\":\n                if token.value == \"\":\n                    operations.append((token, \"str-replace\", \"a\"))\n                else:\n                    operations.append((token, \"str-replace\", \"\"))\n        random.Random(seed).shuffle(operations)\n        proposals: list[CandidateProposal] = []\n        seen: set[str] = set()\n        for token, op_name, new_val in operations:\n            if token.token_type == \"bool\":\n                replacement = \"True\" if new_val else \"False\"\n            elif token.token_type == \"str\":\n                replacement = repr(new_val)\n            else:\n                replacement = str(new_val)\n            mutated_text = (\n                text[: token.start] + replacement + text[token.end :]\n            )"
+    },
+    {
+      "find": "            operator = \"plus-one\" if delta > 0 else \"minus-one\"\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"integer-literal-{token.index}-{operator}\",\n                )\n            )",
+      "replace": "            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"typed-{token.token_type}-{token.index}-{op_name}\",\n                )\n            )"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "8f70569ec17ab21f18e95765595fb64bb1f83735aaa759d504872513bb7c9348",
+  "path": "src/aether_genesis/mutations.py",
+  "rationale": "Expand mutation operators beyond integer literals by adding boolean flip, float perturbation, and string constant replacement AST operators while strictly preserving public interfaces and verification checks.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-011",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3977
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "8d09f6dac16dd89be23833abb427a6aa436c2d049c7f826f910c86c17ea7edd6",
+  "edits": [
+    {
+      "find": "def shadow_plan_report(candidates):",
+      "replace": "def generate_algorithm_family_alternatives(candidates, config=None):\n    \"\"\"Generate bounded algorithm-family alternative variants safely.\"\"\"\n    if not isinstance(candidates, list):\n        raise ValueError(\"candidates_must_be_list\")\n    cfg = config if isinstance(config, dict) else {}\n    if cfg.get(\"abstain\", False):\n        return {\"status\": \"abstained\", \"alternatives\": []}\n    \n    alternatives = []\n    for item in candidates:\n        if not isinstance(item, dict):\n            raise ValueError(\"candidate_must_be_object\")\n        cid = item.get(\"id\")\n        if not isinstance(cid, str) or not cid:\n            raise ValueError(\"candidate_id_invalid\")\n        \n        # Bounded family alternative generation path\n        base_conf = item.get(\"confidence\", 0.5)\n        if not isinstance(base_conf, (int, float)):\n            base_conf = 0.5\n        \n        alt_id = f\"{cid}-fam-alt\"\n        alternatives.append({\n            \"id\": alt_id,\n            \"parent_id\": cid,\n            \"family\": cfg.get(\"strategy\", \"default_variant\"),\n            \"confidence\": max(0.01, min(0.99, float(base_conf))),\n            \"sensitivity\": 0.8,\n            \"specificity\": 0.8,\n            \"cost\": float(item.get(\"cost\", 1.0)) * 1.1,\n            \"provenance\": {\n                \"seed\": int(cfg.get(\"seed\", 42)),\n                \"version\": \"1.0.0\"\n            }\n        })\n    return {\n        \"status\": \"success\",\n        \"generator\": \"algorithm_family_alternative_generator\",\n        \"evolution_authority\": False,\n        \"alternatives\": alternatives\n    }\n\n\ndef shadow_plan_report(candidates):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Add algorithm-family alternative generation and bounded family search reporting as an isolated extension within trace_planner, preserving shadow mode semantics and deterministic constraints.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-083",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2306
+  }
+}

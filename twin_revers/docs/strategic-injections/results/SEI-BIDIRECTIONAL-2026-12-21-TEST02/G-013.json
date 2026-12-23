@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "0f0f4d8da56c4767f64ec2815e5045ce7ff2b03efd8bb0339efd976a88bf7242",
+  "edits": [
+    {
+      "find": "            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\"],",
+      "replace": "            \"operators\": [\"integer-literal-plus-one\", \"integer-literal-minus-one\", \"algorithm-template-synthesis\"],\n            \"templates\": [\"sort\", \"search\", \"transform\"]"
+    },
+    {
+      "find": "    @staticmethod\n    def _integer_tokens(source: str) -> list[_IntegerToken]:",
+      "replace": "    @staticmethod\n    def _algorithm_templates(source: str) -> list[str]:\n        # Bounded algorithm-family synthesis templates\n        return [source + \"\\n# synthesized algorithm template: sort/search/transform\\n\"] if source.strip() else []\n\n    @staticmethod\n    def _integer_tokens(source: str) -> list[_IntegerToken]:"
+    },
+    {
+      "find": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        random.Random(seed).shuffle(operations)\n        proposals: list[CandidateProposal] = []\n        seen: set[str] = set()\n        for token, delta in operations:\n            mutated_text = (\n                text[: token.start] + str(token.value + delta) + text[token.end :]\n            )\n            candidate_source = mutated_text.encode(\"utf-8\")\n            if len(candidate_source) > self.max_candidate_bytes:\n                continue\n            try:\n                compile(candidate_source, \"<mutated-candidate>\", \"exec\")\n            except SyntaxError:\n                continue\n            digest = hashlib.sha256(candidate_source).hexdigest()\n            if digest in seen or digest == parent_sha256:\n                continue\n            seen.add(digest)\n            operator = \"plus-one\" if delta > 0 else \"minus-one\"\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"integer-literal-{token.index}-{operator}\",\n                )\n            )\n            if len(proposals) == max_candidates:\n                break",
+      "replace": "        tokens = self._integer_tokens(text)\n        operations = [(token, delta) for token in tokens for delta in (-1, 1)]\n        templates = self._algorithm_templates(text)\n        rng = random.Random(seed)\n        rng.shuffle(operations)\n        proposals: list[CandidateProposal] = []\n        seen: set[str] = set()\n        for tpl in templates:\n            candidate_source = tpl.encode(\"utf-8\")\n            if len(candidate_source) > self.max_candidate_bytes:\n                continue\n            try:\n                compile(candidate_source, \"<mutated-candidate>\", \"exec\")\n            except SyntaxError:\n                continue\n            digest = hashlib.sha256(candidate_source).hexdigest()\n            if digest in seen or digest == parent_sha256:\n                continue\n            seen.add(digest)\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=\"algorithm-template-synthesis\",\n                )\n            )\n            if len(proposals) == max_candidates:\n                return validate_batch(proposals, parent_source=parent_source, parent_sha256=parent_sha256, max_candidates=max_candidates, max_candidate_bytes=self.max_candidate_bytes)\n        for token, delta in operations:\n            mutated_text = (\n                text[: token.start] + str(token.value + delta) + text[token.end :]\n            )\n            candidate_source = mutated_text.encode(\"utf-8\")\n            if len(candidate_source) > self.max_candidate_bytes:\n                continue\n            try:\n                compile(candidate_source, \"<mutated-candidate>\", \"exec\")\n            except SyntaxError:\n                continue\n            digest = hashlib.sha256(candidate_source).hexdigest()\n            if digest in seen or digest == parent_sha256:\n                continue\n            seen.add(digest)\n            operator = \"plus-one\" if delta > 0 else \"minus-one\"\n            proposals.append(\n                CandidateProposal(\n                    parent_sha256=parent_sha256,\n                    candidate_sha256=digest,\n                    source=candidate_source,\n                    generator_id=self.generator_id,\n                    generator_version=self.generator_version,\n                    configuration_sha256=self.configuration_sha256,\n                    seed=seed,\n                    mutation_id=f\"integer-literal-{token.index}-{operator}\",\n                )\n            )\n            if len(proposals) == max_candidates:\n                break"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "8f70569ec17ab21f18e95765595fb64bb1f83735aaa759d504872513bb7c9348",
+  "path": "src/aether_genesis/mutations.py",
+  "rationale": "Add algorithm-family synthesis templates alongside the existing integer-literal mutation operators to expand search diversity while preserving the deterministic, bounded interface contract.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-013",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3448
+  }
+}

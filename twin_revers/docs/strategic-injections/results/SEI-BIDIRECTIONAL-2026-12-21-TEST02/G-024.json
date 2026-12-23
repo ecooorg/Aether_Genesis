@@ -1,0 +1,45 @@
+{
+  "candidate_sha256": "ea184a5ca303af9a0774f8f313dd734394d89c7dc9732a2c1c186f0192b7b8ba",
+  "edits": [
+    {
+      "find": "class AdaptiveBudgetAllocator:\n    \"\"\"Allocate bounded experiment slots with a cost-normalized UCB heuristic.\"\"\"",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass BayesianPrior:\n    alpha: float = 1.0\n    beta: float = 1.0\n\n    def __post_init__(self) -> None:\n        if self.alpha <= 0 or self.beta <= 0:\n            raise ValueError(\"prior parameters must be positive\")\n\n\nclass AdaptiveBudgetAllocator:\n    \"\"\"Allocate bounded experiment slots with a cost-normalized UCB or Bayesian adaptive heuristic.\"\"\""
+    },
+    {
+      "find": "    def allocate(\n        self,\n        summaries: Sequence[StrategySummary],\n        *,\n        total_budget_seconds: float,\n        max_experiments: int,\n        exploration_weight: float = 0.5,\n    ) -> tuple[BudgetAllocation, ...]:",
+      "replace": "    def allocate(\n        self,\n        summaries: Sequence[StrategySummary],\n        *,\n        total_budget_seconds: float,\n        max_experiments: int,\n        exploration_weight: float = 0.5,\n        use_bayesian: bool = False,\n        family_prior: BayesianPrior | None = None,\n    ) -> tuple[BudgetAllocation, ...]:"
+    },
+    {
+      "find": "        total_samples = sum(item.sample_count for item in summaries)\n        for _ in range(max_experiments - sum(counts.values())):",
+      "replace": "        total_samples = sum(item.sample_count for item in summaries)\n        prior = family_prior or BayesianPrior()\n        for _ in range(max_experiments - sum(counts.values())):\n            feasible = [\n                item for item in ordered\n                if spent + item.mean_cost_seconds <= total_budget_seconds\n            ]\n            if not feasible:\n                break\n\n            if use_bayesian:\n                def priority(item: StrategySummary) -> float:\n                    obs = item.sample_count + counts[item.strategy_id]\n                    successes = round(item.mean_score * item.sample_count) if item.sample_count > 0 else 0\n                    successes += round(item.mean_score * counts[item.strategy_id])\n                    a = prior.alpha + successes\n                    b = prior.beta + obs - successes\n                    # Thompson sampling / posterior mean plus uncertainty bonus\n                    expected = a / (a + b)\n                    variance = (a * b) / ((a + b) ** 2 * (a + b + 1))\n                    uncertainty = exploration_weight * math.sqrt(max(0.0, variance))\n                    return (expected + uncertainty) / item.mean_cost_seconds\n            else:\n                def priority(item: StrategySummary) -> float:\n                    observations = item.sample_count + counts[item.strategy_id]\n                    bonus = exploration_weight * math.sqrt(\n                        math.log(total_samples + sum(counts.values()) + 2)\n                        / (observations + 1)\n                    )\n                    return (item.mean_score + bonus) / item.mean_cost_seconds\n\n            selected = max(feasible, key=lambda item: (priority(item), item.strategy_id))\n            counts[selected.strategy_id] += 1\n            spent += selected.mean_cost_seconds"
+    },
+    {
+      "find": "            def priority(item: StrategySummary) -> float:\n                observations = item.sample_count + counts[item.strategy_id]\n                bonus = exploration_weight * math.sqrt(\n                    math.log(total_samples + sum(counts.values()) + 2)\n                    / (observations + 1)\n                )\n                return (item.mean_score + bonus) / item.mean_cost_seconds\n\n            selected = max(feasible, key=lambda item: (priority(item), item.strategy_id))\n            counts[selected.strategy_id] += 1\n            spent += selected.mean_cost_seconds",
+      "replace": ""
+    },
+    {
+      "find": "    def allocate_budget(\n        self,\n        summaries: Sequence[StrategySummary],\n        *,\n        total_budget_seconds: float,\n        max_experiments: int,\n        exploration_weight: float = 0.5,\n    ) -> tuple[BudgetAllocation, ...]:\n        allocations = self.allocator.allocate(\n            summaries,\n            total_budget_seconds=total_budget_seconds,\n            max_experiments=max_experiments,\n            exploration_weight=exploration_weight,\n        )",
+      "replace": "    def allocate_budget(\n        self,\n        summaries: Sequence[StrategySummary],\n        *,\n        total_budget_seconds: float,\n        max_experiments: int,\n        exploration_weight: float = 0.5,\n        use_bayesian: bool = False,\n        family_prior: dict[str, float] | None = None,\n    ) -> tuple[BudgetAllocation, ...]:\n        bp = BayesianPrior(alpha=family_prior.get(\"alpha\", 1.0), beta=family_prior.get(\"beta\", 1.0)) if family_prior else None\n        allocations = self.allocator.allocate(\n            summaries,\n            total_budget_seconds=total_budget_seconds,\n            max_experiments=max_experiments,\n            exploration_weight=exploration_weight,\n            use_bayesian=use_bayesian,\n            family_prior=bp,\n        )"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "70d9cb59a273b62d61717a2899f8cbd9b01ee6d3325f518a2734358a84b31941",
+  "path": "src/aether_genesis/meta_learning.py",
+  "rationale": "Add Bayesian adaptive budget allocation and posterior uncertainty modeling alongside existing UCB heuristics in src/aether_genesis/meta_learning.py, preserving all public interfaces, validation rules, and error contracts.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-024",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 6251
+  }
+}

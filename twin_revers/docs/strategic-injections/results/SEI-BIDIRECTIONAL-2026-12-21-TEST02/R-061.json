@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "f39a42af8e57683689575d0736cd9bf36061e435d2f5c906b865fc2f6321c57f",
+  "edits": [
+    {
+      "find": "PUBLICATION_PSI_LIMIT = 0.15",
+      "replace": "PUBLICATION_PSI_LIMIT = 0.15\nEXPLICIT_TWIN_PATH_ALLOWLIST = (\"aether/twin/\", \"tests/twin/\")"
+    },
+    {
+      "find": "def evaluate_publication_gate(evidence_items, measurements):",
+      "replace": "def evaluate_publication_gate(evidence_items, measurements):\n    path = measurements.get(\"path\") if isinstance(measurements, dict) else None\n    if path is not None and not any(isinstance(path, str) and path.startswith(prefix) for prefix in EXPLICIT_TWIN_PATH_ALLOWLIST):\n        return _rejected(\"explicit_twin_path_policy_violated\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3",
+  "path": "aether/core/publication_gate.py",
+  "rationale": "Implement explicit twin path policy replacing wildcard paths in publication gate and evidence validation checks.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-061",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2498
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "7107fe270dc6671508d46a6f732f23b98decce65cc19268f158de0d984ebfefe",
+  "edits": [
+    {
+      "find": "def summarize_storage_growth(snapshots, limit=100):",
+      "replace": "def replay_arena_manifest(manifest, snapshots=None):\n    \"\"\"Execute an immutable-manifest arena replay with bounded provenance checks.\"\"\"\n    if not isinstance(manifest, dict) or manifest.get(\"schema\") != \"aether_arena_manifest@1\":\n        return {\"schema\": \"aether_arena_replay@1\", \"status\": \"invalid_manifest\"}\n    seed = manifest.get(\"seed\")\n    if isinstance(seed, bool) or not isinstance(seed, int):\n        return {\"schema\": \"aether_arena_replay@1\", \"status\": \"invalid_seed\"}\n    if snapshots is None:\n        snapshots = []\n    growth = summarize_storage_growth(snapshots, limit=min(100, max(2, len(snapshots) or 2)))\n    return {\n        \"schema\": \"aether_arena_replay@1\",\n        \"status\": \"replayed\" if growth.get(\"status\") in (\"measured\", \"insufficient_data\") else \"abstained\",\n        \"manifest_id\": manifest.get(\"id\"),\n        \"seed\": seed,\n        \"growth_summary\": growth,\n    }\n\n\ndef summarize_storage_growth(snapshots, limit=100):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "23e517e083e89784ee039295a303a08cbe6655ecc25cb7ea281f5865f927557a",
+  "path": "aether/core/telemetry.py",
+  "rationale": "Add immutable-manifest arena replay support for verified telemetry runs and deterministic evaluation contracts.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-073",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 2,
+    "tokens": 3252
+  }
+}

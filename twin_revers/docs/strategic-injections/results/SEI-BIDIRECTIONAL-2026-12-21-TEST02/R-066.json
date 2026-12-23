@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "9d19daf3f92b3afbe7e3927ee0316c1e5a7a9784d0a080a2cc75782a58e6f69a",
+  "edits": [
+    {
+      "find": "def evaluate_publication_gate(evidence_items, measurements):",
+      "replace": "import re\n\n_SECRET_PATTERNS = [\n    re.compile(r\"api[_-]?key\", re.IGNORECASE),\n    re.compile(r\"secret\", re.IGNORECASE),\n    re.compile(r\"password\", re.IGNORECASE),\n    re.compile(r\"bearer\\s+[a-zA-Z0-9_\\-\\.]+\", re.IGNORECASE),\n    re.compile(r\"sk-[a-zA-Z0-9]{20,}\", re.IGNORECASE),\n]\n\ndef _contains_secrets(obj):\n    if isinstance(obj, str):\n        return any(p.search(obj) for p in _SECRET_PATTERNS)\n    if isinstance(obj, dict):\n        return any(_contains_secrets(k) or _contains_secrets(v) for k, v in obj.items())\n    if isinstance(obj, (list, tuple, set)):\n        return any(_contains_secrets(item) for item in obj)\n    return False\n\ndef evaluate_publication_gate(evidence_items, measurements):\n    if _contains_secrets(evidence_items) or _contains_secrets(measurements):\n        return _rejected(\"secret_or_private_data_detected\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3",
+  "path": "aether/core/publication_gate.py",
+  "rationale": "Implement secret and private-data scan before artifact upload by scanning evidence items and measurements for common secret patterns and private tokens in a fail-closed manner.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-066",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2623
+  }
+}

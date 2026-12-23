@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "6089fa424800e20055db5e4c504226cd79b92250e0552c2c2ffc866e9afd4794",
+  "edits": [
+    {
+      "find": "def retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None):",
+      "replace": "def extract_verified_technique(patch_id, accepted_evidence_id, technique_name, details):\n    if not isinstance(patch_id, str) or not patch_id.strip():\n        raise ValueError(\"patch_id_required\")\n    if not isinstance(technique_name, str) or not technique_name.strip():\n        raise ValueError(\"technique_name_required\")\n    return {\n        \"schema\": \"verified_technique@1\",\n        \"patch_id\": patch_id.strip(),\n        \"accepted_evidence_id\": accepted_evidence_id,\n        \"technique_name\": technique_name.strip(),\n        \"details\": details or {},\n        \"status\": \"extracted\"\n    }\n\n\ndef retrieve_lessons(target_component, metric_id, max_uncertainty=0.5, limit=10, now=None, task_family=None, evaluator_epoch=None):"
+    },
+    {
+      "find": "        applicable_target = applicability.get(\"target_component\", target_component)\n        applicable_metric = applicability.get(\"metric_id\", metric_id)\n        if (\n            record.get(\"schema\") != \"reflexion@1\"\n            or record.get(\"status\") != \"active\"\n            or expires <= current\n            or uncertainty > threshold\n            or not record.get(\"evidence_ids\")\n            or record.get(\"target_component\") != target_component\n            or record.get(\"metric_id\") != metric_id\n            or applicable_target not in {target_component, \"*\"}\n            or applicable_metric not in {metric_id, \"*\"}\n        ):\n            continue",
+      "replace": "        applicable_target = applicability.get(\"target_component\", target_component)\n        applicable_metric = applicability.get(\"metric_id\", metric_id)\n        if task_family is not None and applicability.get(\"task_family\") not in {None, task_family, \"*\"}:\n            continue\n        if evaluator_epoch is not None and applicability.get(\"evaluator_epoch\") not in {None, evaluator_epoch, \"*\"}:\n            continue\n        if (\n            record.get(\"schema\") != \"reflexion@1\"\n            or record.get(\"status\") != \"active\"\n            or expires <= current\n            or uncertainty > threshold\n            or not record.get(\"evidence_ids\")\n            or record.get(\"target_component\") != target_component\n            or record.get(\"metric_id\") != metric_id\n            or applicable_target not in {target_component, \"*\"}\n            or applicable_metric not in {metric_id, \"*\"}\n        ):\n            continue"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617",
+  "path": "aether/core/reflexion.py",
+  "rationale": "Add verified technique extraction helper and retrieval filtering supporting task family and evaluator epoch match for accepted patches.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-028",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 2,
+    "tokens": 3259
+  }
+}

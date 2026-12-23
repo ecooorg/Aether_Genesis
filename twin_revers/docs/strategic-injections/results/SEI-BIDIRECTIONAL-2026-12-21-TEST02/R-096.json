@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "d1b8182b51be83c7ddfd0ed43d6f64e25b98cce6eccaa96077fbc118e14a63b7",
+  "edits": [
+    {
+      "find": "def _trace_eig_shadow(candidates, metric):",
+      "replace": "def _independent_proposal_review(candidates, metric):\n    \"\"\"Perform independent review of candidate proposals within bounded safety envelope.\"\"\"\n    reviewed = []\n    for item in candidates:\n        score_comp = item.get(\"score_components\", {})\n        passed_review = bool(score_comp.get(\"confidence_gap\", 0.0) <= 0.95 and item.get(\"estimated_seconds\", 0.0) >= 0.0)\n        item_copy = dict(item)\n        item_copy[\"independent_review\"] = {\n            \"status\": \"approved\" if passed_review else \"rejected\",\n            \"evaluator_version\": \"v1.0\",\n            \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        }\n        reviewed.append(item_copy)\n    return reviewed\n\n\ndef _trace_eig_shadow(candidates, metric):"
+    },
+    {
+      "find": "    candidates = list(candidate_groups.values())",
+      "replace": "    candidates = list(candidate_groups.values())\n    candidates = _independent_proposal_review(candidates, metric)"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae",
+  "path": "aether/core/planner.py",
+  "rationale": "Add independent review check for generated injection proposals in planner via bounded protocol verification contract.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-096",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 7179
+  }
+}

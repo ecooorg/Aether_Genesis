@@ -1,0 +1,41 @@
+{
+  "candidate_sha256": "6b4a75f9349916f79f449ccf5c31382e8d14e8a83d7e621ddfc4a697ebede5d4",
+  "edits": [
+    {
+      "find": "@dataclass(frozen=True, slots=True)\nclass StrategySummary:\n    strategy_id: str\n    task_family: str\n    sample_count: int\n    mean_score: float\n    success_rate: float\n    mean_cost_seconds: float",
+      "replace": "@dataclass(frozen=True, slots=True)\nclass StrategySummary:\n    strategy_id: str\n    task_family: str\n    sample_count: int\n    mean_score: float\n    success_rate: float\n    mean_cost_seconds: float\n    score_variance: float = 0.0\n    negative_lesson_count: int = 0"
+    },
+    {
+      "find": "        return StrategySummary(\n            strategy_id=strategy_id,\n            task_family=task_family,\n            sample_count=len(outcomes),\n            mean_score=sum(float(item[\"score\"]) for item in outcomes) / len(outcomes),\n            success_rate=sum(item[\"status\"] == \"passed\" for item in outcomes) / len(outcomes),\n            mean_cost_seconds=mean_cost,\n        )",
+      "replace": "        scores = [float(item[\"score\"]) for item in outcomes]\n        mean_s = sum(scores) / len(scores) if scores else 0.5\n        variance = sum((s - mean_s) ** 2 for s in scores) / len(scores) if len(scores) > 1 else 0.0\n        negatives = sum(item[\"status\"] == \"failed\" for item in all_outcomes)\n        return StrategySummary(\n            strategy_id=strategy_id,\n            task_family=task_family,\n            sample_count=len(outcomes),\n            mean_score=mean_s,\n            success_rate=sum(item[\"status\"] == \"passed\" for item in outcomes) / len(outcomes),\n            mean_cost_seconds=mean_cost,\n            score_variance=variance,\n            negative_lesson_count=negatives,\n        )"
+    },
+    {
+      "find": "    def retrieve_experiences(\n        self,\n        task_family: str,\n        *,\n        strategy_id: str | None = None,\n        limit: int = 20,\n    ) -> tuple[dict[str, Any], ...]:\n        if not task_family.strip() or not 1 <= limit <= 200:\n            raise ValueError(\"task family and a limit between one and two hundred are required\")\n        found = []\n        for event in self._events():\n            if event.get(\"event_type\") != \"meta.strategy.outcome.recorded\":\n                continue\n            payload = event.get(\"payload\", {})\n            if payload.get(\"task_family\") != task_family:\n                continue\n            if strategy_id is not None and payload.get(\"strategy_id\") != strategy_id:\n                continue\n            found.append(payload)\n        found.sort(key=lambda item: (str(item.get(\"experiment_id\", \"\")), int(item[\"seed\"])))\n        return tuple(found[-limit:])",
+      "replace": "    def retrieve_experiences(\n        self,\n        task_family: str,\n        *,\n        strategy_id: str | None = None,\n        limit: int = 20,\n        negative_only: bool = False,\n    ) -> tuple[dict[str, Any], ...]:\n        if not task_family.strip() or not 1 <= limit <= 200:\n            raise ValueError(\"task family and a limit between one and two hundred are required\")\n        found = []\n        for event in self._events():\n            if event.get(\"event_type\") != \"meta.strategy.outcome.recorded\":\n                continue\n            payload = event.get(\"payload\", {})\n            if payload.get(\"task_family\") != task_family:\n                continue\n            if strategy_id is not None and payload.get(\"strategy_id\") != strategy_id:\n                continue\n            if negative_only and payload.get(\"status\") != \"failed\":\n                continue\n            found.append(payload)\n        found.sort(key=lambda item: (str(item.get(\"experiment_id\", \"\")), int(item[\"seed\"])))\n        return tuple(found[-limit:])"
+    },
+    {
+      "find": "    def compare_matched(\n        self,\n        strategy_outcomes: Sequence[StrategyOutcome],\n        baseline_outcomes: Sequence[StrategyOutcome],\n    ) -> AblationReport:",
+      "replace": "    def calibrate_benchmark(\n        self, task_family: str, summaries: Sequence[StrategySummary]\n    ) -> dict[str, float]:\n        if not task_family.strip():\n            raise ValueError(\"task family is required\")\n        family_summaries = [s for s in summaries if s.task_family == task_family]\n        total_samples = sum(s.sample_count for s in family_summaries)\n        if not family_summaries:\n            return {\"expected_score_prior\": 0.5, \"uncertainty_prior\": 1.0, \"calibration_confidence\": 0.0}\n        weighted_score = sum(s.mean_score * s.sample_count for s in family_summaries) / max(total_samples, 1)\n        avg_variance = sum(s.score_variance * s.sample_count for s in family_summaries) / max(total_samples, 1)\n        return {\n            \"expected_score_prior\": float(weighted_score),\n            \"uncertainty_prior\": float(math.sqrt(avg_variance) if avg_variance >= 0 else 0.0),\n            \"calibration_confidence\": float(min(1.0, total_samples / 50.0)),\n        }\n\n    def compare_matched(\n        self,\n        strategy_outcomes: Sequence[StrategyOutcome],\n        baseline_outcomes: Sequence[StrategyOutcome],\n    ) -> AblationReport:"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "70d9cb59a273b62d61717a2899f8cbd9b01ee6d3325f518a2734358a84b31941",
+  "path": "src/aether_genesis/meta_learning.py",
+  "rationale": "Add calibration benchmark, family-scoped priors, uncertainty modeling, and robust negative lesson retrieval to MetaLearningEngine while preserving all existing types, signatures, and trust boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-030",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 2,
+    "tokens": 6313
+  }
+}

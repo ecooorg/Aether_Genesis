@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "04528ccf7468f8b60f3287a52bfcbbeb6bc2fe11d46fe5bd7046abf8a0e8c953",
+  "edits": [
+    {
+      "find": "                experiment_event = self.ledger.append(\n                    ResearchEvent(\n                        event_type=\"research.experiment.proposed\",\n                        payload={\n                            \"experiment_id\": experiment_id,\n                            \"goal_id\": goal.goal_id,\n                            \"hypothesis_id\": hypothesis.hypothesis_id,\n                            \"budget_seconds\": max(1, budget_seconds // max_hypotheses_per_gap),\n                            \"execution_mode\": \"offline_only\",\n                            \"requires_candidate_execution\": False,\n                        },\n                    )\n                )",
+      "replace": "                experiment_event = self.ledger.append(\n                    ResearchEvent(\n                        event_type=\"research.experiment.proposed\",\n                        payload={\n                            \"experiment_id\": experiment_id,\n                            \"goal_id\": goal.goal_id,\n                            \"hypothesis_id\": hypothesis.hypothesis_id,\n                            \"traceability\": {\n                                \"parent_goal_id\": goal.goal_id,\n                                \"parent_hypothesis_id\": hypothesis.hypothesis_id,\n                                \"lineage_hash\": hashlib.sha256(f\"{goal.goal_id}:{hypothesis.hypothesis_id}:{experiment_id}\".encode()).hexdigest(),\n                            },\n                            \"budget_seconds\": max(1, budget_seconds // max_hypotheses_per_gap),\n                            \"execution_mode\": \"offline_only\",\n                            \"requires_candidate_execution\": False,\n                        },\n                    )\n                )"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb",
+  "path": "src/aether_genesis/research.py",
+  "rationale": "Implement proposal-to-experiment traceability by explicitly linking proposal identifiers, hypothesis relationships, and execution payloads in research events without breaking backwards compatibility or public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-075",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 2843
+  }
+}

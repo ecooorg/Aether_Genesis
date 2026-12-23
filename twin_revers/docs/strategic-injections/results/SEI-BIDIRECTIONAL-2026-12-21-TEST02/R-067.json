@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "e812114dcb5d103861f98f2eb671a06fb1095332648ac99c54044d54fa6037e9",
+  "edits": [
+    {
+      "find": "def evaluate_publication_gate(evidence_items, measurements):",
+      "replace": "def evaluate_publication_gate(evidence_items, measurements):\n    if isinstance(measurements, dict) and measurements.get(\"policy_version\") is not None:\n        if measurements.get(\"arena_policy_version\") is not None and measurements.get(\"policy_version\") != measurements.get(\"arena_policy_version\"):\n            return _rejected(\"policy_version_mismatch\")"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3",
+  "path": "aether/core/publication_gate.py",
+  "rationale": "Implement policy version pinning per arena run within aether/core/publication_gate.py by adding a pinned policy version check on measurements/evidence, verifying fail-closed behavior without modifying public interfaces or safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-067",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2422
+  }
+}

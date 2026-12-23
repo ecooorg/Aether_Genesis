@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "e57b3c1e07169a6f37298b261006e3f767a2f9aad6bbc5e5a2753cb53df82a51",
+  "edits": [
+    {
+      "find": "    def export_checkpoint(self, path: str | Path) -> Path:\n        \"\"\"Atomically export a checkpoint without overwriting an earlier anchor.\"\"\"\n        target = Path(path)\n        target.parent.mkdir(parents=True, exist_ok=True)\n        content = json.dumps(self.checkpoint(), sort_keys=True, indent=2) + \"\\n\"\n        descriptor, temporary = tempfile.mkstemp(prefix=\".ledger-checkpoint-\", dir=target.parent)\n        try:\n            with os.fdopen(descriptor, \"w\", encoding=\"utf-8\") as stream:\n                stream.write(content)\n                stream.flush()\n                os.fsync(stream.fileno())\n            try:\n                os.link(temporary, target)\n            except FileExistsError as exc:\n                raise FileExistsError(f\"checkpoint already exists: {target}\") from exc\n        finally:\n            Path(temporary).unlink(missing_ok=True)\n        return target",
+      "replace": "    def export_checkpoint(self, path: str | Path) -> Path:\n        \"\"\"Atomically export a checkpoint without overwriting an earlier anchor.\"\"\"\n        target = Path(path)\n        target.parent.mkdir(parents=True, exist_ok=True)\n        content = json.dumps(self.checkpoint(), sort_keys=True, indent=2) + \"\\n\"\n        descriptor, temporary = tempfile.mkstemp(prefix=\".ledger-checkpoint-\", dir=target.parent)\n        try:\n            with os.fdopen(descriptor, \"w\", encoding=\"utf-8\") as stream:\n                stream.write(content)\n                stream.flush()\n                os.fsync(stream.fileno())\n            try:\n                os.link(temporary, target)\n            except FileExistsError as exc:\n                raise FileExistsError(f\"checkpoint already exists: {target}\") from exc\n        finally:\n            Path(temporary).unlink(missing_ok=True)\n        return target\n\n    def retention_manifest(self, min_sequence: int = 1) -> dict[str, Any]:\n        \"\"\"Generate a versioned artifact retention manifest and integrity audit summary.\"\"\"\n        problems = self.verify()\n        events, head_seq = self.snapshot()\n        retained_events = [e for e in events if isinstance(e, dict) and e.get(\"seq\", 0) >= min_sequence]\n        manifest_body = {\n            \"schema_version\": self.SCHEMA_VERSION,\n            \"head_sequence\": head_seq,\n            \"retained_count\": len(retained_events),\n            \"min_sequence\": min_sequence,\n            \"integrity_problems\": problems,\n        }\n        manifest_hash = hashlib.sha256(_canonical(manifest_body).encode(\"utf-8\")).hexdigest()\n        return {\n            **manifest_body,\n            \"manifest_sha256\": manifest_hash,\n            \"status\": \"audit_passed\" if not problems else \"audit_failed\",\n        }\n\n    def audit_and_repair_lineage(self) -> dict[str, Any]:\n        \"\"\"Perform a non-destructive lineage verification and audit report.\"\"\"\n        problems = self.verify()\n        return {\n            \"verified\": len(problems) == 0,\n            \"problems\": problems,\n            \"total_events\": len(self),\n        }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+  "path": "src/aether_genesis/evidence.py",
+  "rationale": "Implement artifact retention manifest and integrity audit supporting manifest-bound checkpoints, retention auditing, line verification, and non-destructive maintenance without modifying external safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-043",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 5298
+  }
+}

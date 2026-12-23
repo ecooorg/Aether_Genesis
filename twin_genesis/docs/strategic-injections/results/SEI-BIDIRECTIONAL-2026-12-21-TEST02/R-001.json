@@ -1,0 +1,35 @@
+{
+  "candidate_sha256": "4b52a9b77f6760a1fd72a7f9e4cf1bbec4eef197e3acf6ba6487ae670da737d5",
+  "edits": [
+    {
+      "find": "EDIT_SCHEMA = {\n    \"type\": \"OBJECT\",\n    \"properties\": {\n        \"edits\": {\n            \"type\": \"ARRAY\",\n            \"items\": {\n                \"type\": \"OBJECT\",\n                \"properties\": {\"search\": {\"type\": \"STRING\"}, \"replace\": {\"type\": \"STRING\"}},\n                \"required\": [\"search\", \"replace\"],\n            },\n        }\n    },\n    \"required\": [\"edits\"],\n}",
+      "replace": "EDIT_SCHEMA = {\n    \"type\": \"OBJECT\",\n    \"properties\": {\n        \"plan\": {\n            \"type\": \"STRING\"\n        },\n        \"edits\": {\n            \"type\": \"ARRAY\",\n            \"items\": {\n                \"type\": \"OBJECT\",\n                \"properties\": {\"search\": {\"type\": \"STRING\"}, \"replace\": {\"type\": \"STRING\"}},\n                \"required\": [\"search\", \"replace\"],\n            },\n        }\n    },\n    \"required\": [\"edits\"],\n}"
+    },
+    {
+      "find": "def build_prompt(target, hypothesis, source_text, feedback=None, context=None):\n    lines = [\n        \"Improve exactly one file by returning search/replace edits as JSON: \"\n        '{\"edits\":[{\"search\":\"...\",\"replace\":\"...\"}]}.',\n        \"Each 'search' must be copied verbatim from the current file (including indentation) and must \"\n        \"occur exactly once; add surrounding lines to make it unique. 'replace' is the new text.\",\n        f\"Use at most {MAX_EDITS} small edits. Do not change tests, workflows, package metadata, \"\n        \"Aether or any other file. Do not include explanations or code fences.\",\n        f\"Target: {target}\",\n        \"Hypothesis: \" + json.dumps(hypothesis, ensure_ascii=False, sort_keys=True, default=str),\n    ]",
+      "replace": "def build_prompt(target, hypothesis, source_text, feedback=None, context=None):\n    lines = [\n        \"Improve exactly one file by first outlining a brief plan, then returning search/replace edits as JSON: \"\n        '{\"plan\": \"...\", \"edits\":[{\"search\":\"...\",\"replace\":\"...\"}]}.',\n        \"Each 'search' must be copied verbatim from the current file (including indentation) and must \"\n        \"occur exactly once; add surrounding lines to make it unique. 'replace' is the new text.\",\n        f\"Use at most {MAX_EDITS} small edits. Do not change tests, workflows, package metadata, \"\n        \"Aether or any other file. Do not include explanations or code fences outside JSON.\",\n        f\"Target: {target}\",\n        \"Hypothesis: \" + json.dumps(hypothesis, ensure_ascii=False, sort_keys=True, default=str),\n    ]"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "32259691edec0b5184d1bba4580dd99f898924a20bca771229574df8da8015da",
+  "path": "aether/core/candidate_generation.py",
+  "rationale": "Implement a two-stage plan-before-edit candidate synthesis protocol within aether/core/candidate_generation.py while preserving public interfaces, schemas, safety rules, and backwards compatibility.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-001",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 4136
+  }
+}

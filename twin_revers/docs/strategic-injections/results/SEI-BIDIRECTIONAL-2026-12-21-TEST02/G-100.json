@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "21d9e3ee5a47168b53912ad7411626bc8003e54fdc3aa0184bd7095028f67c50",
+  "edits": [
+    {
+      "find": "        state[\"rounds\"][stamp] = entry\n    state_path.write_text(",
+      "replace": "        entry[\"report\"] = {\"schema\": \"owner-injection-report@1\", \"stamp\": stamp, \"family\": family, \"outcome\": entry[\"outcome\"]}\n        state[\"rounds\"][stamp] = entry\n    state_path.write_text("
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "878bdd15e860612c36427184f6d026ceb221c2bc9d4f446f1dfc06543c554304",
+  "path": "scripts/twin_apply.py",
+  "rationale": "Add owner-facing injection outcome report generation to record detailed outcomes and deterministic receipts into APPLIED.json during twin application runs.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-100",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 2448
+  }
+}

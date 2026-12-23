@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "5e777b101a52992e1432ea00423c9080db4638d125ac0e65e3d0fd04e5893b76",
+  "edits": [
+    {
+      "find": "    return {\n        \"status\": \"publication_gate_passed\",\n        \"publication_gate_passed\": True,\n        \"reason\": \"all_publication_checks_passed\",\n        \"psi\": psi,\n        \"robustness\": robustness,\n        \"confidence\": nominal,\n        \"e4_count\": len(e4),\n        \"candidate_execution_authorized\": False,\n        \"evolution_authority\": False,\n    }",
+      "replace": "    lineage = measurements.get(\"lineage\")\n    if isinstance(lineage, dict):\n        for req_field in (\"source_sha\", \"parent_sha\", \"suite_version\", \"evaluator_version\", \"seed\", \"strategy_identity\"):\n            if not lineage.get(req_field):\n                return _rejected(f\"lineage_{req_field}_missing\")\n    return {\n        \"status\": \"publication_gate_passed\",\n        \"publication_gate_passed\": True,\n        \"reason\": \"all_publication_checks_passed\",\n        \"psi\": psi,\n        \"robustness\": robustness,\n        \"confidence\": nominal,\n        \"e4_count\": len(e4),\n        \"candidate_execution_authorized\": False,\n        \"evolution_authority\": False,\n        \"lineage_audited\": isinstance(lineage, dict),\n    }"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3",
+  "path": "aether/core/publication_gate.py",
+  "rationale": "Implement append-only injection lineage audit checking parent/source SHA, suite/evaluator versions, and seed/strategy identity in publication decisions while preserving all safety rules and public interfaces.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-070",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2617
+  }
+}

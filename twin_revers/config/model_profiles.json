@@ -1,0 +1,21 @@
+{
+  "schema_version": "model-profile-registry@1",
+  "registry_status": "empty_until_independent_measurement",
+  "qualification_policy": {
+    "required_evidence": [
+      "pinned_task_suite_sha256",
+      "pinned_evaluator_sha256",
+      "prompt_template_sha256",
+      "model_configuration_sha256",
+      "measurement_run_id",
+      "task_family_results",
+      "quality_and_reliability_scores",
+      "latency_and_cost_measurements",
+      "data_classification_and_tool_limits"
+    ],
+    "minimum_tier_rule": "No fallback below the requested MR tier.",
+    "expiry_rule": "Expired or future-dated measurements are ineligible.",
+    "unverified_profiles_are_ineligible": true
+  },
+  "profiles": []
+}

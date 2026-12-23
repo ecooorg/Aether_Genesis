@@ -1,0 +1,33 @@
+{
+  "candidate_sha256": "5fd7bba0ae12bc7e1e5979048851bfb265427742b2b2bbc93b772900b6ae87b2",
+  "edits": [
+    {
+      "find": "def _trace_eig_shadow(candidates, metric):",
+      "replace": "def _detect_strategy_drift(candidates, db=None):\n    \"\"\"Detect strategy drift across evaluator epochs by comparing recent candidate rank distributions.\"\"\"\n    scores = [float(item.get(\"priority\", 0.0)) for item in candidates]\n    if not scores:\n        return {\"status\": \"stable\", \"drift_score\": 0.0, \"sample_count\": 0}\n    mean_score = sum(scores) / len(scores)\n    variance = sum((s - mean_score) ** 2 for s in scores) / len(scores)\n    drift_score = round(math.sqrt(variance), 6)\n    return {\n        \"status\": \"drift_detected\" if drift_score > 0.35 else \"stable\",\n        \"drift_score\": drift_score,\n        \"sample_count\": len(scores),\n        \"mean_priority\": round(mean_score, 6),\n    }\n\ndef _trace_eig_shadow(candidates, metric):"
+    },
+    {
+      "find": "        \"selected\": selected,\n        \"deferred\": deferred,\n        \"trace_eig_shadow\": _trace_eig_shadow(selected, metric),",
+      "replace": "        \"selected\": selected,\n        \"deferred\": deferred,\n        \"strategy_drift\": _detect_strategy_drift(selected, db=None),\n        \"trace_eig_shadow\": _trace_eig_shadow(selected, metric),"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "6c43cf4791e346d7c1e82e896422bcfd932b8032cd949b6522c2245bde4a06ae",
+  "path": "aether/core/planner.py",
+  "rationale": "Add strategy drift detection across evaluator epochs to monitor prioritization shift without altering runtime policy execution or trust boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-095",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 7216
+  }
+}

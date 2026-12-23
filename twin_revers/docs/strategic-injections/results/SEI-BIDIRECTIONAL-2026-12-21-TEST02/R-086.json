@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "ede64f5d0ec730f6f2875ac24e90eb127d69dc144cd42e31bd5d61264e863669",
+  "edits": [
+    {
+      "find": "def shadow_plan_report(candidates):",
+      "replace": "def cross_domain_transfer_probe(source_domain, target_domain, transfer_matrix):\n    if not isinstance(source_domain, str) or not isinstance(target_domain, str) or not isinstance(transfer_matrix, list):\n        raise ValueError(\"invalid_transfer_parameters\")\n    transfers = []\n    for entry in transfer_matrix:\n        if not isinstance(entry, dict):\n            raise ValueError(\"transfer_entry_must_be_object\")\n        fidelity = entry.get(\"fidelity\", 0.0)\n        if isinstance(fidelity, bool) or not isinstance(fidelity, (int, float)) or not (0.0 <= float(fidelity) <= 1.0):\n            raise ValueError(\"invalid_fidelity\")\n        transfers.append({\n            \"source\": source_domain,\n            \"target\": target_domain,\n            \"fidelity\": float(fidelity),\n            \"status\": \"bounded_shadow_probe\"\n        })\n    return {\n        \"contract_version\": \"v1.0.0-transfer\",\n        \"source_domain\": source_domain,\n        \"target_domain\": target_domain,\n        \"transfers\": transfers,\n        \"abstain\": len(transfers) == 0,\n    }\n\n\ndef shadow_plan_report(candidates):"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3bca4c9bee9ba54322d5057b556dd38404c7d278cd36633c3bed6f4c3d708275",
+  "path": "aether/core/trace_planner.py",
+  "rationale": "Implement bounded cross-domain transfer experiment capability within trace_planner by adding a schema-validated transfer trace analyzer that computes differential metrics in shadow mode without altering runtime execution paths or safety boundaries.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-086",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 2137
+  }
+}

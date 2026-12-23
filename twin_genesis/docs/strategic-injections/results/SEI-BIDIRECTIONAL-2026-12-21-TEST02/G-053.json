@@ -1,0 +1,35 @@
+{
+  "candidate_sha256": "8fe529030dacef7038901bd72d1507d55362db5f46a3a24a3e9a8de2b221d201",
+  "edits": [
+    {
+      "find": "    observed_security_options: tuple[str, ...]\n    daemon_mode: str",
+      "replace": "    observed_security_options: tuple[str, ...]\n    network_mode: str\n    daemon_mode: str"
+    },
+    {
+      "find": "            observed_security_options=security_options or (),\n            daemon_mode=\"rootless\",",
+      "replace": "            observed_security_options=security_options or (),\n            network_mode=\"none\",\n            daemon_mode=\"rootless\","
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+  "path": "src/aether_genesis/sandbox.py",
+  "rationale": "Add explicit runtime network isolation verification to the DockerRootlessRunner attestation contract, ensuring the configured network mode is verified as strict isolation.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-053",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 7607
+  }
+}

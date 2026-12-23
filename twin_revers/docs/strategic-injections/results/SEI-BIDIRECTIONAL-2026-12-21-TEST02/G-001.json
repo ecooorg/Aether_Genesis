@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "2e88009877a4de776eff12e9cd2c767bc1fae9674f5395911e562e1a95f4e528",
+  "edits": [
+    {
+      "find": "    baseline_digest = runner._tree_digest(args.twin)\n    baseline_scores = {}\n    for stream in stream_scores:\n        measured = runner.score_project_tree(\n            args.twin, seed, args.round_id, args.count, stream=stream\n        )\n        if measured.get(\"status\") != \"scored\":\n            print(\"Lab rejected baseline twin: \" + str(measured.get(\"reason\")), file=sys.stderr)\n            return 4\n        baseline_scores[stream] = float(measured[\"score\"])",
+      "replace": "    baseline_digest = runner._tree_digest(args.twin)\n    baseline_scores = {}\n    for stream in stream_scores:\n        measured = runner.score_project_tree(\n            args.twin, seed, args.round_id, args.count, stream=stream\n        )\n        if measured.get(\"status\") != \"scored\":\n            print(\"Lab rejected baseline twin: \" + str(measured.get(\"reason\")), file=sys.stderr)\n            return 4\n        score_val = float(measured[\"score\"])\n        if score_val <= 0.0:\n            print(f\"Zero or negative baseline quality detected for stream {stream}: {score_val}; aborting search\", file=sys.stderr)\n            return 5\n        baseline_scores[stream] = score_val"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3f6228f2b0349dc2484bb04acc17332a2a0176bc6ffd35fb95fad3a0edfe34dc",
+  "path": "scripts/native_arena.py",
+  "rationale": "Diagnose zero-quality baseline before search by checking baseline scores and aborting if baseline quality is zero or invalid.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-001",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3099
+  }
+}

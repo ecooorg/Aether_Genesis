@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "e6e84b8fc67559fe2bffd66719d59f69f3b808d72c7c2213e2b1f3494f97477d",
+  "edits": [
+    {
+      "find": "                    \"seed\": report.request.seed,\n                },",
+      "replace": "                    \"seed\": report.request.seed,\n                    \"evidence_freshness_sha256\": hashlib.sha256(f\"{report.evaluator_id}:{report.evaluator_version}:{report.status}\".encode()).hexdigest(),\n                },"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "e254009a1e8566d59e5c9656e682541b38d1dbe924610bd9df18964ce33557fb",
+  "path": "src/aether_genesis/research.py",
+  "rationale": "Implement external research evidence freshness record tracking in ResearchOrchestrator to record freshness metadata, source hashes, and validator versions in evaluation context.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-079",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 2600
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "27c5bc43567f3eeeb4defa1742b72d7d28addcc79534812a2533f502d5bc0f40",
+  "edits": [
+    {
+      "find": "    sys.path.insert(0, str((args.lab / \"ops\" / \"arena\").resolve()))\n    runner = importlib.import_module(\"runner\")\n\n    runner.FAMILY = \"reverse\"",
+      "replace": "    sys.path.insert(0, str((args.lab / \"ops\" / \"arena\").resolve()))\n    try:\n        runner = importlib.import_module(\"runner\")\n    except Exception as e:\n        print(f\"Twin API importability contract check failed: {e}\", file=sys.stderr)\n        return 5\n\n    if not hasattr(runner, \"score_project_tree\") or not hasattr(runner, \"_tree_digest\"):\n        print(\"Twin API contract violation: missing required runner methods\", file=sys.stderr)\n        return 6\n\n    runner.FAMILY = \"reverse\""
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "3f6228f2b0349dc2484bb04acc17332a2a0176bc6ffd35fb95fad3a0edfe34dc",
+  "path": "scripts/native_arena.py",
+  "rationale": "Add explicit Twin API and importability contract verification before executing evaluation, ensuring invalid baseline configurations fail closed with clear diagnostics as required by task G-004.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-004",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3005
+  }
+}

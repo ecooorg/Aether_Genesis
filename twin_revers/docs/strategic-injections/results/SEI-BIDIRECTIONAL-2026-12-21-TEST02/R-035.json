@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "0c81a9ab2c713e04f199b1f0afc2a9c616bda7afc0baddd5304ac6412b08f544",
+  "edits": [
+    {
+      "find": "    score = 0.0 if changed else (GATE_WEIGHT * gate + OPS_WEIGHT * components[\"ops\"] + WALL_WEIGHT * components[\"wall\"])",
+      "replace": "    uncertainty = _number(details.get(\"uncertainty\")) or 0.0\n    adaptive_depth = max(1.0, 1.0 + min(1.0, max(0.0, uncertainty)))\n    base_score = 0.0 if changed else (GATE_WEIGHT * gate + OPS_WEIGHT * components[\"ops\"] + WALL_WEIGHT * components[\"wall\"])\n    score = base_score * min(1.0, 1.0 / adaptive_depth) if uncertainty > 0.5 else base_score\n    components[\"uncertainty\"] = uncertainty\n    components[\"adaptive_depth\"] = adaptive_depth"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "4553e99071df9efb9fc7a5acd75cb1ab78ca52edd0da7c231e62b2a7dd87edc4",
+  "path": "aether/core/evolution_fitness.py",
+  "rationale": "Implement uncertainty-adaptive mutation depth via fitness components and adjustment factor safely within candidate_fitness without changing public interfaces or breaking existing behavior.",
+  "schema": "sei-candidate-patch@1",
+  "target": "reverse",
+  "task_id": "R-035",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 1,
+    "tokens": 1826
+  }
+}

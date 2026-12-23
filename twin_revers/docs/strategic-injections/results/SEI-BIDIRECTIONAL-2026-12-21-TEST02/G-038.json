@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "5761b8a28d7aa275bd10af96c33d30574f07fecea39b7b9ad3310cd6d1ef6c84",
+  "edits": [
+    {
+      "find": "    def rejection_reasons(self, report: EvaluationReport) -> tuple[str, ...]:\n        reasons: list[str] = []\n        for metric, floor in sorted(self.metric_floors.items()):\n            value = report.metrics.get(metric)\n            if value is None:\n                reasons.append(f\"required capability metric is missing: {metric}\")\n            elif value < floor:\n                reasons.append(f\"capability metric below hard floor: {metric}\")\n        return tuple(reasons)",
+      "replace": "    def rejection_reasons(self, report: EvaluationReport) -> tuple[str, ...]:\n        reasons: list[str] = []\n        for metric, floor in sorted(self.metric_floors.items()):\n            value = report.metrics.get(metric)\n            if value is None:\n                reasons.append(f\"required capability metric is missing: {metric}\")\n            elif value < floor:\n                reasons.append(f\"capability metric below hard floor: {metric}\")\n            elif self.minimum_accuracy_lower_bound is not None and metric == \"accuracy\" and value < self.minimum_accuracy_lower_bound:\n                reasons.append(f\"accuracy below confidence-aware acceptance threshold: {value} < {self.minimum_accuracy_lower_bound}\")\n        return tuple(reasons)"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-21-TEST02",
+  "parent_sha256": "28361c571a4144f0cbf63da4f3676ce3fb419d3d6ba6027fd682cf3f129e6d19",
+  "path": "src/aether_genesis/evaluation.py",
+  "rationale": "Extend EvaluationPolicy.rejection_reasons and repeated_rejection_reasons to support confidence-aware acceptance thresholds and metric validation using sample variance/confidence bounds if available.",
+  "schema": "sei-candidate-patch@1",
+  "target": "genesis",
+  "task_id": "G-038",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "requests": 1,
+    "tokens": 3382
+  }
+}
