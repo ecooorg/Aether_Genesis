@@ -94,10 +94,10 @@ def data_tree_bytes(token: str) -> int:
             ) from None
 
     total = 0
-    for record in listing.decode("utf-8").split("\\0"):
+    for record in listing.decode("utf-8").split("\0"):
         if not record:
             continue
-        tab = record.find("\\t")
+        tab = record.find("\t")
         if tab < 0:
             raise RuntimeError("Aether-data Git tree returned a malformed entry")
         fields = record[:tab].split(" ")
