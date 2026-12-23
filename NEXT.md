@@ -5,7 +5,7 @@
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
 - Project mission, independent architecture, authority and safety boundaries: this repository's `AGENTS.md`.
 - Genesis and Reverse pursue the same self-improvement objective through independent mechanisms and different architectural foundations. Do not merge, standardize or inherit the competing mechanism.
-- This file is Genesis's local execution queue. The local `docs/ROADMAP.md` remains the capability/status ledger; `docs/EXPERIMENT_QUEUE.md` defines the event-sourced experiment queue. Neither replaces this task queue or the cross-project Roadmap.
+- This file is Genesis's only local execution queue. `docs/EXPERIMENT_QUEUE.md` defines only the event-sourced experiment queue contract; it is not a task queue or status ledger.
 - No task in this queue authorizes Stage B, arbitrary candidate execution, live self-modification or promotion.
 
 ## 2. Current state
@@ -16,9 +16,9 @@
 - `src/aether_genesis/model_orchestration.py` implements provenance-validated immutable model profiles, deterministic capability/task-family routing, strict MR floor, budget/privacy/tool checks, seven 15-field role contracts, distinct injected role handlers and digest-bound handoffs. It is not provider-integrated: no measured production model profiles are registered, so real model selection and MR2 optimization are not claimed.
 - `src/aether_genesis/transfer_validation.py` validates receiver identity, source allowlist/revision, artifact integrity/schema/path safety, dependencies, baseline/environment, independent evaluator, test verdict, evidence and rollback snapshot; it appends a decision to the existing evidence ledger. It does not apply patches or perform rollback; ACCEPTED_WITH_LIMITATIONS and ROLLED_BACK transitions are not yet implemented.
 - Gemini research now loads `AGENTS.md` rather than a prohibited or missing root README; regression coverage is in `tests/test_gemini_research_runner.py`.
-- `docs/ROADMAP.md` exists as Genesis's capability/status ledger, and `docs/EXPERIMENT_QUEUE.md` defines the event-sourced queue contract, at-least-once semantics and current integration limits.
+- `docs/EXPERIMENT_QUEUE.md` defines the event-sourced queue contract, at-least-once semantics and current integration limits.
 - The Genesis-owned `EvolutionEngine` remains the canonical Genesis mechanism. Its project-tree/twin target mode must be completed and verified before cross-evolution results can be treated as evidence of the future self-evolution pipeline.
-- Current implementation status and P0–P6 acceptance MUST be derived from code, configuration, workflows, tests and exact-SHA CI/evidence. `docs/ROADMAP.md` is a subordinate capability/status index only; this `NEXT.md` is the local task queue, and the central Aether Roadmap is the cross-project milestone sequence. Do not infer implementation from either planning document or shared target specifications.
+- Implementation state and acceptance MUST be derived from code, configuration, workflows, tests and exact-SHA CI/evidence. This file records only uncompleted local execution work; the central Aether Roadmap records cross-project milestones. Neither is implementation evidence.
 
 ## 3. Current development phase
 
@@ -39,14 +39,19 @@
 - [ ] Keep all current trial writes confined to Owner-authorized isolated targets; never mutate either live core or `main`.
 - [ ] Prove failure handling, digest binding, rollback and receiver-side evidence with focused tests.
 
-### Package G2 — Complete Genesis-specific P0–P6 and receiver-validation requirements
+### Package G2 — Complete receiver-validation and inherited assurance requirements
 
 **Priority:** P1. **Status:** partial.
 
-- [ ] Reconcile each applicable P0–P6 item in `docs/ROADMAP.md` with current code, tests and exact-SHA evidence.
-- [ ] Complete receiver-validation states and receipt-backed rollback behavior that are currently absent from `transfer_validation.py`.
+- [ ] Complete the receiver-validation states and receipt-backed rollback behavior currently absent from `transfer_validation.py`.
 - [ ] Keep model profiles provenance-bound; do not claim provider routing or MR2 optimization until independent measurements and live adapter tests exist.
 - [ ] Keep local experiment-queue semantics, replay and evidence integrity aligned with the implementation and tests.
+- [ ] Add signed checkpoints anchored in independently controlled storage; local hash-linked checkpoints are not external authenticity.
+- [ ] Provide a separately operated evaluator service and independently controlled confidential benchmark corpus; per-run ephemeral holdouts are not a substitute.
+- [ ] Run adversarial container-escape tests against the stated hostile-candidate threat model; policy checks and benign integration tests are not escape evidence.
+- [ ] Run physical host power-loss and daemon-loss drills, plus restoration onto a separate clean machine; process-crash and disk-full tests do not establish these properties.
+- [ ] Complete an independent AI security audit and a separate second-model critique, recording exact commit, worker image and evidence.
+- [ ] Keep optional canary integration blocked until all exact-SHA assurance gates pass and separate Owner authorization is granted; no canary is authorized by this queue.
 
 ### Package G3 — Preserve assurance gates and complete exact-SHA verification
 
@@ -63,7 +68,7 @@ The actionable backlog is the ordered set of unchecked tasks in Packages G1–G3
 
 Execution order:
 1. Complete the G1 target-mode pipeline and its negative/rollback tests.
-2. Complete G2 receiver-validation gaps and reconcile the local P0–P6 capability ledger.
+2. Complete G2 receiver-validation and inherited assurance requirements.
 3. Complete G3 verification for the exact final SHA; record external assurance as blocked until evidence exists.
 
 ## 6. Cross-project dependencies
@@ -81,7 +86,7 @@ A Genesis package is accepted only when:
 - Exact-SHA Genesis CI passes, including Ruff, mypy, pytest coverage, English-artifact and security-policy checks.
 - Required artifacts, digests, provenance and independent Lab evidence are verifiable.
 - No task, candidate run or successful twin application is represented as live self-evolution or promotion.
-- Local `docs/ROADMAP.md` and this queue reflect only observed, evidence-backed state.
+- This queue contains only local uncompleted execution tasks; implementation claims are established from code and exact-SHA evidence.
 
 ## 8. Risks and blockers
 
@@ -91,7 +96,7 @@ A Genesis package is accepted only when:
 - Rootless Docker evidence does not replace adversarial escape testing, independent security audit or physical recovery drills.
 - Provider routing remains unqualified without measured model profiles.
 - Lab evidence is untrusted input to Genesis's own evaluation and never grants launch authority.
-- External audit, separately operated evaluator and confidential holdout infrastructure remain external prerequisites where specified by the local P0–P6 roadmap.
+- Independent AI audit, separate evaluator, confidential benchmark, external checkpoint anchoring, adversarial escape testing and physical recovery drills remain explicit open prerequisites.
 
 ## 9. Evidence and verification
 

@@ -109,3 +109,22 @@ def test_ai_only_documentation_entrypoint():
     assert "Owner evaluates project state" in agents
     assert "only through conversations with AI assistants" in agents
     assert "AGENTS.md is the first and sole authoritative entry point" in agents
+
+
+def test_local_execution_queue_is_the_only_genesis_plan_and_no_local_roadmap_exists() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    audit_task = (DOCS / "INDEPENDENT_AI_SECURITY_AUDIT_TASK.md").read_text(encoding="utf-8")
+    assert not (DOCS / "ROADMAP.md").exists()
+    assert "sole local execution queue" in agents
+    assert "[NEXT.md](../NEXT.md)" in index
+    assert "docs/ROADMAP.md" not in next_doc
+    assert "capability/status ledger" not in next_doc
+    assert "signed checkpoints anchored in independently controlled storage" in next_doc
+    assert "separately operated evaluator service" in next_doc
+    assert "confidential benchmark corpus" in next_doc
+    assert "adversarial container-escape tests" in next_doc
+    assert "physical host power-loss and daemon-loss drills" in next_doc
+    assert "independent AI security audit" in next_doc
+    assert "NEXT.md" in audit_task

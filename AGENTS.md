@@ -179,7 +179,7 @@ Before changing code:
 1. Read this `AGENTS.md` first. It is the sole agent instruction entry point.
 2. Inspect the current `main` SHA, source code, configuration, workflow definitions, schemas and tests before interpreting any status claim.
 3. Use `docs/INDEX.md` only to locate a unique technical contract; it is navigation, not an authority source.
-4. Use `docs/ROADMAP.md` and `docs/EXPERIMENT_QUEUE.md` only as subordinate planning records. They cannot override code, current Owner chat instructions, security gates or exact-SHA evidence.
+4. Use root `NEXT.md` as the sole local execution queue and `docs/EXPERIMENT_QUEUE.md` only for the event-sourced queue's technical semantics. The central Aether Roadmap is the sole cross-project milestone plan. Neither planning source proves implementation; code, tests, workflows and exact-SHA evidence do.
 5. For a specialized change, inspect the implementation and its tests first; consult a focused specification only where the contract cannot be derived from code.
 
 ### Self-improvement documentation
@@ -233,7 +233,7 @@ The Owner authorizes AI-only development through chat instructions. Continue aut
 3. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
 4. If a task needs unavailable infrastructure, credentials or a separate-model audit, record it as externally blocked with exact evidence and the automated prerequisite. Do not substitute human review. Continue every other unblocked task; do not mark the gate complete.
 5. Do not stop after a commit, release, successful subtask or progress update while authorized work remains. Stop only when the authorized scope is verified or all remaining work is genuinely blocked by external prerequisites or a platform/tool limit.
-6. Keep roadmap and plan checkboxes synchronized with implementation and observed CI evidence. A unit test of a policy builder is not proof of real host isolation.
+6. Keep only root `NEXT.md` execution checkboxes synchronized with observed work and exact-SHA evidence. Do not create or maintain a local roadmap, capability/status ledger or second task list. A unit test of a policy builder is not proof of real host isolation.
 
 ### Git and release workflow
 
@@ -264,7 +264,7 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Threats and residual risks: `docs/THREAT_MODEL.md`
 - Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
 - Human-free Stage B launch gate: `docs/STAGE_B_AUTOMATED_GATE.md`
-- Actual capability/status ledger: `docs/ROADMAP.md`
+- Local execution queue: root `NEXT.md`; implementation state: code, configuration, workflows, tests and exact-SHA CI/evidence.
 - Evidence and evaluation contracts: `docs/EVIDENCE_AND_EVALUATION.md`
 - Offline research loop and its limitations: `docs/OFFLINE_RESEARCH_LOOP.md`
 - Declarative skill learning, refinement and transfer limits: `docs/LEARNING_AND_TRANSFER.md`

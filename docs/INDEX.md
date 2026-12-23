@@ -1,12 +1,12 @@
 # Documentation map
 
-Read `AGENTS.md` first; it is the sole agent instruction entry point. This file is a subordinate locator for unique technical contracts only and does not define status, permissions or execution order. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; repository-specific implementation status remains in ROADMAP.md and exact evidence.
+Read `AGENTS.md` first; it is the sole agent instruction entry point. This file is a subordinate locator for unique technical contracts only and does not define status, permissions or execution order. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture. Local execution tasks live only in root `NEXT.md`; implementation state is established only from code, configuration, workflows, tests and exact-SHA evidence.
 
 | Topic | Authoritative document |
 |---|---|
 | Agent instructions and project rules | [AGENTS.md](../AGENTS.md) |
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Implementation status and P0–P6 order | [ROADMAP.md](ROADMAP.md) |
+| Local execution queue | [NEXT.md](../NEXT.md) |
 | Normative self-improvement architecture and lifecycle | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md), [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md) |
 | Threat model and governance | [THREAT_MODEL.md](THREAT_MODEL.md), [SAFETY_AND_GOVERNANCE.md](SAFETY_AND_GOVERNANCE.md) |
 | Candidate evidence and evaluation | [EVIDENCE_AND_EVALUATION.md](EVIDENCE_AND_EVALUATION.md) |
@@ -35,7 +35,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 - Read the parent self-improvement specification before a specialized document.
 - Each specialized document owns its detailed topic; the parent defines architecture and precedence.
 - These specifications define target behavior. They do not prove implementation, enablement or authorization.
-- Use ROADMAP.md and exact code/test/CI evidence for current implementation status.
+- Use code, configuration, tests, workflows and exact-SHA CI/evidence to establish implementation state; `NEXT.md` is task planning, not status evidence.
 - Existing P0–P6, Stage A/Stage B, security and promotion gates remain controlling.
 - Historical plans, dated snapshots, superseded launch descriptions and completed cycle reports are archived in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`; they are not current instructions. No historical archive directory is kept in this public repository.
 

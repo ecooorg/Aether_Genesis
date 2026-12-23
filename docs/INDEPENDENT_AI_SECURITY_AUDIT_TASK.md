@@ -1,6 +1,6 @@
 # Task Template: Independent AI Security Auditor
 
-**Authority:** audit procedure only. Current implementation status is in `docs/ROADMAP.md`; current self-improvement requirements are in `docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` and `docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md`. This task template does not itself establish current status, GO/NO-GO or authorization.
+**Authority:** audit procedure only. Local uncompleted execution tasks are in root `NEXT.md`; cross-project milestones are in the canonical Aether Roadmap; implementation status must be verified from current code and exact-SHA evidence. Current self-improvement requirements are in `docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` and `docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md`. This task template does not itself establish current status, GO/NO-GO or authorization.
 
 ## Role
 
@@ -20,7 +20,8 @@ At audit start:
 
 Read:
 - docs/SECURITY_REVIEW_BRIEF.md
-- docs/ROADMAP.md
+- NEXT.md
+- https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md
 - docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md
 - src/aether_genesis/sandbox.py
 - src/aether_genesis/evidence.py
@@ -34,7 +35,7 @@ Read:
 - every workflow under .github/workflows/
 - all tests related to the above.
 
-Treat the roadmap and traceability matrix as navigation only. Verify every implementation claim against current HEAD, exact-SHA tests and signed workflow artifacts.
+Treat NEXT and the central Roadmap as planning/navigation only, and the traceability matrix as a requirement map. Verify every implementation claim against current HEAD, exact-SHA tests and signed workflow artifacts.
 
 ## Previous audit findings
 
