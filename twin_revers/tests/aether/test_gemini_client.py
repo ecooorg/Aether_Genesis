@@ -414,3 +414,10 @@ def test_key_cursor_is_persisted_across_separate_calls_and_runs(tmp_path, monkey
     cursor = json.loads((tmp_path / "state/gemini-key-cursor.json").read_text())
     assert cursor["schema"] == "gemini-key-cursor@1"
     assert cursor["next_key_index"] == 0
+
+def test_full_prompt_byte_budget_fails_before_network_call(monkeypatch):
+    _clear_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
+    with pytest.raises(gemini_client.GeminiRequestError, match="bounded input payload"):
+        gemini_client.generate("x" * (160 * 1024 + 1))
