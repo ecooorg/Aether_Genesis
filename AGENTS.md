@@ -306,11 +306,11 @@ Connectors the AI assistant should have enabled for this project:
 - Do not merge or copy Reverse's mechanism into Genesis. Preserve the distinct mechanisms as the basis of the competition.
 - The current `scripts/arena_patch.py` cross-proposal path is legacy and must not be treated as the canonical Genesis mechanism. The existing Genesis `EvolutionEngine` must be extended to operate on project trees/twins before claiming the architecture is complete.
 - Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
-- `twin_genesis/ or twin_revers/` is a retired legacy layout and is not an evolution target. All accepted experimental changes are restricted to `twin_genesis/` and `twin_revers/`; never modify live source trees. Self-twin experiments are permitted only inside the isolated twin, not in the actual running Genesis source.
+- `arena_target/` is retired and must not be used. The canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`. All accepted experimental changes remain inside those twins; never modify live source trees. Self-twin experiments are permitted only inside the isolated twin, not in the actual running Genesis source.
 ### Mandatory source-payload growth guard
 
 Before any evolution candidate is applied or published, run `python scripts/size_limits.py`.
-The guard measures actual working-tree files (tracked plus non-ignored untracked), excluding only Git internals; it reports main, `twin_genesis/ or twin_revers/`, and combined source payload separately. Main, `twin_genesis/ or twin_revers/`, and combined payload must each remain at or below 20 MiB. It also measures the Aether-data default-branch Git tree and requires it to remain at or below 500 MiB. Missing or incomplete remote evidence fails closed. Never use GitHub's repository `size` metadata as a proxy for source payload. Twin application must pass the post-apply gate before a commit is created; rejected over-limit edits are rolled back.
+The guard measures actual working-tree files (tracked plus non-ignored untracked), excluding only Git internals; it reports the live main tree, aggregate `twin_genesis/` + `twin_revers/` payload, and combined source payload separately. Each total must remain at or below 20 MiB. It also measures the Aether-data default-branch Git tree and requires it to remain at or below 500 MiB. Missing or incomplete remote evidence fails closed. Never use GitHub's repository `size` metadata as a proxy for source payload. Twin application must pass the post-apply gate before a commit is created; rejected over-limit edits are rolled back.
 
 
 ### Aether competition: one Genesis-owned universal evolution mechanism
