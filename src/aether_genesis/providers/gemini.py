@@ -17,6 +17,8 @@ KEY_ENV_NAMES = ("GEMINI_API_KEY",) + tuple(
     f"GEMINI_API_KEY_{index}" for index in range(1, 10)
 )
 DEFAULT_MODEL_CASCADE = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+ALLOWED_MODELS = frozenset(DEFAULT_MODEL_CASCADE)
+_NEXT_KEY_INDEX = 0
 GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
 
 
@@ -40,14 +42,21 @@ class _ApiKey:
 
 
 def _model_names(value: str | None) -> tuple[str, ...]:
+    """Enforce the project-wide, immutable two-model Gemini allowlist."""
     if not value or not value.strip():
         return DEFAULT_MODEL_CASCADE
     names = tuple(dict.fromkeys(item.strip() for item in value.split(",") if item.strip()))
-    if not names:
-        raise ValueError("model cascade must contain at least one model")
-    if len(names) > 8:
-        raise ValueError("model cascade cannot contain more than eight models")
-    return names
+    if names != DEFAULT_MODEL_CASCADE:
+        raise ValueError("Gemini model policy is locked to gemini-3.5-flash-lite,gemini-3.1-flash-lite in that order")
+    return DEFAULT_MODEL_CASCADE
+
+
+def _require_ten_distinct_keys(environ: Mapping[str, str], keys: Sequence[_ApiKey]) -> None:
+    if environ.get("GEMINI_REQUIRE_ALL_KEYS", "").strip().casefold() not in {"1", "true", "yes"}:
+        return
+    if len(keys) != len(KEY_ENV_NAMES) or len({item.slot for item in keys}) != len(KEY_ENV_NAMES):
+        missing = [name for name in KEY_ENV_NAMES if not environ.get(name, "").strip()]
+        raise GeminiRequestError("Gemini requires ten distinct configured key slots; missing slots: " + (",".join(missing) or "duplicate key values"))
 
 
 def _positive_budget(value: str | None, default: int, name: str) -> int:
@@ -119,8 +128,10 @@ class GeminiClient:
         cls, environ: Mapping[str, str] | None = None
     ) -> GeminiClient:
         values = os.environ if environ is None else environ
+        keys = _api_keys(values)
+        _require_ten_distinct_keys(values, keys)
         return cls(
-            _api_keys(values),
+            keys,
             _model_names(values.get("MODEL_CASCADE_LIGHT")),
             _model_names(values.get("MODEL_CASCADE_STRONG")),
             max_calls_per_cycle=_positive_budget(
@@ -174,13 +185,19 @@ class GeminiClient:
         output_token_budget = min(self._max_output_tokens, remaining_tokens)
         if model_override is not None and not model_override.strip():
             raise ValueError("model_override must not be empty")
+        if model_override is not None and model_override not in ALLOWED_MODELS:
+            raise GeminiRequestError("model_override is outside the locked two-model Gemini allowlist")
         models = (model_override,) if model_override is not None else (
             self._strong_models if strong else self._light_models
         )
+        global _NEXT_KEY_INDEX
         failures: list[str] = []
         attempts = 0
+        start_index = _NEXT_KEY_INDEX % len(self._api_keys)
+        ordered_keys = self._api_keys[start_index:] + self._api_keys[:start_index]
 
-        for key in self._api_keys:
+        for offset, key in enumerate(ordered_keys):
+            key_index = (start_index + offset) % len(self._api_keys)
             for model in models:
                 if attempts >= budget or self._calls_this_cycle >= self._max_calls_per_cycle:
                     failures.append("budget:EXHAUSTED")
@@ -215,12 +232,15 @@ class GeminiClient:
                 except urllib.error.HTTPError as exc:
                     status = int(exc.code)
                     failures.append(f"{key.slot}/{model}:HTTP_{status}")
+                    detail = _http_error_detail(exc, key.value)
+                    failures[-1] = f"{key.slot}/{model}:HTTP_{status}:{detail}"
                     if status in {401, 403}:
                         break
                 except (urllib.error.URLError, TimeoutError, OSError):
                     failures.append(f"{key.slot}/{model}:NETWORK")
                 except (ValueError, KeyError, TypeError):
                     failures.append(f"{key.slot}/{model}:INVALID_RESPONSE")
+            _NEXT_KEY_INDEX = (key_index + 1) % len(self._api_keys)
             if attempts >= budget:
                 break
 
@@ -283,6 +303,31 @@ class GeminiClient:
             raise ValueError("Gemini response must be an object")
         return decoded
 
+
+def _http_error_detail(exc: urllib.error.HTTPError, api_key: str) -> str:
+    """Retain Google machine-readable failure reason without leaking credentials."""
+    try:
+        raw = exc.read(8192).decode("utf-8", errors="replace")
+        payload = json.loads(raw) if raw else {}
+        error = payload.get("error", {}) if isinstance(payload, dict) else {}
+        status = error.get("status", "") if isinstance(error, dict) else ""
+        message = error.get("message", "") if isinstance(error, dict) else ""
+        details = error.get("details", []) if isinstance(error, dict) else []
+        reasons = []
+        if isinstance(details, list):
+            for item in details[:3]:
+                if isinstance(item, dict):
+                    reason = item.get("reason")
+                    metadata = item.get("metadata", {})
+                    if not reason and isinstance(metadata, dict):
+                        reason = metadata.get("quota_metric")
+                    if reason:
+                        reasons.append(str(reason))
+        value = " ".join(part for part in [str(status), ",".join(reasons), str(message)] if part)
+    except (OSError, UnicodeError, json.JSONDecodeError, AttributeError):
+        value = ""
+    value = value.replace(api_key, "[REDACTED]")
+    return " ".join(value.split())[:240] or "provider_body_unavailable"
 
 def _extract_text(payload: Mapping[str, Any]) -> str:
     candidates = payload.get("candidates")
