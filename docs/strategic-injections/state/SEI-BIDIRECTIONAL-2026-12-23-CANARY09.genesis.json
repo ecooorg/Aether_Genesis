@@ -1,5 +1,12 @@
 {
   "completed": {
+    "G-001": {
+      "attempts": 1,
+      "error": "",
+      "history": [],
+      "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-23-CANARY09/G-001.json",
+      "status": "candidate_snapshot_prepared"
+    },
     "R-011": {
       "attempts": 1,
       "error": "",
