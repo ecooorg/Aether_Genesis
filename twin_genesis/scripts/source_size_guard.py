@@ -2,7 +2,7 @@
 
 Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
 The main tree (excluding both canonical twins) and aggregate twin payload
-are measured separately. Their combined tracked source payload must remain below the 20 MiB hard cap.
+are measured separately. Combined tracked source payload must remain below the 20 MiB cap.
 Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
 metadata. Missing remote evidence fails closed.
