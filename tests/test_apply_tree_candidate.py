@@ -14,7 +14,9 @@ def test_candidate_is_materialized_without_mutating_twin(tmp_path: Path):
     original = b"def plan(): return 1\n"
     source.write_bytes(original)
     parent = hashlib.sha256(original).hexdigest()
-    tree = hashlib.sha256(json.dumps([["aether/core/planner.py", parent]], separators=(",", ":")).encode()).hexdigest()
+    parent_rows = [["aether/core/planner.py", parent]]
+    tree_payload = json.dumps(parent_rows, separators=(",", ":")).encode()
+    tree = hashlib.sha256(tree_payload).hexdigest()
     (twin / "MANIFEST.json").write_text(json.dumps({
         "schema": "arena-twin-manifest@1",
         "files": [{"path": "aether/core/planner.py", "bytes": len(original), "sha256": parent}],
