@@ -328,7 +328,9 @@ def synthesize_tree(
             try:
                 ast.parse(content, filename=name)
             except SyntaxError as exc:
-                raise TaskExecutionError(f"candidate_python_syntax_error:{name}:{exc.lineno}") from exc
+                raise TaskExecutionError(
+                    f"candidate_python_syntax_error:{name}:{exc.lineno}"
+                ) from exc
         elif name.endswith(".json"):
             try:
                 json.loads(content)
@@ -368,7 +370,10 @@ def synthesize_tree(
     destination = output_root / f"{task_id}.json"
     if destination.exists():
         previous = json.loads(destination.read_text(encoding="utf-8"))
-        if previous.get("package_id") == patch["package_id"] and previous.get("parent_tree_sha256") == parent_tree:
+        if (
+            previous.get("package_id") == patch["package_id"]
+            and previous.get("parent_tree_sha256") == parent_tree
+        ):
             return {"status": "already_generated", "task_id": task_id, "patch": str(destination)}
         raise TaskExecutionError("output_exists_with_different_tree_provenance")
     encoded = json.dumps(patch, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
