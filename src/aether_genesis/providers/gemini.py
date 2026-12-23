@@ -207,6 +207,9 @@ class GeminiClient:
             keys,
             _model_names(values.get("MODEL_CASCADE_LIGHT")),
             _model_names(values.get("MODEL_CASCADE_STRONG")),
+            max_output_tokens=_positive_budget(
+                values.get("GEMINI_MAX_OUTPUT_TOKENS"), 8192, "GEMINI_MAX_OUTPUT_TOKENS"
+            ),
             max_calls_per_cycle=_positive_budget(
                 values.get("GEMINI_MAX_CALLS_PER_CYCLE"), 40, "GEMINI_MAX_CALLS_PER_CYCLE"
             ),
