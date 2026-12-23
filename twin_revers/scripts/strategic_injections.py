@@ -241,7 +241,10 @@ def next_task(package_path: Path, state_path: Path, executor: str) -> dict[str, 
 
 def record_task(state_path: Path, task_id: str, status: str, result_path: str = "",
                 error: str = "") -> dict[str, Any]:
-    if status not in {"proposal_generated", "already_generated", "failed_closed"}:
+    if status not in {
+        "proposal_generated", "candidate_snapshot_prepared",
+        "already_generated", "failed_closed",
+    }:
         raise PackageError("invalid task result status")
     state = json.loads(state_path.read_text(encoding="utf-8"))
     completed = state.setdefault("completed", {})
