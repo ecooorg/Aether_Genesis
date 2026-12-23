@@ -261,7 +261,32 @@ def synthesize_tree(
     roots: set[str] = set()
     total = 0
     context_bytes = 0
-    for row in rows:
+    requested_paths: list[str] = []
+    evidence_rows = task.get("evidence", [])
+    for value in evidence_rows if isinstance(evidence_rows, list) else []:
+        if isinstance(value, str):
+            match = PATH_PATTERN.search(value)
+            if match:
+                requested_paths.append(match.group(1))
+    design_text = " ".join(
+        str(task.get(field, ""))
+        for field in ("primary_design", "problem_statement")
+    )
+    requested_paths.extend(re.findall(r"`([A-Za-z0-9_./-]+\\.py)`", design_text))
+    manifest_names = {
+        str(row.get("path", "")) for row in rows if isinstance(row, dict)
+    }
+    relevant_paths = list(dict.fromkeys(
+        path for path in requested_paths if path in manifest_names
+    ))
+    ordered_rows = sorted(
+        rows,
+        key=lambda row: (
+            0 if str(row.get("path", "")) in relevant_paths else 1,
+            str(row.get("path", "")),
+        ),
+    )
+    for row in ordered_rows:
         rel = PurePosixPath(str(row.get("path", "")))
         if rel.is_absolute() or not rel.parts or any(p in {"", ".", ".."} for p in rel.parts):
             raise TaskExecutionError("unsafe_manifest_path")
@@ -287,6 +312,11 @@ def synthesize_tree(
             except UnicodeDecodeError as exc:
                 raise TaskExecutionError(f"non_utf8_twin_file:{name}") from exc
             context_bytes += len(raw)
+    missing_relevant = [name for name in relevant_paths if name not in current]
+    if missing_relevant:
+        raise TaskExecutionError(
+            "relevant_target_context_not_loaded:" + ",".join(missing_relevant)
+        )
     if total > TREE_MAX_TOTAL_BYTES or not current:
         raise TaskExecutionError("twin_tree_or_context_exceeds_limit")
     parent_tree = hashlib.sha256(json.dumps(
