@@ -140,7 +140,7 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'setInterval(' not in APP
     assert 'schedulePoll(10000)' in APP
     assert 'new-messages' in (ROOT/'aether-ui/index.html').read_text(encoding='utf-8')
-    assert 'aether-chat-v16' in (ROOT/'aether-ui/sw.js').read_text(encoding='utf-8')
+    assert 'aether-chat-v17' in (ROOT/'aether-ui/sw.js').read_text(encoding='utf-8')
     assert 'const host=$("messages"),wasAtBottom=nearBottom(host),oldTop=host.scrollTop;' in APP
     assert 'if(previous===signature)continue;' in APP
     assert 'else if(!wasAtBottom&&changed){if(added)showNewMessages(newMessageCount+added);host.scrollTop=oldTop}' in APP

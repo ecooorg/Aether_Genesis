@@ -147,7 +147,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 | Task | Scope | Status |
 | --- | --- | --- |
 | CG-09 | `aether/core/e4_producer.py` deterministic E4 evidence producer; shadow-only, no publication or execution authority | implemented_shadow_only |
-| CG-13 | Host-side TypeScript `tsc --noEmit` gate before sandbox execution, with bounded diagnostics repair | implemented_pending_ci |
+| CG-13 | Host-side TypeScript `tsc --noEmit` gate before sandbox execution, with bounded diagnostics repair | implemented_verified_pending_package_order |
 | EV-02 | Admission-prefilter forecast integration; implementation and test evidence not yet independently verified in this ledger | documented_pending_verification |
 | EV-03 | E4-measurable target filtering; implementation and test evidence not yet independently verified in this ledger | documented_pending_verification |
 | EV-06 | Candidate process/quality evidence attribution; implementation and test evidence not yet independently verified in this ledger | documented_pending_verification |
@@ -215,6 +215,7 @@ The actionable backlog is the set of task IDs and checkboxes inside Packages 1â€
 - Prior package and CI evidence is retained in the package descriptions above; historical execution notes remain in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`.
 - The current NEXT restructure requires the Structure, Capabilities and Supply chain workflows to pass on its exact SHA. A green workflow on an older SHA is not evidence for this commit.
 - Run IDs and exact SHAs belong here only when they change an active task's acceptance evidence; do not paste full logs.
+- CG-13 targeted verification on source SHA `f559b5cf69ed9951c4df6d8049c1cc76ad6e9dc6`: the Aether CI `Run Gemini and SIIE regression tests` step passed with `tests/aether/test_candidate_generation.py` included; Capabilities run `51384271468` attempt 2 passed. This verifies the host-side `tsc --noEmit`/bounded-diagnostics tests. Keep the task in progress until Package 5 is reached under the required Package 1â€“4 execution order.
 
 ## 10. Next transition
 

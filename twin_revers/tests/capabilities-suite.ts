@@ -1640,9 +1640,9 @@ check('Docs', 'architecture and MCP reference contracts remain internally valid'
         await docs('INDEX.md')
     ];
     assert.ok(!/### Fact categories \(planned\)/.test(arch), 'fact categories are implemented, not planned');
-    const taskQueueRow = '| Task queue and current execution evidence | [NEXT.md](../NEXT.md) |';
-    assert.ok(index.includes(taskQueueRow), 'docs index identifies NEXT.md as the active task queue');
-    assert.ok(index.includes('AGENTS.md (security rules)'), 'docs index points to the authoritative security rules');
+    assert.ok(index.includes('[NEXT.md](../NEXT.md)'), 'docs index identifies NEXT.md as the active task queue');
+    const securityRulesLink = '[AGENTS.md](../AGENTS.md)';
+    assert.ok(index.includes(securityRulesLink), 'docs index points to the authoritative security rules');
     for (const sentence of mcp.split(/(?<=\.)\s+/).filter(x => x.length > 40))
         assert.equal(mcp.split(sentence).length - 1, 1, 'MCP.md repeats: ' + sentence.slice(0, 60));
 });

@@ -91,8 +91,8 @@ def test_size_status_reports_source_payload(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     (tmp_path / "src").mkdir()
     (tmp_path / "src/a.ts").write_bytes(b"x" * 1024 * 1024)
-    (tmp_path / "arena_target").mkdir()
-    (tmp_path / "arena_target/candidate.py").write_bytes(b"x" * 2 * 1024 * 1024)
+    (tmp_path / "twin_genesis").mkdir()
+    (tmp_path / "twin_genesis/candidate.py").write_bytes(b"x" * 2 * 1024 * 1024)
     subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
     state = size_limits.status(tmp_path, token="")
     assert state["ok"] is True

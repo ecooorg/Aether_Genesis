@@ -485,7 +485,7 @@ As of 2026-12-23, the SIIE intake workflow is the active strategic proposal path
 Tests cover whole-project candidate generation/export and isolated copies. The native Arena workflow completed a bounded run with eight candidates and no accepted patch; this is a successful run, not evidence that a candidate was applied. Lab's bidirectional drill exercised the real Reverse and Genesis `twin_apply.py` implementations on disposable checkouts: positive controls passed, negative controls were rejected, and rollback restored the exact baseline SHA-256.
 The project-wide target-file order is deterministically seeded per Arena run so repeated scheduled runs explore different modules without changing the Critic or candidate-generation strategy.
 
-The migration is not yet qualified. Continue collecting cross-direction candidate evidence, verify an engine-generated candidate is accepted and then passes the real twin-apply plus Lab post-check workflow, and complete the 72-hour GREEN window. Self-evolution and shadow self-evolution remain disabled until separate Owner authorization.
+The four-lane trial remains proposal-only: candidate generation and isolated snapshot materialization do not authorize candidate execution or application. The full sandbox, receiver apply/rollback, and independent Lab post-check loop is not yet integrated. Continue collecting cross-direction evidence, but do not claim accepted patches or 72-hour qualification until the required receipts exist. Self-evolution and shadow self-evolution remain disabled pending separate Owner authorization.
 
 
 ## Strategic evolution injections

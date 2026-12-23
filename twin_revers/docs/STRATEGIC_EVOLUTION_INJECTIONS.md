@@ -4,9 +4,9 @@
 
 Strategic Evolution Injections are manually requested batches of high-leverage engineering tasks prepared by a capable external assistant or model. They complement—not replace—the autonomous discovery and mutation processes in Aether_Reverse and Aether_Genesis.
 
-The objective is to widen the search beyond small mutations by periodically supplying well-researched, technically specific opportunities with credible implementation designs. A proposal is a hypothesis, never evidence of improvement and never permission to bypass an agent's architecture, evaluator, security gates, or owner authorization.
+The objective is to surface well-researched, technically specific opportunities beyond small mutations. A proposal is a hypothesis, never evidence of improvement and never permission to bypass an agent's architecture, evaluator, security gates, or owner authorization.
 
-This protocol is manual. There is no schedule, recurring job, automatic model call, or fixed time interval. The Owner initiates each batch by asking a capable assistant to prepare a new strategic injection package.
+Package preparation is Owner-directed: no automatic research call, recurring schedule, or fixed interval is defined here. After Owner-approved handoff, bounded intake is automated as described below.
 
 ## Assistant trigger and default output
 
@@ -105,47 +105,23 @@ Feed verified outcomes into Aether's existing learning/evidence stores and futur
 
 Future assistants preparing a batch must review prior injection outcomes to avoid repeating failed ideas, identify successful patterns, and propose principled follow-ups. Preserve negative results: a well-documented failure can prevent repeated wasted experiments.
 
-## Manual review cycle
+## Owner review
 
-The Owner decides when to request a package and when to inspect results. No elapsed-time targets or recurring cadence are defined here.
-
-After Aether has had sufficient opportunity to process a package, the Owner may ask an assistant to review it. The reviewer should compare actual outcomes with the original hypotheses, quantify accepted improvements and regressions, inspect deferred/rejected items, verify evidence integrity, and recommend the next strategic questions. Do not infer success from a workflow being green or from a candidate merely being generated.
+The Owner chooses when to request a package and inspect results. Review exact candidate/evaluator revisions, baselines, measured deltas, regressions and failure reasons. Never infer improvement from candidate generation or a green intake workflow.
 
 ## Non-goals
 
-This protocol does not enable live self-modification, alter the current cross-evolution trial scope, create a scheduled process, weaken security gates, grant Lab promotion authority, or require either agent to accept any proposal. It defines a repeatable Owner-directed path, with all requirements and decisions communicated through AI chat, for importing stronger external engineering ideas and learning from their measured outcomes.
+This protocol does not enable self-modification, weaken gates, grant Lab promotion authority, or require acceptance of any proposal.
 
+## Automatic bidirectional intake
 
-## Automatic bidirectional execution lane
+Package creation remains Owner-directed. Once an Owner-approved package is committed to `docs/strategic-injections/`, bounded intake processes tasks and records append-only results. Genesis and Reverse process the same package independently across `twin_genesis/` and `twin_revers/`; task target, twin manifest, executor identity and per-lane execution ID remain explicit. Invalid, stale, malformed, unsafe or failed proposals fail closed and are never counted as improvements.
 
-A new bidirectional package JSON placed in `docs/strategic-injections/` starts the
-repository's serialized intake workflow. Each agent processes the same 200 task records
-independently, using its own native model adapter and search policy. The `target` field
-selects `twin_revers/` or `twin_genesis/`; the executor identity does not override that
-target.
-
-The worker handles one task per run, records an append-only result and progress cursor in
-GitHub `main`, then dispatches the next task. A task is attempted at most three times.
-Malformed packages, stale snapshot hashes, missing target files, invalid edits and provider
-errors fail closed and remain recorded; they never count as improvements.
-
-The current task runner creates a bounded, hash-pinned candidate patch from one pinned
-Python source file. It does not edit either snapshot, execute candidate code, change live
-source, or promote anything. Candidate patches are inert proposals until Aether_Lab's
-independent evaluation and the existing governance gates have reviewed the exact candidate.
-A green intake workflow means only that a task was processed and its result recorded; it is
-not evidence of quality gain or acceptance.
-
-The per-task progress state and result records are durable under
-`docs/strategic-injections/state/` and `docs/strategic-injections/results/`. Preserve both
-successful and failed outcomes. The two agents do not share execution state or implementation
-internals; only the package content and task identifiers are common.
-
+Current intake is proposal-only: candidate trees are hash-bound isolated snapshots. No candidate execution, receiver application, promotion or live-source mutation is authorized. A green intake run proves only that a proposal was processed and recorded. Full sandbox execution, receiver apply/rollback and independent Lab post-check remain open.
 
 ## Relationship to the self-improvement lifecycle
 
-A strategic injection enters the generic lifecycle at Intake; it does not bypass hypothesis review, bounded implementation, technical verification, independent evaluation or promotion gates. See docs/SELF_IMPROVEMENT_LIFECYCLE.md. Existing package schema, target routing, task limits, append-only result state and fail-closed behavior remain unchanged. A green intake workflow is not evidence of capability gain.
-
+An injection enters at Intake; it cannot bypass hypothesis review, bounded implementation, technical verification, independent evaluation, rollback or promotion gates. See `docs/SELF_IMPROVEMENT_LIFECYCLE.md`.
 
 ## Owner architecture decision — four-lane twin evolution (2026-12-23)
 

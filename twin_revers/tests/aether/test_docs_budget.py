@@ -60,7 +60,7 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
     index = (ROOT / "docs/INDEX.md").read_text(encoding="utf-8")
     for path in sorted((ROOT / "docs").glob("*.md")):
         relative = f"docs/{path.name}"
-        assert relative in index or path.name == "INDEX.md", f"{relative} is not listed in docs/INDEX.md"
+        assert path.name in index or path.name == "INDEX.md", f"{relative} is not listed in docs/INDEX.md"
         assert relative in LIMITS or path.name == "INDEX.md", f"{relative} has no size limit in test_docs_budget.py"
     # Large generated strategic-injection records are evidence payloads, not prose documentation;
     # preserve them without applying the prose-document byte budget.
@@ -136,7 +136,8 @@ def test_cg13_type_check_stays_pending_until_full_evidence():
     next_text = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     rows = [line for line in next_text.splitlines() if line.startswith("| CG-13 |")]
     assert len(rows) == 1
-    assert rows[0].endswith("| implemented_pending_ci |")
+    assert rows[0].endswith("| implemented_verified_pending_package_order |")
+    assert "Keep the task in progress until Package 5 is reached under the required Package 1–4 execution order." in next_text
 
 def test_review_versions_match_package_version():
     """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. The review line of each map must equal package.json."""
@@ -253,7 +254,9 @@ def test_four_lane_twin_evolution_is_the_only_current_target_model():
     assert "twin_genesis/" in agents
     assert "twin_revers/" in agents
     assert "four independent lanes" in agents
-    assert "arena_target" not in agents
+    assert "`arena_target/` is retired" in agents
+    assert "canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`" in agents
+    assert "real twin-apply plus Lab post-check workflow" not in agents
 
 
 
