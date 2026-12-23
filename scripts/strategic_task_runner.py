@@ -191,3 +191,195 @@ def synthesize_one(
             "path": relative, "parent_sha256": patch["parent_sha256"],
             "candidate_sha256": patch["candidate_sha256"], "usage": usage,
             "candidate_executed": False, "twin_modified": False}
+
+
+# Broad twin-only candidate proposals. These remain inert until a receiver
+# independently validates, sandboxes, applies, and post-checks the full tree.
+TREE_MAX_CHANGES = 32
+TREE_MAX_FILE_BYTES = 262144
+TREE_MAX_TOTAL_BYTES = 1500000
+TREE_MAX_PATCH_BYTES = 4000000
+TREE_SUFFIXES = {".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt"}
+
+
+def synthesize_tree(
+    *, package_path: Path, twin_root: Path, output_root: Path, task_id: str,
+    executor: str, generate: Callable[[str], tuple[str, dict[str, Any]]],
+) -> dict[str, Any]:
+    """Propose broad multi-file changes to a pinned twin without mutating or executing it."""
+    from pathlib import PurePosixPath
+    import tomllib
+
+    package = json.loads(package_path.read_text(encoding="utf-8"))
+    items = package.get("items")
+    matches = [item for item in items if isinstance(item, dict) and item.get("id") == task_id]
+    if len(matches) != 1:
+        raise TaskExecutionError("task_ID_missing_or_duplicated")
+    task = matches[0]
+    if task.get("target") not in {"reverse", "genesis"}:
+        raise TaskExecutionError("unsupported_injection_target")
+    twin_name = "twin_revers" if task["target"] == "reverse" else "twin_genesis"
+    twin = twin_root / twin_name
+    manifest_path = twin / "MANIFEST.json"
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        raise TaskExecutionError("twin_manifest_missing_or_unsafe")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    rows = manifest.get("files")
+    if not isinstance(rows, list) or not rows:
+        raise TaskExecutionError("twin_manifest_inventory_missing")
+    current: dict[str, str] = {}
+    hashes: dict[str, str] = {}
+    roots: set[str] = set()
+    total = 0
+    for row in rows:
+        rel = PurePosixPath(str(row.get("path", "")))
+        if rel.is_absolute() or not rel.parts or any(p in {"", ".", ".."} for p in rel.parts):
+            raise TaskExecutionError("unsafe_manifest_path")
+        name = rel.as_posix()
+        path = twin / name
+        if path.is_symlink() or not path.is_file():
+            raise TaskExecutionError(f"missing_or_unsafe_twin_file:{name}")
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if len(raw) != row.get("bytes") or digest != row.get("sha256"):
+            raise TaskExecutionError(f"pinned_source_mismatch:{name}")
+        try:
+            current[name] = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise TaskExecutionError(f"non_utf8_twin_file:{name}") from exc
+        hashes[name] = digest
+        roots.add(rel.parts[0])
+        total += len(raw)
+    if total > TREE_MAX_TOTAL_BYTES:
+        raise TaskExecutionError("twin_context_exceeds_limit")
+    parent_tree = hashlib.sha256(json.dumps(
+        sorted(hashes.items()), separators=(",", ":")
+    ).encode()).hexdigest()
+    context = "\\n\\n".join(
+        f"FILE {name} SHA256 {hashes[name]}\\n{content}"
+        for name, content in sorted(current.items())
+    )
+    prompt = (
+        f"You are {executor}, proposing an experiment inside {twin_name}. "
+        "You may make broad architectural and multi-file changes, create or delete files, "
+        "but only within this pinned twin. Do not change security policy, secrets handling, "
+        "CI permissions, deployment, external infrastructure, evaluation holdouts or authority. "
+        "Return JSON only: {\\"rationale\\":\\"...\\",\\"changes\\":["
+        "{\\"operation\\":\\"update|create|delete\\",\\"path\\":\\"relative path\\","
+        "\\"parent_sha256\\":\\"existing hash or null for create\\","
+        "\\"content\\":\\"full content; omitted for delete\\"}]}. "
+        f"Maximum {TREE_MAX_CHANGES} files; no code is executed.\\n"
+        f"TASK {task_id}: {task.get('title')}\\nPROBLEM {task.get('problem_statement')}\\n"
+        f"HYPOTHESIS {task.get('hypothesis')}\\nDESIGN {task.get('primary_design')}\\n"
+        f"STEPS {json.dumps(task.get('implementation_steps', []))}\\n"
+        f"ACCEPTANCE {json.dumps(task.get('acceptance_criteria', []))}\\n"
+        f"RISKS {json.dumps(task.get('risks_and_constraints', []))}\\n"
+        f"PARENT TREE SHA256 {parent_tree}\\nTREE BEGIN\\n{context}\\nTREE END"
+    )
+    answer, usage = generate(prompt)
+    data = json.loads(answer.strip())
+    rationale, changes = data.get("rationale"), data.get("changes")
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 3000:
+        raise TaskExecutionError("invalid_tree_rationale")
+    if not isinstance(changes, list) or not 1 <= len(changes) <= TREE_MAX_CHANGES:
+        raise TaskExecutionError("tree_change_count_outside_bounds")
+    candidate = dict(current)
+    seen: set[str] = set()
+    clean = []
+    for change in changes:
+        if not isinstance(change, dict):
+            raise TaskExecutionError("tree_change_must_be_object")
+        path_value = change.get("path")
+        if not isinstance(path_value, str) or "\\\\" in path_value:
+            raise TaskExecutionError("invalid_candidate_path")
+        rel = PurePosixPath(path_value)
+        if (
+            rel.is_absolute() or not rel.parts
+            or any(p in {"", ".", ".."} or p.startswith(".") for p in rel.parts)
+            or rel.parts[0] not in roots or rel.suffix.lower() not in TREE_SUFFIXES
+            or rel.name in {"MANIFEST.json", "APPLIED.json", "README.md"}
+        ):
+            raise TaskExecutionError("candidate_path_outside_twin_source_roots")
+        name = rel.as_posix()
+        if name in seen:
+            raise TaskExecutionError("duplicate_tree_change_path")
+        seen.add(name)
+        op, parent_sha = change.get("operation"), change.get("parent_sha256")
+        exists = name in current
+        if op == "create":
+            if exists or parent_sha is not None:
+                raise TaskExecutionError(f"create_target_already_exists:{name}")
+            content = change.get("content")
+        elif op in {"update", "delete"}:
+            if not exists or parent_sha != hashes[name]:
+                raise TaskExecutionError(f"parent_sha_mismatch:{name}")
+            content = change.get("content")
+        else:
+            raise TaskExecutionError("unsupported_tree_operation")
+        if op == "delete":
+            if content is not None:
+                raise TaskExecutionError("delete_must_not_include_content")
+            candidate.pop(name, None)
+            clean.append({"operation": op, "path": name, "parent_sha256": parent_sha})
+            continue
+        if not isinstance(content, str) or len(content.encode("utf-8")) > TREE_MAX_FILE_BYTES:
+            raise TaskExecutionError(f"invalid_or_oversized_candidate_content:{name}")
+        if name.endswith(".py"):
+            try:
+                ast.parse(content, filename=name)
+            except SyntaxError as exc:
+                raise TaskExecutionError(f"candidate_python_syntax_error:{name}:{exc.lineno}") from exc
+        elif name.endswith(".json"):
+            try:
+                json.loads(content)
+            except json.JSONDecodeError as exc:
+                raise TaskExecutionError(f"candidate_json_invalid:{name}") from exc
+        elif name.endswith(".toml"):
+            try:
+                tomllib.loads(content)
+            except tomllib.TOMLDecodeError as exc:
+                raise TaskExecutionError(f"candidate_toml_invalid:{name}") from exc
+        candidate[name] = content
+        clean.append({
+            "operation": op, "path": name, "parent_sha256": parent_sha,
+            "content": content,
+            "candidate_sha256": hashlib.sha256(content.encode()).hexdigest(),
+        })
+    candidate_total = sum(len(v.encode()) for v in candidate.values())
+    if candidate_total > TREE_MAX_TOTAL_BYTES:
+        raise TaskExecutionError("candidate_tree_exceeds_limit")
+    candidate_tree = hashlib.sha256(json.dumps(sorted(
+        (name, hashlib.sha256(content.encode()).hexdigest())
+        for name, content in candidate.items()
+    ), separators=(",", ":")).encode()).hexdigest()
+    patch = {
+        "schema": "sei-tree-candidate@1", "task_id": task_id,
+        "package_id": package["manifest"]["package_id"], "executor": executor,
+        "target": task["target"], "twin": twin_name,
+        "parent_tree_sha256": parent_tree, "candidate_tree_sha256": candidate_tree,
+        "changes": clean, "rationale": rationale, "usage": usage,
+        "trust": {
+            "candidate_executed": False, "twin_modified": False,
+            "live_source_modified": False, "independent_lab_review_required": True,
+            "promotion": False,
+        },
+    }
+    output_root.mkdir(parents=True, exist_ok=True)
+    destination = output_root / f"{task_id}.json"
+    if destination.exists():
+        previous = json.loads(destination.read_text(encoding="utf-8"))
+        if previous.get("package_id") == patch["package_id"] and previous.get("parent_tree_sha256") == parent_tree:
+            return {"status": "already_generated", "task_id": task_id, "patch": str(destination)}
+        raise TaskExecutionError("output_exists_with_different_tree_provenance")
+    encoded = json.dumps(patch, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+    if len(encoded.encode()) > TREE_MAX_PATCH_BYTES:
+        raise TaskExecutionError("tree_candidate_patch_exceeds_size_limit")
+    temporary = destination.with_suffix(".json.tmp")
+    temporary.write_text(encoded, encoding="utf-8")
+    temporary.replace(destination)
+    return {
+        "status": "tree_proposal_generated", "task_id": task_id,
+        "patch": str(destination), "parent_tree_sha256": parent_tree,
+        "candidate_tree_sha256": candidate_tree, "changed_files": len(clean),
+        "candidate_executed": False, "twin_modified": False,
+    }
