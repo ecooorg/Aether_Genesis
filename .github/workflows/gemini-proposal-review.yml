@@ -48,6 +48,8 @@ jobs:
           python-version: "3.12"
 
       - name: Resolve source workflow run
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           SOURCE_RUN_ID="${{ github.event.workflow_run.id || inputs.source_run_id }}"
           if [ -z "$SOURCE_RUN_ID" ]; then
