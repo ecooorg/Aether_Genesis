@@ -16,9 +16,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 12237,
+      "bytes": 13392,
       "path": "NEXT.md",
-      "sha256": "a6058fc926ba7dd5c08c194e881e0d0a6f2d79a2f2fe79c43a5d4b57c3c649b8"
+      "sha256": "ae3ffe04ae7e6e5bb1b358523b8ca5c1d1a4629b01e6d1e23547d53ce4ec72f1"
     },
     {
       "bytes": 10850,
@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "23344a0a9a54d63199f7b51ee5e14710bef7d21a",
-  "total_bytes": 1436282
+  "source_commit": "6cc6d7de0df7a22c10b5455db3c5c43527d23850",
+  "total_bytes": 1437437
 }

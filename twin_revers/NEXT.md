@@ -116,14 +116,14 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ### Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** implementation and regression tests committed; Genesis `arena_target` synchronized; Lab read-only receipt continuity verifier and phase-0 check are live; Lab CI passed on exact SHA `53b0fee80d43e1831df10569ed280249d1acfff7` (run `51151604493`); Reverse Aether CI and Capabilities passed on exact SHA `be92f6041cbb71b98ead2fd34b1a4eebde9890da` (runs `51164236166` and `51164235965`); Twin apply run `51164236115` succeeded and recorded no-accepted receipts for rounds `20261222T185048Z` and `20261222T194107Z`; post-check was correctly skipped because no target files changed. A fresh accepted candidate and both-direction post-check evidence remain pending; 4.171.0 now runs independent one-file candidate batches against the Lab-measured ParentSelector module, with exact-SHA CI and the new author run pending.
+**Priority:** P0. **Status:** canonical twin-pair workflows and regression coverage are in place; fresh accepted candidate and both-direction post-check evidence remain pending. Both agents now target only `twin_genesis/` and `twin_revers/`; legacy `arena_target/` workflows are retired. Current exact-SHA component verification is recorded in §9.1; successful workflow dispatch or a non-empty submission batch is not by itself a receiver-accepted evolution round.
 
-- [x] A-04: Genesis and Reverse receiver sync/rollback workflows use isolated `arena_target/` copies; Genesis manifest is bound to source SHA `60217cde43d924767882bb9d8b052fcb78b2d3e0` via sync commit `aa5884f61212f5994962b50657dbd325c446fa14`; Genesis CI `51114059140` passed; Lab twin paths are aligned.
+- [x] A-04: Genesis and Reverse twin-pair synchronization workflows maintain isolated `twin_genesis/` and `twin_revers/` copies with source/target manifests; `arena_target/` is retired and must not be recreated.
 - [x] A-05: Lab result and post-check reports now carry exact evaluator revision/version; the shared target-tree digest excludes `APPLIED.json` to avoid self-reference.
 - [x] A-06: implemented in both receivers — `APPLIED.json` records exact patch and Lab-result SHA-256, baseline/result tree SHA-256, round identity and evaluator provenance; missing provenance and unsafe patch names fail closed.
 - [x] A-07: implemented — both receiver workflows attach the independent Lab post-check report and canonical report digest to `APPLIED.json`; Lab's read-only `ops/arena/receipt_continuity.py` verifies target manifests/current tree digests, APPLIED chains, private patch/result hashes, evaluator provenance and post-check digest. Lab Arena run `51117067400` on SHA `9a146e8479d1c9342b3f01c10d046a9862df9946` emitted a GREEN hash-only report (two legacy non-applied Genesis receipts; zero applied receipts). The existing `ops/continuity_monitor.py` continues to verify workflow freshness and 72-hour qualification. Lab CI passed on exact SHA `53b0fee80d43e1831df10569ed280249d1acfff7` (run `51151604493`); fresh accepted-round/both-direction post-check evidence remains pending.
 
-**Acceptance:** both directions resolve the same documented path contract; manifests and application receipts verify; no `twin/` versus `arena_target/` mismatch remains; no live `main` tree is modified.
+**Acceptance:** both executor lanes resolve the same two canonical twin targets; manifests and any application receipts verify; no legacy `arena_target/` path is used; no live `main` tree is modified.
 
 ### Package 3 — Resolve Aether-data capacity and restore readiness
 
@@ -185,7 +185,7 @@ The actionable backlog is the set of task IDs and checkboxes inside Packages 1�
 
 ## 6. Cross-project dependencies
 
-- **Genesis:** isolated `arena_target/` synchronization, source/target manifests and receiver-side application. Keep both evolution mechanisms independent.
+- **Genesis:** synchronized `twin_genesis/` and `twin_revers/` experimental copies, source/target manifests and receiver-side validation. Keep both evolution mechanisms independent.
 - **Lab:** neutral candidate evaluation, evaluator provenance, receipt continuity and independent post-check. Lab has no promotion authority.
 - **Aether-data:** private Lab/ACE ledgers, Reverse memory, Arena artifacts, logs and archives. Use documented authenticated mounts only; never copy private contents into public repositories.
 - **Aether:** canonical cross-project milestone sequence and shared normative document publication.
@@ -195,7 +195,7 @@ The actionable backlog is the set of task IDs and checkboxes inside Packages 1�
 - Each package's explicit acceptance criteria must be met before advancing.
 - Implementation, negative behavior, tests, exact-SHA CI and evidence must agree.
 - Cross-evolution receipts bind exact source, target, patch, evaluator and post-check digests.
-- Receiver application is restricted to isolated `arena_target/` copies; no live `main` mutation.
+- Receiver application, when separately authorized and implemented, is restricted to isolated `twin_genesis/` and `twin_revers/` copies; no live `main` mutation.
 - A 72-hour GREEN qualification requires uninterrupted, fresh, both-direction evidence; a successful component workflow or empty patch set is not qualification.
 - Private data remains private and all size/retention guards remain unchanged.
 
@@ -217,6 +217,14 @@ The actionable backlog is the set of task IDs and checkboxes inside Packages 1�
 - Run IDs and exact SHAs belong here only when they change an active task's acceptance evidence; do not paste full logs.
 - CG-13 targeted verification on source SHA `f559b5cf69ed9951c4df6d8049c1cc76ad6e9dc6`: the Aether CI `Run Gemini and SIIE regression tests` step passed with `tests/aether/test_candidate_generation.py` included; Capabilities run `51384271468` attempt 2 passed. This verifies the host-side `tsc --noEmit`/bounded-diagnostics tests. Keep the task in progress until Package 5 is reached under the required Package 1–4 execution order.
 
+### 9.1 Current verification snapshot — 2026-12-23 18:10 UTC
+
+- Current `main` HEAD: `1a956229c430453ab6d66a02846f04290556197b` (latest commit persists cognitive state). The latest full code/workflow verification SHA is `61fcb0ac9e85b7d7bf26be50736db494ef42cee8`.
+- On that code SHA, Aether CI `51391465417`, Structure `51391465224`, Supply chain `51391465198`, Capabilities `51391465192`, Source payload size guard `51391465185` and Twin pair sync `51391465454` all passed.
+- Lab submission run `51403229784` completed on current HEAD and wrote 6 submissions (artifact `17691709836`). This confirms submission production/upload only; it does not establish Lab acceptance, receiver application, an accepted round or 72-hour qualification.
+- Genesis Lab submission run `51403229037` wrote 0 submissions because the Lab task manifest was not published. Therefore a balanced paired batch is not yet available.
+- Keep Packages 2–5 open where acceptance requires fresh accepted candidates, both-direction post-check receipts, current neutral evaluation and independent continuity evidence. `qualified_72h=false` remains mandatory.
+- Historical references above to `arena_target/` describe retired runs and must not be interpreted as current targets. `twin_genesis/` and `twin_revers/` are canonical.
 ## 10. Next transition
 
 Complete Package 2's remaining fresh accepted-round and both-direction post-check evidence. Do not start Package 3 until Package 2's explicit acceptance criteria are met. Continue only within the existing isolated-target and fail-closed safety boundaries.
