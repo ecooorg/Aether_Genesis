@@ -53,74 +53,40 @@ def local_sizes(root: Path = ROOT) -> dict[str, int]:
 
 
 def data_tree_bytes(token: str) -> int:
-    """Count private-repository blob sizes without downloading blob contents."""
-    import time
-    from urllib.error import HTTPError
+    """Count the private repository's actual blob sizes without checking out files."""
+    import base64
+    import tempfile
 
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-    }
-
-    def fetch(tree_id: str, recursive: bool) -> dict:
-        suffix = "?recursive=1" if recursive else ""
-        request = urllib.request.Request(
-            f"https://api.github.com/repos/{DATA_REPO}/git/trees/{tree_id}{suffix}",
-            headers=headers,
+    credential = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    environment = os.environ.copy()
+    environment.update({
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+        "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {credential}",
+        "GIT_TERMINAL_PROMPT": "0",
+    })
+    with tempfile.TemporaryDirectory(prefix="aether-data-tree-") as temporary:
+        repository = Path(temporary) / "repo"
+        subprocess.run(
+            [
+                "git", "clone", "--quiet", "--depth=1", "--filter=blob:none",
+                "--no-checkout", f"https://github.com/{DATA_REPO}.git",
+                str(repository),
+            ],
+            check=True, capture_output=True, text=True, timeout=300,
+            env=environment,
         )
-        for attempt in range(4):
-            try:
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    return json.load(response)
-            except HTTPError as error:
-                if error.code not in {403, 429} or attempt == 3:
-                    raise
-                reset = error.headers.get("X-RateLimit-Reset")
-                delay = min(30, max(2, int(reset) - int(time.time()))) if reset else 3 * (attempt + 1)
-                time.sleep(delay)
-        raise RuntimeError("Aether-data Git tree request exhausted retries")
-
-    repo_request = urllib.request.Request(
-        f"https://api.github.com/repos/{DATA_REPO}", headers=headers,
-    )
-    with urllib.request.urlopen(repo_request, timeout=30) as response:
-        repository = json.load(response)
-    branch_request = urllib.request.Request(
-        f"https://api.github.com/repos/{DATA_REPO}/branches/{repository['default_branch']}",
-        headers=headers,
-    )
-    with urllib.request.urlopen(branch_request, timeout=30) as response:
-        commit_sha = json.load(response)["commit"]["sha"]
-    commit_request = urllib.request.Request(
-        f"https://api.github.com/repos/{DATA_REPO}/git/commits/{commit_sha}",
-        headers=headers,
-    )
-    with urllib.request.urlopen(commit_request, timeout=30) as response:
-        root_tree = json.load(response)["tree"]["sha"]
-
-    def walk(tree_id: str, depth: int = 0) -> int:
-        if depth > 64:
-            raise RuntimeError("Aether-data tree nesting exceeds safe limit")
-        recursive_tree = fetch(tree_id, True)
-        if not recursive_tree.get("truncated"):
-            return sum(
-                int(item.get("size", 0))
-                for item in recursive_tree.get("tree", [])
-                if item.get("type") == "blob"
-            )
-        # Split only truncated subtrees; this avoids a request for every directory.
-        shallow_tree = fetch(tree_id, False)
-        if shallow_tree.get("truncated"):
-            raise RuntimeError("Aether-data directory itself exceeds GitHub tree API limit")
+        listing = subprocess.run(
+            ["git", "-C", str(repository), "ls-tree", "-r", "-l", "HEAD"],
+            check=True, capture_output=True, text=True, timeout=900,
+            env=environment,
+        )
         total = 0
-        for item in shallow_tree.get("tree", []):
-            if item.get("type") == "blob":
-                total += int(item.get("size", 0))
-            elif item.get("type") == "tree":
-                total += walk(item["sha"], depth + 1)
+        for line in listing.stdout.splitlines():
+            metadata = line.split("\\t", 1)[0].split()
+            if len(metadata) >= 4 and metadata[1] == "blob":
+                total += int(metadata[3])
         return total
-
-    return walk(root_tree)
 
 
 def check(root: Path = ROOT, require_data: bool = True) -> dict:
