@@ -153,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.package is None:
             parser.error("--package is required with --task-id")
         from aether_genesis.providers import GeminiClient  # noqa: I001
-        from strategic_task_runner import synthesize_one  # noqa: I001
+        from strategic_task_runner import synthesize_tree  # noqa: I001
         try:
             client = GeminiClient.from_environment()
             def generate_task(prompt: str):
@@ -162,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 return result.text, {"requests": result.attempts, "tokens": result.total_tokens,
                                      "model": result.model, "key_slot": result.key_slot}
-            result = synthesize_one(
+            result = synthesize_tree(
                 package_path=args.package.resolve(), twin_root=args.snapshot_root.resolve(),
                 output_root=args.proposals.resolve(), task_id=args.task_id,
                 executor="genesis", generate=generate_task,
