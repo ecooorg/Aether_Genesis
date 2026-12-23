@@ -100,7 +100,7 @@ def data_tree_bytes(token: str) -> int:
         tab = record.find("\t")
         if tab < 0:
             raise RuntimeError("Aether-data Git tree returned a malformed entry")
-        fields = record[:tab].split(" ")
+        fields = record[:tab].split()
         if len(fields) < 3:
             raise RuntimeError("Aether-data Git tree returned an invalid object record")
         _, object_type, _ = fields[:3]
