@@ -207,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--family", choices=["reverse", "genesis"], required=True)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--twin", type=Path, default=Path("arena_target"))
+    parser.add_argument("--twin", type=Path, choices=[Path("twin_genesis"), Path("twin_revers")], required=True)
     args = parser.parse_args(argv)
     for message in run(args.family, args.data, args.twin):
         print(message)
