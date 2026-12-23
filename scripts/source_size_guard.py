@@ -42,7 +42,11 @@ def _bytes(root: Path, paths: list[str]) -> int:
 
 def local_sizes(root: Path = ROOT) -> dict[str, int]:
     paths = _tracked_paths(root)
-    twin_paths = [p for p in paths if p == "arena_target" or p.startswith("arena_target/")]
+    twin_paths = [
+        p for p in paths
+        if p == "twin_genesis" or p.startswith("twin_genesis/")
+        or p == "twin_revers" or p.startswith("twin_revers/")
+    ]
     main_paths = [p for p in paths if p not in twin_paths]
     return {
         "main_bytes": _bytes(root, main_paths),
@@ -52,39 +56,56 @@ def local_sizes(root: Path = ROOT) -> dict[str, int]:
 
 
 def data_tree_bytes(token: str) -> int:
-    request = urllib.request.Request(
-        f"https://api.github.com/repos/{DATA_REPO}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+    }
+    repo_request = urllib.request.Request(
+        f"https://api.github.com/repos/{DATA_REPO}", headers=headers,
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(repo_request, timeout=30) as response:
         meta = json.load(response)
     branch = meta["default_branch"]
     branch_request = urllib.request.Request(
         f"https://api.github.com/repos/{DATA_REPO}/branches/{branch}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+        headers=headers,
     )
     with urllib.request.urlopen(branch_request, timeout=30) as response:
         commit_sha = json.load(response)["commit"]["sha"]
-    tree_request = urllib.request.Request(
-        f"https://api.github.com/repos/{DATA_REPO}/git/trees/{commit_sha}?recursive=1",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+    commit_request = urllib.request.Request(
+        f"https://api.github.com/repos/{DATA_REPO}/git/commits/{commit_sha}",
+        headers=headers,
     )
-    with urllib.request.urlopen(tree_request, timeout=60) as response:
-        tree = json.load(response)
-    if tree.get("truncated"):
-        raise RuntimeError("Aether-data tree response was truncated; cannot verify limit")
-    return sum(
-        int(item.get("size", 0))
-        for item in tree.get("tree", [])
-        if item.get("type") == "blob"
-    )
+    with urllib.request.urlopen(commit_request, timeout=30) as response:
+        tree_sha = json.load(response)["tree"]["sha"]
+
+    def walk(tree_id: str, depth: int = 0) -> int:
+        if depth > 64:
+            raise RuntimeError("Aether-data tree nesting exceeds safe limit")
+        request = urllib.request.Request(
+            f"https://api.github.com/repos/{DATA_REPO}/git/trees/{tree_id}",
+            headers=headers,
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            tree = json.load(response)
+        if tree.get("truncated"):
+            raise RuntimeError("Aether-data subtree response was truncated; cannot verify limit")
+        total = 0
+        for item in tree.get("tree", []):
+            if item.get("type") == "blob":
+                total += int(item.get("size", 0))
+            elif item.get("type") == "tree":
+                total += walk(item["sha"], depth + 1)
+        return total
+
+    return walk(tree_sha)
 
 
 def check(root: Path = ROOT, require_data: bool = True) -> dict:
     sizes = local_sizes(root)
     reasons = []
     if sizes["combined_bytes"] > REPO_CAP:
-        reasons.append(f"combined main+arena_target {sizes['combined_bytes']} bytes >= {REPO_CAP}")
+        reasons.append(f"combined main+twin pair {sizes['combined_bytes']} bytes >= {REPO_CAP}")
     if sizes["main_bytes"] > REPO_CAP:
         reasons.append(f"main {sizes['main_bytes']} bytes >= {REPO_CAP}")
     if sizes["twin_bytes"] > REPO_CAP:
