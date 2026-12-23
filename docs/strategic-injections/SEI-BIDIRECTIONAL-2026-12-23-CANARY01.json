@@ -1,0 +1,211 @@
+{
+  "manifest": {
+    "package_id": "SEI-BIDIRECTIONAL-2026-12-23-CANARY01",
+    "prepared_at": "2026-12-23",
+    "requested_item_count": 2,
+    "delivered_item_count": 2,
+    "targets": [
+      "reverse",
+      "genesis"
+    ],
+    "execution_matrix": {
+      "executors": [
+        "reverse",
+        "genesis"
+      ],
+      "snapshots": [
+        "twin_revers",
+        "twin_genesis"
+      ],
+      "policy": "Both executors receive the identical package and process bounded target-specific tasks against isolated snapshots using their own native mechanism. Lab independently evaluates; no automatic live-core promotion."
+    },
+    "source_packages": {
+      "SEI-REVERSE-2026-12-21-TEST01": "d4c574b641e9253b4bc2a60195e586d1f41a66c6",
+      "SEI-GENESIS-2026-12-21-TEST01": "a4f10220faaf8ebff049c9683b90220e96fa1d5f"
+    },
+    "source_repositories": {
+      "ecooorg/Aether_Reverse": "805e3e688a9ba28ffa10514d6f2a187d7aea3683",
+      "ecooorg/Aether_Genesis": "c95ab54488e38b0c45ab04e88f70f82cdfb9d9df",
+      "ecooorg/Aether_Lab": "019508ecf2d1c1da336bff2a2fd22dce5c2d2cba"
+    },
+    "contributing_models": [
+      "ChatGPT GPT-6"
+    ],
+    "independent_model_review": false,
+    "deduplication": "Preserved source records verbatim; R-001..R-100 and G-001..G-100. Cross-set semantic deduplication not performed.",
+    "quality_review": "Inherited source package review; receiving agents must revalidate overlap, source revisions, baseline validity and dependencies.",
+    "evidence_gaps": [
+      "Private Aether-data and hidden anchor contents were not accessed or copied.",
+      "Latest arena baseline validity needs diagnosis before most performance-oriented injections can be fairly evaluated.",
+      "Exact deeper implementation/test context must be re-read by the receiving agent at execution time."
+    ],
+    "execution_policy": "Two-task controlled canary only: R-001 targets twin_revers and G-001 targets twin_genesis. Both executors process both tasks, producing all four executor→twin lanes. One task per workflow run; no queue chaining. Candidate code remains inert and is never executed.",
+    "item_ids": [
+      "R-001",
+      "G-001"
+    ],
+    "dependency_graph": [
+      {
+        "id": "R-001",
+        "depends_on": []
+      },
+      {
+        "id": "G-001",
+        "depends_on": []
+      }
+    ],
+    "theme_counts": {
+      "Search and candidate quality": 1,
+      "Baseline and task validity": 1
+    },
+    "handler_revision": "sei-intake@1.1",
+    "execution_engine_revision": "sei-task-runner@1.2",
+    "canary_scope": {
+      "lanes": [
+        "Genesis->twin_revers",
+        "Genesis->twin_genesis",
+        "Reverse->twin_revers",
+        "Reverse->twin_genesis"
+      ],
+      "task_limit_per_executor": 2,
+      "candidate_execution": false,
+      "baseline_mutation": false
+    }
+  },
+  "items": [
+    {
+      "id": "R-001",
+      "title": "Two-stage plan-before-edit candidate synthesis",
+      "target": "reverse",
+      "theme": "Search and candidate quality",
+      "problem_statement": "Current arena candidates are constrained to literal SEARCH/REPLACE edits and recent results show no measurable gain. This injection addresses the distinct subproblem \"Two-stage plan-before-edit candidate synthesis\".",
+      "evidence": [
+        "Source snapshot: ecooorg/Aether_Reverse@805e3e688a9ba28ffa10514d6f2a187d7aea3683.",
+        "Lab snapshot: ecooorg/Aether_Lab@019508ecf2d1c1da336bff2a2fd22dce5c2d2cba.",
+        "Run 50789273996, round 83233: 8 candidates; 6 evaluated with zero gain; 2 CandidateGenerationError; patches_written=0. Anchor baseline 0.0065633; fresh baseline 0.0; threshold 0.010104; noise 0.005052. Critic approval 0.9 was static counterfactual risk scan only.",
+        "Relevant implementation surface: aether/core/candidate_generation.py."
+      ],
+      "hypothesis": "A bounded, independently evaluated implementation of \"Two-stage plan-before-edit candidate synthesis\" will improve reverse's measurable quality, reliability or learning efficiency without weakening existing safety or evaluation gates.",
+      "primary_design": "Implement \"Two-stage plan-before-edit candidate synthesis\" within or adjacent to `aether/core/candidate_generation.py`. Use a typed plan/edit protocol with AST-aware validation, bounded alternatives and explicit invariant mapping. Define a versioned typed contract, deterministic configuration, immutable provenance (source/parent SHA, suite/evaluator versions, seed and strategy identity), explicit resource limits and an abstain/no-op path. Keep all candidate execution in the existing isolated twin/research plane; the generator and implementer must not evaluate or promote their own work.",
+      "alternatives": [
+        "A smaller deterministic implementation confined to aether/core/candidate_generation.py; prefer the proposed design when a controlled comparison shows better coverage or information yield.",
+        "Defer implementation and run read-only diagnosis first if the required baseline, evaluator or interface contract is not valid."
+      ],
+      "implementation_steps": [
+        "Inspect aether/core/candidate_generation.py, its callers and tests at the pinned revision; document the current contract and any overlap with existing code.",
+        "Define a versioned schema and deterministic fixtures, including negative and boundary cases.",
+        "Implement a bounded prototype behind an explicit opt-in configuration in a disposable twin/workspace.",
+        "Add property, regression, adversarial and resource-limit tests; preserve all current trust boundaries.",
+        "Run public diagnostic and matched parent/candidate experiments; submit only complete manifest-bound candidates to Lab.",
+        "Record accepted/rejected/inconclusive result, exact hashes, costs, failure reason and reusable lesson."
+      ],
+      "acceptance_criteria": [
+        "Demonstrate the claimed effect against a pinned unchanged parent on the relevant public task family; thresholds must be calibrated from a valid baseline before execution.",
+        "Repeat with at least two independent seeds or runs where applicable and report per-case distributions, uncertainty and cost.",
+        "No protected capability floor, safety, compatibility, integrity or resource regression.",
+        "Invalid baseline, evaluator drift, incomplete or underpowered evidence is inconclusive, never a success."
+      ],
+      "tests_and_experiments": [
+        "Unit and property tests for aether/core/candidate_generation.py contract.",
+        "Negative tests for malformed data, stale hashes, duplicate/replayed records and budget exhaustion.",
+        "Matched candidate-vs-parent trial with unchanged control and public holdout.",
+        "Crash/rollback/replay test proving exact restoration and evidence lineage."
+      ],
+      "risks_and_constraints": [
+        "No live-core modification or change to launch/promotion authority; experiments remain in isolated twin/research workspaces.",
+        "Never expose private Aether-data, hidden anchor examples, expected outputs, secrets or tokens to generation or candidate code.",
+        "Preserve original artifacts and append-only evidence; do not delete or rewrite historical data.",
+        "Do not impose shared internal architecture on the other agent."
+      ],
+      "rollback": "Discard the disposable candidate workspace or revert its isolated commit; verify exact pre-change tree digest. Preserve proposal, failed run and rollback receipt as immutable evidence.",
+      "dependencies": [
+        "Valid task/twin interface and calibrated baseline for the target family.",
+        "Existing Lab schema, independent evaluator and twin isolation gates.",
+        "Any external signing, secret or owner authorization remains a separate prerequisite; this proposal grants none."
+      ],
+      "novelty_and_overlap": "Distinct scope: Two-stage plan-before-edit candidate synthesis. The receiving agent must compare against existing modules, open tasks and earlier injections; do not implement if an equivalent capability already exists without a measurable gap.",
+      "scores": {
+        "impact": 5,
+        "evidence_strength": 5,
+        "feasibility": 4,
+        "testability": 5
+      },
+      "provenance": {
+        "assistant": "ChatGPT GPT-6; single-model preparation, no independent second-model review.",
+        "prepared_at": "2026-12-21",
+        "source_revisions": {
+          "ecooorg/Aether_Reverse": "805e3e688a9ba28ffa10514d6f2a187d7aea3683",
+          "ecooorg/Aether_Lab": "019508ecf2d1c1da336bff2a2fd22dce5c2d2cba"
+        },
+        "uncertainty": "Proposal is a hypothesis, not an implementation or proven gain. Receiving agent must revalidate exact current source and baseline before execution."
+      }
+    },
+    {
+      "id": "G-001",
+      "title": "Diagnose zero-quality baseline before search",
+      "target": "genesis",
+      "theme": "Baseline and task validity",
+      "problem_statement": "The latest arena baseline_quality is 0.0, making mutation comparisons uninformative until task and evaluator validity are established. This injection addresses the distinct subproblem \"Diagnose zero-quality baseline before search\".",
+      "evidence": [
+        "Source snapshot: ecooorg/Aether_Genesis@c95ab54488e38b0c45ab04e88f70f82cdfb9d9df.",
+        "Lab snapshot: ecooorg/Aether_Lab@019508ecf2d1c1da336bff2a2fd22dce5c2d2cba.",
+        "Run 50789273977, round 83233: 8 deterministic integer-literal mutations; baseline_quality=0.0; 7 candidates quality 0.0 and one +0.0004; patches_written=0.",
+        "Relevant implementation surface: scripts/native_arena.py."
+      ],
+      "hypothesis": "A bounded, independently evaluated implementation of \"Diagnose zero-quality baseline before search\" will improve genesis's measurable quality, reliability or learning efficiency without weakening existing safety or evaluation gates.",
+      "primary_design": "Implement \"Diagnose zero-quality baseline before search\" within or adjacent to `scripts/native_arena.py`. Add reference calibration, task contract checks, per-case diagnostics and explicit invalid-baseline states. Define a versioned typed contract, deterministic configuration, immutable provenance (source/parent SHA, suite/evaluator versions, seed and strategy identity), explicit resource limits and an abstain/no-op path. Keep all candidate execution in the existing isolated twin/research plane; the generator and implementer must not evaluate or promote their own work.",
+      "alternatives": [
+        "A smaller deterministic implementation confined to scripts/native_arena.py; prefer the proposed design when a controlled comparison shows better coverage or information yield.",
+        "Defer implementation and run read-only diagnosis first if the required baseline, evaluator or interface contract is not valid."
+      ],
+      "implementation_steps": [
+        "Inspect scripts/native_arena.py, its callers and tests at the pinned revision; document the current contract and any overlap with existing code.",
+        "Define a versioned schema and deterministic fixtures, including negative and boundary cases.",
+        "Implement a bounded prototype behind an explicit opt-in configuration in a disposable twin/workspace.",
+        "Add property, regression, adversarial and resource-limit tests; preserve all current trust boundaries.",
+        "Run public diagnostic and matched parent/candidate experiments; submit only complete manifest-bound candidates to Lab.",
+        "Record accepted/rejected/inconclusive result, exact hashes, costs, failure reason and reusable lesson."
+      ],
+      "acceptance_criteria": [
+        "Demonstrate the claimed effect against a pinned unchanged parent on the relevant public task family; thresholds must be calibrated from a valid baseline before execution.",
+        "Repeat with at least two independent seeds or runs where applicable and report per-case distributions, uncertainty and cost.",
+        "No protected capability floor, safety, compatibility, integrity or resource regression.",
+        "Invalid baseline, evaluator drift, incomplete or underpowered evidence is inconclusive, never a success."
+      ],
+      "tests_and_experiments": [
+        "Unit and property tests for scripts/native_arena.py contract.",
+        "Negative tests for malformed data, stale hashes, duplicate/replayed records and budget exhaustion.",
+        "Matched candidate-vs-parent trial with unchanged control and public holdout.",
+        "Crash/rollback/replay test proving exact restoration and evidence lineage."
+      ],
+      "risks_and_constraints": [
+        "No live-core modification or change to launch/promotion authority; experiments remain in isolated twin/research workspaces.",
+        "Never expose private Aether-data, hidden anchor examples, expected outputs, secrets or tokens to generation or candidate code.",
+        "Preserve original artifacts and append-only evidence; do not delete or rewrite historical data.",
+        "Do not impose shared internal architecture on the other agent."
+      ],
+      "rollback": "Discard the disposable candidate workspace or revert its isolated commit; verify exact pre-change tree digest. Preserve proposal, failed run and rollback receipt as immutable evidence.",
+      "dependencies": [
+        "Valid task/twin interface and calibrated baseline for the target family.",
+        "Existing Lab schema, independent evaluator and twin isolation gates.",
+        "Any external signing, secret or owner authorization remains a separate prerequisite; this proposal grants none."
+      ],
+      "novelty_and_overlap": "Distinct scope: Diagnose zero-quality baseline before search. The receiving agent must compare against existing modules, open tasks and earlier injections; do not implement if an equivalent capability already exists without a measurable gap.",
+      "scores": {
+        "impact": 5,
+        "evidence_strength": 4,
+        "feasibility": 4,
+        "testability": 5
+      },
+      "provenance": {
+        "assistant": "ChatGPT GPT-6; single-model preparation, no independent second-model review.",
+        "prepared_at": "2026-12-21",
+        "source_revisions": {
+          "ecooorg/Aether_Genesis": "c95ab54488e38b0c45ab04e88f70f82cdfb9d9df",
+          "ecooorg/Aether_Lab": "019508ecf2d1c1da336bff2a2fd22dce5c2d2cba"
+        },
+        "uncertainty": "Proposal is a hypothesis, not an implementation or proven gain. Receiving agent must revalidate exact current source and baseline before execution."
+      }
+    }
+  ]
+}
