@@ -124,7 +124,7 @@ def test_parse_response_accepts_fenced_json_and_surrounding_text():
 def test_synthesize_tree_proposes_multi_file_architecture_change_without_mutation(tmp_path):
     twin_root, package, source, original = fixture(tmp_path)
     parent_sha = hashlib.sha256(original.encode()).hexdigest()
-    new_content = "def helper(value):\\n    return value * 2\\n"
+    new_content = "def helper(value):\n    return value * 2\n"
 
     def generate(prompt):
         assert "broad architectural and multi-file changes" in prompt
@@ -135,7 +135,7 @@ def test_synthesize_tree_proposes_multi_file_architecture_change_without_mutatio
                     "operation": "update",
                     "path": "aether/core/planner.py",
                     "parent_sha256": parent_sha,
-                    "content": "def plan(value):\\n    return value + 2\\n",
+                    "content": "def plan(value):\n    return value + 2\n",
                 },
                 {
                     "operation": "create",

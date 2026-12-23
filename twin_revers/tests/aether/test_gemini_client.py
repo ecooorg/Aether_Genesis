@@ -170,7 +170,7 @@ def test_full_two_model_cascade_reaches_tenth_key_within_pulse_budget(monkeypatc
 
     assert gemini_client.generate("hello") == "last-key-ok"
     assert calls == [(key, models[0]) for key in keys]
-    assert gemini_client._CALLS_THIS_PULSE == 19
+    assert gemini_client._CALLS_THIS_PULSE == 10
 
 
 def test_generate_fails_clearly_when_no_key_configured(monkeypatch):
