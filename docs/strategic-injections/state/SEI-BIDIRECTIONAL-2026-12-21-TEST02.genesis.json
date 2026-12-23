@@ -1139,17 +1139,22 @@
       "status": "proposal_generated"
     },
     "R-001": {
-      "attempts": 2,
-      "error": "",
+      "attempts": 3,
+      "error": "tree proposal generation or isolated snapshot materialization failed; see workflow logs",
       "history": [
         {
           "error": "native candidate synthesis failed; see workflow run logs",
           "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-001.json",
           "status": "failed_closed"
+        },
+        {
+          "error": "",
+          "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-001.json",
+          "status": "proposal_generated"
         }
       ],
       "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-001.json",
-      "status": "proposal_generated"
+      "status": "failed_closed"
     },
     "R-002": {
       "attempts": 3,
