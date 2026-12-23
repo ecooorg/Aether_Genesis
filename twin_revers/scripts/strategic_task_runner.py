@@ -202,6 +202,28 @@ TREE_MAX_TOTAL_BYTES = 20 * 1024 * 1024
 TREE_MAX_CONTEXT_BYTES = 128 * 1024
 TREE_CONTEXT_SUFFIXES = {'.py', '.ts', '.tsx', '.js', '.mjs', '.json', '.toml', '.yaml', '.yml', '.sql', '.sh'}
 TREE_MAX_PATCH_BYTES = 4000000
+TREE_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "rationale": {"type": "STRING"},
+        "changes": {
+            "type": "ARRAY",
+            "minItems": 1,
+            "maxItems": TREE_MAX_CHANGES,
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "operation": {"type": "STRING", "enum": ["update", "create", "delete"]},
+                    "path": {"type": "STRING"},
+                    "parent_sha256": {"type": "STRING", "nullable": True},
+                    "content": {"type": "STRING", "nullable": True},
+                },
+                "required": ["operation", "path", "parent_sha256", "content"],
+            },
+        },
+    },
+    "required": ["rationale", "changes"],
+}
 TREE_SUFFIXES = {".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt"}
 
 
@@ -276,10 +298,12 @@ def synthesize_tree(
         "You may make broad architectural and multi-file changes, create or delete files, "
         "but only within this pinned twin. Do not change security policy, secrets handling, "
         "CI permissions, deployment, external infrastructure, evaluation holdouts or authority. "
-        'Return JSON only: {"rationale":"...","changes":['
+        'Return JSON only matching the supplied response schema: {"rationale":"...","changes":['
         '{"operation":"update|create|delete","path":"relative path",'
-        '"parent_sha256":"existing hash or null for create",'
-        '"content":"full content; omitted for delete"}]}. '
+        '"parent_sha256":"exact existing SHA256, or null only for create",'
+        '"content":"full content, or null only for delete"}]}. '
+        "For every path present in TREE use update or delete with its exact SHA256. "
+        "Use create only for a path absent from TREE. "
         f"Maximum {TREE_MAX_CHANGES} files; no code is executed.\n"
         f"TASK {task_id}: {task.get('title')}\nPROBLEM {task.get('problem_statement')}\n"
         f"HYPOTHESIS {task.get('hypothesis')}\nDESIGN {task.get('primary_design')}\n"
