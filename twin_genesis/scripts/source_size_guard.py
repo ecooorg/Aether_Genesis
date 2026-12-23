@@ -59,7 +59,7 @@ def local_sizes(root: Path = ROOT) -> dict[str, int]:
 
 def data_tree_bytes(token: str) -> int:
     """Count private-repository blob sizes from Git tree objects, without REST API quota."""
-    basic = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode("ascii")
     environment = dict(
         os.environ,
         GIT_TERMINAL_PROMPT="0",
