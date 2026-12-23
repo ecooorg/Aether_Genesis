@@ -98,7 +98,15 @@ def publish_snapshot(
                 raise ValueError(f"missing_or_unsafe_source:{relative}")
             target = temporary.joinpath(*rel.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            if rel.as_posix() == "docs/INDEX.md":
+                text = source.read_text(encoding="utf-8")
+                text = text.replace(
+                    "](strategic-injections/",
+                    "](../../docs/strategic-injections/",
+                )
+                target.write_text(text, encoding="utf-8")
+            else:
+                shutil.copyfile(source, target)
             data = target.read_bytes()
             total += len(data)
             rows.append({
