@@ -3,12 +3,8 @@ name: Twin pair sync
 on:
   push:
     branches: [main]
-    paths:
-      - "src/aether_genesis/**"
-      - "scripts/native_arena.py"
-      - "scripts/twin_apply.py"
-      - "scripts/sync_twin_pair.py"
-      - ".github/workflows/twin-pair-sync.yml"
+  schedule:
+    - cron: "17 */6 * * *"
   repository_dispatch:
     types: [twin.snapshot.refresh]
   workflow_dispatch:
