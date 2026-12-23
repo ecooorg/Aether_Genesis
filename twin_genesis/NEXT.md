@@ -121,6 +121,7 @@ A Genesis package is accepted only when:
 - Exact-SHA CI run `51391442943` passed: Ruff, mypy, security-policy checks and pytest (`465 passed, 13 skipped`, 84.03% coverage).
 - Source payload size guard `51391442955` and twin-pair synchronization `51391443096` passed on the same source SHA.
 - Lab submission workflow `51403229037` completed on current HEAD, but explicitly reported **0 submissions** because Lab's task manifest was not published. Do not count this as a Genesis candidate evaluation or an accepted four-lane result.
+- Gemini research proposal run `51404089453` generated 5 novel proposals (0 duplicates) using `gemini-3.5-flash-lite`; proposal, evidence ledger and checkpoint attestations were created. Independent review run `51404271645` failed closed with a model-policy validation error (`Gemini model policy is locked to gemini-3.5-flash-lite,gemini-3.1-flash-lite`). Treat all 5 proposals as **unreviewed/unapproved**; do not dispatch or apply them.
 - Both canonical twins remain the only experimental targets. The old `arena_target/` path is retired. Candidate generation/materialization remains proposal-only/static; no candidate execution, live-source mutation, promotion or Stage B authorization is implied.
 - G1-03, G2-02 and G2-03 remain completed as implementation-scope tasks. G1/G2 acceptance and final G3 verification remain open.
 ## 10. Next transition
