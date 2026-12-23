@@ -297,7 +297,10 @@ def synthesize_tree(
             rel.is_absolute() or not rel.parts
             or any(p in {"", ".", ".."} or p.startswith(".") for p in rel.parts)
             or rel.parts[0] not in roots or rel.suffix.lower() not in TREE_SUFFIXES
-            or rel.name in {"MANIFEST.json", "APPLIED.json", "README.md"}
+            or rel.name in {
+                "MANIFEST.json", "APPLIED.json", "AGENTS.md",
+                "CODEOWNERS", "SECURITY.md",
+            }
         ):
             raise TaskExecutionError("candidate_path_outside_twin_source_roots")
         name = rel.as_posix()
