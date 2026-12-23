@@ -37,7 +37,7 @@ def tracked_source_files(root: Path) -> list[tuple[str, Path]]:
         ["git", "-C", str(root), "ls-files", "-z"], text=False,
     )
     files = []
-    for raw in output.split(b"\\0"):
+    for raw in output.split(b"\0"):
         if not raw:
             continue
         relative = raw.decode("utf-8")
