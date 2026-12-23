@@ -511,8 +511,7 @@ def test_full_prompt_byte_budget_fails_before_network_call():
 
 def test_direct_client_constructor_rejects_unapproved_models():
     with pytest.raises(ValueError, match="locked two-model"):
-        GeminiClient(
-            (_ApiKey(slot="GEMINI_API_KEY", value="test-key"),),
-            light_models=("gemini-3.8-flash",),
-            strong_models=DEFAULT_MODEL_CASCADE,
-        )
+        GeminiClient.from_environment({
+            "GEMINI_API_KEY": "test-key",
+            "MODEL_CASCADE_LIGHT": "gemini-3.8-flash",
+        })
