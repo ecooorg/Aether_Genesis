@@ -2,6 +2,11 @@
 
 ## 1. Strategic alignment
 
+## Current Owner decision — four-lane twin trial (2026-12-23)
+
+The legacy `arena_target/` model is retired. Genesis and Reverse each process the same strategic packages against both `twin_genesis/` and `twin_revers/`, producing four independent executor/target lanes. Genesis twin-pair sync rebuilds its own snapshot and verifies/copies Reverse's pinned snapshot. Candidate generation remains proposal-only until sandbox execution, receiver apply/rollback and independent Lab post-check are integrated. Live source code remains protected.
+
+
 - Consolidated cross-project task/status register: [AETHER_EXECUTION_REGISTER.md](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.md). This is the single ecosystem-wide status view; this file remains the detailed local execution record.
 
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
@@ -35,7 +40,7 @@
 
 **Priority:** P0. **Status:** in progress.
 
-- [ ] Extend Genesis `EvolutionEngine` to operate on complete project trees and isolated `arena_target/` copies.
+- [ ] Extend Genesis `EvolutionEngine` to operate on complete project trees and both isolated `twin_genesis/` and `twin_revers/` copies.
 - [ ] Use the same substantive generation, validation, evaluation/Critic, selection, publication/application-gate, post-check and rollback pipeline for cross-evolution and any future self-target mode. Only target context, permissions and necessary adapters may differ.
 - [ ] Keep the Genesis mechanism independent from Reverse; do not copy or merge Reverse's algorithm.
 - [ ] Keep all current trial writes confined to Owner-authorized isolated targets; never mutate either live core or `main`.
