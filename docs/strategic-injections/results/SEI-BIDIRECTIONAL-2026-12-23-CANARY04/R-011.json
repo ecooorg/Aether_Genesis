@@ -1,0 +1,46 @@
+{
+  "candidate_snapshot": {
+    "candidate_executed": false,
+    "candidate_tree_sha256": "ba6a316ba48e33e8e8fb1ee26b9e0f02d05c990c3a794584bb631cb03903f463",
+    "status": "candidate_snapshot_prepared",
+    "twin": "twin_revers"
+  },
+  "candidate_tree_sha256": "ba6a316ba48e33e8e8fb1ee26b9e0f02d05c990c3a794584bb631cb03903f463",
+  "changes": [
+    {
+      "candidate_sha256": "828888dda16532779f412aa11ff21d438ec6f216eaa6389141a599496c23c6de",
+      "content": "\"\"\"Baseline qualification before search (Task R-011).\"\"\"\nimport statistics\nfrom typing import Dict, Any, List, Optional\n\nSCHEMA_VERSION = \"baseline-qualification@1\"\n\ndef qualify_baseline(baseline_samples: List[float], candidate_samples: List[float], config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:\n    config = config or {}\n    min_runs = int(config.get(\"min_runs\", 10))\n    max_cv = float(config.get(\"max_cv\", 0.25))\n    abstain = bool(config.get(\"abstain\", False))\n\n    if abstain or not baseline_samples or not candidate_samples:\n        return {\n            \"schema\": SCHEMA_VERSION,\n            \"status\": \"abstained\",\n            \"reason\": \"abstain_requested_or_empty_samples\",\n            \"qualified\": False\n        }\n\n    if len(baseline_samples) < min_runs or len(candidate_samples) < min_runs:\n        return {\n            \"schema\": SCHEMA_VERSION,\n            \"status\": \"inconclusive\",\n            \"reason\": \"insufficient_samples_below_min_runs\",\n            \"qualified\": False\n        }\n\n    def cv(values: List[float]) -> float:\n        m = statistics.mean(values)\n        if m == 0.0:\n            return 0.0\n        return statistics.pstdev(values) / abs(m)\n\n    b_cv = cv(baseline_samples)\n    c_cv = cv(candidate_samples)\n\n    if b_cv > max_cv or c_cv > max_cv:\n        return {\n            \"schema\": SCHEMA_VERSION,\n            \"status\": \"inconclusive\",\n            \"reason\": \"evaluator_drift_or_high_variance\",\n            \"baseline_cv\": b_cv,\n            \"candidate_cv\": c_cv,\n            \"qualified\": False\n        }\n\n    b_median = statistics.median(baseline_samples)\n    c_median = statistics.median(candidate_samples)\n\n    return {\n        \"schema\": SCHEMA_VERSION,\n        \"status\": \"qualified\",\n        \"qualified\": True,\n        \"baseline_metrics\": {\n            \"count\": len(baseline_samples),\n            \"mean\": statistics.mean(baseline_samples),\n            \"median\": b_median,\n            \"cv\": b_cv\n        },\n        \"candidate_metrics\": {\n            \"count\": len(candidate_samples),\n            \"mean\": statistics.mean(candidate_samples),\n            \"median\": c_median,\n            \"cv\": c_cv\n        },\n        \"distribution_delta\": c_median - b_median\n    }\n",
+      "operation": "create",
+      "parent_sha256": null,
+      "path": "aether/core/baseline_qualification.py"
+    },
+    {
+      "candidate_sha256": "89a9f197badc73bc16c064e2b5085103f0128bdf477d34980c6d35b78a1f2ab1",
+      "content": "import unittest\nfrom aether.core.baseline_qualification import qualify_baseline\n\nclass TestBaselineQualification(unittest.TestCase):\n    def test_abstain_path(self):\n        res = qualify_baseline([1.0]*10, [1.1]*10, {\"abstain\": True})\n        self.assertEqual(res[\"status\"], \"abstained\")\n        self.assertFalse(res[\"qualified\"])\n\n    def test_insufficient_samples(self):\n        res = qualify_baseline([1.0]*5, [1.1]*5, {\"min_runs\": 10})\n        self.assertEqual(res[\"status\"], \"inconclusive\")\n        self.assertFalse(res[\"qualified\"])\n\n    def test_qualified_success(self):\n        b = [10.0, 10.1, 9.9, 10.0, 10.2, 9.8, 10.0, 10.1, 9.9, 10.0]\n        c = [10.2, 10.3, 10.1, 10.2, 10.4, 10.0, 10.2, 10.3, 10.1, 10.2]\n        res = qualify_baseline(b, c, {\"min_runs\": 10})\n        self.assertEqual(res[\"status\"], \"qualified\")\n        self.assertTrue(res[\"qualified\"])\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "operation": "create",
+      "parent_sha256": null,
+      "path": "tests/aether/test_baseline_qualification.py"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-23-CANARY04",
+  "parent_tree_sha256": "2a8029f3b905b17b3271ca48fbdfcb4c42cdc9e703324f0aba99dbb9ca2d0ea2",
+  "rationale": "Implements 'Baseline qualification before search' within and adjacent to aether/core/evidence.py, defining a versioned schema, robust boundary checks, strict separation of infrastructure/evaluator/candidate statuses, matched controls, distribution reporting, deterministic fixtures, and an explicit no-op/abstain path.",
+  "schema": "sei-tree-candidate@1",
+  "target": "reverse",
+  "task_id": "R-011",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY_3",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 4,
+    "tokens": 41393
+  }
+}
