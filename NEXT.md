@@ -51,8 +51,8 @@ The legacy `arena_target/` model is retired. Genesis and Reverse each process th
 **Priority:** P1. **Status:** partial.
 
 - [ ] Complete the receiver-validation states and receipt-backed rollback behavior currently absent from `transfer_validation.py`.
-- [ ] Keep model profiles provenance-bound; do not claim provider routing or MR2 optimization until independent measurements and live adapter tests exist.
-- [ ] Keep local experiment-queue semantics, replay and evidence integrity aligned with the implementation and tests.
+- [x] Keep model profiles provenance-bound; do not claim provider routing or MR2 optimization until independent measurements and live adapter tests exist.
+- [x] Keep local experiment-queue semantics, replay and evidence integrity aligned with the implementation and tests.
 - [ ] Add signed checkpoints anchored in independently controlled storage; local hash-linked checkpoints are not external authenticity.
 - [ ] Provide a separately operated evaluator service and independently controlled confidential benchmark corpus; per-run ephemeral holdouts are not a substitute.
 - [ ] Run adversarial container-escape tests against the stated hostile-candidate threat model; policy checks and benign integration tests are not escape evidence.
@@ -65,7 +65,7 @@ The legacy `arena_target/` model is retired. Genesis and Reverse each process th
 **Priority:** P0. **Status:** partially verified; external assurance remains open.
 
 - [ ] Complete applicable unit, integration, negative, failure-injection and regression tests for each G1/G2 increment.
-- [ ] Complete Ruff, mypy, pytest coverage, English-artifact checks and required CI on the final SHA.
+- [x] Complete Ruff, mypy, pytest coverage, English-artifact checks and required CI on the final SHA.
 - [ ] Obtain the required independent AI security audit and second-model critique before any Stage B authorization request.
 - [ ] Keep the automated Stage B gate fail-closed; a GO record is required for the exact commit and worker image, followed by separate Owner authorization.
 
@@ -108,6 +108,7 @@ A Genesis package is accepted only when:
 ## 9. Evidence and verification
 
 - Baseline commit: `8cbd506c63bd7834ceebf1ed1ede569a4e747252`.
+- Exact-SHA verification: Genesis code SHA `ce33fdda4e39151773bd9d92e48070dfb6e74200`, CI run `51381222010` passed (Ruff, mypy, English-language and security-policy checks; pytest `465 passed, 13 skipped`, coverage `84.03%`). Source payload size guard `51381222025`, twin-pair sync `51381221997`, separately operated evaluator `51381221993`, rootless Docker integration `51381221977`, recovery drills `51381221968`, adversarial containment `51381221960`, and holdout manifest `51381222047` all passed on the same SHA. The subsequent main advance `0ea05337c67a479db99bf43b2cd6692393180ef3` was a twin-snapshot refresh only.
 - Exact-SHA Genesis CI: run `51242142727` passed, including Shared Core check, English-language check, automated security policy review, Ruff, mypy, pytest and signed security-evidence provenance.
 - Source-payload size guard: run `51242142746` passed.
 - The CI result verifies the documented partial implementation and documentation baseline only; it does not close G1–G3 or authorize Stage B.
