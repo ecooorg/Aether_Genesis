@@ -62,6 +62,12 @@ def prepare(proposal: Path, snapshot_root: Path, candidate_root: Path, executor:
     if twin.is_symlink() or not twin.is_dir():
         raise ValueError("twin_missing_or_unsafe")
     manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
+    expected_repository = {
+        "twin_genesis": "ecooorg/Aether_Genesis",
+        "twin_revers": "ecooorg/Aether_Reverse",
+    }[twin_name]
+    if manifest.get("schema") != "arena-twin-manifest@1" or manifest.get("repository") != expected_repository:
+        raise ValueError("twin_manifest_identity_mismatch")
     current: dict[str, bytes] = {}
     hashes: dict[str, str] = {}
     roots: set[str] = set()
@@ -83,8 +89,15 @@ def prepare(proposal: Path, snapshot_root: Path, candidate_root: Path, executor:
     if tree_digest(hashes) != patch.get("parent_tree_sha256"):
         raise ValueError("parent_tree_digest_mismatch")
     candidate = dict(current)
-    for change in patch.get("changes", []):
+    changes = patch.get("changes")
+    if not isinstance(changes, list) or not 1 <= len(changes) <= 32:
+        raise ValueError("candidate_change_count_outside_bounds")
+    seen: set[str] = set()
+    for change in changes:
         name = safe_path(change.get("path"), roots)
+        if name in seen:
+            raise ValueError("duplicate_candidate_change_path")
+        seen.add(name)
         operation = change.get("operation")
         parent = change.get("parent_sha256")
         if operation == "create":
@@ -111,7 +124,11 @@ def prepare(proposal: Path, snapshot_root: Path, candidate_root: Path, executor:
         raise ValueError("candidate_tree_exceeds_limit")
     candidate_hashes = {name: digest(data) for name, data in candidate.items()}
     candidate_digest = tree_digest(candidate_hashes)
+    if candidate_digest != patch.get("candidate_tree_sha256"):
+        raise ValueError("candidate_tree_digest_mismatch")
     base = (snapshot_root / "artifacts/siie-candidates").resolve()
+    if (snapshot_root / "artifacts").is_symlink() or candidate_root.is_symlink():
+        raise ValueError("candidate_artifact_path_is_symlink")
     destination = candidate_root.resolve()
     destination.relative_to(base)
     if destination.is_relative_to(twin.resolve()):

@@ -16,14 +16,21 @@ def test_candidate_is_materialized_without_mutating_twin(tmp_path: Path):
     parent = hashlib.sha256(original).hexdigest()
     tree = hashlib.sha256(json.dumps([["aether/core/planner.py", parent]], separators=(",", ":")).encode()).hexdigest()
     (twin / "MANIFEST.json").write_text(json.dumps({
+        "schema": "arena-twin-manifest@1",
         "files": [{"path": "aether/core/planner.py", "bytes": len(original), "sha256": parent}],
         "repository": "ecooorg/Aether_Reverse", "source_commit": "a" * 40,
     }), encoding="utf-8")
     proposal = tmp_path / "proposal.json"
+    new_content = "def plan(): return 2\\n"
+    candidate_hash = hashlib.sha256(new_content.encode()).hexdigest()
+    candidate_tree = hashlib.sha256(
+        json.dumps([["aether/core/planner.py", candidate_hash]], separators=(",", ":")).encode()
+    ).hexdigest()
     proposal.write_text(json.dumps({
         "schema": "sei-tree-candidate@1", "executor": "genesis", "target": "reverse",
         "twin": "twin_revers", "task_id": "SI-001", "package_id": "SIIE-1",
         "parent_tree_sha256": tree,
+        "candidate_tree_sha256": candidate_tree,
         "changes": [{
             "operation": "update", "path": "aether/core/planner.py",
             "parent_sha256": parent, "content": "def plan(): return 2\n",

@@ -197,7 +197,9 @@ def synthesize_one(
 # independently validates, sandboxes, applies, and post-checks the full tree.
 TREE_MAX_CHANGES = 32
 TREE_MAX_FILE_BYTES = 262144
-TREE_MAX_TOTAL_BYTES = 1500000
+TREE_MAX_TOTAL_BYTES = 20 * 1024 * 1024
+TREE_MAX_CONTEXT_BYTES = 3 * 1024 * 1024
+TREE_CONTEXT_SUFFIXES = {'.py', '.ts', '.tsx', '.js', '.mjs', '.json', '.toml', '.yaml', '.yml', '.sql', '.sh'}
 TREE_MAX_PATCH_BYTES = 4000000
 TREE_SUFFIXES = {".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt"}
 
@@ -229,8 +231,10 @@ def synthesize_tree(
         raise TaskExecutionError("twin_manifest_inventory_missing")
     current: dict[str, str] = {}
     hashes: dict[str, str] = {}
+    sizes: dict[str, int] = {}
     roots: set[str] = set()
     total = 0
+    context_bytes = 0
     for row in rows:
         rel = PurePosixPath(str(row.get("path", "")))
         if rel.is_absolute() or not rel.parts or any(p in {"", ".", ".."} for p in rel.parts):
@@ -243,15 +247,18 @@ def synthesize_tree(
         digest = hashlib.sha256(raw).hexdigest()
         if len(raw) != row.get("bytes") or digest != row.get("sha256"):
             raise TaskExecutionError(f"pinned_source_mismatch:{name}")
-        try:
-            current[name] = raw.decode("utf-8")
-        except UnicodeDecodeError as exc:
-            raise TaskExecutionError(f"non_utf8_twin_file:{name}") from exc
         hashes[name] = digest
+        sizes[name] = len(raw)
         roots.add(rel.parts[0])
         total += len(raw)
-    if total > TREE_MAX_TOTAL_BYTES:
-        raise TaskExecutionError("twin_context_exceeds_limit")
+        if rel.suffix.lower() in TREE_CONTEXT_SUFFIXES and context_bytes + len(raw) <= TREE_MAX_CONTEXT_BYTES:
+            try:
+                current[name] = raw.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise TaskExecutionError(f"non_utf8_twin_file:{name}") from exc
+            context_bytes += len(raw)
+    if total > TREE_MAX_TOTAL_BYTES or not current:
+        raise TaskExecutionError("twin_tree_or_context_exceeds_limit")
     parent_tree = hashlib.sha256(json.dumps(
         sorted(hashes.items()), separators=(",", ":")
     ).encode()).hexdigest()
@@ -283,7 +290,8 @@ def synthesize_tree(
         raise TaskExecutionError("invalid_tree_rationale")
     if not isinstance(changes, list) or not 1 <= len(changes) <= TREE_MAX_CHANGES:
         raise TaskExecutionError("tree_change_count_outside_bounds")
-    candidate = dict(current)
+    candidate_hashes = dict(hashes)
+    candidate_total = total
     seen: set[str] = set()
     clean = []
     for change in changes:
@@ -308,13 +316,13 @@ def synthesize_tree(
             raise TaskExecutionError("duplicate_tree_change_path")
         seen.add(name)
         op, parent_sha = change.get("operation"), change.get("parent_sha256")
-        exists = name in current
+        exists = name in hashes
         if op == "create":
             if exists or parent_sha is not None:
                 raise TaskExecutionError(f"create_target_already_exists:{name}")
             content = change.get("content")
         elif op in {"update", "delete"}:
-            if not exists or parent_sha != hashes[name]:
+            if not exists or name not in current or parent_sha != hashes[name]:
                 raise TaskExecutionError(f"parent_sha_mismatch:{name}")
             content = change.get("content")
         else:
@@ -322,7 +330,8 @@ def synthesize_tree(
         if op == "delete":
             if content is not None:
                 raise TaskExecutionError("delete_must_not_include_content")
-            candidate.pop(name, None)
+            candidate_hashes.pop(name, None)
+            candidate_total -= sizes[name]
             clean.append({"operation": op, "path": name, "parent_sha256": parent_sha})
             continue
         if not isinstance(content, str) or len(content.encode("utf-8")) > TREE_MAX_FILE_BYTES:
