@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gemini-ai-proposal-review-${{ env.SOURCE_RUN_ID }}
+  group: gemini-ai-proposal-review-${{ github.event.workflow_run.id || inputs.source_run_id || github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SOURCE_RUN_ID="${{ env.SOURCE_RUN_ID }}"
+          SOURCE_RUN_ID="${{ github.event.workflow_run.id || inputs.source_run_id }}"
           if [ -z "$SOURCE_RUN_ID" ]; then
             SOURCE_RUN_ID="$(gh run list --workflow gemini-research.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
           fi
