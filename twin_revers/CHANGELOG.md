@@ -1,3 +1,7 @@
+## 4.176 — Archive retired metadata and align documentation
+
+Archived retired Arena target receipts and manifests, removed generated Markdown proposal renderings from the active docs tree, and corrected documentation indexes and evidence anchors. No runtime autonomy, execution or promotion authority changed.
+
 ## 4.175 — Adopt four-lane twin evolution
 
 Retired the arena_target sync/apply lane, added verified twin-pair synchronization for Genesis and Reverse snapshots, and aligned the four executor/target lanes. Live-source self-evolution remains disabled.
