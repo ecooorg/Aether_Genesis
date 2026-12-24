@@ -143,3 +143,15 @@ def test_retired_arena_target_metadata_is_archived() -> None:
 
 def test_release_notes_are_not_active_documents() -> None:
     assert not (ROOT / "CHANGELOG.md").exists()
+
+def test_version_workflow_is_read_only_and_uses_root_version() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "versioning.yml").read_text(encoding="utf-8")
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "python scripts/validate_version.py" in workflow
+    assert "contents: read" in workflow
+    assert 'dynamic = ["version"]' in project
+    assert '[tool.hatch.version]' in project and 'path = "VERSION"' in project
+    for forbidden in ("contents: write", "git push", "git tag", "gh release", "release_version.py", "VERSION_CYCLE"):
+        assert forbidden not in workflow
+    for retired in ("VERSION_CYCLE", "VERSION_CYCLES.json", "scripts/release_version.py"):
+        assert not (ROOT / retired).exists()
