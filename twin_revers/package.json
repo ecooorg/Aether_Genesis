@@ -1,7 +1,7 @@
 {
   "name": "reverse-compact",
   "private": false,
-  "description": "Local analysis, profiling, benchmarking and evidence core with CLI and MCP; sourced Windows/Linux/Mac/Android compatibility knowledge and Aether readiness tooling (4.0 release line).",
+  "description": "Local analysis, profiling, benchmarking and evidence core with CLI and MCP; sourced Windows/Linux/Mac/Android compatibility knowledge and Aether readiness tooling.",
   "type": "module",
   "bin": {
     "reverse": "dist/cli-main.js"
