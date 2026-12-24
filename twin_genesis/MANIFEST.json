@@ -206,9 +206,9 @@
       "sha256": "228a40d3c269262176b0c5948f4a53be5f5df803fbba50868b3b9c8a84a39dfc"
     },
     {
-      "bytes": 1601,
+      "bytes": 1055,
       "path": "pyproject.toml",
-      "sha256": "dc7a20bb5b82c66a06d69b2a8e0024d0126389758725760a044db3ffc3db97b6"
+      "sha256": "e34f2d22c567569f93c46cdc214f5d6f77a8677603613796264109315646b4e7"
     },
     {
       "bytes": 313,
@@ -884,6 +884,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "6049926fbc9e865a760f2d27b7e47caedb93a0cc",
-  "total_bytes": 1457357
+  "source_commit": "1aa31248731bf49939ba81f7b5e0d247791b4618",
+  "total_bytes": 1456811
 }
