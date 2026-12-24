@@ -1,0 +1,39 @@
+{
+  "candidate_snapshot": {
+    "candidate_executed": false,
+    "candidate_tree_sha256": "db82910b1f10f4f1099ad8a51f510811a0c6d85299d743b376840345658c59b0",
+    "status": "candidate_snapshot_prepared",
+    "twin": "twin_genesis"
+  },
+  "candidate_tree_sha256": "db82910b1f10f4f1099ad8a51f510811a0c6d85299d743b376840345658c59b0",
+  "changes": [
+    {
+      "candidate_sha256": "79067a944779f53f2206e218151015e8105b3e9d703e2c717701ed442ac11fb3",
+      "content": "\"\"\"Deterministic quality/novelty parent selection for Genesis populations.\n\nKept in a focused module so the selector can be independently inspected and\nbounded candidate search can target it without widening per-file limits.\n\"\"\"\nfrom __future__ import annotations\n\nimport math\nfrom typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from .evolution import CandidateRecord\n\n\nclass NoveltySearch:\n    \"\"\"Deterministic k-nearest-neighbor novelty score over behavior descriptors.\"\"\"\n\n    def __init__(self, neighbors: int = 5) -> None:\n        if neighbors <= 0:\n            raise ValueError(\"neighbors must be positive\")\n        self.neighbors = neighbors\n\n    def score(\n        self,\n        descriptor: tuple[float, ...],\n        population: list[CandidateRecord],\n    ) -> float:\n        distances = []\n        for record in population:\n            if len(record.descriptor) != len(descriptor):\n                continue\n            distances.append(\n                math.sqrt(\n                    sum(\n                        (left - right) ** 2\n                        for left, right in zip(descriptor, record.descriptor, strict=True)\n                    )\n                )\n            )\n        if not distances:\n            return 1.0\n        nearest = sorted(distances)[: self.neighbors]\n        return sum(nearest) / len(nearest)\n\n\nclass ParentSelector:\n    \"\"\"Deterministic quality/novelty selector; selection never bypasses evaluation.\"\"\"\n\n    def __init__(self, novelty_weight: float = 0.2, neighbors: int = 5) -> None:\n        if not math.isfinite(novelty_weight) or novelty_weight < 0:\n            raise ValueError(\"novelty_weight must be finite and non-negative\")\n        self.novelty_weight = novelty_weight\n        self.novelty = NoveltySearch(neighbors)\n\n    def select(self, population: list[CandidateRecord]) -> CandidateRecord:\n        if not population:\n            raise ValueError(\"cannot select a parent from an empty population\")\n        \n        # Compute behavioral similarity matrix / cluster evidence to smooth out noisy quality measurements\n        smoothed_qualities = {}\n        for record in population:\n            similar_records = []\n            for other in population:\n                if other.candidate_sha256 == record.candidate_sha256:\n                    continue\n                if len(other.descriptor) == len(record.descriptor):\n                    dist = math.sqrt(sum((l - r) ** 2 for l, r in zip(record.descriptor, other.descriptor, strict=True)))\n                    if dist <= 0.5:  # behaviorally similar threshold\n                        similar_records.append(other.quality)\n            \n            if similar_records:\n                # Blend own quality with neighbor qualities to reduce sensitivity to lucky/noisy single evaluations\n                smoothed_qualities[record.candidate_sha256] = 0.7 * record.quality + 0.3 * (sum(similar_records) / len(similar_records))\n            else:\n                smoothed_qualities[record.candidate_sha256] = record.quality\n\n        ranked = [\n            (\n                smoothed_qualities[record.candidate_sha256] + self.novelty_weight * self.novelty.score(\n                    record.descriptor,\n                    [\n                        other for other in population\n                        if other.candidate_sha256 != record.candidate_sha256\n                    ],\n                ),\n                record.candidate_sha256,\n                record,\n            )\n            for record in population\n        ]\n        return max(ranked, key=lambda item: (item[0], item[1]))[2]\n",
+      "operation": "update",
+      "parent_sha256": "9ac37d68c2bd1200df96b10bd59cf3381390a93d564337ee9e6b4d59460670b3",
+      "path": "src/aether_genesis/parent_selection.py"
+    }
+  ],
+  "executor": "genesis",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-24-CANARY10",
+  "parent_tree_sha256": "429c2444d21eddae6279d68ed842b83025583535aa80168eb45a3e3a5bbeea4e",
+  "rationale": "Improve ParentSelector by aggregating quality evidence from behaviorally similar records and tuning the novelty weight to be more robust against single noisy measurements, fulfilling task G-001.",
+  "schema": "sei-tree-candidate@1",
+  "target": "genesis",
+  "task_id": "G-001",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_genesis",
+  "usage": {
+    "key_slot": "GEMINI_API_KEY_4",
+    "model": "gemini-3.5-flash-lite",
+    "requests": 1,
+    "tokens": 45952
+  }
+}
