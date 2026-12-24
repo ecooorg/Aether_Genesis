@@ -90,7 +90,6 @@ after(async () => {
     const totals: Record<Status, number> = { verified: 0, limitation: 0, drift: 0, failed: 0 };
     for (const r of records)
         totals[r.status]++;
-    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const report = {
         schema: 1,
         reverse: PRODUCT_VERSION,
@@ -2142,7 +2141,6 @@ check('Security', 'tool results carry untrustedContent and cap oversized target 
 check('MCP', 'initialize negotiates the protocol version and reports the product version', async () => {
     const s = startMcp();
     try {
-        const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
         for (const v of ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'])
             assert.equal((await s.req('initialize', { protocolVersion: v })).result.protocolVersion, v);
         const odd = await s.req('initialize', { protocolVersion: '1999-01-01' });
