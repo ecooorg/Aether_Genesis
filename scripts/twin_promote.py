@@ -2,8 +2,8 @@
 
 Nothing here executes candidate code. Two Lab verdicts are required: the static one
 (``lab-siie-independent-verdict@1``) and a behavior one (``lab-siie-behavior-verdict@1``,
-status ``IMPROVED``), both bound to the exact parent and candidate trees. Lab does not
-issue behavior verdicts yet, so until it does every promotion is refused.
+status ``IMPROVED``), both bound to the exact parent and candidate trees. The
+promotion stays pending (``twin_receipts``) until Lab has checked the resulting twin again.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import twin_receipts  # noqa: E402
 from siie.apply_tree_candidate import prepare  # noqa: E402
 from source_size_guard import check  # noqa: E402
 
@@ -44,6 +45,8 @@ def promote(
     proposal = json.loads(proposal_path.read_text(encoding="utf-8"))
     _require(static, "lab-siie-independent-verdict@1", "VALIDATED_FOR_SANDBOX", proposal)
     _require(behavior, "lab-siie-behavior-verdict@1", "IMPROVED", proposal)
+    if twin_receipts.pending(root, proposal["twin"]):
+        raise PromotionRefused("an earlier promotion still waits for its post-check")
     changes = proposal.get("changes") or []
     for change in changes:
         if change.get("operation") == "delete":
@@ -79,6 +82,7 @@ def promote(
             size = size_check(require_data=False)
             if not size["ok"]:
                 raise PromotionRefused("size ceiling: " + "; ".join(size["reasons"]))
+            twin_receipts.write(root, proposal)
         except Exception:
             for target, data in originals.items():
                 if data is None:

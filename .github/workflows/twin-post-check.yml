@@ -1,0 +1,89 @@
+name: Twin post-check
+
+# Keeps a promotion only after Lab has checked the resulting twin (scripts/twin_post_check.py); undoes it when the
+# check fails or does not arrive within 48 hours. Candidate code is not executed here.
+on:
+  workflow_run:
+    workflows: ["Aether Lab submissions"]  # the hourly run that reliably starts
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  look:
+    # outside the shared concurrency group: an hourly look must not push a waiting promotion out of the queue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      trees: ${{ steps.look.outputs.trees }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          sparse-checkout: twin_generations
+          persist-credentials: false
+      - id: look
+        run: |
+          trees=$(find twin_generations -path '*/promotions/*.json' -exec cat {} + \
+            | jq -r 'select(.post_check == "pending") | .candidate_tree_sha256[0:16]' | tr '\n' ' ')
+          echo "trees=$trees" | tee -a "$GITHUB_OUTPUT"
+  settle:
+    needs: look
+    if: ${{ needs.look.outputs.trees != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: twin-pair-sync
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Fetch Lab's answers (only from successful exam runs on Lab's main)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREES: ${{ needs.look.outputs.trees }}
+        run: |
+          set -euo pipefail
+          lab=repos/ecooorg/Aether_Lab/actions
+          mkdir -p "$RUNNER_TEMP/verdicts"
+          for tree in $TREES; do
+            [[ "$tree" =~ ^[0-9a-f]{16}$ ]]
+            gh api "$lab/artifacts?name=siie-post-check-$tree" --jq '.artifacts[] | select(.expired | not) | [.id, .workflow_run.id] | @tsv' \
+              | while read -r id run; do
+                  got=$(gh api "$lab/runs/$run" --jq '[.path, .head_branch, .conclusion] | join(" ")')
+                  [ "$got" = ".github/workflows/siie-behavior-evaluate.yml main success" ] || continue
+                  gh api "$lab/artifacts/$id/zip" > "$RUNNER_TEMP/answer.zip"
+                  unzip -q -o "$RUNNER_TEMP/answer.zip" -d "$RUNNER_TEMP/verdicts/$id"
+                done
+          done
+      - name: Keep or undo the promotion
+        run: |
+          set -euo pipefail
+          result=$(python scripts/twin_post_check.py --verdicts "$RUNNER_TEMP/verdicts")
+          echo "::notice title=post-check::$result"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add twin_genesis twin_revers twin_generations
+          if git diff --cached --quiet; then echo "Still waiting for Lab."; exit 0; fi
+          git commit -m "twin: settle a post-check [skip ci]"
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1

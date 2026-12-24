@@ -16,6 +16,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import twin_receipts  # noqa: E402
 from twin_generation import carry_forward, is_due  # noqa: E402
 
 TWIN_FILES = {
@@ -183,6 +184,13 @@ def _head(repo: Path) -> str:
     return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
 
 
+def renewable(root: Path, twin: str, now: datetime, force: bool) -> bool:
+    """A twin whose last promotion still waits for Lab's post-check stays as it is."""
+    if twin_receipts.pending(root, twin):
+        return False
+    return force or is_due(root / twin, now)
+
+
 def sync(
     root: Path, peer_root: Path, own_root: Path | None = None, force: bool = False,
 ) -> list[str]:
@@ -193,13 +201,13 @@ def sync(
     if len(commit) != 40:
         raise ValueError("GITHUB_SHA_missing_or_invalid")
     renewed = []
-    if force or is_due(root / "twin_genesis", now):
+    if renewable(root, "twin_genesis", now, force):
         publish_snapshot(
             "twin_genesis", "ecooorg/Aether_Genesis", commit, tracked_source_files(own_root),
             root / "twin_genesis", own_root,
         )
         renewed.append("twin_genesis")
-    if force or is_due(root / "twin_revers", now):
+    if renewable(root, "twin_revers", now, force):
         copy_peer(
             peer_root, "twin_revers", root / "twin_revers",
             "ecooorg/Aether_Reverse", _head(peer_root), peer_root,
