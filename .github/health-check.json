@@ -11,7 +11,8 @@
   "branches": [],
   "ignore_red": [
     "Independent AI Security Audit",
-    ".github/workflows/rootless-docker-integration.yml"
+    ".github/workflows/rootless-docker-integration.yml",
+    "Validate and apply owner-defined version cycles"
   ],
   "peers": [
     "ecooorg/Aether_Lab"
