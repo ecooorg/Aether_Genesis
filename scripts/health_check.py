@@ -1,5 +1,7 @@
 """Hourly health check of the tools that run the experiments (not of the experiment results).
 
+Canonical source: ecooorg/Aether mirror-assets/health_check.py; the mirrors get published copies.
+
 Reads GitHub only (``gh api``), decides with plain rules from ``.github/health-check.json`` and, when something is wrong, opens or
 updates ONE issue labelled ``health`` that mentions the owner (GitHub then e-mails the owner and pushes to the GitHub app). When
 every check passes again the issue is closed. The job fails when a check fails, so the run itself is red as well.
@@ -218,9 +220,16 @@ def decide_issue(existing: dict | None, problems: list[dict], now: datetime) -> 
 # ---- GitHub access -----------------------------------------------------------------------------------------------------------
 
 
-def gh(args: list[str], stdin: str | None = None) -> str:
+def gh(args: list[str], stdin: str | None = None, token: str | None = None) -> str:
+    env = {**os.environ, "GH_TOKEN": token} if token else None
     result = subprocess.run(
-        ["gh", "api", *args], input=stdin, capture_output=True, text=True, timeout=120, check=False
+        ["gh", "api", *args],
+        input=stdin,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+        env=env,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip()[:300] or f"gh api {args[0]} failed")
@@ -260,8 +269,15 @@ def current_workflows(repo: str) -> set[int]:
         return set()
 
 
-def commit_time(repo: str, branch: str) -> str | None:
+def commit_time(
+    repo: str, branch: str, path: str | None = None, token: str | None = None
+) -> str | None:
+    """Newest commit of a branch, or the newest one touching ``path`` on main (data stores are
+    folders of main, Core C2)."""
     try:
+        if path:
+            query = f"repos/{repo}/commits?sha=main&path={path}&per_page=1"
+            return gh([query, "--jq", ".[0].commit.committer.date"], token=token).strip() or None
         return (
             gh([f"repos/{repo}/commits/{branch}", "--jq", ".commit.committer.date"]).strip() or None
         )
@@ -404,7 +420,12 @@ def run(
     checks += evaluate_liveness(runs, config.get("liveness", []), now)
     notes = []
     for rule in config.get("branches", []):
-        item = evaluate_branch(rule, commit_time(repo, rule["branch"]), now)
+        # a rule with "repo" reads a store in another repository (the private Aether-data) with
+        # STORE_READ_TOKEN
+        other = rule.get("repo")
+        token = os.environ.get("STORE_READ_TOKEN") if other else None
+        when = commit_time(other or repo, rule["branch"], rule.get("path"), token)
+        item = evaluate_branch(rule, when, now)
         if not item["ok"] and rule.get("self_heal") and not dry:
             item["detail"] += (
                 f"; self-heal: {rule['self_heal']} {dispatch(repo, rule['self_heal'])}"

@@ -229,3 +229,15 @@ def test_an_unreadable_store_turns_the_run_red(tmp_path, monkeypatch):
     argv = ["lab_submit", "--out", str(tmp_path), "--existing", str(tmp_path), "--project-sha", "d"]
     monkeypatch.setattr("sys.argv", argv)
     assert lab.main() == 1
+
+
+def test_programs_using_the_stated_constants_come_first_and_behaviors_do_not_repeat() -> None:
+    task = {"description": "Number of items greater than 4; 0 if there are none."}
+    functions = {
+        "len(values)": lambda values: len(values),
+        "a = 0; x > 4": lambda values: sum(x > 4 for x in values),
+        "a = 0; x > 4 # again": lambda values: sum(x > 4 for x in values),
+    }
+    queue = [(source, "s") for source in functions]
+    kept = lab._most_trusted(queue, task, functions)
+    assert [source for source, _ in kept] == ["a = 0; x > 4", "len(values)"]
