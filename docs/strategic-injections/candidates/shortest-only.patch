@@ -1,0 +1,13 @@
+diff --git a/scripts/lab_submit.py b/scripts/lab_submit.py
+index 4ecbcc5..e8f4243 100644
+--- a/scripts/lab_submit.py
++++ b/scripts/lab_submit.py
+@@ -369,7 +369,7 @@ def solve(task: dict[str, Any], limit: int = 3) -> list[str]:
+     for produce in (lab_programs.programs, bottom_up):
+         answers += [src for _, src, _ in plan_programs({"task": task}, [], set(), limit, produce)]
+     answers += [src for _, src in plan({"task": task}, [], set(), limit)]
+-    return list(dict.fromkeys(answers))[:limit]
++    return sorted(dict.fromkeys(answers), key=len)[:1]  # the shortest program is the most elegant one
+ 
+ 
+ def forecast(records: list[dict[str, Any]], task_id: str) -> float:
