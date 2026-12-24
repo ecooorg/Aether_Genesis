@@ -56,6 +56,8 @@ def evaluate_red(runs: list[dict], ignore: set[str]) -> list[dict]:
     for run in runs:
         if run.get("conclusion") in IGNORED or run.get("name") in ignore:
             continue
+        if run["name"].startswith("Graph Update:"):
+            continue  # GitHub's own dependency scan: not a tool of this project
         # keyed by workflow file (2026-12-18): a run that failed to parse is named after its file path, so
         # keying by name kept that red entry for ever after the same workflow had succeeded under its real name
         key = run.get("workflow_id") or run["name"]
