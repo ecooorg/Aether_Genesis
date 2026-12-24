@@ -1,4 +1,4 @@
-name: Automatic project versioning
+name: Validate and apply owner-defined version cycles
 
 on:
   push:
@@ -75,9 +75,8 @@ jobs:
           VERSION="$(grep -E '^version = "' pyproject.toml | head -n 1 | cut -d '"' -f 2)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json
+          git add VERSION pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json
           git commit -m "chore(release): v${VERSION}"
-          git tag -a "v${VERSION}" -m "Aether Genesis v${VERSION}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Fast-forward push (the only step that sees the token)
         if: steps.commit.outputs.changed == 'true'
@@ -85,4 +84,4 @@ jobs:
           PUSH_TOKEN: ${{ github.token }}
         run: |
           test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
-          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/main --follow-tags
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/main
