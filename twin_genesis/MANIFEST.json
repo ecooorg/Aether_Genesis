@@ -356,15 +356,15 @@
     },
     {
       "base_sha256": "2b6de0cfff8ce72b7699e694458ce5a7420ab4a7bd8a5cc884d0dfddf4bbcf96",
-      "bytes": 30825,
+      "bytes": 30578,
       "path": "scripts/lab_programs.py",
-      "sha256": "391760b371d85e3f873364832ce37235b80c0321a68ae03be28aead1f55b844c"
+      "sha256": "2b6de0cfff8ce72b7699e694458ce5a7420ab4a7bd8a5cc884d0dfddf4bbcf96"
     },
     {
       "base_sha256": "a0abc35ec164f5486b37a23d2c108d0688c984d1694b01ec6ae63a69fcd939aa",
-      "bytes": 21309,
+      "bytes": 20511,
       "path": "scripts/lab_submit.py",
-      "sha256": "160fae7457eb694cab9cbfdbb57b469063356a1d1fa3fb9d8a4e888375d5a5f8"
+      "sha256": "a0abc35ec164f5486b37a23d2c108d0688c984d1694b01ec6ae63a69fcd939aa"
     },
     {
       "base_sha256": "eff2faf938ef5468d3aa90bbca962e4d03e1b7892d845062c6a2a829dd947bb1",
@@ -1147,5 +1147,5 @@
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
   "source_commit": "04e007ad9cbc4979d4481591c08eed3072c8be68",
-  "total_bytes": 1523220
+  "total_bytes": 1522175
 }

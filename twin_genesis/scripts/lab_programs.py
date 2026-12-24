@@ -393,12 +393,6 @@ def stated(task: dict[str, Any] | None) -> list[int]:
     return found
 
 
-def stated_used(source: str, task: dict[str, Any] | None) -> int:
-    """How many of the constants the description states the program uses."""
-    tokens = set(_INT.findall(source))
-    return sum(str(value) in tokens for value in stated(task))
-
-
 def mentions_stated(source: str, task: dict[str, Any] | None) -> bool:
     """True when the program uses a constant the description states (tie-break among
     consistent programs)."""
