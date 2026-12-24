@@ -34,4 +34,4 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 
 Generated Markdown renderings of dated injection packages are archived privately; machine-readable package JSON, state and result records remain in active intake paths.
 
-Last reviewed against product version **5.0.0**.
+Last reviewed against the root `VERSION` file.

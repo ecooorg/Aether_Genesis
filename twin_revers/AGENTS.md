@@ -73,7 +73,7 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   procedure is documented and rehearsed on temporary resources, and the date of the last
   successful rehearsal is recorded.
 
-**Versioning standard.** Root `VERSION` is the only current product-version source. Runtime code must read it directly. No other active file may store a duplicate product version: package manifests, lockfiles, service manifests, source constants, Python metadata and generated docs must not carry their own current version. Keep package/lock manifests only for their package-manager function. Version bumps are deliberate edits to `VERSION`; CI validates SemVer and rejects duplicate version fields. No workflow increments versions, rewrites derived version carriers, or creates/publishes tags or releases. Tags/releases require explicit Owner authorization. Release notes and CHANGELOG are generated only on the Owner's explicit request. Historical version records are archive evidence, never active version sources.
+**Versioning standard.** Each repository's root `VERSION` is the only current product-version source, following SemVer 2.0.0. Any code, package, service, report or workflow needing the version must read that file directly at build time or runtime. No active secondary file may store a duplicate current product version. Package manifests/locks remain only for package-manager operation and must omit product-version fields. Historical records live only in the private archive. Version changes are deliberate edits to `VERSION`; automation validates but never increments or synchronizes version carriers. Tags/releases require explicit Owner authorization. Release notes and CHANGELOG are created only on the Owner's explicit request.
 
 **C3. GitHub Actions minutes.**
 1. Verification workflows on `push`/`pull_request` use `concurrency` with
@@ -164,6 +164,8 @@ green and the report is written.
 
 
 
+
+
 ## AI-only development and documentation contract
 
 This project is developed and operated by AI agents. No human programmer, maintainer, reviewer, operator or documentation author participates in repository engineering. The Owner does not directly edit code or operate repository internals; the Owner directs work through AI assistants and uses designated owner-facing artifacts, including `AETHER_EXECUTION_REGISTER.md` and the Control Center, to inspect project state.
@@ -195,7 +197,7 @@ For self-improvement, model-routing, agent-role, capability-evaluation or evolut
 
 1. Read this `AGENTS.md`, inspect current code/configuration/workflows/tests, then read `NEXT.md` only for the active task queue. Treat other documents and checkpoints as subordinate references; never use them to infer runtime state.
 2. Take the next incomplete package from `NEXT.md` (section 4). Runtime autonomy level A2 is recorded, but `aether/state/autonomy.json` has `evolution_authority: false` and no published candidates; both self-evolution flags are false. Only the Cross-Evolution Trial is permitted; do not run self, test-lane or shadow self-evolution. Operational data and archives live in private `ecooorg/Aether-data`.
-3. Version: every documentation or product-code change bumps the decimal release in all carriers (section 4).
+3. Version: change only the root `VERSION` file when a deliberate SemVer bump is warranted; do not bump for every documentation or product-code change.
 4. This file may not grow beyond its budget in `tests/aether/test_docs_budget.py`; long policy text lives in `docs/`.
 5. The Shared Core is checked by `.github/scripts/agents-core-check.mjs` (workflow `structure.yml`). Do not edit the text between the Shared Core markers without the Owner's approval.
 
@@ -212,7 +214,7 @@ This repository holds three things, and these rules apply to every assistant tha
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
-Last reviewed against product version **5.0.0**. `ecooorg/Aether_Reverse` is an independent research platform competing with `ecooorg/Aether_Genesis` to develop mechanisms for AI-system self-improvement. It also contains a local-first program/code-analysis core and an optional cognitive subsystem; these are capabilities of its distinct architectural foundation, not a different strategic mission. A2 describes runtime autonomy only and grants no self-evolution authority; self-evolution remains disabled. `ecooorg/Aether_Lab` is the neutral evaluator; operational ledgers, artifacts, logs and archives live in private `ecooorg/Aether-data`. The authoritative local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If any subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
+Last reviewed against the root `VERSION` file. `ecooorg/Aether_Reverse` is an independent research platform competing with `ecooorg/Aether_Genesis` to develop mechanisms for AI-system self-improvement. It also contains a local-first program/code-analysis core and an optional cognitive subsystem; these are capabilities of its distinct architectural foundation, not a different strategic mission. A2 describes runtime autonomy only and grants no self-evolution authority; self-evolution remains disabled. `ecooorg/Aether_Lab` is the neutral evaluator; operational ledgers, artifacts, logs and archives live in private `ecooorg/Aether-data`. The authoritative local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If any subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
 
 ### 1. Orientation: read before you change anything
 
@@ -257,7 +259,7 @@ Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) i
 
 #### 2.3 Package delivery and reporting
 
-- Every code, test, data and documentation change is preserved by Git commits and relevant exact-SHA evidence; delivered increments update every version carrier required by section 4 in the same package increment. Do not maintain a changelog.
+- Every code, test, data and documentation change is preserved by Git commits and relevant exact-SHA evidence. A version change edits only the root `VERSION` file; do not maintain a changelog.
 - Maintain `NEXT.md` as the live execution ledger: package status, completed task IDs, remaining tasks, verification iterations, CI run IDs and exact accepted SHA.
 - Record the result of each independent iteration, including scenario ID, run ID, exact source SHA, evidence IDs/digest, Critic and integrity result where applicable. Duplicate workflow runs do not count as distinct scenarios.
 - Report exact commit SHAs, Actions run IDs and conclusions, remaining tasks/iterations, external blockers, isolated components and evidence required for activation. Never claim a green result that was not observed.
@@ -285,12 +287,12 @@ The owner works from GitHub's website on an Android tablet and has no local term
 
 ### 4. Version number
 
-Decimal release numbering: versions advance `4.0`, `4.1`, `4.2`, …; npm/JSON carriers use three-part SemVer (`4.2.0`), never a patch digit. Owner rule (2026-12-11, quoted): "raise the version in both repos to 4.1 and from now on raise the version by one tenth with every change of documentation or product code." So every documentation or product-code change on `main` bumps the minor by one step in all carriers below, in the same change. State-only workflow commits do not bump it.
+Use SemVer 2.0.0 in the root `VERSION` file. Version changes are deliberate and are not tied to every documentation, test, or code commit. State-only workflow commits do not bump it.
 
-- Root `VERSION` is the sole current-version source. Every deliberate version change updates `VERSION`, `package.json`, `package-lock.json` (root and root-package entries), `src/core-version.ts`, and `server.json` in the same commit. CI validates equality; do not maintain independent version numbers or bump on every commit. The project-wide rules are in the canonical `VERSIONING_STANDARD.md` in `ecooorg/Aether`.
-- Increment only the decimal MINOR component for the next release (`4.0.0` → `4.1.0`); keep the SemVer patch component at `.0`. When a stage phase closes, align to its target only if it follows the decimal release sequence; never move backwards.
+- The root `VERSION` file is the only current product-version source. `package.json`, `package-lock.json` and `server.json` must not contain a product `version` field. Runtime CLI/MCP code reads `VERSION` through the filesystem accessor; no source constant is maintained.
+- Apply MAJOR/MINOR/PATCH according to `VERSIONING_STANDARD.md`; never infer or automatically increment a version.
 - Do not leave a stale prerelease label after later steps shipped.
-- The capability check *Package / one version everywhere* and the version consistency check must stay green. The version consistency check reads the version from `package.json`; never hardcode a third digit in the suite.
+- Capability tests read the expected product version directly from root `VERSION` and assert that package/service manifests do not define competing product versions.
 - When a product patch closes, its row in the status table says **done** with the release, never *in progress*.
 
 ### 5. Repository layout
