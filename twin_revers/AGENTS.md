@@ -361,8 +361,6 @@ These failed on real runs. Fix the product or the check; never weaken gates.
 
 **Formatting and line length.** After any edit to `.ts` under `src/` or `tests/`, run the TypeScript **5.9.x printer** used by `tests/format-check.mjs` so the file matches `printer.printFile` exactly (including the newline format). Hand-merged files cause `TypeScript formatting drift`. Keep every line at most 140 characters after printing: split long unions into intermediate aliases (the printer re-collapses a single long union). Do not put control characters in regex literals (biome `noControlCharactersInRegex`).
 
-**Version single source.** Bump all version carriers together (section 4). Suite hardcodes left on an old digit fail the version consistency check even when the product is fine.
-
 **MCP tool docs uniqueness.** Capability docs checks reject repeated full sentences in `docs/MCP.md`; rephrase shared constraints per row and keep `tools/list` descriptions in `src/mcp-tools-*.ts` aligned. After editing the tool switch in `mcp-server.ts`, verify every `case` is inside the `switch`.
 
 **Mac / Mach-O / HFS detectors.** `LegacyMacFinding` exposes evidence through `structuralDetectors[].evidence` and the Target Profile; there is no public `formatEvidence` array. Read the first four bytes big-endian: `MH_CIGAM`/`MH_CIGAM_64` means a little-endian object, `MH_MAGIC`/`MH_MAGIC_64` big-endian, and flags and load commands follow that endianness. HFS/HFS+ signature checks need only 1024 + 2 bytes (`BD` / `H+` / `HX` at offset 1024). Keep crafted fixtures consistent with these rules and run `node --test dist-tests/legacy-mac*.js` when Mac detectors change.

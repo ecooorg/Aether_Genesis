@@ -69,7 +69,7 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
 
 def test_documents_do_not_state_a_stale_product_version_as_current():
     """DOC-01/02: NEXT.md, ARCHITECTURE.md and README.md must not call an old version the current one."""
-    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     short = ".".join(version.split(".")[:2])
     marker = re.compile(r"current release|semver carriers|what exists today|project status|state as of", re.IGNORECASE)
     for relative in ("NEXT.md", "docs/ARCHITECTURE.md"):
@@ -78,7 +78,7 @@ def test_documents_do_not_state_a_stale_product_version_as_current():
             if not hit:
                 continue
             for found in re.findall(r"(?<![\w.])(\d+\.\d+(?:\.\d+)?)(?![\w.]*\d)", line[hit.start():hit.end() + 80]):
-                assert found in (version, short), f"{relative}:{number} names version {found}, package.json has {version}"
+                assert found in (version, short), f"{relative}:{number} names version {found}, VERSION has {version}"
 
 
 def test_task_ids_have_one_ledger_in_next_md():
@@ -103,15 +103,16 @@ def test_task_ids_have_one_ledger_in_next_md():
 
 
 
-def test_package_lock_root_version_matches_package_version():
-    canonical = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+def test_manifests_do_not_define_a_competing_product_version():
+    """AGENTS.md section 4: root VERSION is the only product-version source."""
+    assert re.fullmatch(r"\d+\.\d+\.\d+\n", (ROOT / "VERSION").read_text(encoding="utf-8"))
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
     server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
-    assert package["version"] == canonical
-    assert lock["version"] == canonical
-    assert lock["packages"][""]["version"] == canonical
-    assert server["version"] == canonical
+    assert "version" not in package
+    assert "version" not in lock
+    assert "version" not in lock["packages"][""]
+    assert "version" not in server
 
 
 def test_cg13_type_check_stays_pending_until_full_evidence():
@@ -121,13 +122,12 @@ def test_cg13_type_check_stays_pending_until_full_evidence():
     assert rows[0].endswith("| implemented_verified_pending_package_order |")
     assert "Keep the task in progress until Package 5 is reached under the required Package 1–4 execution order." in next_text
 
-def test_review_versions_match_package_version():
-    """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. The review line of each map must equal package.json."""
-    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+def test_review_lines_defer_to_the_version_file():
+    """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. Review lines must point to VERSION, never pin a number."""
     for relative in ("AGENTS.md", "docs/INDEX.md"):
         text = (ROOT / relative).read_text(encoding="utf-8")
-        found = re.findall(r"Last reviewed against product version \*\*(\d+\.\d+\.\d+)\*\*", text)
-        assert found == [version], f"{relative}: {found} != {version}"
+        found = re.findall(r"^Last reviewed against .*?(?:\. |\.$)", text, re.MULTILINE)
+        assert [line.strip() for line in found] == ["Last reviewed against the root `VERSION` file."], f"{relative}: {found}"
 
 
 def test_self_improvement_requirements_registry_is_traceable():
