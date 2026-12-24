@@ -186,7 +186,7 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
     assert sync["canonical_source"]["mirror_repositories"] == sync["repositories"]
     assert sync["shared_core"]["version"] == "v8"
     assert sync["shared_core"]["sha256"] == (
-        "43eac8deb0ec3a08ed08c298a031ccadaab0402d4c450c05339c9d4861561297"
+        "ac99ef5ded57f96b8c869c79ad8ac6868283fd9d365b6d6aeadd6c28850dd899"
     )
     matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     for requirement in (f"SIS-{number:03d}" for number in range(1, 18)):
