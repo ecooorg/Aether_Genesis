@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aether-genesis"
-version = "0.12.21"
+version = "0.12.22"
 description = "Autonomous cognitive evolution research system"
 requires-python = ">=3.12"
 license = { text = "MIT" }
