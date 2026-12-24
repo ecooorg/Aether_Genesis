@@ -276,3 +276,11 @@ def test_ai_only_documentation_contract_is_authoritative():
     assert "AGENTS.md is the first and sole authoritative entry point" in agents
     assert "README.md MAY provide concise navigation" in agents
     assert "MUST NOT duplicate normative rules" in agents
+
+
+def test_retired_arena_target_metadata_is_archived():
+    readme = (ROOT / "arena_target" / "README.md").read_text(encoding="utf-8")
+    assert "RETIRED" in readme
+    assert not (ROOT / "arena_target" / "APPLIED.json").exists()
+    assert not (ROOT / "arena_target" / "MANIFEST.json").exists()
+    assert "archive/superseded-docs/Aether_Reverse/arena_target/" in readme
