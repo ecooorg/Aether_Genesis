@@ -7,9 +7,10 @@
 The legacy `arena_target/` model is retired. Genesis and Reverse each process the same strategic packages against both `twin_genesis/` and `twin_revers/`, producing four independent executor/target lanes. Genesis twin-pair sync rebuilds its own snapshot and verifies/copies Reverse's pinned snapshot. Candidate generation remains proposal-only until sandbox execution, receiver apply/rollback and independent Lab post-check are integrated. Live source code remains protected.
 
 
-- Consolidated cross-project task/status register: [AETHER_EXECUTION_REGISTER.md](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.md). This is the single ecosystem-wide status view; this file remains the detailed local execution record.
+- Consolidated cross-project task/status register: [AETHER_EXECUTION_REGISTER.json](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json). This is the single ecosystem-wide status view; this file remains the detailed local execution record.
 
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
+- Ownership and traceability contract: [EXECUTION_ARCHITECTURE.md](https://github.com/ecooorg/Aether/blob/main/docs/EXECUTION_ARCHITECTURE.md).
 - Project mission, independent architecture, authority and safety boundaries: this repository's `AGENTS.md`.
 - Genesis and Reverse pursue the same self-improvement objective through independent mechanisms and different architectural foundations. Do not merge, standardize or inherit the competing mechanism.
 - This file is Genesis's only local execution queue. `docs/EXPERIMENT_QUEUE.md` defines only the event-sourced experiment queue contract; it is not a task queue or status ledger.
