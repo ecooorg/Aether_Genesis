@@ -18,9 +18,10 @@ jobs:
   check-source:
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       contents: read
     outputs:
-      skip: ${{ steps.source.outputs.skip }}
+      skip: ${{ steps.source.outputs.skip == 'true' || steps.superseded.outputs.skip == 'true' }}
     steps:
       - name: Detect snapshot-only commits
         id: source
@@ -32,6 +33,28 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip a commit whose CI was cancelled by a newer push
+        id: superseded
+        if: steps.source.outputs.skip != 'true' && github.event.workflow_run.conclusion == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # Skipping produces no audit evidence for this commit, so it certifies nothing. Every other outcome,
+          # including a cancelled CI run on the current head of main, is left to the audit job, which fails closed.
+          for attempt in $(seq 1 20); do
+            CI="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SOURCE_SHA&per_page=100" \
+              --jq '[.workflow_runs[]] | sort_by(.created_at) | last | if . == null then "" else "\(.status) \(.conclusion // "")" end')"
+            [[ "$CI" == completed* ]] && break
+            sleep 15
+          done
+          HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')"
+          if [[ "$CI" == "completed cancelled" && "$HEAD_SHA" != "$SOURCE_SHA" ]]; then
+            echo "::notice::CI for $SOURCE_SHA was cancelled and main moved to $HEAD_SHA; no audit evidence is produced."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
   audit:
