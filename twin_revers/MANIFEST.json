@@ -6,14 +6,9 @@
       "sha256": "4bd8f58e085e3d941e631e685c0769b7f9e83a0d4fcefe906352b98ed7eb203e"
     },
     {
-      "bytes": 71578,
+      "bytes": 72058,
       "path": "AGENTS.md",
-      "sha256": "322894dcb1035d3b10fe6228cfc2bea1a731ab4fff45d41eabe8d85033f71fb8"
-    },
-    {
-      "bytes": 23334,
-      "path": "CHANGELOG.md",
-      "sha256": "4b0bd5abbfa4d6a76e044a89bf4edd31522919acb44cb5750c3f945c39fb02ea"
+      "sha256": "d2ee3b77e67264036c6b32c18a9b7f9948430b91a4996e2da7ced2bfb4f51919"
     },
     {
       "bytes": 1060,
@@ -23,7 +18,7 @@
     {
       "bytes": 30363,
       "path": "NEXT.md",
-      "sha256": "9782cc06388cf364adb1e1936db56b361aa85adc975ffdad960c208f2e1b540e"
+      "sha256": "6f333af571f30bfd938eeec093fa1dab859570c0ed76e5391c5faad584956131"
     },
     {
       "bytes": 5958,
@@ -571,9 +566,9 @@
       "sha256": "a1318275c6f7cc2b5013644784047f73aa42394ef7e46b3c41b582d7a2512d08"
     },
     {
-      "bytes": 17836,
+      "bytes": 17834,
       "path": "docs/AETHER_GROUNDING_SPEC.md",
-      "sha256": "bb134a9f92ec096046c6125f146bdce1b607ca8fd6c00f8d56c556f2d3a753d5"
+      "sha256": "40d2bd773e054370a0a2e856477b8f69d69cb16f0e8d36d76caeb9735ba9825b"
     },
     {
       "bytes": 17256,
@@ -591,9 +586,9 @@
       "sha256": "0a770931a25e2e6003feb98b92361423de5eee167b110552cd1c36c99fb31823"
     },
     {
-      "bytes": 23228,
+      "bytes": 23245,
       "path": "docs/AETHER_TRACE_SPEC.md",
-      "sha256": "3801f5c0eaa618181a2d4164773a2054aa98dc12831d500fb8db6bf6fbae7ffa"
+      "sha256": "f89fc5d72f9f27b50a9b8fa1a35182a3f09073efde9a489ec89513a4e571aba3"
     },
     {
       "bytes": 2200,
@@ -641,14 +636,14 @@
       "sha256": "2715a5834de921b864ba0a0bf7306e2a6057195e9e25ffb2e0882ad7a925b133"
     },
     {
-      "bytes": 9534,
+      "bytes": 9612,
       "path": "docs/GITHUB.md",
-      "sha256": "4c2cc23fd312d2a519b5f45be5918eb73fe9ee54e6b4e6c11f514a5987c0c1e7"
+      "sha256": "4c1663c4ec7e536a49e3881f1023cedbea30f276e30d1a54e15f8a61064290e4"
     },
     {
-      "bytes": 3500,
+      "bytes": 3532,
       "path": "docs/INDEX.md",
-      "sha256": "176f19aa3cb2d7f4d974823da2f0e64ac7afbba8cc43ad640a37a2d7df78857a"
+      "sha256": "00e1a3fb3b4d5882602088474d6c1b6b058a1c48fbce6b330805c8d8b2e277f8"
     },
     {
       "bytes": 22047,
@@ -703,12 +698,12 @@
     {
       "bytes": 167545,
       "path": "package-lock.json",
-      "sha256": "df48143569e06cebf7ccda6c20ba3a4ba0ff6d243fbd7136084ae54d46869b7e"
+      "sha256": "b47c763c903f8bc5809e705356654a22f2114e5541c78d06d4729e19b8ba91fb"
     },
     {
       "bytes": 2423,
       "path": "package.json",
-      "sha256": "f2e0acdc091b68e6ed1db5753df0d7c306537cf11fe0edfd0625a74cc3bebd15"
+      "sha256": "9d9854596388f3da719e0a9420edc655f162b3a3cd1b045a83a2a18bbda1266e"
     },
     {
       "bytes": 2917,
@@ -803,7 +798,7 @@
     {
       "bytes": 214,
       "path": "server.json",
-      "sha256": "488ff48c7c03a32bb9a1e2595b2d7fcf837d3cb165db20416427fbdbc846c137"
+      "sha256": "727c3c06462f3fbd16bbcb10213a9d927c4035771772e8626c34b158e157d573"
     },
     {
       "bytes": 2087,
@@ -923,7 +918,7 @@
     {
       "bytes": 166,
       "path": "src/core-version.ts",
-      "sha256": "dad032e365a4d2eb325f51bf13b3ad643a93658975004b2d03be4f32d29fdcd8"
+      "sha256": "5c066b8c85d8b6a932ea35c0d96c57fdf9ed56b9f45d49cfa33475cc9172982e"
     },
     {
       "bytes": 2698,
@@ -1506,9 +1501,9 @@
       "sha256": "72966f37714079b945d0a4e8bcd0185e299d95630229fb7e1f2c0b1efbeb7e1d"
     },
     {
-      "bytes": 12982,
+      "bytes": 12360,
       "path": "tests/aether/test_docs_budget.py",
-      "sha256": "ae4971bb24bcca16ffc36c3230b086d5faf606c6d0d1a10d6755fafcf4208fb7"
+      "sha256": "c9ae554cfe854571b5f5244b6b367cd9d2e9236b6dea5dffa3ee288b22701515"
     },
     {
       "bytes": 5972,
@@ -2329,6 +2324,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "123acc55e04bd806f96602e6edcef2b9c4f678f7",
-  "total_bytes": 4266725
+  "source_commit": "68047ba315c505e98dac9bc6db36de2ecd3a1375",
+  "total_bytes": 4243374
 }

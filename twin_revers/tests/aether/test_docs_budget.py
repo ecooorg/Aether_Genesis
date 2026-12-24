@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {
     "AGENTS.md": 100000,
     "NEXT.md": 40000,
-    "CHANGELOG.md": 25000,
     "docs/AETHER_ARCHITECTURE.md": 9000,
     "docs/AETHER_CHAT_GUIDE.md": 2000,
     "docs/AETHER_EVOLUTION.md": 21000,
@@ -45,7 +44,6 @@ LIMITS = {
 
     "docs/TRACE.md": 15000,
 }
-MAX_CHANGELOG_ENTRY = 2500
 
 
 def test_every_document_fits_its_size_limit():
@@ -66,21 +64,6 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
     # preserve the JSON intake/state/results, but keep generated prose out of the active docs tree.
     nested = {p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").rglob("*.md") if p.parent != ROOT / "docs"}
     assert not nested, f"Generated Markdown payloads must be archived privately: {nested}"
-
-
-def test_changelog_has_one_short_entry_per_version_and_only_4x():
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    entries = re.split(r"(?m)^## ", text)[1:]
-    versions = []
-    for entry in entries:
-        title = entry.split("\n", 1)[0]
-        if title.startswith("Older releases"):
-            continue
-        match = re.match(r"(4\.\d+)\b", title)
-        assert match, f"CHANGELOG entry is not a 4.x release: {title}"
-        versions.append(match.group(1))
-        assert len(entry) <= MAX_CHANGELOG_ENTRY, f"CHANGELOG entry {title!r} is {len(entry)} characters"
-    assert len(versions) == len(set(versions)), "duplicate CHANGELOG version"
 
 
 def test_documents_do_not_state_a_stale_product_version_as_current():
@@ -284,3 +267,7 @@ def test_retired_arena_target_metadata_is_archived():
     assert not (ROOT / "arena_target" / "APPLIED.json").exists()
     assert not (ROOT / "arena_target" / "MANIFEST.json").exists()
     assert "archive/superseded-docs/Aether_Reverse/arena_target/" in readme
+
+
+def test_root_changelog_is_not_an_active_document():
+    assert not (ROOT / "CHANGELOG.md").exists()

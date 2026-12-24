@@ -6,7 +6,7 @@ Read [AGENTS.md](../AGENTS.md) first; it is the sole instruction and authority e
 
 1. List every live `docs/*.md` file below and enforce its byte limit.
 2. One topic, one authoritative document. Task status lives only in `NEXT.md`.
-3. Keep one CHANGELOG entry per 4.x release (max 2,500 chars). Put local run evidence in NEXT/workflow state; shared requirements and publication digests belong in Aether's canonical matrix and sync evidence.
+3. Git commit history and annotated tags are the authoritative change history. Prepare release notes only when the Owner explicitly requests them; never generate them automatically.
 4. Move superseded documents to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/`; never keep public historical copies.
 5. Do not paste logs. Record exact run IDs and SHAs.
 6. Keep links valid and documentation status aligned with NEXT.md and exact-SHA evidence.
@@ -20,7 +20,7 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Topic | Documents |
 |---|---|
 | Rules and execution queue | [AGENTS.md](../AGENTS.md), [NEXT.md](../NEXT.md) |
-| Releases | [CHANGELOG.md](../CHANGELOG.md) |
+| Change history | Git commits and annotated release tags; release notes only on explicit Owner request |
 | Core architecture and MCP | [ARCHITECTURE.md](ARCHITECTURE.md), [CAPABILITIES.md](CAPABILITIES.md), [MCP.md](MCP.md) |
 | Security, benchmarks and TRACE | [AGENTS.md](../AGENTS.md), [BENCHMARKS.md](BENCHMARKS.md), [TRACE.md](TRACE.md) |
 | Strategic proposal evidence | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
@@ -34,4 +34,4 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 
 Generated Markdown renderings of dated injection packages are archived privately; machine-readable package JSON, state and result records remain in active intake paths.
 
-Last reviewed against product version **4.176.0**.
+Last reviewed against product version **4.177.0**.

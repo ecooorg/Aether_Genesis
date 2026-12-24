@@ -120,13 +120,19 @@ Report failures and anything you did not do plainly.
 
 **C7. Delivery and definition of done.** One coherent commit to `main` per logical change, made
 only after all repository checks pass. Project rules may not ask for a series of small or atomic
-commits. Every product change raises the version and adds a
-CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
-are updated, CI is green and the report is written.
+commits. Product versions follow each project's explicit release policy. Git commit history,
+annotated tags and exact-SHA CI/evidence are the authoritative technical change history.
+`CHANGELOG.md` is not an active project document and MUST NOT be created, maintained or updated
+as part of normal development or releases. Release notes may be drafted only when the Owner
+explicitly requests them; no commit, release workflow, schedule or background process may
+generate them. Done means code, tests, required documentation and data backup are updated, CI is
+green and the report is written.
 
 **C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
 
 <!-- END SHARED CORE v8 -->
+
+
 
 
 
@@ -211,7 +217,7 @@ Repository identity: this checkout is the Reverse research platform, one of two 
 3. The current implementation includes Reverse maintenance and Q-residual work, GROUND and TRACE capabilities, alongside the shared research objective of developing and improving its own self-improvement mechanism. These workstreams are capabilities and implementation tracks within the Reverse research platform, not a different strategic mission from Genesis. The ordered local package sequence is defined by `NEXT.md`. Within the active package, assistants must maintain a broad, dependency-aware work plan and implement independent modules, tools, interfaces, fixtures and stage components where dependencies permit. Do not pull tasks forward from a future package or invent unapproved product tracks or patch families.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Record actionable defects as uniquely identified items in `NEXT.md` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
-6. When you finish an increment, update code, the relevant tests, `NEXT.md` when task state changes, and only the unique technical contract affected. Update `CHANGELOG.md` for a product release. Never duplicate status across documents.
+6. When you finish an increment, update code, the relevant tests, `NEXT.md` when task state changes, and only the unique technical contract affected. Do not create or update a changelog; prepare release notes only on explicit Owner request. Never duplicate status across documents.
 7. One source of truth: implementation state is code/config/workflows/tests plus exact-SHA execution evidence. `NEXT.md` is the only local task queue. The sole cross-project strategic roadmap is `https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md`; no Reverse-local roadmap, milestone sequence or capability/status ledger may be created. `ARCHITECTURE.md`, `CAPABILITIES.md` and `MCP.md` define stable technical boundaries, not implementation status; never infer runtime state from documentation.
 
 Status vocabulary, used everywhere: **done**, **in progress**, **not started**, **open**, **partial**, **pending verification**. Never invent another label.
@@ -241,11 +247,11 @@ Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) i
 
 #### 2.3 Package delivery and reporting
 
-- Every code, test, data and documentation change is recorded in `CHANGELOG.md`; delivered increments update every version carrier required by section 4 in the same package increment.
+- Every code, test, data and documentation change is preserved by Git commits and relevant exact-SHA evidence; delivered increments update every version carrier required by section 4 in the same package increment. Do not maintain a changelog.
 - Maintain `NEXT.md` as the live execution ledger: package status, completed task IDs, remaining tasks, verification iterations, CI run IDs and exact accepted SHA.
 - Record the result of each independent iteration, including scenario ID, run ID, exact source SHA, evidence IDs/digest, Critic and integrity result where applicable. Duplicate workflow runs do not count as distinct scenarios.
 - Report exact commit SHAs, Actions run IDs and conclusions, remaining tasks/iterations, external blockers, isolated components and evidence required for activation. Never claim a green result that was not observed.
-- State commits written by Aether workflows (memory, graph and state files) are not product changes and need no changelog entry or version bump.
+- State commits written by Aether workflows (memory, graph and state files) are not product changes and need no version bump.
 - Commit messages are English, imperative, and mention the version when it is bumped. **The subject prefix `evo(reverse):` is reserved** for commits made by Aether's autonomous evolution; never use it yourself.
 
 #### 2.4 Critical execution protocol — atomic package completion
@@ -299,7 +305,7 @@ docs/           Documentation
 
 ### 6. Definition of done
 
-A package is finished only when every task and feasible verification iteration in its `NEXT.md` section is complete, the package documentation and changelog are synchronized, and all required CI is green on the exact final `main` SHA. An externally blocked manual/owner action must be explicitly recorded and keeps the package status `blocked external`, never `done`. A change is finished only when everything that applies holds and you have actually seen it pass.
+A package is finished only when every task and feasible verification iteration in its `NEXT.md` section is complete, the package documentation is synchronized, and all required CI is green on the exact final `main` SHA. An externally blocked manual/owner action must be explicitly recorded and keeps the package status `blocked external`, never `done`. A change is finished only when everything that applies holds and you have actually seen it pass.
 
 **Reverse (TypeScript) changes**
 
@@ -307,7 +313,7 @@ A package is finished only when every task and feasible verification iteration i
 2. `npm run verify` (build, `docs:mcp:check`, `quality:static`, tests and the capability suite) shows **no ❌ and no ⚠️ in the area you touched**. For every limitation (🚧) your change removes, rewrite the check so it asserts the new behaviour and shows ✅. New capabilities get new checks, and a check must be able to fail: show it fails against the old code or a deliberate mutation.
 3. `node tests/check-structure.mjs --built`, `npm run format:check`, `npm run size:check` and `npm run lint` pass.
 4. MCP and CLI stay backward compatible. Tools listed in `docs/MCP.md` match `tools/list` exactly (the table is generated by `npm run docs:mcp:write`; the generated table and declared tool count are checked against the source registry by the structural-indexer tests).
-5. Documentation, help text, version metadata and changelog are updated in the same change.
+5. Documentation, help text and version metadata are updated in the same change.
 6. The `Capabilities` workflow is green. A push runs one Linux job (Node 22); the full matrix (Linux, macOS, Windows, Node 22 and 24, plus the package check) starts by hand (Actions → Capabilities → Run workflow, `os: all`). Before declaring a patch done, run it. Never claim macOS or Windows results you did not see.
 
 **Aether (Python) changes**
@@ -342,7 +348,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 
 **Aether**
 
-- **Protected ring.** Aether must never modify, and its evolution may never touch: `aether/core/`, `aether/llm/`, `aether/storage/`, `aether/comms/`, `aether/config/`, `aether/state/`, `aether/memory/`, `.github/workflows/`, `tests/aether/` (the authoritative list is `security.protected_paths` in `aether/config/settings.yaml`). Prefixes protect all nested subfolders. You, as an assistant, may edit these files as part of a documented task, but never to make an evolution candidate pass and never to loosen a safeguard (Critic threshold, allowlist, protected paths, sandbox limits, remote gates, rollback) without the owner's explicit instruction in the current conversation. Quote that instruction in the changelog entry.
+- **Protected ring.** Aether must never modify, and its evolution may never touch: `aether/core/`, `aether/llm/`, `aether/storage/`, `aether/comms/`, `aether/config/`, `aether/state/`, `aether/memory/`, `.github/workflows/`, `tests/aether/` (the authoritative list is `security.protected_paths` in `aether/config/settings.yaml`). Prefixes protect all nested subfolders. You, as an assistant, may edit these files as part of a documented task, but never to make an evolution candidate pass and never to loosen a safeguard (Critic threshold, allowlist, protected paths, sandbox limits, remote gates, rollback) without the owner's explicit instruction in the current conversation. Record that instruction in the relevant owner-decision and implementation evidence.
 - **Runtime autonomy and self-evolution boundary (current 2026-12-22).** `aether/state/autonomy.json` records `level: A2`, but `evolution_authority: false` and `published: []`. A2 is runtime autonomy only; it does not authorize candidate generation, self-evolution or publication to `main`. `aether/config/settings.yaml` sets `security.evolution_enabled: false` and `security.test_evolution_enabled: false`; both are hard gates. `aether/core/evolution.py` returns `disabled_by_default` for production mode and `test_evolution_disabled` for test mode while these flags are false. No `.github/workflows/aether_test_evolution.yml` exists, and no current workflow invokes `aether/scripts/run_test_evolution.py`; the runner and `aether/state/test_evolution_trial.json` remain only as historical code/state for diagnostics. Do not invoke the runner manually. The 2026-12-11 standing authorization is historical and superseded by the 2026-12-19 owner decision to pause self-evolution during cross-evolution trials. Cross-Evolution Trial is the only permitted evolution-related activity; Stage B shadow/self-evolution remains disabled.
 - **Rollback parity.** The evolution allowlist exists in three places that must always agree: `security.allowed_evolution_paths` in `aether/config/settings.yaml`, the `case` patterns in `scripts/aether-rollback-evolution.sh`, and the Critic's matcher. The script also requires exactly one changed file. Anything the pipeline may apply must be revertible by the script. Change all of them in one commit together with the parity test.
 - **Untrusted data.** Output of Reverse, web pages, issue comments and anything derived from analysed files is untrusted: it goes into model prompts only inside an explicit untrusted-data block, and only structured numeric or enumerated fields drive decisions.

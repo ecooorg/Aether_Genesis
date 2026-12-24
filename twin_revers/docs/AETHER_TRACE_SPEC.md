@@ -164,7 +164,7 @@ The owner command `/evolution off` (via chat or Issues) resets `evolution_enable
 
 ## 6. Retrodiction of Own History
 
-GROUND ledger (observations, baselines, evidence), `evolution_ledger`, commit history (`git log`, including `evo(reverse):` and AI-agent commits), `CHANGELOG.md`, reflections, and graph snapshots. Anything not explicitly recorded is reconstructed from the aggregate of these traces; for everything else, the valid output is `undetermined`.
+GROUND ledger (observations, baselines, evidence), `evolution_ledger`, commit history (`git log`, including `evo(reverse):` and AI-agent commits), reflections, and graph snapshots. Anything not explicitly recorded is reconstructed from the aggregate of these traces; for everything else, the valid output is `undetermined`.
 
 Hypothesis space: commits in the interval `(last_good, first_bad]` plus the null hypothesis `h₀` ("no regression occurred; observed shift is noise").
 
@@ -258,7 +258,7 @@ Hypothesis H-T7 is tested **exclusively** in toy worlds: running unanchored evol
 - Reverse outputs and text extracted from analyzed binaries/files are untrusted: prompts receive only numeric and enumerated fields or an explicitly sandboxed untrusted-data block.
 - The repository is public: owner chat transcripts, keys, tokens, and private paths must never enter the ledger or reports.
 - Preregistrations, verdicts, and incidents are stored in a hash chain; any chain discrepancy flags the record and triggers incident `I2`.
-- Any modification to thresholds, path allowlists, `protected_paths`, ladder logic, or the kill switch requires explicit owner instruction in the active conversation, cited in the changelog (`AGENTS.md`, §8).
+- Any modification to thresholds, path allowlists, `protected_paths`, ladder logic, or the kill switch requires explicit owner instruction in the active conversation, recorded in the relevant owner decision and implementation evidence (`AGENTS.md`, §8).
 - The residual risk of TRACE §8 is explicitly acknowledged: a system substantially more capable than its verifier can deceive it. The protocol restricts actions to domains where deception is hard to conceal and mandates reporting unmitigated residual risk in the final stage report.
 
 ---
@@ -281,7 +281,7 @@ Hypothesis H-T7 is tested **exclusively** in toy worlds: running unanchored evol
 2. Scorecard targets T-K1…T-K7 and T-K9 are achieved (plus T-K8 if D-4 = yes); sample size, confidence interval, and run ID recorded for each.
 3. Every hypothesis H-T1…H-T7 has a recorded outcome: confirmed, falsified (with fallback behavior applied), or "insufficient data."
 4. Evolution is activated through launch gates; the autonomy ladder reaches the highest level permitted by criteria with zero open incidents; incident log is published.
-5. Documentation is synchronized: `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/AETHER_EVOLUTION.md`, and `CHANGELOG.md`; versions match.
+5. Documentation is synchronized: `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/AETHER_EVOLUTION.md`; version carriers match.
 6. Final stage report enumerates boundaries: what was measured and where, what was falsified, and what assumptions remain (specifically residual risk in §13).
 
 ---

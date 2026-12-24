@@ -120,13 +120,19 @@ Report failures and anything you did not do plainly.
 
 **C7. Delivery and definition of done.** One coherent commit to `main` per logical change, made
 only after all repository checks pass. Project rules may not ask for a series of small or atomic
-commits. Every product change raises the version and adds a
-CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
-are updated, CI is green and the report is written.
+commits. Product versions follow each project's explicit release policy. Git commit history,
+annotated tags and exact-SHA CI/evidence are the authoritative technical change history.
+`CHANGELOG.md` is not an active project document and MUST NOT be created, maintained or updated
+as part of normal development or releases. Release notes may be drafted only when the Owner
+explicitly requests them; no commit, release workflow, schedule or background process may
+generate them. Done means code, tests, required documentation and data backup are updated, CI is
+green and the report is written.
 
 **C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
 
 <!-- END SHARED CORE v8 -->
+
+
 
 
 
@@ -264,7 +270,7 @@ The Owner authorizes AI-only development through chat instructions. Continue aut
 - Deliver one coherent commit per logical change (Core C7), with a descriptive message. Commit messages and all repository-authored text are English.
 - Never commit secrets, credentials, private keys, access tokens or protected evaluation assets. Use GitHub-managed secrets only where a workflow explicitly requires them; never print their values.
 - Update relevant tests and documentation with the implementation. Do not leave docs claiming a feature is operational when only an interface or unit-tested command exists.
-- After a coherent code-and-documentation cycle is complete, update `VERSION_CYCLE` with a unique ASCII `cycle_id` and an allowed `bump` (`patch`, `minor`, or `major`). The version workflow updates package metadata, changelog and annotated tag. Do not manually duplicate its generated release commit or reuse a cycle ID.
+- After a coherent code-and-documentation cycle is complete, update `VERSION_CYCLE` with a unique ASCII `cycle_id` and an allowed `bump` (`patch`, `minor`, or `major`). The version workflow updates package metadata, the version-cycle ledger and annotated Git tag; it does not generate release notes. Do not manually duplicate its generated release commit or reuse a cycle ID.
 - Never alter other ecooorg repositories or their release/version metadata as part of Genesis work.
 
 ### Language, locale and artifacts

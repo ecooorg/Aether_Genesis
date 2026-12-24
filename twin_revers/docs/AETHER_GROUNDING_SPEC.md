@@ -47,7 +47,7 @@ Transform Aether from "a chat interface with memory and a `doctor` wrapper" into
 - Unit/integration tests and GitHub Actions run continuously in the background. Their outcomes govern when a specific component is ready to be wired into active runtime, not whether independent development may proceed. A red test blocks wiring the affected surface; other workstreams continue in isolation.
 - Every incomplete component remains disabled, shadow, proposal-only, or isolated until it passes its own contract checks and affected integration/safety gates. `main` stays green/functional; migrations are backward-compatible and idempotent.
 - Core protection against Aether self-modification remains enforced programmatically (`protected_paths`, Critic, "no self-modification" tests). Parallel implementation neither expands Aether's authority nor relaxes admission criteria.
-- Every change is logged in `CHANGELOG.md`, versions are synchronized, and check results are recorded by run ID.
+- Every change is preserved in Git commit history; version carriers are synchronized and check results are recorded by run ID.
 
 **Directory Structure.** Arbitrary directory nesting is permitted across `src/`, `tests/`, `aether/`, the measurement corpus, etc. Legacy constraints—flat `src/` (`AGENTS.md` §2) and single-level nesting outside Aether/tests (`tests/check-structure.mjs`)—are lifted (tasks G0-09…G0-12) **before** the first nested product file lands. Stage consequences:
 
@@ -158,7 +158,7 @@ Responses to the owner always distinguish: **measured** (linked to observation),
 | GR-17 | Deterministic corpus and `build_corpus.py` | MUST | Two runs yield identical digests |
 | GR-18 | §7.2 quality gate computed and displayed without blocking | SHOULD | Tests for all three outcomes: pass / fail / insufficient data |
 | GR-19 | Untrusted data never enters prompts as raw text | MUST | Test: injection payload in output never reaches prompt outside untrusted block |
-| GR-20 | Documentation synchronized (`AGENTS.md`, `NEXT.md`, `CAPABILITIES.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, version carriers, `docs/GITHUB.md`) | MUST | `structure` workflow check and exact-SHA CI evidence |
+| GR-20 | Documentation synchronized (`AGENTS.md`, `NEXT.md`, `CAPABILITIES.md`, `ARCHITECTURE.md`, version carriers, `docs/GITHUB.md`) | MUST | `structure` workflow check and exact-SHA CI evidence |
 | GR-21 | Arbitrary directory nesting: indexer, bridge, Critic, and repo tools work at any depth | MUST | Tests on fixtures with `../` imports, `index.ts`, same-named files, symlink loop, `..` paths; `tsc`, `biome`, `knip`, `check-structure` accept nested files; explicit `**` path matcher |
 | GR-22 | Direct delivery to `main` without pre-merge CI: safe defaults, backward compatibility, rollback procedure | MUST | Test: omitting `grounding` section in `settings.yaml` preserves behavior; code reads prior schema version; fix-forward/revert procedure documented |
 

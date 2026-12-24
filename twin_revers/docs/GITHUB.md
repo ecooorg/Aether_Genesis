@@ -7,7 +7,7 @@ Canonical production repository: `ecooorg/Aether_Reverse`. The separate isolated
 - The default branch is main. When the owner authorizes repository work and the connected GitHub integration has write access, the assistant commits directly to main.
 - Delivery is by small, atomic, fast-forward commits guarded by the expected current SHA. No branches, pull requests, ZIP archives, manual file uploads or extra confirmation steps.
 - Never force-push or rewrite history. If the main SHA changes during work, fetch the new head and retry against that exact SHA.
-- Each code, configuration, test and documentation change is recorded in CHANGELOG.md. Product version metadata is kept in sync on every delivered increment.
+- Git commit history and annotated tags are the authoritative technical change history. Release notes are prepared only when the Owner explicitly requests them; no commit, release workflow or schedule generates them.
 - If an Actions check fails, stop stacking changes on the red commit. Diagnose the first failure, fix forward or revert, then verify the new main SHA.
 - Do not ask the owner to run local commands. All acceptance checks belong in tests and workflows.
 
@@ -19,7 +19,7 @@ Every delivered main increment must be checked on its exact commit SHA by:
 - Structure — nested source/import and Markdown-link integrity.
 - Supply chain — production dependency audit, npm signatures and SBOM.
 
-Record run IDs and exact source SHAs in CHANGELOG.md for releases and in NEXT.md only when they change an active task's acceptance evidence. A green run on another SHA is not evidence for the current commit.
+Record run IDs and exact source SHAs in NEXT.md only when they change an active task's acceptance evidence; otherwise rely on the workflow's exact-SHA records. A green run on another SHA is not evidence for the current commit.
 
 Capabilities push runs use the Linux Node 22 job to keep routine verification inexpensive. The manual workflow_dispatch matrix can run os: all for Linux, macOS and Windows on Node 22/24 when cross-platform coverage is needed. Structure also supports a manual OS matrix. Do not infer Windows/macOS results from Linux-only runs.
 
