@@ -5,6 +5,6 @@
   "args": [
     "mcp"
   ],
-  "version": "4.177.0",
+  "version": "5.0.0",
   "transport": "stdio"
 }
