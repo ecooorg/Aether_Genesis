@@ -8,11 +8,25 @@ on:
   push:
     branches: [main]
     paths:
+      # the same list in all five workflows: what the containment evidence is made from
+      # (ci.yml still runs every test on every change)
       - "sandbox/**"
       - "src/aether_genesis/**"
-      - "scripts/**"
-      - "tests/**"
-      - ".github/workflows/**"
+      - "pyproject.toml"
+      - "scripts/adversarial_suite.py"
+      - "scripts/build_runtime_evidence_manifest.py"
+      - "scripts/evaluate_stage_b_gate.py"
+      - "scripts/holdout_evaluator.py"
+      - "scripts/probe_rootless_runtime.py"
+      - "scripts/recovery_drills.py"
+      - "scripts/run_independent_ai_security_audit.py"
+      - "tests/test_sandbox.py"
+      - ".github/workflows/adversarial.yml"
+      - ".github/workflows/evaluator.yml"
+      - ".github/workflows/holdout.yml"
+      - ".github/workflows/independent-ai-security-audit.yml"
+      - ".github/workflows/recovery.yml"
+      - ".github/workflows/rootless-docker-integration.yml"
       - "docs/SECURITY_REVIEW_BRIEF.md"
       - "docs/STAGE_B_AUTOMATED_GATE.md"
 
