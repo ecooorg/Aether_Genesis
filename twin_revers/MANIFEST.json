@@ -661,9 +661,9 @@
       "sha256": "ebfed5be953946d42b7f999a0b208fe9d8c08e67a354bf8f16aeb7dc01574cbd"
     },
     {
-      "bytes": 2344,
+      "bytes": 2321,
       "path": "docs/SELF_IMPROVEMENT_SYNC.json",
-      "sha256": "f4bd94943c5f579dcca0ae679ad77961089cb5886f864e313bac44c545b41b1d"
+      "sha256": "49bd2972d0d55b4c5aec6b5653f67aa13951f5e1a20d31e218bcd680565aa609"
     },
     {
       "bytes": 4708,
@@ -2324,6 +2324,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "3e861d80bca6138724ff8e65f810df24d165f112",
-  "total_bytes": 4243376
+  "source_commit": "987fd6e7740d83705c28420db21a3dba34befd9e",
+  "total_bytes": 4243353
 }
