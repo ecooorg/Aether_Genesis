@@ -18,7 +18,7 @@ The legacy `arena_target/` model and its scheduled sync/apply/author workflows a
 
 ## 2. Current state
 
-Updated: 2026-12-24. Product release: 4.177.0. Run-by-run entries below are historical evidence snapshots, not live state; current behavior must be checked against current main source and fresh exact-SHA workflows.
+Updated: 2026-12-24. Product release: 5.0.0. Run-by-run entries below are historical evidence snapshots, not live state; current behavior must be checked against current main source and fresh exact-SHA workflows.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
