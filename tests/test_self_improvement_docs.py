@@ -132,3 +132,11 @@ def test_local_execution_queue_is_the_only_genesis_plan_and_no_local_roadmap_exi
 
 def test_generated_injection_markdown_renderings_are_archived() -> None:
     assert not list((DOCS / "strategic-injections").rglob("*.md"))
+
+
+def test_retired_arena_target_metadata_is_archived() -> None:
+    readme = (ROOT / "arena_target" / "README.md").read_text(encoding="utf-8")
+    assert "RETIRED" in readme
+    assert not (ROOT / "arena_target" / "APPLIED.json").exists()
+    assert not (ROOT / "arena_target" / "MANIFEST.json").exists()
+    assert "archive/superseded-docs/Aether_Genesis/arena_target/" in readme

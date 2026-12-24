@@ -1,9 +1,13 @@
-# Genesis Arena target snapshot
+# Retired legacy Arena target snapshot
 
-This directory is the **legacy Arena evaluation target snapshot** for Aether_Genesis. It is not the live source tree and must never be treated as the authoritative implementation.
+**Status: RETIRED — DO NOT USE.**
 
-The canonical isolated project snapshots used by strategic evolution are:
-- `twin_genesis/` — pinned source snapshot of Aether_Genesis.
-- `twin_revers/` — pinned source snapshot of Aether_Reverse.
+This directory contains a legacy Arena code snapshot. It is not the live source tree, a canonical experimental target, a synchronized twin or an active execution surface.
 
-This directory is retained only for the older Lab Arena patch/apply workflow (`twin-sync.yml`, `twin-apply.yml`, and `scripts/twin_apply.py`). Those workflows explicitly target `arena_target/`. Candidate execution must occur in disposable workspaces and pass Lab validation; do not edit the live source tree through this snapshot.
+The old twin-sync.yml and twin-apply.yml workflows are retired and inert. No active workflow targets this directory. The historical MANIFEST.json and APPLIED.json metadata have been moved to private ecooorg/Aether-data under archive/superseded-docs/Aether_Genesis/arena_target/.
+
+The only canonical experimental snapshots are:
+- twin_genesis/ — pinned source snapshot of Aether_Genesis.
+- twin_revers/ — pinned source snapshot of Aether_Reverse.
+
+Do not restore the legacy workflows, regenerate receipts here, or treat this code snapshot as current implementation or SIIE evidence.
