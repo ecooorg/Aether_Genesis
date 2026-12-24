@@ -175,16 +175,13 @@ only_allowlisted_ast_nodes
     )
     _write(
         root,
-        ".github/workflows/version-cycle.yml",
+        ".github/workflows/versioning.yml",
         """
-needs: verify
-contents: write
-ruff check .
-mypy
-pytest
-ref: ${{ github.sha }}
-Release script changed files outside the version allowlist
-test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+VERSION
+scripts/validate_version.py
+python scripts/validate_version.py
+contents: read
+workflow_dispatch
 uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
 """,
     )
