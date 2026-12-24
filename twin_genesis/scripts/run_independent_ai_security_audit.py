@@ -63,7 +63,7 @@ AUDIT_GROUPS = (
         ".github/workflows/gemini-research.yml",
         ".github/workflows/gemini-proposal-review.yml",
         ".github/workflows/rootless-docker-integration.yml",
-        ".github/workflows/version-cycle.yml",
+        ".github/workflows/versioning.yml",
         "sandbox/Dockerfile",
     ),
     (
