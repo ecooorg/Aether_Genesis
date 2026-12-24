@@ -8,7 +8,7 @@
     {
       "bytes": 2047,
       "path": "AETHER_SYNC_LOCK.json",
-      "sha256": "ba1e21d88a45fcc67f94b3f67722a2fd08ea7f812027f972cd13a5fc5258fc83"
+      "sha256": "66d3bdfa1653f7b91fe245e6f19d65f7ca66fb6e766906820968a502320033b5"
     },
     {
       "bytes": 72115,
@@ -2339,6 +2339,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "4d7cf58fb7513be06ac379808a1676e03ea6ad30",
+  "source_commit": "8efed102c3ce113cce1b8d0b5ac102d083f06d78",
   "total_bytes": 4249366
 }
