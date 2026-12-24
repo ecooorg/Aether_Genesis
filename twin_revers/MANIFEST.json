@@ -21,9 +21,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 30215,
+      "bytes": 30363,
       "path": "NEXT.md",
-      "sha256": "73e77ac5d46a6b34b65373157bdacedbb7d60314994c1b3d62d43d7d4b0ec6cb"
+      "sha256": "c56d729ceb8c6dd9a5b8587339e5f5c1f25c5ce26cc3b95195835245b6e1be40"
     },
     {
       "bytes": 5958,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "626f1d239159ae8d02a4d05eb47e72c69f89a59a",
-  "total_bytes": 4258342
+  "source_commit": "a8eea94db39cf20d196a9a63ed40524a62f2bd64",
+  "total_bytes": 4258490
 }
