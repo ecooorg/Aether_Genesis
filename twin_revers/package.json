@@ -38,7 +38,8 @@
     "dup:check": "jscpd",
     "unused:check": "knip",
     "mutation": "npm run build && tsc -p tsconfig.tests.json && stryker run",
-    "mutation:summary": "node tests/mutation-summary.mjs"
+    "mutation:summary": "node tests/mutation-summary.mjs",
+    "pack": "node scripts/pack.mjs"
   },
   "engines": {
     "node": ">=22"

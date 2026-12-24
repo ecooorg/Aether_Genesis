@@ -701,9 +701,9 @@
       "sha256": "8bcc934da9ce7907428160910bbe9a905c61398b5e9157471254fe27a7238980"
     },
     {
-      "bytes": 2395,
+      "bytes": 2432,
       "path": "package.json",
-      "sha256": "660f47a856453df52513eda08aa416097c00b9a7a1643cf168294ca82b3f09b9"
+      "sha256": "d74a2e58d47da63175b6bd236f9955f3d8490e63a6014e2d30587b4b5d1748a3"
     },
     {
       "bytes": 2917,
@@ -759,6 +759,11 @@
       "bytes": 16567,
       "path": "scripts/native_arena.py",
       "sha256": "ddaa3df0147011bfc401c95ce47645f27c3ef2ac103eef2af1735d7a38fcda7e"
+    },
+    {
+      "bytes": 2014,
+      "path": "scripts/pack.mjs",
+      "sha256": "63aa20eaba4bdd6e03187b508b8d2681284c70f86d0146380bf9d725817275ba"
     },
     {
       "bytes": 495,
@@ -2329,6 +2334,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "70e0ffb806540cb3776012341c8b31c0ef3fcb78",
-  "total_bytes": 4244599
+  "source_commit": "177ed5728f8965c88740ea79dd9729412181de66",
+  "total_bytes": 4246650
 }
