@@ -118,6 +118,7 @@ A Genesis package is accepted only when:
 
 - CI evidence is the newest `ci.yml` run on the exact SHA; it is not copied here.
 - Rehearsal of 2026-12-24: exam runs `51654648507` and `51655566645` (helpful, `IMPROVED`), `51655742287` and `51655885716` (harmful, `NOT_IMPROVED`), `51656383259` (second exam refused); promotion `51656506014`, rollback `51656685736`, promotion again `51656805059`.
+- First post-checks, 2026-12-24: `twin_genesis` run `51665653464` passed, but its gain did not repeat clearly (`solving` +0.029, below significance); `twin_revers` run `51666288811` passed and its gain repeated (`choice` +0.053 and +0.061). Undoing a failed post-check is covered by tests, not yet by a live run.
 - Gemini research proposals (twice a day, artifacts of `gemini-research.yml`) are not reviewed by the Owner or an assistant: do not dispatch or apply them.
 - G1–G3 stay open and Stage B stays NO-GO.
 - Earlier run-by-run entries are in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/NEXT_2026-12-24.md`. They are history, not instructions.
