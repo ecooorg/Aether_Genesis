@@ -154,6 +154,8 @@ green and the report is written.
 
 
 
+
+
 ## AI-only development and documentation contract
 
 This project is developed and operated by AI agents. No human programmer, maintainer, reviewer, operator or documentation author participates in repository engineering. The Owner does not directly edit code or operate repository internals; the Owner directs work through AI assistants and uses designated owner-facing artifacts, including `AETHER_EXECUTION_REGISTER.md` and the Control Center, to inspect project state.
@@ -202,7 +204,7 @@ This repository holds three things, and these rules apply to every assistant tha
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
-Last reviewed against product version **4.176.0**. `ecooorg/Aether_Reverse` is an independent research platform competing with `ecooorg/Aether_Genesis` to develop mechanisms for AI-system self-improvement. It also contains a local-first program/code-analysis core and an optional cognitive subsystem; these are capabilities of its distinct architectural foundation, not a different strategic mission. A2 describes runtime autonomy only and grants no self-evolution authority; self-evolution remains disabled. `ecooorg/Aether_Lab` is the neutral evaluator; operational ledgers, artifacts, logs and archives live in private `ecooorg/Aether-data`. The authoritative local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If any subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
+Last reviewed against product version **4.177.0**. `ecooorg/Aether_Reverse` is an independent research platform competing with `ecooorg/Aether_Genesis` to develop mechanisms for AI-system self-improvement. It also contains a local-first program/code-analysis core and an optional cognitive subsystem; these are capabilities of its distinct architectural foundation, not a different strategic mission. A2 describes runtime autonomy only and grants no self-evolution authority; self-evolution remains disabled. `ecooorg/Aether_Lab` is the neutral evaluator; operational ledgers, artifacts, logs and archives live in private `ecooorg/Aether-data`. The authoritative local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If any subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
 
 ### 1. Orientation: read before you change anything
 
