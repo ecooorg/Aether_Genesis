@@ -499,13 +499,13 @@
     {
       "number": 80,
       "projectId": "INF·ecooorg/Aether",
-      "task": "Maintain the canonical Roadmap, this consolidated register, shared normative specifications, mirror integrity and publication evidence. — **в процессе**",
+      "task": "Maintain the canonical Roadmap, this consolidated register, shared normative specifications, mirror integrity and publication evidence. — **in progress**",
       "status": "in_progress"
     },
     {
       "number": 81,
       "projectId": "INF·ecooorg/Aether-data",
-      "task": "Retain private operational data and historical archives; maintain manifests, access boundaries and provenance. It is not an execution host and has no independent project task queue. — **в процессе**",
+      "task": "Retain private operational data and historical archives; maintain manifests, access boundaries and provenance. It is not an execution host and has no independent project task queue. — **in progress**",
       "status": "in_progress"
     }
   ]
