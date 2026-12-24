@@ -213,7 +213,7 @@ test('MCP full schema profile recursively rejects undeclared object properties',
     }
 });
 test('MCP 2026-07-28: stateless discovery and per-request metadata coexist with legacy stdio', async () => {
-    const packageJson = JSON.parse(await readFile(path.resolve('package.json'), 'utf8'));
+    const productVersion = (await readFile(path.resolve('VERSION'), 'utf8')).trim();
     const home = await mkdtemp(path.join(os.tmpdir(), 'reverse-mcp-modern-'));
     const child = spawn(process.execPath, [server], {
         stdio: ['pipe', 'pipe', 'pipe'],
@@ -250,7 +250,7 @@ test('MCP 2026-07-28: stateless discovery and per-request metadata coexist with 
         assert.equal(discovery.result.cacheScope, 'private');
         assert.equal(discovery.result.resultType, 'complete');
         assert.deepEqual(discovery.result._meta['io.modelcontextprotocol/serverInfo'], {
-            name: 'reverse', version: packageJson.version
+            name: 'reverse', version: productVersion
         });
         const listing = await request('tools/list');
         assert.equal(listing.result.tools.length > 0, true);
