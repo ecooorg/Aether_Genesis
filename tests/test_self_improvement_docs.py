@@ -128,3 +128,7 @@ def test_local_execution_queue_is_the_only_genesis_plan_and_no_local_roadmap_exi
     assert "physical host power-loss and daemon-loss drills" in next_doc
     assert "independent AI security audit" in next_doc
     assert "NEXT.md" in audit_task
+
+
+def test_generated_injection_markdown_renderings_are_archived() -> None:
+    assert not list((DOCS / "strategic-injections").rglob("*.md"))
