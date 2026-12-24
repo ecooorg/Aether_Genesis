@@ -366,8 +366,14 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             not missing_version_validation and not forbidden_version_mutation,
             "VERSION-only validator is read-only"
             if not missing_version_validation and not forbidden_version_mutation
-            else "missing: " + ", ".join(missing_version_validation)
-            + ("; forbidden: " + ", ".join(forbidden_version_mutation) if forbidden_version_mutation else ""),
+            else (
+                "missing: " + ", ".join(missing_version_validation)
+                + (
+                    "; forbidden: " + ", ".join(forbidden_version_mutation)
+                    if forbidden_version_mutation
+                    else ""
+                )
+            ),
         )
     )
     action_refs = re.findall(r"^\s*uses:\s*([^\s]+)", workflow_text, re.MULTILINE)
