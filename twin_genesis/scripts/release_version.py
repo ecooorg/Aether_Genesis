@@ -70,7 +70,9 @@ def apply_cycle(root: Path) -> str | None:
     )
     init_text = init_text[: init_match.start(1)] + version + init_text[init_match.end(1) :]
     package_init.write_text(init_text, encoding="utf-8")
-    cycles.append({"cycle_id": values["cycle_id"], "version": version, "date": date, "bump": values["bump"]})
+    cycles.append(
+        {"cycle_id": values["cycle_id"], "version": version, "date": date, "bump": values["bump"]}
+    )
     cycles_path.write_text(json.dumps(cycles, indent=2) + "\n", encoding="utf-8")
     return version
 
