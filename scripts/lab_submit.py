@@ -15,7 +15,9 @@ Genesis brings its own mechanisms to the lab:
   inputs (2026-12-18), and do not fail on an empty or one-element list (C5.1: max/min chains
   crashed on the lab's empty input). The chain is
   interpreted call by call; no generated source text is executed;
-- budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
+- strategy ``bottom-up-search``: ``lab_bottom_up`` combines general list operations instead of
+  filling whole-program templates;
+- budget allocation between the strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
   UCB) over the strategies' lab outcomes (score = novel acceptance, cost = search seconds).
 
 Nothing is executed here: no candidate, no baseline, no model output. The generator kind is
@@ -32,6 +34,7 @@ import json
 import os
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,6 +43,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import lab_bottom_up  # noqa: E402
 import lab_programs  # noqa: E402
 
 from aether_genesis.meta_learning import AdaptiveBudgetAllocator, StrategySummary  # noqa: E402
@@ -203,8 +207,18 @@ def plan(
     return picks
 
 
+def bottom_up(task: dict[str, Any]) -> Any:
+    """``lab_bottom_up`` in the shape of ``lab_programs.programs``."""
+    for candidate in lab_bottom_up.bottom_up_programs(task, lab_programs.constants(task)):
+        yield "bottom-up", candidate
+
+
 def plan_programs(
-    tasks: dict[str, Any], records: list[dict[str, Any]], tried: set[str], count: int
+    tasks: dict[str, Any],
+    records: list[dict[str, Any]],
+    tried: set[str],
+    count: int,
+    produce: Callable[[dict[str, Any]], Any] = lab_programs.programs,
 ) -> list[tuple[str, str, str]]:
     """(task, source, schema) from ``lab_programs``: unsolved tasks, programs that pass the
     task's published policy, examples and properties, never judged or tried before; round robin
@@ -219,12 +233,13 @@ def plan_programs(
     }
     judged = {r["candidate"]["sha256"] for r in records if r["project"]["id"] == PROJECT}
     queues: list[tuple[str, list[tuple[str, str]]]] = []
-    for task_id in sorted(tasks):
+    spent = Counter(r["task"]["id"] for r in records if r["project"]["id"] == PROJECT)
+    for task_id in sorted(tasks, key=lambda t: (spent[t], t)):  # least tried tasks first
         task = tasks[task_id]
         if task_id in solved or not task.get("examples"):
             continue
         queue = []
-        for schema, (source, function) in lab_programs.programs(task):
+        for schema, (source, function) in produce(task):
             digest = hashlib.sha256(source.encode()).hexdigest()
             if digest in judged or digest in tried:
                 continue
@@ -254,7 +269,12 @@ SKILL_PYTHON = {
     "ace_top3_desc": "sorted({x})[::-1][:3]",
     "ace_value_span": "(max({x}) - min({x}))",
 }
-STRATEGIES = ("call-chain-search", "skill-acquisition", "program-schema-search")
+STRATEGIES = (
+    "call-chain-search",
+    "skill-acquisition",
+    "program-schema-search",
+    "bottom-up-search",
+)
 
 
 def _skill(operation: str) -> SkillDefinition:
@@ -404,13 +424,26 @@ def run(
     picks += [(t, src, "program-schema-search", schema_seconds) for t, src, _ in schema_picks]
     tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in schema_picks}
     started = time.monotonic()
+    built = (
+        plan_programs(tasks, records, tried, shares["bottom-up-search"], bottom_up)
+        if shares["bottom-up-search"]
+        else []
+    )
+    built_seconds = round((time.monotonic() - started) / max(1, len(built)), 4)
+    picks += [(t, src, "bottom-up-search", built_seconds) for t, src, _ in built]
+    tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in built}
+    started = time.monotonic()
     chain = plan(
         tasks, records, tried, count - len(picks)
     )  # the search also fills unused acquisition slots
     chain_seconds = round((time.monotonic() - started) / max(1, len(chain)), 4)
     picks += [(t, src, "call-chain-search", chain_seconds) for t, src in chain]
     tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src in chain}
-    if len(picks) < count:  # program search fills whatever the other strategies left empty
+    if len(picks) < count:  # the two program searches share whatever is left
+        half = (count - len(picks) + 1) // 2
+        more = plan_programs(tasks, records, tried, half, bottom_up)
+        picks += [(t, src, "bottom-up-search", built_seconds) for t, src, _ in more]
+        tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in more}
         extra = plan_programs(tasks, records, tried, count - len(picks))
         picks += [(t, src, "program-schema-search", schema_seconds) for t, src, _ in extra]
     written = []
