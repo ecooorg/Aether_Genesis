@@ -1,9 +1,11 @@
 {
   "candidate_tree_sha256": "d0c74cca6097c9717ad6f6fc031f1ae5802de48cabcd6e869995e072e5823c5d",
+  "closed_at": "2026-12-24T21:00:13+00:00",
   "package_id": "REVIEWED-PATCH-d69c2dbac805",
   "parent_tree_sha256": "0d8b3935e9407eaa3f0371c8f1b318f0ee5254010569fad658ac72e8a0df2961",
-  "post_check": "pending",
+  "post_check": "passed",
   "promoted_at": "2026-12-24T19:55:09+00:00",
+  "reason": "Lab's post-check passed",
   "schema": "twin-promotion-receipt@1",
   "task_id": "trusted-programs",
   "twin": "twin_genesis"
