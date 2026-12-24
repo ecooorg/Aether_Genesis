@@ -80,12 +80,6 @@ def apply_cycle(root: Path) -> str | None:
         }
     )
     cycles_path.write_text(json.dumps(cycles, indent=2) + "\n", encoding="utf-8")
-    changelog = root / "CHANGELOG.md"
-    old_log = changelog.read_text(encoding="utf-8") if changelog.exists() else "# Changelog\n"
-    entry = f"## [{version}] - {date}\n\n- Completed change cycle: `{values['cycle_id']}`.\n\n"
-    changelog.write_text(
-        old_log.replace("# Changelog\n", "# Changelog\n\n" + entry, 1), encoding="utf-8"
-    )
     return version
 
 

@@ -44,8 +44,7 @@ jobs:
       contents: write
     steps:
       # Hardened 2026-12-18 (independent AI audit): the job checks out the exact verified commit without a
-      # persisted token, runs the release script without credentials, refuses any change outside the four
-      # version files, and exposes the token only to the final fast-forward push (which fails if main moved).
+      # persisted token, runs the release script without credentials, refuses any change outside the version metadata files, and exposes the token only to the final fast-forward push (which fails if main moved).
       - name: Checkout the exact verified commit without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -76,7 +75,7 @@ jobs:
           VERSION="$(grep -E '^version = "' pyproject.toml | head -n 1 | cut -d '"' -f 2)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json CHANGELOG.md
+          git add pyproject.toml src/aether_genesis/__init__.py VERSION_CYCLES.json
           git commit -m "chore(release): v${VERSION}"
           git tag -a "v${VERSION}" -m "Aether Genesis v${VERSION}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
