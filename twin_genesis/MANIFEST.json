@@ -821,9 +821,9 @@
       "sha256": "d4e28b2d9e85e26e808607c148e36e129ab5cf94c8919ce97b68068bafaf904a"
     },
     {
-      "bytes": 6104,
+      "bytes": 6212,
       "path": "tests/test_self_improvement_docs.py",
-      "sha256": "3bd440c5844a766a22f1bf758055facaf65f97cc09b53125b06ee016a7d82f20"
+      "sha256": "0ebaa4d1e67be988e2d96b06dd97f73401d1744a988ecc48058e764f4846140e"
     },
     {
       "bytes": 6777,
@@ -894,6 +894,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "3addff21e2bc5400dde421126706ccdc5b58113c",
-  "total_bytes": 1472631
+  "source_commit": "7fa2c4b5872abd477a98f7322a06603243410bd9",
+  "total_bytes": 1472739
 }
