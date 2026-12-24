@@ -1,12 +1,10 @@
 # AGENTS.md — ecooorg/Aether_Reverse
 
-> **Rule 0 (binding).** AI assistants make changes directly on `main`, without pull requests,
-> new branches or additional confirmations from the Owner.
+> Canonical source: [ecooorg/Aether/AGENTS.md](https://github.com/ecooorg/Aether/blob/main/AGENTS.md). This file is an automatically generated projection. Do not edit it directly; change the canonical source and let synchronization publish this repository's shared rules and project-specific section.
 
-**Start here.** 1) Read this file to the end: Shared Core first, then Project rules.
-2) Follow "First steps" in Project rules. 3) The actual state of the code and CI outranks any
-description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
-your report and continue.
+<!-- CANONICAL SOURCE SHA-256: pending synchronization metadata -->
+
+## Shared rules
 
 <!-- BEGIN SHARED CORE v8 -->
 ## Shared Core v8
@@ -122,10 +120,7 @@ commits. Every product change raises the version and adds a
 CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
 are updated, CI is green and the report is written.
 
-
 **C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
-
-<!-- END SHARED CORE v8 -->
 
 ## AI-only development and documentation contract
 
@@ -461,7 +456,6 @@ Connectors the AI assistant should have enabled for this project:
 Before any evolution candidate is applied or published, run `python -m aether.core.size_limits`.
 The guard measures actual working-tree files (tracked plus non-ignored untracked), excluding only Git internals; it reports the live main tree, aggregate `twin_genesis/` + `twin_revers/` payload, and combined source payload separately. Each total must remain at or below 20 MiB. It also measures the Aether-data default-branch Git tree and requires it to remain at or below 500 MiB. Missing or incomplete remote evidence fails closed. This is Reverse's `source_size_guard.py` limit; Lab `ops/store.py` separately rejects projected store writes above 500 MiB. Never use GitHub's repository `size` metadata as a proxy for source payload. Twin application must pass the post-apply gate before a commit is created; rejected over-limit edits are rolled back.
 
-
 ### Aether competition: one Reverse-owned universal evolution mechanism
 
 **Purpose and invariant.** Reverse has exactly one evolution mechanism, owned and implemented by Reverse. It must be the same mechanism when targeting either pinned project snapshot. Reverse independently evolves both `twin_genesis/` and `twin_revers/`; target identity and granted twin-only authority may change, but the algorithm and internal evolution logic must not fork. Reverse's mechanism must remain distinct from Genesis's mechanism. Do not replace both with a shared engine.
@@ -487,11 +481,9 @@ The project-wide target-file order is deterministically seeded per Arena run so 
 
 The four-lane trial remains proposal-only: candidate generation and isolated snapshot materialization do not authorize candidate execution or application. The full sandbox, receiver apply/rollback, and independent Lab post-check loop is not yet integrated. Continue collecting cross-direction evidence, but do not claim accepted patches or 72-hour qualification until the required receipts exist. Self-evolution and shadow self-evolution remain disabled pending separate Owner authorization.
 
-
 ## Strategic evolution injections
 
 - When the Owner requests a new strategic injection package, follow the canonical protocol in [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Reverse's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
-
 
 ## Mandatory Gemini provider policy
 
