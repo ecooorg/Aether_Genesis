@@ -7,16 +7,16 @@
       "sha256": "4bd8f58e085e3d941e631e685c0769b7f9e83a0d4fcefe906352b98ed7eb203e"
     },
     {
-      "base_sha256": "66d3bdfa1653f7b91fe245e6f19d65f7ca66fb6e766906820968a502320033b5",
+      "base_sha256": "859adee7fe6bc019220b7045c28709e3b629011c277e45370573c7bc3beceb42",
       "bytes": 2047,
       "path": "AETHER_SYNC_LOCK.json",
-      "sha256": "66d3bdfa1653f7b91fe245e6f19d65f7ca66fb6e766906820968a502320033b5"
+      "sha256": "859adee7fe6bc019220b7045c28709e3b629011c277e45370573c7bc3beceb42"
     },
     {
-      "base_sha256": "bfe109e7aa75a41832374f8af4bb2b89e11ff073ab7081e6d0220a77acbfccab",
-      "bytes": 72115,
+      "base_sha256": "6b167a00c6c49b9625fbe92291b6dd56ac204f4845c9a0d8c18de8c58682fe9f",
+      "bytes": 73361,
       "path": "AGENTS.md",
-      "sha256": "bfe109e7aa75a41832374f8af4bb2b89e11ff073ab7081e6d0220a77acbfccab"
+      "sha256": "6b167a00c6c49b9625fbe92291b6dd56ac204f4845c9a0d8c18de8c58682fe9f"
     },
     {
       "base_sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c",
@@ -313,16 +313,16 @@
       "sha256": "9147958a8ad772e15bf6249108571bf75b0adc84dafc9ffaed3c16daf73d0e52"
     },
     {
-      "base_sha256": "d285d9ea78e590eceea6700d7063f88d657accb9c0d9d98913b0aeac9b4103dd",
-      "bytes": 13254,
+      "base_sha256": "d2fc6880301142ef715c40af4a556413bb9e5dc3d9f00fc23c65217211ee578c",
+      "bytes": 16068,
       "path": "aether/core/initiative.py",
-      "sha256": "d285d9ea78e590eceea6700d7063f88d657accb9c0d9d98913b0aeac9b4103dd"
+      "sha256": "d2fc6880301142ef715c40af4a556413bb9e5dc3d9f00fc23c65217211ee578c"
     },
     {
-      "base_sha256": "8c26a3552a2de5cfcdda4b8a20dca84cbaaad16dee1786d9c5970556d9dd322e",
-      "bytes": 5080,
+      "base_sha256": "3b496950f83eb96f3f48c7b4593163538b7b7d05a55d6233cd3c75c10f439b39",
+      "bytes": 6497,
       "path": "aether/core/initiative_trace.py",
-      "sha256": "8c26a3552a2de5cfcdda4b8a20dca84cbaaad16dee1786d9c5970556d9dd322e"
+      "sha256": "3b496950f83eb96f3f48c7b4593163538b7b7d05a55d6233cd3c75c10f439b39"
     },
     {
       "base_sha256": "b9414481cca00f0df22318f13fab763e2c43f3713cf4c484d935776e1a634ca9",
@@ -401,6 +401,12 @@
       "bytes": 5520,
       "path": "aether/core/publication_gate.py",
       "sha256": "5ec52e3e180a60e926f3c19f4d624c6fd2ec170aaebf842dff34cfdbe6a93ac3"
+    },
+    {
+      "base_sha256": "8d6124386c08e1c17709b9f8b38ebc53975c0b9235bdd16ca3eb0a91b56a0f7a",
+      "bytes": 5894,
+      "path": "aether/core/questions.py",
+      "sha256": "8d6124386c08e1c17709b9f8b38ebc53975c0b9235bdd16ca3eb0a91b56a0f7a"
     },
     {
       "base_sha256": "3c3bf363692293c2c52407f2119ed40fd04db42280c1fd402a59cd4bf2ee4617",
@@ -559,10 +565,10 @@
       "sha256": "e3458a9d762158dbd95e2c67212b8bc1596885dc3d0d17a9f385164e162daba6"
     },
     {
-      "base_sha256": "725193ed1e61287c8af5aa1712bb5324e9802074a67fdb982fb1261b636d8029",
-      "bytes": 113,
+      "base_sha256": "e52c1477649012700c0641606a69a4aafdfc056160d2585eec14e2f8e0421200",
+      "bytes": 92,
       "path": "aether/requirements-dev.txt",
-      "sha256": "725193ed1e61287c8af5aa1712bb5324e9802074a67fdb982fb1261b636d8029"
+      "sha256": "e52c1477649012700c0641606a69a4aafdfc056160d2585eec14e2f8e0421200"
     },
     {
       "base_sha256": "e4e977a90fd2683e111da6aa301672ddc017849e684895a45de28badd005dbe1",
@@ -823,10 +829,10 @@
       "sha256": "801b2d7613ec5cf6f4a9440337c7990c1a658df883fa23c3dea89b0f78ae6ea4"
     },
     {
-      "base_sha256": "0aa438365f172a6bea82a6605bacf207defc1e3c558862f012088bc73cd9684c",
-      "bytes": 13957,
+      "base_sha256": "54801712391fb55de7ffe4c3ae3cf06a019a3e4ed5180669b59eed88de2d359d",
+      "bytes": 13997,
       "path": "docs/STRATEGIC_EVOLUTION_INJECTIONS.md",
-      "sha256": "0aa438365f172a6bea82a6605bacf207defc1e3c558862f012088bc73cd9684c"
+      "sha256": "54801712391fb55de7ffe4c3ae3cf06a019a3e4ed5180669b59eed88de2d359d"
     },
     {
       "base_sha256": "08bdd645207246a5e48727a40254e1c70bc5e74b234076f4df09590bb40d3587",
@@ -841,16 +847,22 @@
       "sha256": "cd6ab4213adee17f2035897331aa74b5cff79875b238cb29bc361e7fb46dff85"
     },
     {
-      "base_sha256": "8bcc934da9ce7907428160910bbe9a905c61398b5e9157471254fe27a7238980",
-      "bytes": 167493,
+      "base_sha256": "374a25db2824cf62c9d3e69ab56f819c622abef07c786e131c926814646a9208",
+      "bytes": 167956,
       "path": "package-lock.json",
-      "sha256": "8bcc934da9ce7907428160910bbe9a905c61398b5e9157471254fe27a7238980"
+      "sha256": "374a25db2824cf62c9d3e69ab56f819c622abef07c786e131c926814646a9208"
     },
     {
-      "base_sha256": "d74a2e58d47da63175b6bd236f9955f3d8490e63a6014e2d30587b4b5d1748a3",
-      "bytes": 2432,
+      "base_sha256": "7b0d72e4a60ae42fa7de494d39406fe768be5ffade3761c009c8a9d1cecb8671",
+      "bytes": 2532,
       "path": "package.json",
-      "sha256": "d74a2e58d47da63175b6bd236f9955f3d8490e63a6014e2d30587b4b5d1748a3"
+      "sha256": "7b0d72e4a60ae42fa7de494d39406fe768be5ffade3761c009c8a9d1cecb8671"
+    },
+    {
+      "base_sha256": "fd104620772e9cdd4eb973647e1516c7d027e2449c2c82c0dd7a749fe2607658",
+      "bytes": 134,
+      "path": "pytest.ini",
+      "sha256": "fd104620772e9cdd4eb973647e1516c7d027e2449c2c82c0dd7a749fe2607658"
     },
     {
       "base_sha256": "22d3207a42a4f7c580d796bd648bc1be4fa8664111a7fd127f76dbea56ffd4b8",
@@ -889,16 +901,16 @@
       "sha256": "1746fab0e392c55c1b394baa57ce607893ffe73f9c4123cb74a93cc34875a3c1"
     },
     {
-      "base_sha256": "bf0aa332a91d57df6bb8070980d91118c146f37dd1218c81f143e27436c6fd8f",
-      "bytes": 14836,
+      "base_sha256": "32c0633599dbbfb2150611a564dc0d8518a48d486043c5899be2747705c5eda0",
+      "bytes": 15835,
       "path": "scripts/health_check.py",
-      "sha256": "bf0aa332a91d57df6bb8070980d91118c146f37dd1218c81f143e27436c6fd8f"
+      "sha256": "32c0633599dbbfb2150611a564dc0d8518a48d486043c5899be2747705c5eda0"
     },
     {
-      "base_sha256": "5a1f5473205bf6fe1f4aeaee44e3373e14b2d26f598d9eb4168a9b5ad5b9c9a0",
-      "bytes": 15099,
+      "base_sha256": "34a4bd395d5e7c03a1ad0fcb3b79578c8c36f5b8657197071cc602916fc21e3e",
+      "bytes": 24675,
       "path": "scripts/lab_submit.py",
-      "sha256": "5a1f5473205bf6fe1f4aeaee44e3373e14b2d26f598d9eb4168a9b5ad5b9c9a0"
+      "sha256": "34a4bd395d5e7c03a1ad0fcb3b79578c8c36f5b8657197071cc602916fc21e3e"
     },
     {
       "base_sha256": "1ccfda968d9ce778f9ef07e1d690c62ced98b78fdcf131850894aceeef155b93",
@@ -943,6 +955,12 @@
       "sha256": "bc06b360352c9654c7c95dd31ea9c225b506942b7adb6275849e11b935480de6"
     },
     {
+      "base_sha256": "2cc99743f913a20786af9858dbc4ed7147c9fa6c20577b42ad7654c3ffd86415",
+      "bytes": 3920,
+      "path": "scripts/siie/make_candidate.py",
+      "sha256": "2cc99743f913a20786af9858dbc4ed7147c9fa6c20577b42ad7654c3ffd86415"
+    },
+    {
       "base_sha256": "b5cdeef30b49953425260542d5a54fd054521bc0bdb420fb278cf22c89b78227",
       "bytes": 14437,
       "path": "scripts/strategic_injections.py",
@@ -955,16 +973,34 @@
       "sha256": "9c6651907593292975f3daebda4d9fe31728ae72fb15d34123de2e857c373df6"
     },
     {
-      "base_sha256": "e20232dbc87e3db75e7e94043bf909fd183f8813628a6afe5e441742bcbe91d8",
-      "bytes": 7174,
+      "base_sha256": "a978395a912a1a575d33b4545d5c07c75551dd2cb963d7c4d0ab6b44888d0866",
+      "bytes": 8147,
       "path": "scripts/sync_twin_pair.py",
-      "sha256": "e20232dbc87e3db75e7e94043bf909fd183f8813628a6afe5e441742bcbe91d8"
+      "sha256": "a978395a912a1a575d33b4545d5c07c75551dd2cb963d7c4d0ab6b44888d0866"
     },
     {
       "base_sha256": "e52e28f56a697dcd6291b9191c40654a377bbb2dcc54a3b67ed75c4de466fdca",
       "bytes": 8181,
       "path": "scripts/twin_apply.py",
       "sha256": "e52e28f56a697dcd6291b9191c40654a377bbb2dcc54a3b67ed75c4de466fdca"
+    },
+    {
+      "base_sha256": "b26ad4120c2ba8ad82666ebe0b79f01389c2831ab88cf9827517eaf45baf3b1d",
+      "bytes": 5116,
+      "path": "scripts/twin_generation.py",
+      "sha256": "b26ad4120c2ba8ad82666ebe0b79f01389c2831ab88cf9827517eaf45baf3b1d"
+    },
+    {
+      "base_sha256": "62d9822222418ec2464ca4870c2ced8cd246d1a866087a90ad061d8c5c7eb36e",
+      "bytes": 5008,
+      "path": "scripts/twin_promote.py",
+      "sha256": "62d9822222418ec2464ca4870c2ced8cd246d1a866087a90ad061d8c5c7eb36e"
+    },
+    {
+      "base_sha256": "58dc23a31888d0d98c2fb914cd5d662c0bc0242c0456d57639109cb4de0ecd9b",
+      "bytes": 3127,
+      "path": "scripts/twin_rollback.py",
+      "sha256": "58dc23a31888d0d98c2fb914cd5d662c0bc0242c0456d57639109cb4de0ecd9b"
     },
     {
       "base_sha256": "d75bd00e35be3c86977e3baee4bee1a1b2622d9052fde51ae499ec9f85b4eb9c",
@@ -1945,10 +1981,10 @@
       "sha256": "7b78aba665138715cd44b815e6495ff68b5a4328439b652e190d40bd8e6b05c5"
     },
     {
-      "base_sha256": "90ca7e866be42980b7a9b22822684f6a3e494f98a2cf3765d77d35e5a88245fd",
-      "bytes": 4899,
+      "base_sha256": "d16f3f19f7a5468df542532ff18dd23df544afcc0636619f4ed5c782efab6a74",
+      "bytes": 5728,
       "path": "tests/aether/test_health_check.py",
-      "sha256": "90ca7e866be42980b7a9b22822684f6a3e494f98a2cf3765d77d35e5a88245fd"
+      "sha256": "d16f3f19f7a5468df542532ff18dd23df544afcc0636619f4ed5c782efab6a74"
     },
     {
       "base_sha256": "d49891df60b2d0e61019a7ed7a8dbfdf0167f7545a74861b80422e659da121ba",
@@ -1969,10 +2005,10 @@
       "sha256": "4eac2d1236acb0fa3ae664817ef9baa9a254cd5d2d9d8ff7a319066f8f14d075"
     },
     {
-      "base_sha256": "33046dd5c842c80dd99abf6bacdcba32379aef18f13c7a4a6abfa9893e5c41e6",
-      "bytes": 2634,
+      "base_sha256": "42346ca53220af1cd4b1c61d5780dc10a102ad0ad3e8632549376cafd9da1fd7",
+      "bytes": 4459,
       "path": "tests/aether/test_initiative_trace.py",
-      "sha256": "33046dd5c842c80dd99abf6bacdcba32379aef18f13c7a4a6abfa9893e5c41e6"
+      "sha256": "42346ca53220af1cd4b1c61d5780dc10a102ad0ad3e8632549376cafd9da1fd7"
     },
     {
       "base_sha256": "017e6bbd2c5ef9ad64865bbdf1cd4ae25650c97667c66758b7e4f45803fea29b",
@@ -2101,6 +2137,18 @@
       "sha256": "7696f5ab7eecec1dcd42802b908b7589379eecb2f151edf8ed1662212d76e479"
     },
     {
+      "base_sha256": "541e7b7db7be585bd8b339823cb131ca518f88144f755ba4edff0c0659c6cfa1",
+      "bytes": 2252,
+      "path": "tests/aether/test_questions.py",
+      "sha256": "541e7b7db7be585bd8b339823cb131ca518f88144f755ba4edff0c0659c6cfa1"
+    },
+    {
+      "base_sha256": "b48f9f427882d3bb71faba0561bb4fef3e8bc6ec0809ebd27c7d7c6b34ce6dcc",
+      "bytes": 1418,
+      "path": "tests/aether/test_recall.py",
+      "sha256": "b48f9f427882d3bb71faba0561bb4fef3e8bc6ec0809ebd27c7d7c6b34ce6dcc"
+    },
+    {
       "base_sha256": "7fa002cc4179ae9e0df40b5f8be19ed14c05758cd97a20b574c947d48f206c8a",
       "bytes": 4076,
       "path": "tests/aether/test_reflexion.py",
@@ -2189,6 +2237,12 @@
       "bytes": 4956,
       "path": "tests/aether/test_structural_indexer.py",
       "sha256": "0dba9a4825d9de0fcb703d272eb5077464ecb08151ebf72275091d2092d9bdc1"
+    },
+    {
+      "base_sha256": "e4394faee12dc6c936b5bec75dc53ad997af361986e7c1214f534353200631c0",
+      "bytes": 3326,
+      "path": "tests/aether/test_submission_memory.py",
+      "sha256": "e4394faee12dc6c936b5bec75dc53ad997af361986e7c1214f534353200631c0"
     },
     {
       "base_sha256": "a986bbb0b63eaef821377a233570944598a473e87094e1fb3c01faf09a83d233",
@@ -2749,10 +2803,10 @@
       "sha256": "5c55802e25703d67480d30b5f03aeb0d6f0a94ad50714e0991d6d2f76228ec9f"
     },
     {
-      "base_sha256": "3ef56af4e0e2ac6dc1c6fc45679597504090f7eb883859b341e48747047e0ad2",
-      "bytes": 2256,
+      "base_sha256": "7fd4e0ec79b407fc661390db76be99cf6a526fa7485abcd90a1ebadc973ab400",
+      "bytes": 2242,
       "path": "tests/test_apply_tree_candidate.py",
-      "sha256": "3ef56af4e0e2ac6dc1c6fc45679597504090f7eb883859b341e48747047e0ad2"
+      "sha256": "7fd4e0ec79b407fc661390db76be99cf6a526fa7485abcd90a1ebadc973ab400"
     },
     {
       "base_sha256": "f04ed3af9281961e3925d50aaa8a8767634b391ded4043717569da68bf36d9c3",
@@ -2767,10 +2821,28 @@
       "sha256": "7185ed7b135201a9293acced98acdeec9af52786bfa11efaf653a314896b1a04"
     },
     {
+      "base_sha256": "7ff1f39f525e0c5e20b7ffd3654ab85e689b1203c792b87ff6fee34d46257d47",
+      "bytes": 3302,
+      "path": "tests/test_twin_generation.py",
+      "sha256": "7ff1f39f525e0c5e20b7ffd3654ab85e689b1203c792b87ff6fee34d46257d47"
+    },
+    {
       "base_sha256": "0d377d7c5d62f8e849a32e4633d546efe8cde787569826376c5ee67d00af2e15",
       "bytes": 1790,
       "path": "tests/test_twin_pair_sync.py",
       "sha256": "0d377d7c5d62f8e849a32e4633d546efe8cde787569826376c5ee67d00af2e15"
+    },
+    {
+      "base_sha256": "93bdf77c8bad4999d20d523224831192dfeb508cab6c50bfcf5b6fe47bccb5de",
+      "bytes": 3173,
+      "path": "tests/test_twin_promote.py",
+      "sha256": "93bdf77c8bad4999d20d523224831192dfeb508cab6c50bfcf5b6fe47bccb5de"
+    },
+    {
+      "base_sha256": "e245f6271df3f81527b5f86aff09c9f48e1c0df59ef8a061ac5a80c0f68dfee4",
+      "bytes": 3656,
+      "path": "tests/test_twin_rollback.py",
+      "sha256": "e245f6271df3f81527b5f86aff09c9f48e1c0df59ef8a061ac5a80c0f68dfee4"
     },
     {
       "base_sha256": "63ff63020c0d41d94705aa5bad025ead9408aa400771143944c88c15fdcc8da7",
@@ -2803,11 +2875,11 @@
       "sha256": "50bd346eda993a48965b87e1d2ae67750df49c29b375720ffe7300696c90b2ba"
     }
   ],
-  "generation": 1,
-  "generation_started": "2026-12-24T14:20:37+00:00",
+  "generation": 2,
+  "generation_started": "2026-12-24T19:29:01+00:00",
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "8efed102c3ce113cce1b8d0b5ac102d083f06d78",
-  "total_bytes": 4249366
+  "source_commit": "0966bf5235ba4710e445991de3a457862c4b682a",
+  "total_bytes": 4309939
 }

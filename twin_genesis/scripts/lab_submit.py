@@ -15,7 +15,9 @@ Genesis brings its own mechanisms to the lab:
   inputs (2026-12-18), and do not fail on an empty or one-element list (C5.1: max/min chains
   crashed on the lab's empty input). The chain is
   interpreted call by call; no generated source text is executed;
-- budget allocation between the two strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
+- strategy ``bottom-up-search``: ``lab_bottom_up`` combines general list operations instead of
+  filling whole-program templates;
+- budget allocation between the strategies (M5): ``AdaptiveBudgetAllocator`` (cost-normalized
   UCB) over the strategies' lab outcomes (score = novel acceptance, cost = search seconds).
 
 Nothing is executed here: no candidate, no baseline, no model output. The generator kind is
@@ -29,9 +31,10 @@ import argparse
 import hashlib
 import itertools
 import json
+import os
 import sys
 import time
-import urllib.request
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,12 +43,12 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import lab_bottom_up  # noqa: E402
 import lab_programs  # noqa: E402
 
 from aether_genesis.meta_learning import AdaptiveBudgetAllocator, StrategySummary  # noqa: E402
 from aether_genesis.skill_learning import SkillDefinition  # noqa: E402
 
-LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 PROJECT = "aether_genesis"
 MAX_DEPTH = 4
 INT_CALLS = {"len", "sum", "max", "min"}  # widened 2026-12-15; only calls the task allows are used
@@ -53,11 +56,19 @@ LIST_CALLS = {"sorted", "set", "list"}
 
 
 def fetch(name: str) -> bytes | None:
+    """Read one task/feedback file from the explicitly mounted private Lab store.
+
+    Missing configuration, missing files and path escapes fail closed. No public fallback exists.
+    """
+    root = os.environ.get("AETHER_LAB_LEDGER_DIR", "").strip()
+    if not root:
+        return None
     try:
-        with urllib.request.urlopen(LAB_RAW + name, timeout=60) as response:  # noqa: S310
-            data: bytes = response.read()
-            return data
-    except OSError:
+        base = Path(root).resolve()
+        candidate = (base / name).resolve()
+        candidate.relative_to(base)
+        return candidate.read_bytes() if candidate.is_file() else None
+    except (OSError, RuntimeError, ValueError):
         return None
 
 
@@ -196,8 +207,18 @@ def plan(
     return picks
 
 
+def bottom_up(task: dict[str, Any]) -> Any:
+    """``lab_bottom_up`` in the shape of ``lab_programs.programs``."""
+    for candidate in lab_bottom_up.bottom_up_programs(task, lab_programs.constants(task)):
+        yield "bottom-up", candidate
+
+
 def plan_programs(
-    tasks: dict[str, Any], records: list[dict[str, Any]], tried: set[str], count: int
+    tasks: dict[str, Any],
+    records: list[dict[str, Any]],
+    tried: set[str],
+    count: int,
+    produce: Callable[[dict[str, Any]], Any] = lab_programs.programs,
 ) -> list[tuple[str, str, str]]:
     """(task, source, schema) from ``lab_programs``: unsolved tasks, programs that pass the
     task's published policy, examples and properties, never judged or tried before; round robin
@@ -212,12 +233,13 @@ def plan_programs(
     }
     judged = {r["candidate"]["sha256"] for r in records if r["project"]["id"] == PROJECT}
     queues: list[tuple[str, list[tuple[str, str]]]] = []
-    for task_id in sorted(tasks):
+    spent = Counter(r["task"]["id"] for r in records if r["project"]["id"] == PROJECT)
+    for task_id in sorted(tasks, key=lambda t: (spent[t], t)):  # least tried tasks first
         task = tasks[task_id]
         if task_id in solved or not task.get("examples"):
             continue
         queue = []
-        for schema, (source, function) in lab_programs.programs(task):
+        for schema, (source, function) in produce(task):
             digest = hashlib.sha256(source.encode()).hexdigest()
             if digest in judged or digest in tried:
                 continue
@@ -247,7 +269,12 @@ SKILL_PYTHON = {
     "ace_top3_desc": "sorted({x})[::-1][:3]",
     "ace_value_span": "(max({x}) - min({x}))",
 }
-STRATEGIES = ("call-chain-search", "skill-acquisition", "program-schema-search")
+STRATEGIES = (
+    "call-chain-search",
+    "skill-acquisition",
+    "program-schema-search",
+    "bottom-up-search",
+)
 
 
 def _skill(operation: str) -> SkillDefinition:
@@ -332,6 +359,19 @@ def allocate(records: list[dict[str, Any]], count: int) -> dict[str, int]:
     return shares
 
 
+def solve(task: dict[str, Any], limit: int = 3) -> list[str]:
+    """Genesis's best answers to one published task, most trusted first.
+
+    This is the entry point of the Lab's evolution exam (``ops/siie`` in Aether_Lab): a twin is
+    judged by how early this list holds a correct program for hidden tasks. Keep the signature.
+    """
+    answers = [source_for(task["function"], e) for e in acquire(task)[:1]]
+    for produce in (lab_programs.programs, bottom_up):
+        answers += [src for _, src, _ in plan_programs({"task": task}, [], set(), limit, produce)]
+    answers += [src for _, src in plan({"task": task}, [], set(), limit)]
+    return list(dict.fromkeys(answers))[:limit]
+
+
 def forecast(records: list[dict[str, Any]], task_id: str) -> float:
     """Genesis's own acceptance forecast for the lab's self-model probe: Laplace rate of its judged
     candidates on the task."""
@@ -397,13 +437,26 @@ def run(
     picks += [(t, src, "program-schema-search", schema_seconds) for t, src, _ in schema_picks]
     tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in schema_picks}
     started = time.monotonic()
+    built = (
+        plan_programs(tasks, records, tried, shares["bottom-up-search"], bottom_up)
+        if shares["bottom-up-search"]
+        else []
+    )
+    built_seconds = round((time.monotonic() - started) / max(1, len(built)), 4)
+    picks += [(t, src, "bottom-up-search", built_seconds) for t, src, _ in built]
+    tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in built}
+    started = time.monotonic()
     chain = plan(
         tasks, records, tried, count - len(picks)
     )  # the search also fills unused acquisition slots
     chain_seconds = round((time.monotonic() - started) / max(1, len(chain)), 4)
     picks += [(t, src, "call-chain-search", chain_seconds) for t, src in chain]
     tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src in chain}
-    if len(picks) < count:  # program search fills whatever the other strategies left empty
+    if len(picks) < count:  # the two program searches share whatever is left
+        half = (count - len(picks) + 1) // 2
+        more = plan_programs(tasks, records, tried, half, bottom_up)
+        picks += [(t, src, "bottom-up-search", built_seconds) for t, src, _ in more]
+        tried |= {hashlib.sha256(src.encode()).hexdigest() for _, src, _ in more}
         extra = plan_programs(tasks, records, tried, count - len(picks))
         picks += [(t, src, "program-schema-search", schema_seconds) for t, src, _ in extra]
     written = []
@@ -437,6 +490,9 @@ def main() -> int:
     parser.add_argument("--project-sha", required=True)
     parser.add_argument("--count", type=int, default=4)
     args = parser.parse_args()
+    if fetch("tasks.json") is None:  # a green run that submits nothing hid this for days
+        print("Lab tasks.json is unreadable: check AETHER_LAB_LEDGER_DIR", file=sys.stderr)
+        return 1
     written = run(
         args.out, args.existing, args.project_sha, max(1, min(args.count, 12)), datetime.now(UTC)
     )

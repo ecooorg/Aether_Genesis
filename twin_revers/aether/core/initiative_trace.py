@@ -81,12 +81,48 @@ def append_history(row: dict[str, Any], directory: Path) -> None:
         handle.write(_canonical(row) + "\n")
 
 
-def last_row(directory: Path) -> dict[str, Any] | None:
+def read_history(directory: Path) -> list[dict[str, Any]]:
     path = directory / HISTORY_NAME
     if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def write_history(rows: list[dict[str, Any]], directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / HISTORY_NAME).write_text("".join(_canonical(row) + "\n" for row in rows), encoding="utf-8")
+
+
+def last_row(directory: Path) -> dict[str, Any] | None:
+    rows = read_history(directory)
+    return rows[-1] if rows else None
+
+
+def _parsed(text: Any) -> datetime | None:
+    try:
+        value = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
         return None
-    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    return json.loads(lines[-1]) if lines else None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def resolve_from_records(rows: list[dict[str, Any]], records: list[dict[str, Any]]) -> int:
+    """Close each open lab prediction with the first verdict judged after it: true only for accepted and novel."""
+    judged = sorted(
+        ((_parsed(r.get("created_at")), "lab:" + str(r.get("task", {}).get("id")),
+          r.get("verdict") == "accepted" and r.get("novel") is True)
+         for r in records if r.get("verdict") in ("accepted", "rejected", "failed") and _parsed(r.get("created_at"))),
+        key=lambda item: item[0])
+    count = 0
+    for row in rows:
+        at = _parsed(row.get("at"))
+        if at is None:
+            continue
+        for created, focus, outcome in judged:
+            if focus == row.get("focus") and created > at:
+                count += resolve([row], focus, outcome)
+                break
+    return count
 
 
 def no_action_share(rows: list[dict[str, Any]]) -> float | None:

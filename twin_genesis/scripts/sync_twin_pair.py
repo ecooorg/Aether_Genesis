@@ -8,11 +8,16 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from collections.abc import Iterable
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from twin_generation import carry_forward, is_due  # noqa: E402
+
 TWIN_FILES = {
     "twin_genesis": ("scripts/native_arena.py", "scripts/twin_apply.py"),
 }
@@ -29,6 +34,7 @@ EXCLUDED_PARTS = {
     ".git", ".github", "node_modules", "dist", "build", ".venv", ".tox",
     ".pytest_cache", "__pycache__", "coverage", "artifacts", "state",
     "data", "logs", "strategic-injections", "arena_target", "twin_genesis", "twin_revers",
+    "twin_generations",
 }
 
 
@@ -85,12 +91,20 @@ def safe_relative(value: str) -> PurePosixPath:
     return path
 
 
+def transform(relative: str, data: bytes) -> bytes:
+    """Path adjustments a parent file needs to live inside a twin."""
+    if relative == "docs/INDEX.md":
+        return data.replace(b"](strategic-injections/", b"](../../docs/strategic-injections/")
+    return data
+
+
 def publish_snapshot(
     name: str,
     source_repository: str,
     source_commit: str,
     files: Iterable[tuple[str, Path]],
     destination: Path,
+    parent_repo: Path | None = None,
 ) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=f".{name}-", dir=destination.parent))
@@ -104,15 +118,7 @@ def publish_snapshot(
                 raise ValueError(f"missing_or_unsafe_source:{relative}")
             target = temporary.joinpath(*rel.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
-            if rel.as_posix() == "docs/INDEX.md":
-                text = source.read_text(encoding="utf-8")
-                text = text.replace(
-                    "](strategic-injections/",
-                    "](../../docs/strategic-injections/",
-                )
-                target.write_text(text, encoding="utf-8")
-            else:
-                shutil.copyfile(source, target)
+            target.write_bytes(transform(rel.as_posix(), source.read_bytes()))
             data = target.read_bytes()
             total += len(data)
             rows.append({
@@ -130,6 +136,11 @@ def publish_snapshot(
             "total_bytes": total,
             "files": rows,
         }
+        if parent_repo is not None:
+            carry_forward(
+                name, destination, temporary, manifest, parent_repo, transform,
+                destination.parent / "twin_generations", datetime.now(UTC),
+            )
         manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
         (temporary / "MANIFEST.json").write_text(manifest_text, encoding="utf-8")
         (temporary / "README.md").write_text(
@@ -158,41 +169,58 @@ def copy_peer(
     destination: Path,
     expected_repository: str,
     peer_commit: str,
+    parent_repo: Path | None = None,
 ) -> None:
     if expected_repository != "ecooorg/Aether_Reverse" or peer_twin != "twin_revers":
         raise ValueError("unsupported_peer_snapshot_identity")
     files = tracked_source_files(peer_root)
     publish_snapshot(
-        peer_twin, expected_repository, peer_commit, files, destination,
+        peer_twin, expected_repository, peer_commit, files, destination, parent_repo,
     )
 
 
-def sync(root: Path, peer_root: Path) -> None:
-    commit = os.environ.get("GITHUB_SHA", "")
+def _head(repo: Path) -> str:
+    return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+
+
+def sync(
+    root: Path, peer_root: Path, own_root: Path | None = None, force: bool = False,
+) -> list[str]:
+    """Start a new generation of every twin whose current one is a week old."""
+    now = datetime.now(UTC)
+    own_root = own_root or root
+    commit = _head(own_root) if own_root != root else os.environ.get("GITHUB_SHA", "")
     if len(commit) != 40:
         raise ValueError("GITHUB_SHA_missing_or_invalid")
-    own_files = tracked_source_files(root)
-    publish_snapshot(
-        "twin_genesis", "ecooorg/Aether_Genesis", commit, own_files,
-        root / "twin_genesis",
-    )
-    peer_commit = subprocess.check_output(
-        ["git", "-C", str(peer_root), "rev-parse", "HEAD"], text=True,
-    ).strip()
-    copy_peer(
-        peer_root, "twin_revers", root / "twin_revers",
-        "ecooorg/Aether_Reverse", peer_commit,
-    )
+    renewed = []
+    if force or is_due(root / "twin_genesis", now):
+        publish_snapshot(
+            "twin_genesis", "ecooorg/Aether_Genesis", commit, tracked_source_files(own_root),
+            root / "twin_genesis", own_root,
+        )
+        renewed.append("twin_genesis")
+    if force or is_due(root / "twin_revers", now):
+        copy_peer(
+            peer_root, "twin_revers", root / "twin_revers",
+            "ecooorg/Aether_Reverse", _head(peer_root), peer_root,
+        )
+        renewed.append("twin_revers")
+    return renewed
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--peer-root", type=Path, required=True)
+    parser.add_argument("--own-root", type=Path, help="parent checkout of this repository")
+    parser.add_argument("--force", action="store_true", help="renew before the week ends")
     args = parser.parse_args()
-    sync(args.root.resolve(), args.peer_root.resolve())
+    renewed = sync(
+        args.root.resolve(), args.peer_root.resolve(),
+        args.own_root.resolve() if args.own_root else None, args.force,
+    )
     print(json.dumps(
-        {"status": "synced", "twins": ["twin_genesis", "twin_revers"]},
+        {"status": "ok", "new_generations": renewed},
         sort_keys=True,
     ))
     return 0

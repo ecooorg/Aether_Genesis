@@ -49,3 +49,40 @@ def test_snapshot_choices_are_unchanged_by_the_trace():
     plain = initiative.choose(signals, now=NOW)
     traced = initiative._traced("evolution", signals, NOW)
     assert {k: v for k, v in traced.items() if k != "trace_sha256"} == plain and traced["trace_sha256"]
+
+
+def _lab_signal(name):
+    return {"id": "lab:" + name, "novelty": 1.0, "information_gain": 1.0}
+
+
+def _row(focus, at, outcome=None):
+    return {"at": at, "focus": focus, "prediction": {"p": 0.8, "outcome": outcome}}
+
+
+def test_a_repeated_focus_without_an_outcome_fades_and_an_outcome_lifts_it():
+    rows = [_row("lab:a", "2026-12-19T12:00:00+00:00") for _ in range(4)]
+    faded, untouched = initiative.satiate([_lab_signal("a"), _lab_signal("b")], rows)
+    assert faded["novelty"] == faded["information_gain"] == 0.25 and untouched["novelty"] == 1.0
+    assert initiative.satiate([_lab_signal("a")], rows * 10)[0]["novelty"] == initiative.SATIATION_FLOOR
+    for row in rows:
+        row["prediction"]["outcome"] = False
+    assert initiative.satiate([_lab_signal("a")], rows)[0]["novelty"] == 1.0
+
+
+def test_predictions_take_the_first_verdict_judged_after_them():
+    rows = [_row("lab:a", "2026-12-19T12:00:00+00:00"), _row("lab:a", "2026-12-19T14:00:00+00:00"),
+            _row("lab:b", "2026-12-19T12:00:00+00:00")]
+    records = [
+        {"task": {"id": "a"}, "verdict": "accepted", "novel": True, "created_at": "2026-12-19T13:00:00Z"},
+        {"task": {"id": "a"}, "verdict": "accepted", "novel": False, "created_at": "2026-12-19T15:00:00Z"},
+        {"task": {"id": "b"}, "verdict": "accepted", "novel": True, "created_at": "2026-12-19T11:00:00Z"},
+    ]
+    assert initiative_trace.resolve_from_records(rows, records) == 2
+    assert [row["prediction"]["outcome"] for row in rows] == [True, False, None]
+
+
+def test_a_paused_lane_cannot_be_the_focus(monkeypatch):
+    monkeypatch.setattr(initiative, "ensure_owner_goals", lambda: [])
+    monkeypatch.setattr(initiative, "test_lane_enabled", lambda: False)
+    report = initiative.snapshot(fetch=lambda name: None, now=NOW)
+    assert report["focus"] is None

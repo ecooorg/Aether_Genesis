@@ -1,0 +1,9 @@
+{
+  "carried": [],
+  "generation": 2,
+  "parent_commit": "04e007ad9cbc4979d4481591c08eed3072c8be68",
+  "previous_parent_commit": "c5eec409e07e22d4af47c49e446e942a804ea192",
+  "started": "2026-12-24T19:29:01+00:00",
+  "superseded": [],
+  "twin": "twin_genesis"
+}

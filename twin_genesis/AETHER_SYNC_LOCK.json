@@ -1,7 +1,7 @@
 {
   "schema": "aether.sync-lock/1",
   "canonical_repository": "ecooorg/Aether",
-  "canonical_revision": "fb9413a91a151d7c2a9eaada89378f1914e44d44",
+  "canonical_revision": "ec481e61d0a6b01fade59709fc88e6685c1d59e2",
   "shared_core": {
     "version": "v8",
     "sha256": "2464dfbdd8c65bb384f90728278bb1712d0a750bd7dbd77c2b45207cbd78ac82"
@@ -11,7 +11,7 @@
   },
   "files": {
     ".github/scripts/agents-core-check.mjs": "08d585be7041558126d30dfc55ebfad321ee09839b3041a2dfa6f9f38078159e",
-    "AGENTS.md": "096c58010a5a38f61d5f383bc21c3794558566a665d63db88b34800e2f8e176a",
+    "AGENTS.md": "25ce6031e9660a0493b678fb7dd5440d52ccdd7e0c165632267672f60c4d47a0",
     "aether_shared_outcomes.py": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d",
     "docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md": "f08c38999699e25660bc658fb3e3ca987c8616d7f3d4d4c6b3c4837cedb8c239",
     "docs/AI_MODEL_ORCHESTRATION.md": "99676e63de61fe4269402c2341d48c32fc0222dd90a3e2b8b8b742d1c7ba732f",

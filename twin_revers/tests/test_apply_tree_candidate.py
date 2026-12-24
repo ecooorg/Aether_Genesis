@@ -23,7 +23,7 @@ def test_candidate_is_materialized_without_mutating_twin(tmp_path: Path):
         "repository": "ecooorg/Aether_Reverse", "source_commit": "a" * 40,
     }), encoding="utf-8")
     proposal = tmp_path / "proposal.json"
-    new_content = "def plan(): return 2\\n"
+    new_content = "def plan(): return 2\n"
     candidate_hash = hashlib.sha256(new_content.encode()).hexdigest()
     candidate_tree = hashlib.sha256(
         json.dumps([["aether/core/planner.py", candidate_hash]], separators=(",", ":")).encode()
@@ -35,7 +35,7 @@ def test_candidate_is_materialized_without_mutating_twin(tmp_path: Path):
         "candidate_tree_sha256": candidate_tree,
         "changes": [{
             "operation": "update", "path": "aether/core/planner.py",
-            "parent_sha256": parent, "content": "def plan(): return 2\n",
+            "parent_sha256": parent, "content": new_content,
         }],
     }), encoding="utf-8")
     root = tmp_path / "artifacts/siie-candidates/SI-001"

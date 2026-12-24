@@ -144,6 +144,51 @@ def evolution_target_signals(history: list[dict[str, Any]], pairs: dict[str, lis
     return signals
 
 
+def satiate(signals: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Fade a focus that keeps being chosen while nothing is learned about it.
+
+    Every history row of a focus whose prediction is still open counts as one repeat; two pulses (about one submit
+    slot) halve its novelty and information gain, down to 0.05. A judged outcome resolves the rows and lifts it.
+    """
+    waiting: dict[str, int] = {}
+    for row in rows or []:
+        prediction = row.get("prediction")
+        if isinstance(prediction, dict) and prediction.get("outcome") is None and row.get("focus"):
+            waiting[row["focus"]] = waiting.get(row["focus"], 0) + 1
+    faded = []
+    for signal in signals:
+        factor = max(SATIATION_FLOOR, 0.5 ** (waiting.get(signal["id"], 0) // 2))
+        faded.append({**signal, "novelty": signal["novelty"] * factor,
+                      "information_gain": signal["information_gain"] * factor})
+    return faded
+
+
+def history_rows() -> list[dict[str, Any]]:
+    """The stored initiative history; empty when it cannot be read."""
+    try:
+        from aether.core import initiative_trace
+
+        return initiative_trace.read_history(_state_dir())
+    except Exception:
+        return []
+
+
+def test_lane_enabled() -> bool:
+    """Whether the owner lets the test lane act on an evolution focus; unreadable settings mean no."""
+    try:
+        from aether.config_loader import load_settings
+
+        return load_settings()["security"].get("test_evolution_enabled") is True
+    except Exception:
+        return False
+
+
+def _state_dir():
+    from pathlib import Path
+
+    return Path(__file__).resolve().parents[2] / "aether" / "state"
+
+
 def choose(signals: list[dict[str, Any]], now: datetime | None = None) -> dict[str, Any]:
     """Assess every signal and return the winner (``id`` or None) with the ranked eligible candidates."""
     now = now or datetime.now(timezone.utc)
@@ -158,6 +203,7 @@ def choose(signals: list[dict[str, Any]], now: datetime | None = None) -> dict[s
 
 
 STATE_NAME = "initiative.json"
+SATIATION_FLOOR = 0.05
 
 
 def _fetch_lab(name: str) -> bytes | None:
@@ -207,6 +253,20 @@ def _traced(scope: str, signals: list[dict[str, Any]], now: datetime) -> dict[st
 _TRACES: dict[str, dict[str, Any]] = {}
 
 
+_JUDGED: list[dict[str, Any]] = []
+_ASKED: dict[str, Any] = {}
+
+
+def _question_report(records: list[dict[str, Any]], tasks: dict[str, Any]) -> dict[str, Any]:
+    """The owner-readable view of Reverse's own questions; a failure here never affects the choice."""
+    try:
+        from aether.core import questions
+
+        return questions.report(records, tasks)
+    except Exception:
+        return {}
+
+
 def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
     """Pulse-time view: the owner goals, the current evolution focus and the current lab focus. Never raises."""
     import json
@@ -214,12 +274,16 @@ def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     report: dict[str, Any] = {"at": now.isoformat(), "mode": MODE, "selection": SELECTION,
                               "authorization": OWNER_AUTHORIZATION, "goals": ensure_owner_goals()}
+    _JUDGED.clear()
+    _ASKED.clear()
+    rows = history_rows()
     try:
         from aether.core.outcome_predictor import load_history
 
         evolution_signals = evolution_target_signals(
             load_history(), _known_targets(), now, relevance=goal_relevance("owner-evolution-lineage"))
-        report["evolution"] = _traced("evolution", evolution_signals, now)
+        report["evolution"] = _traced("evolution", satiate(evolution_signals, rows), now)
+        report["evolution"]["actionable"] = test_lane_enabled()
     except Exception as exc:
         report["evolution"] = {"winner": None, "reason": type(exc).__name__}
     try:
@@ -228,11 +292,13 @@ def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
             raise LookupError("lab ledger unavailable")
         tasks = json.loads(tasks_raw)["tasks"]
         records = [json.loads(line) for line in ledger_raw.decode().splitlines() if line.strip()]
-        report["lab"] = _traced("lab", lab_task_signals(
-            tasks, records, "aether_reverse", now, relevance=goal_relevance("owner-lab-novelty")), now)
+        _JUDGED.extend(r for r in records if r.get("project", {}).get("id") == "aether_reverse")
+        _ASKED.update(_question_report(records, tasks))
+        report["lab"] = _traced("lab", satiate(lab_task_signals(
+            tasks, records, "aether_reverse", now, relevance=goal_relevance("owner-lab-novelty")), rows), now)
     except Exception as exc:
         report["lab"] = {"winner": None, "reason": type(exc).__name__}
-    focus = max((item for item in (report.get("evolution"), report.get("lab")) if item and item.get("winner")),
+    focus = max((item for item in (report.get("evolution"), report.get("lab")) if item and item.get("winner") and item.get("actionable", True)),
                 key=lambda item: item["score"], default=None)
     report["focus"] = {"id": focus["winner"], "score": focus["score"],
                        "components": focus["components"]} if focus else None
@@ -246,12 +312,18 @@ def write_snapshot(report: dict[str, Any]) -> None:
     path = Path(__file__).resolve().parents[2] / "aether" / "state" / STATE_NAME
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    if _ASKED:
+        path.with_name("questions.json").write_text(
+            json.dumps(_ASKED, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     try:  # shadow trace (owner decision 2026-12-19): last full traces plus one compact history row per pulse
         from aether.core import initiative_trace
 
         path.with_name("initiative_trace.json").write_text(
             json.dumps(_TRACES, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        rows = initiative_trace.read_history(path.parent)
+        if initiative_trace.resolve_from_records(rows, _JUDGED):
+            initiative_trace.write_history(rows, path.parent)
         initiative_trace.append_history(
-            initiative_trace.history_row(report, initiative_trace.last_row(path.parent)), path.parent)
+            initiative_trace.history_row(report, rows[-1] if rows else None), path.parent)
     except Exception:
         pass

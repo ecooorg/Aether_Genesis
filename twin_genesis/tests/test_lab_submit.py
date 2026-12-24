@@ -210,3 +210,22 @@ def test_declared_properties_are_also_checked_on_random_inputs():
     assert not lab.consistent(first_if_long, task)
     assert lab.consistent(lambda v: 1 if len(v) == 3 else len(set(v)), task)
     assert len(lab.RANDOM_INPUTS) == 40 and lab.RANDOM_INPUTS == lab._random_inputs()
+
+
+def test_the_lab_store_is_read_only_from_the_mounted_folder(tmp_path, monkeypatch):
+    monkeypatch.delenv("AETHER_LAB_LEDGER_DIR", raising=False)
+    assert lab.fetch("tasks.json") is None
+    store = tmp_path / "store"
+    store.mkdir()
+    (store / "tasks.json").write_bytes(b"{}")
+    (tmp_path / "outside.json").write_bytes(b"{}")
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(store))
+    assert lab.fetch("tasks.json") == b"{}"
+    assert lab.fetch("../outside.json") is None
+
+
+def test_an_unreadable_store_turns_the_run_red(tmp_path, monkeypatch):
+    monkeypatch.delenv("AETHER_LAB_LEDGER_DIR", raising=False)
+    argv = ["lab_submit", "--out", str(tmp_path), "--existing", str(tmp_path), "--project-sha", "d"]
+    monkeypatch.setattr("sys.argv", argv)
+    assert lab.main() == 1

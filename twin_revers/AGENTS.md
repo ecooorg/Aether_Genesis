@@ -421,7 +421,7 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 | `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits |
 | `aether_ci.yml` | Python tests, sandbox build/smoke checks and dispatch probes |
 | `aether_arena_patch.yml`, `twin-apply.yml`, `twin-sync.yml` | Retired and inert legacy `arena_target` workflows; no execution authority |
-| `strategic-injection-intake.yml`, `twin-pair-sync.yml` | SIIE four-lane proposal intake and canonical twin synchronization |
+| `strategic-injection-intake.yml`, `twin-pair-sync.yml` | SIIE four-lane proposal intake (manual while paused) and weekly twin generations |
 | `aether_rollback.yml`, `aether_rollback_drill.yml` | Rollback and disposable rollback verification |
 | `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | Measurement and read-only grounding probes |
 | `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | Chat pulse, memory consolidation and status digest |
@@ -462,6 +462,7 @@ Connectors the AI assistant should have enabled for this project:
 - `scripts/arena_patch.py` is retained only as a legacy compatibility path; no active Arena workflow invokes it. The canonical workflow entrypoint is `scripts/native_arena.py`, which delegates to `aether/core/evolution.py`.
 - Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
 - `arena_target/` is retired and must not be used. The canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`. All accepted changes during this trial are restricted to those isolated copies; never modify the live core.
+- **Twin generations (Owner decision, 2026-12-24).** A twin lives for one week. `twin-pair-sync.yml` runs daily and, when a generation is due, takes the newest green parent commit and carries the twin's own changes onto it by three-way merge. A conflicting file takes the parent version and the twin's change is kept as a patch under `twin_generations/` for re-evaluation; `AGENTS.md` and `NEXT.md` always come from the parent. Twins are no longer refreshed on every push. **Owner decision 2026-12-24 (behavior evaluation).** Candidate code may be executed to evaluate twins, only in Aether_Lab's `siie-behavior-evaluate.yml`: a disposable container without network, secrets or write access, checked by an isolation probe before anything runs. It does not allow execution elsewhere, does not touch live agents and does not open Stage B. `twin-promote.yml` applies a candidate only when that run says `IMPROVED` and the static verdict matches. The measure covers one function per family (Genesis parent selection, Reverse outcome prediction); other changes score as not improved. Automatic SIIE intake stays paused until the Owner enables it. The goal of the trial is twin versions of the agents that are better than their parents.
 ### Mandatory source-payload growth guard
 
 Before any evolution candidate is applied or published, run `python -m aether.core.size_limits`.

@@ -141,5 +141,6 @@ not evidence of quality gain or acceptance.
 
 The per-task progress state and result records are durable under
 `docs/strategic-injections/state/` and `docs/strategic-injections/results/`. Preserve both
-successful and failed outcomes. The two agents do not share execution state or implementation
+successful and failed outcomes. Finished packages move whole (package, state and results) to
+`archive/strategic-injections/` in the private Aether-data repository. The two agents do not share execution state or implementation
 internals; only the package content and task identifiers are common.
