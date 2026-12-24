@@ -10,6 +10,8 @@ on:
       - VERSION_CYCLES.json
       - scripts/release_version.py
       - tests/test_release_version.py
+      - tests/test_self_improvement_docs.py
+      - .github/workflows/version-cycle.yml
       - VERSION_CYCLE
 
 permissions:
