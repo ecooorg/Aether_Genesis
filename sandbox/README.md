@@ -39,7 +39,7 @@ docker build \
 The public GitHub CI runner does not currently have a configured rootless daemon or
 approved image digest. The integration test is therefore skipped there. Do not
 enable untrusted candidate execution until the target-host checks in
-`docs/PRE_EVOLUTION_PLAN.md` pass.
+`docs/STAGE_B_AUTOMATED_GATE.md` pass.
 
 
 ## Cloud integration verification

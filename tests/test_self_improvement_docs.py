@@ -98,10 +98,14 @@ def test_cross_evolution_target_path_matches_current_workflow() -> None:
     assert "never modify live source trees" in agents
 
 
-def test_genesis_arena_target_is_not_a_self_evolution_target() -> None:
+def test_evolution_stays_inside_the_twins_and_behind_the_exam() -> None:
+    """The Owner decision of 2026-12-23 superseded "only Reverse may change twin_genesis/"."""
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "may be modified only by Reverse-originated patches" in agents
-    assert "must never receive Genesis self-target mutations" in agents
+    assert "four independent lanes" in agents
+    assert "All accepted changes stay inside those isolated copies" in agents
+    assert "only when the behavior run says `IMPROVED` and the static verdict matches" in agents
+    assert "Stage B stays NO-GO" in agents
+    assert "the Owner alone permits self-evolution" in agents
 
 
 def test_ai_only_documentation_entrypoint():

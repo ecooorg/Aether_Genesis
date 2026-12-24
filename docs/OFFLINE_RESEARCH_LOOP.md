@@ -57,7 +57,7 @@ The research-planning loop still stops after scheduling unless an evaluation rep
 - `DockerRootlessRunner` requires an immutable image digest and rootless Docker; it does not pull images or expose host mounts. Its policy contract still requires real target-host verification.
 - `RunManifest` records code/configuration, worker, evaluator, suites, seeds, budgets and candidate digests for replay.
 
-The detailed mandatory tasks and launch gates are in `PRE_EVOLUTION_PLAN.md`.
+The launch gates are in [STAGE_B_AUTOMATED_GATE.md](STAGE_B_AUTOMATED_GATE.md); the open tasks are Packages G2 and G3 in `NEXT.md`.
 
 
 ## Proposal review and outcome evidence
