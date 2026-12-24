@@ -17,7 +17,7 @@ bump=patch
 
 Allowed bump values are `patch`, `minor`, and `major`. Use MAJOR for incompatible public contracts, MINOR for backward-compatible functionality, and PATCH for backward-compatible behavior fixes. Do not bump for docs-only, test-only, or CI-only changes that do not affect shipped behavior.
 
-A push to `VERSION_CYCLE` runs the verification workflow and, if successful, applies the selected bump to root `VERSION`, `pyproject.toml`, `src/aether_genesis/__init__.py`, and appends a historical record to `VERSION_CYCLES.json`. The workflow does not create Git tags or GitHub Releases. Those require explicit Owner authorization after CI passes.
+A push to `VERSION_CYCLE` runs the verification workflow and, if successful, applies the selected bump to root `VERSION`, `pyproject.toml`, `src/aether_genesis/__init__.py`, and appends a historical record to `VERSION_CYCLES.json`. The workflow does not create Git tags or GitHub Releases. Those require explicit Owner authorization after CI passes. This rule also applies to the 1.0.0 adoption baseline: no historical or release tag is fabricated.
 
 ## Safety and idempotency
 
