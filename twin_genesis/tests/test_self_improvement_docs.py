@@ -60,7 +60,7 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
     assert manifest["canonical_source"]["mirror_repositories"] == manifest["repositories"]
     assert manifest["shared_core"]["version"] == "v8"
     assert manifest["shared_core"]["sha256"] == (
-        "ac99ef5ded57f96b8c869c79ad8ac6868283fd9d365b6d6aeadd6c28850dd899"
+        "8c63eabaf12f9c6eafa923f11054312d68edf72ae1a7fbcd3326d4265fb73fcc"
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))

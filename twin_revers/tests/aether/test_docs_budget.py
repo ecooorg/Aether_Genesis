@@ -68,8 +68,6 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
 
 def test_documents_do_not_state_a_stale_product_version_as_current():
     """DOC-01/02: NEXT.md, ARCHITECTURE.md and README.md must not call an old version the current one."""
-    import json
-    import re
     version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     short = ".".join(version.split(".")[:2])
     marker = re.compile(r"current release|semver carriers|what exists today|project status|state as of", re.IGNORECASE)
@@ -84,7 +82,6 @@ def test_documents_do_not_state_a_stale_product_version_as_current():
 
 def test_task_ids_have_one_ledger_in_next_md():
     """Protocol (docs/INDEX.md rule 2): ids cited elsewhere exist in NEXT.md; delivered ids are done there."""
-    import re
     task_id = re.compile(r"\b(?:EV|CG|WF)-\d+\b")
     next_text = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     status = {}
@@ -121,8 +118,6 @@ def test_cg13_type_check_stays_pending_until_full_evidence():
 
 def test_review_versions_match_package_version():
     """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. The review line of each map must equal package.json."""
-    import json
-    import re
     version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     for relative in ("AGENTS.md", "docs/INDEX.md"):
         text = (ROOT / relative).read_text(encoding="utf-8")
