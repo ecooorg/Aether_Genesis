@@ -1,4 +1,5 @@
 name: Validate canonical version
+# Read-only validation: the Owner changes only the root VERSION file.
 on:
   push:
     branches: [main]
