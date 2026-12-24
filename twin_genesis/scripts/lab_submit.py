@@ -213,6 +213,25 @@ def bottom_up(task: dict[str, Any]) -> Any:
         yield "bottom-up", candidate
 
 
+def _most_trusted(
+    queue: list[tuple[str, str]], task: dict[str, Any], functions: dict[str, Callable[..., Any]]
+) -> list[tuple[str, str]]:
+    """Programs using more of the constants the description states first (stable otherwise), and
+    only one program per behavior: another text of the same answer cannot fare better."""
+    ordered = sorted(queue, key=lambda item: -lab_programs.stated_used(item[0], task))
+    seen: set[str] = set()
+    kept = []
+    for source, schema in ordered:
+        try:
+            behavior = repr([functions[source](list(values)) for values in RANDOM_INPUTS])
+        except (TypeError, ValueError, IndexError, ZeroDivisionError):
+            behavior = source
+        if behavior not in seen:
+            seen.add(behavior)
+            kept.append((source, schema))
+    return kept
+
+
 def plan_programs(
     tasks: dict[str, Any],
     records: list[dict[str, Any]],
@@ -239,16 +258,16 @@ def plan_programs(
         if task_id in solved or not task.get("examples"):
             continue
         queue = []
+        functions = {}
         for schema, (source, function) in produce(task):
             digest = hashlib.sha256(source.encode()).hexdigest()
             if digest in judged or digest in tried:
                 continue
             if lab_programs.policy_ok(source, task) and consistent(function, task):
                 queue.append((source, schema))
+                functions[source] = function
         if queue:
-            # programs that use a constant the public description states go first (stable otherwise)
-            queue.sort(key=lambda item: not lab_programs.mentions_stated(item[0], task))
-            queues.append((task_id, queue))
+            queues.append((task_id, _most_trusted(queue, task, functions)))
     picks: list[tuple[str, str, str]] = []
     while len(picks) < count and any(q for _, q in queues):
         for task_id, queue in queues:
@@ -366,8 +385,12 @@ def solve(task: dict[str, Any], limit: int = 3) -> list[str]:
     judged by how early this list holds a correct program for hidden tasks. Keep the signature.
     """
     answers = [source_for(task["function"], e) for e in acquire(task)[:1]]
-    for produce in (lab_programs.programs, bottom_up):
-        answers += [src for _, src, _ in plan_programs({"task": task}, [], set(), limit, produce)]
+
+    def both(task: dict[str, Any]) -> Any:
+        yield from lab_programs.programs(task)
+        yield from bottom_up(task)
+
+    answers += [src for _, src, _ in plan_programs({"task": task}, [], set(), limit, both)]
     answers += [src for _, src in plan({"task": task}, [], set(), limit)]
     return list(dict.fromkeys(answers))[:limit]
 
