@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
-"""Validate Aether Reverse's canonical root VERSION against package metadata."""
+"""Validate root VERSION and reject duplicate product-version fields."""
+from __future__ import annotations
+
 import json
 import re
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
-version = (root / "VERSION").read_text(encoding="utf-8")
-if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\n", version):
+ROOT = Path(__file__).resolve().parents[1]
+raw = (ROOT / "VERSION").read_text(encoding="utf-8")
+if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\n", raw):
     raise SystemExit("VERSION must contain exactly one SemVer MAJOR.MINOR.PATCH value")
-expected = version.strip()
-package = json.loads((root / "package.json").read_text(encoding="utf-8"))
-lock = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))
-server = json.loads((root / "server.json").read_text(encoding="utf-8"))
-for label, value in (
-    ("package.json", package.get("version")),
-    ("package-lock.json", lock.get("version")),
-    ("package-lock.json packages['']", lock.get("packages", {}).get("", {}).get("version")),
-    ("server.json", server.get("version")),
-):
-    if value != expected:
-        raise SystemExit(f"{label} version {value!r} does not match root VERSION {expected}")
-source = (root / "src" / "core-version.ts").read_text(encoding="utf-8")
-if f"VERSION = '{expected}'" not in source:
-    raise SystemExit("src/core-version.ts does not match root VERSION")
-print(f"Aether_Reverse version metadata valid: {expected}")
+for name in ("package.json", "server.json"):
+    data = json.loads((ROOT / name).read_text(encoding="utf-8"))
+    if "version" in data:
+        raise SystemExit(f"{name} must not define a product version; read root VERSION instead")
+lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
+if "version" in lock or "version" in lock.get("packages", {}).get("", {}):
+    raise SystemExit("package-lock.json must not define the root product version")
+if (ROOT / "src" / "core-version.ts").exists():
+    raise SystemExit("src/core-version.ts is retired; runtime code must read root VERSION")
+print(f"Aether_Reverse VERSION valid: {raw.strip()}")

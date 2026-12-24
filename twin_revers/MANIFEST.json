@@ -6,9 +6,9 @@
       "sha256": "4bd8f58e085e3d941e631e685c0769b7f9e83a0d4fcefe906352b98ed7eb203e"
     },
     {
-      "bytes": 73225,
+      "bytes": 72977,
       "path": "AGENTS.md",
-      "sha256": "abee6dd775c8a1bc0182f50a3f5d5de5980ab2addd01ed42cfe6c097c24a8e47"
+      "sha256": "85d337b35dbf448ccadb4c9411c2d94c8f0268e9d0e34476c9ad21e6a16e6f00"
     },
     {
       "bytes": 1060,
@@ -16,9 +16,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 30361,
+      "bytes": 30368,
       "path": "NEXT.md",
-      "sha256": "56a60b3e1d43626ea16d6c08d8919fcc9f9bfa3be6eb625ca62aa5699dc99b8a"
+      "sha256": "47141f176100d5acf0bf4da070000b1ab06d007495ea5d79d4bf471c76fdd9d1"
     },
     {
       "bytes": 5958,
@@ -696,14 +696,14 @@
       "sha256": "cd6ab4213adee17f2035897331aa74b5cff79875b238cb29bc361e7fb46dff85"
     },
     {
-      "bytes": 167541,
+      "bytes": 167493,
       "path": "package-lock.json",
-      "sha256": "020645f2b470d9909d5ed6bedcc40e56d0ea0da6c5aa839b1a8555981d055007"
+      "sha256": "8bcc934da9ce7907428160910bbe9a905c61398b5e9157471254fe27a7238980"
     },
     {
-      "bytes": 2421,
+      "bytes": 2414,
       "path": "package.json",
-      "sha256": "59c0c3610e3d82a956a8e9dbb4297f2f4d8f20a23a462dabfc5e00455adc7f44"
+      "sha256": "3b22db517c522a1cc9e9dba0b385ca2528bfb5a85d451f51b27503ebeb7c7327"
     },
     {
       "bytes": 2917,
@@ -796,14 +796,14 @@
       "sha256": "e52e28f56a697dcd6291b9191c40654a377bbb2dcc54a3b67ed75c4de466fdca"
     },
     {
-      "bytes": 1290,
+      "bytes": 1107,
       "path": "scripts/validate_version.py",
-      "sha256": "03a997b723ec4386c0daeb44b3ddea91a5e1fa953c49ba91301418255c96b97c"
+      "sha256": "992d4d983a1f376665127c074dfda957b5f5d895c8005198699ed51ca9db59df"
     },
     {
-      "bytes": 212,
+      "bytes": 190,
       "path": "server.json",
-      "sha256": "999bb739691fe684902a7e35fd4182ee588ebcd9795cffd193bfa87d9a461d7f"
+      "sha256": "49e7e735c3c194d43c30998e2c217574cc33dc80fafe0ece48c7d0f223ece9d9"
     },
     {
       "bytes": 2087,
@@ -861,9 +861,9 @@
       "sha256": "43d88e84cb94453aa5b104d179703b13fdbcf63f25065f39707efb4b2ca6f492"
     },
     {
-      "bytes": 3670,
+      "bytes": 3665,
       "path": "src/benchmark-environment.ts",
-      "sha256": "0000a455561b00f6f1b5e87e1bce8aa15b04156f41025dd94c279619d60beeec"
+      "sha256": "808a31d498ba2a6078be1693a3845abd8683618742da7f13b43b0e625cdec847"
     },
     {
       "bytes": 2939,
@@ -891,9 +891,9 @@
       "sha256": "0dad9500651c19757afa405576d73ac082a2f7920301e69e463ff092f2a83094"
     },
     {
-      "bytes": 16024,
+      "bytes": 16019,
       "path": "src/cli-main.ts",
-      "sha256": "79f5d5fe3ce21039c37ee84264b12ade998c0eacd535932d37d89789198f89fe"
+      "sha256": "191028def1b0570f3326687e019d3ed42c79e6fcf7038b2842d2e1594bc3591f"
     },
     {
       "bytes": 4392,
@@ -919,11 +919,6 @@
       "bytes": 2620,
       "path": "src/core-util.ts",
       "sha256": "f20d12c669e3c88d423b439db845e87d2b9e386ca20b4456fee3202133b24762"
-    },
-    {
-      "bytes": 161,
-      "path": "src/core-version.ts",
-      "sha256": "10ded7dac89118f989075192267d093126d54f6e66a3335219d2ab7d058f3db0"
     },
     {
       "bytes": 2698,
@@ -1106,9 +1101,9 @@
       "sha256": "8dd3b670f787f73c45f2d127c6c2fe7eaebc2fa8f0f0a726e454449e6fdc7b36"
     },
     {
-      "bytes": 25944,
+      "bytes": 25939,
       "path": "src/mcp-server.ts",
-      "sha256": "028e5c78a2fa94f1199db8401e7fcf37283439fd8e179fdff53c310fb5966b79"
+      "sha256": "033d95e9ea61a27913f9e3127eb063efba43a26cb746423604d70ffc86106c23"
     },
     {
       "bytes": 6262,
@@ -1284,6 +1279,11 @@
       "bytes": 5046,
       "path": "src/unified-environment-registry.ts",
       "sha256": "894377d2e8cf91ceb1278cb90ac6b50265a6c6da5dff2d2ac70a8829daa51bea"
+    },
+    {
+      "bytes": 385,
+      "path": "src/version.ts",
+      "sha256": "ba93741c6b94ca8486658d5c7368635749fb01bec53e9824e500bee9960133e7"
     },
     {
       "bytes": 1016,
@@ -1961,9 +1961,9 @@
       "sha256": "dc4a25c53b0757b81a99d80a97feb8ad585cc20f2c354de344ca1063983ddb7f"
     },
     {
-      "bytes": 149237,
+      "bytes": 149120,
       "path": "tests/capabilities-suite.ts",
-      "sha256": "3160791efd52b27961d8a1a4ec22862450d4b89372862f100cb91bd0aed1610c"
+      "sha256": "2551356c649b50cce83d36da1dfea7f899e214d43981538f1b230063099e597f"
     },
     {
       "bytes": 183,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "9fd4bcd03e2777410bd422c130070e42cc9b043d",
-  "total_bytes": 4245931
+  "source_commit": "453668f6e4eea8388a3d2250b65d1df1f8b37ee6",
+  "total_bytes": 4245522
 }

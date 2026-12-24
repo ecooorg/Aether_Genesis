@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import readline from 'node:readline';
-import { VERSION } from './core-version.js';
+import { VERSION } from './version.js';
 import { listPrompts, getPrompt } from './mcp-prompts.js';
 import { listResources, readResource } from './mcp-resources.js';
 import { createBenchmarkSuite, runBenchmarkSuite, compareBenchmarkSuites } from './benchmark-suite.js';

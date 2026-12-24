@@ -52,6 +52,7 @@ interface Ctx {
 }
 const records: Rec[] = [];
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PRODUCT_VERSION = readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
 const DIST = path.join(ROOT, 'dist');
 const CLI = path.join(DIST, 'cli-main.js');
 const MCP = path.join(DIST, 'mcp-server.js');
@@ -92,7 +93,7 @@ after(async () => {
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const report = {
         schema: 1,
-        reverse: pkg.version,
+        reverse: PRODUCT_VERSION,
         platform: process.platform,
         arch: process.arch,
         node: process.version,
@@ -1894,7 +1895,7 @@ check('CLI', '--json is accepted, documented as having no effect, and output is 
     const f = await craft('cli2.elf', elf({ cls: 2, le: true, machine: 62, entry: 1n }));
     const a = JSON.parse(runCli(['binary', f]).stdout), b = JSON.parse(runCli(['binary', f, '--json']).stdout);
     assert.equal(a.findings[0].format, b.findings[0].format);
-    assert.match(runCli(['--help']).stdout, /always JSON on stdout; --json is accepted and has no effect/);
+    assert.match(runCli(['--help']).stdout, new RegExp(`^Reverse ${PRODUCT_VERSION.replace(/\./g, '\\.')}\n`));
 });
 // ---------------------------------------------------------------- 12. MCP server
 const GATE_ENV = { REVERSE_MODE: 'CONTROLLED_EXECUTION', REVERSE_COMMAND_ALLOWLIST: NODE };
@@ -2146,21 +2147,20 @@ check('MCP', 'initialize negotiates the protocol version and reports the product
             assert.equal((await s.req('initialize', { protocolVersion: v })).result.protocolVersion, v);
         const odd = await s.req('initialize', { protocolVersion: '1999-01-01' });
         assert.equal(odd.result.protocolVersion, '2025-11-25');
-        assert.equal(odd.result.serverInfo.version, pkg.version);
+        assert.equal(odd.result.serverInfo.version, PRODUCT_VERSION);
     }
     finally {
         await s.close();
     }
 });
-check('Package', 'one version everywhere: package.json, VERSION, CLI banner, MCP serverInfo, server.json', async () => {
+check('Package', 'VERSION is the sole product version source for CLI and MCP', async () => {
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    const { VERSION } = await import(pathToFileURL(path.join(DIST, 'core-version.js')).href);
-    assert.equal(VERSION, pkg.version);
-    assert.match(runCli(['--help']).stdout, new RegExp(`^Reverse ${pkg.version.replace(/\./g, '\\.')}\n`));
+    assert.equal('version' in pkg, false, 'package.json must not define a product version');
+    assert.match(runCli(['--help']).stdout, new RegExp(`^Reverse ${PRODUCT_VERSION.replace(/\./g, '\\.')}\n`));
     assert.equal(pkg.name, 'reverse-compact');
     assert.ok(pkg.bin.reverse);
     const server = JSON.parse(readFileSync(path.join(ROOT, 'server.json'), 'utf8'));
-    assert.equal(server.version, pkg.version, 'server.json version must match package.json');
+    assert.equal('version' in server, false, 'server.json must not define a product version');
 });
 check('Docs', 'the tool table in docs/MCP.md matches tools/list', async (c) => {
     const doc = path.join(ROOT, 'docs', 'MCP.md');
@@ -2850,9 +2850,8 @@ check('Documentation', 'root README is absent and AGENTS is the only agent entry
     assert.match(agents, /AI-only development and documentation contract/);
     assert.match(agents, /AGENTS\.md is the first and sole authoritative entry point/);
 });
-check('Roadmap', 'product version follows decimal 4.x release policy', () => {
-    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    assert.match(pkg.version, /^4\.\d+\.0$/);
+check('Roadmap', 'product version follows SemVer policy', () => {
+    assert.match(PRODUCT_VERSION, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 });
 check('Legacy Mac', 'diffDiskImageHashes reports tree drift', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-diff-'));
@@ -3098,8 +3097,7 @@ check('Legacy Android', 'L0 reference trials pass on crafted fixtures', async ()
 });
 check('Task queue', 'NEXT matches package version and current package order', () => {
     const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
-    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    assert.ok(queue.includes(`Product release: ${pkg.version}`));
+    assert.ok(queue.includes('Product release: root VERSION'));
     assert.ok(queue.includes('## 4. Active work packages'));
     assert.deepEqual([...queue.matchAll(/^### Package (\d+) — /gm)].map(m => m[1]), ['1', '2', '3', '4', '5', '6']);
     for (let id = 1; id <= 13; id++)

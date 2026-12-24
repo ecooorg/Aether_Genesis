@@ -1,6 +1,6 @@
 import os from 'node:os';
 import { readFileSync } from 'node:fs';
-import { VERSION } from './core-version.js';
+import { VERSION } from './version.js';
 import type { RunSpec } from './benchmark-engine.js';
 import { result } from './core-types.js';
 // Names a child process may inherit. Everything else (tokens, API keys, cloud credentials) is dropped.

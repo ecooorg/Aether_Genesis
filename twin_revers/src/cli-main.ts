@@ -10,7 +10,7 @@ import { checkCommandGate, checkExpectedFileGate, checkPathWithinRoot } from './
 import { validateBehavior } from './benchmark-validation.js';
 import { readJson } from './core-util.js';
 import { listProviders } from './providers-registry.js';
-import { VERSION } from './core-version.js';
+import { VERSION } from './version.js';
 import { parseArgs } from 'node:util';
 import './providers-bootstrap.js';
 const parsed = parseArgs({
