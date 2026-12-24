@@ -150,8 +150,18 @@ def test_version_workflow_is_read_only_and_uses_root_version() -> None:
     assert "python scripts/validate_version.py" in workflow
     assert "contents: read" in workflow
     assert 'dynamic = ["version"]' in project
-    assert '[tool.hatch.version]' in project and 'path = "VERSION"' in project
-    for forbidden in ("contents: write", "git push", "git tag", "gh release", "release_version.py", "VERSION_CYCLE"):
-        assert forbidden not in workflow
-    for retired in ("VERSION_CYCLE", "VERSION_CYCLES.json", "scripts/release_version.py"):
-        assert not (ROOT / retired).exists()
+    assert "[tool.hatch.version]" in project
+    assert 'path = "VERSION"' in project
+    forbidden = (
+        "contents: write",
+        "git push",
+        "git tag",
+        "gh release",
+        "release_version.py",
+        "VERSION_CYCLE",
+    )
+    for item in forbidden:
+        assert item not in workflow
+    retired = ("VERSION_CYCLE", "VERSION_CYCLES.json", "scripts/release_version.py")
+    for item in retired:
+        assert not (ROOT / item).exists()
