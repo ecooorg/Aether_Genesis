@@ -1,512 +1,630 @@
 {
+  "schemaVersion": "aether-execution-register@1",
   "title": "Aether Ecosystem Execution Register",
+  "canonicalRepository": "ecooorg/Aether",
+  "canonicalPath": "AETHER_EXECUTION_REGISTER.json",
+  "canonicalRevision": "722600e5c71908c90aee31ca07c3fc67207fc43d",
+  "viewRepository": "ecooorg/Aether_Reverse",
+  "viewScope": "project-and-shared",
   "snapshotDate": "2026-12-23",
-  "counts": {
-    "completed": 9,
-    "in_progress": 47,
-    "queued": 25,
-    "total": 81
-  },
   "statuses": {
-    "completed": "Completed",
+    "queued": "Queued",
     "in_progress": "In progress",
-    "queued": "Queued"
+    "blocked": "Blocked",
+    "review_required": "Review required",
+    "completed": "Completed"
   },
   "projects": {
-    "ECO": "Ecosystem",
-    "GEN": "Genesis",
-    "REV": "Reverse",
-    "LAB": "Research Lab",
-    "INF": "Infrastructure"
+    "Aether": "Ecosystem governance and canonical publication",
+    "Aether_Genesis": "Independent research platform",
+    "Aether_Reverse": "Independent research platform",
+    "Aether_Lab": "Neutral evaluator",
+    "Aether-data": "Private operational data and archive"
   },
-  "source": "ecooorg/Aether/AETHER_EXECUTION_REGISTER.md",
-  "sourceBlobSha": "1f7948ab2438d855b8f1e1393a48443d824f7e9e",
+  "counts": {
+    "queued": 15,
+    "in_progress": 12,
+    "blocked": 0,
+    "review_required": 0,
+    "completed": 9,
+    "total": 36
+  },
   "items": [
     {
       "number": 1,
+      "id": "ECO-EC-01",
       "projectId": "ECO·EC-01",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Confirm shared interfaces, schemas and traceability identifiers — Aether + all projects — Shared specifications and mirrors exist; end-to-end traceability enforcement is not complete.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 2,
+      "id": "ECO-MR0",
       "projectId": "ECO·MR0",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete measured model registry — Genesis + Reverse; Lab validates — Registry contracts exist; independently measured, provenance-qualified profiles and cross-platform qualification remain outstanding.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 3,
+      "id": "ECO-MR1",
       "projectId": "ECO·MR1",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete capability-aware routing — Genesis + Reverse; Lab validates — Routing contracts and partial adapters exist; live qualification against measured profiles is not established.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 4,
+      "id": "ECO-MR2",
       "projectId": "ECO·MR2",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete adaptive routing optimization — Genesis + Reverse; Lab validates — Fully calibrated adaptive optimization is not verified; depends on MR0/MR1.",
-      "status": "queued"
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 5,
+      "id": "ECO-MR3",
       "projectId": "ECO·MR3",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete fail-closed fallback and no-silent-downgrade — Genesis + Reverse; Lab validates — Fail-closed contracts exist; full negative and independent cross-platform acceptance evidence remains open.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 6,
+      "id": "ECO-EC-06",
       "projectId": "ECO·EC-06",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Implement and independently verify seven roles — Genesis + Reverse; Lab validates — Role contracts and partial adapters exist; distinct runtime responsibilities and independent verification remain open.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 7,
+      "id": "ECO-EC-07",
       "projectId": "ECO·EC-07",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete real lifecycle and receiver-validated handoffs — Genesis + Reverse; Lab validates — Partial lifecycle and digest-bound handoffs exist; full provider-backed cross-platform execution is unverified.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 8,
+      "id": "ECO-EC-08",
       "projectId": "ECO·EC-08",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete paired whole-agent benchmark and ECI calibration — Lab — Candidate-level evaluation exists; whole-agent adapters, paired runs and independent ECI calibration are not verified.",
-      "status": "queued"
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 9,
+      "id": "ECO-EC-09",
       "projectId": "ECO·EC-09",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete receiver-side validation and rollback proof — Genesis + Reverse; Lab verifies — Reverse records broader implementation; Genesis has remaining decision/rollback transitions; end-to-end acceptance remains open.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 10,
+      "id": "ECO-EC-10",
       "projectId": "ECO·EC-10",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete evidence traceability enforcement — All projects; Lab audits — Specifications and matrices exist; automated stale/missing/mismatched evidence enforcement is incomplete.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 11,
+      "id": "ECO-EC-11",
       "projectId": "ECO·EC-11",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete cross-project integration and bidirectional qualification — All projects — Target/receipt protocols and workflows exist; fresh accepted rounds, both-direction post-checks and 72-hour qualification remain outstanding.",
-      "status": "in_progress"
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 12,
+      "id": "ECO-EC-12",
       "projectId": "ECO·EC-12",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Complete full verification on exact SHAs — All projects — Full unit, contract, integration, end-to-end, negative, failure-injection, regression and security acceptance follows implementation milestones.",
-      "status": "queued"
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 13,
+      "id": "ECO-EC-13",
       "projectId": "ECO·EC-13",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
       "task": "Independently verify final evidence and publish milestone status — Lab + Aether — Final independent acceptance and ecosystem publication follow EC-12.",
-      "status": "queued"
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 14,
-      "projectId": "GEN·G1-01",
-      "task": "Extend Genesis EvolutionEngine to operate on complete project trees and isolated `arena_target/` copies.",
-      "status": "in_progress"
-    },
-    {
-      "number": 15,
-      "projectId": "GEN·G1-02",
-      "task": "Use the same substantive generation, validation, evaluation/Critic, selection, application-gate, post-check and rollback pipeline for cross-evolution and future self-target mode.",
-      "status": "in_progress"
-    },
-    {
-      "number": 16,
-      "projectId": "GEN·G1-03",
-      "task": "Preserve the independent Genesis mechanism; do not copy or merge Reverse's algorithm.",
-      "status": "in_progress"
-    },
-    {
-      "number": 17,
-      "projectId": "GEN·G1-04",
-      "task": "Keep trial writes confined to Owner-authorized isolated targets; never mutate live core or `main`.",
-      "status": "in_progress"
-    },
-    {
-      "number": 18,
-      "projectId": "GEN·G1-05",
-      "task": "Prove failure handling, digest binding, rollback and receiver-side evidence with focused tests.",
-      "status": "in_progress"
-    },
-    {
-      "number": 19,
-      "projectId": "GEN·G2-01",
-      "task": "Complete receiver-validation states and receipt-backed rollback behavior missing from `transfer_validation.py`.",
-      "status": "in_progress"
-    },
-    {
-      "number": 20,
-      "projectId": "GEN·G2-02",
-      "task": "Keep model profiles provenance-bound; do not claim provider routing or MR2 optimization before independent measurements and live adapter tests.",
-      "status": "in_progress"
-    },
-    {
-      "number": 21,
-      "projectId": "GEN·G2-03",
-      "task": "Keep experiment-queue semantics, replay and evidence integrity aligned with implementation and tests.",
-      "status": "in_progress"
-    },
-    {
-      "number": 22,
-      "projectId": "GEN·G2-04",
-      "task": "Add signed checkpoints anchored in independently controlled storage.",
-      "status": "in_progress"
-    },
-    {
-      "number": 23,
-      "projectId": "GEN·G2-05",
-      "task": "Provide a separately operated evaluator and independently controlled confidential benchmark corpus.",
-      "status": "in_progress"
-    },
-    {
-      "number": 24,
-      "projectId": "GEN·G2-06",
-      "task": "Run adversarial container-escape tests against the hostile-candidate threat model.",
-      "status": "in_progress"
-    },
-    {
-      "number": 25,
-      "projectId": "GEN·G2-07",
-      "task": "Run physical host power-loss and daemon-loss drills and restore onto a separate clean machine.",
-      "status": "in_progress"
-    },
-    {
-      "number": 26,
-      "projectId": "GEN·G2-08",
-      "task": "Complete an independent AI security audit and a separate second-model critique with exact commit, worker image and evidence.",
-      "status": "in_progress"
-    },
-    {
-      "number": 27,
-      "projectId": "GEN·G2-09",
-      "task": "Keep optional canary integration blocked until exact-SHA assurance gates pass and separate Owner authorization is granted.",
-      "status": "in_progress"
-    },
-    {
-      "number": 28,
-      "projectId": "GEN·G3-01",
-      "task": "Complete applicable unit, integration, negative, failure-injection and regression tests for G1/G2 increments.",
-      "status": "in_progress"
-    },
-    {
-      "number": 29,
-      "projectId": "GEN·G3-02",
-      "task": "Complete Ruff, mypy, pytest coverage, English-artifact checks and required CI on the final SHA.",
-      "status": "in_progress"
-    },
-    {
-      "number": 30,
-      "projectId": "GEN·G3-03",
-      "task": "Obtain independent AI security audit and second-model critique before any Stage B authorization request.",
-      "status": "queued"
-    },
-    {
-      "number": 31,
-      "projectId": "GEN·G3-04",
-      "task": "Keep the automated Stage B gate fail-closed; require exact-commit/worker-image GO evidence and separate Owner authorization.",
-      "status": "in_progress"
-    },
-    {
-      "number": 32,
-      "projectId": "REV·A-01",
-      "task": "Route both private Lab ledger readers through mounted `AETHER_LAB_LEDGER_DIR`; fail closed on missing store, path escape and read errors.",
-      "status": "completed"
+      "id": "ECO-EC-SIIE",
+      "projectId": "ECO·EC-SIIE",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Implement Strategic Intelligence Injection Engine: access-event capture, asynchronous strong-model research, validated target-specific packages, dispatch receipts and outcome learning; queue-only until independently qualified.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 33,
-      "projectId": "REV·A-02",
-      "task": "Use existing `ECOOORG_DATA_TOKEN` for sparse, read-only checkout in submission and pulse workflows.",
-      "status": "completed"
+      "id": "REV-A-01",
+      "projectId": "REV·A-01",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Route both private Lab ledger readers through mounted `AETHER_LAB_LEDGER_DIR`; fail closed on missing store, path escape and read errors.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 34,
-      "projectId": "REV·A-03",
-      "task": "Cover private path resolution, permission denial, missing records, path/symlink escape and fail-closed behavior with regression tests.",
-      "status": "completed"
+      "id": "REV-A-02",
+      "projectId": "REV·A-02",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Use existing `ECOOORG_DATA_TOKEN` for sparse, read-only checkout in submission and pulse workflows.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 35,
-      "projectId": "REV·A-04",
-      "task": "Use isolated `arena_target/` copies for Genesis/Reverse receiver sync and rollback workflows; align Lab paths.",
-      "status": "completed"
+      "id": "REV-A-03",
+      "projectId": "REV·A-03",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Cover private path resolution, permission denial, missing records, path/symlink escape and fail-closed behavior with regression tests.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 36,
-      "projectId": "REV·A-05",
-      "task": "Bind Lab result and post-check reports to exact evaluator revision/version and avoid target-tree digest self-reference.",
-      "status": "completed"
+      "id": "REV-A-04",
+      "projectId": "REV·A-04",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Maintain canonical `twin_genesis/` and `twin_revers/` experimental copies through Genesis/Reverse twin-pair sync; legacy `arena_target/` is retired.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 37,
-      "projectId": "REV·A-06",
-      "task": "Bind `APPLIED.json` to exact patch/result/baseline/result-tree digests and round/evaluator provenance; fail closed on missing provenance or unsafe patch names.",
-      "status": "completed"
+      "id": "REV-A-05",
+      "projectId": "REV·A-05",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Bind Lab result and post-check reports to exact evaluator revision/version and avoid target-tree digest self-reference.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 38,
-      "projectId": "REV·A-07",
-      "task": "Attach independent Lab post-check report and digest to receiver receipts; verify receipt chains and provenance.",
-      "status": "completed"
+      "id": "REV-A-06",
+      "projectId": "REV·A-06",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Bind `APPLIED.json` to exact patch/result/baseline/result-tree digests and round/evaluator provenance; fail closed on missing provenance or unsafe patch names.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 39,
-      "projectId": "REV·A-08",
-      "task": "Enforce the authorized 500 MiB Aether-data source-payload ceiling in writers, source-tree guards and configs.",
-      "status": "completed"
+      "id": "REV-A-07",
+      "projectId": "REV·A-07",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Attach independent Lab post-check report and digest to receiver receipts; verify receipt chains and provenance.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 40,
-      "projectId": "REV·A-09",
-      "task": "Run and record full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.",
-      "status": "in_progress"
+      "id": "REV-A-08",
+      "projectId": "REV·A-08",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Enforce the authorized 500 MiB Aether-data source-payload ceiling in writers, source-tree guards and configs.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 41,
-      "projectId": "REV·A-10",
-      "task": "Resolve the 13/32 Health Check problems, including workflow freshness and ledger/ACE continuity.",
-      "status": "queued"
+      "id": "REV-A-09",
+      "projectId": "REV·A-09",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Run and record full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 42,
-      "projectId": "REV·A-11",
-      "task": "Repair Arena/continuity monitor failures and complete a continuous 72-hour observation window.",
-      "status": "queued"
+      "id": "REV-A-10",
+      "projectId": "REV·A-10",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Resolve the 13/32 Health Check problems, including workflow freshness and ledger/ACE continuity.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 43,
-      "projectId": "REV·CG-09",
-      "task": "Implement deterministic E4 evidence producer in shadow-only mode, without publication or execution authority.",
-      "status": "completed"
+      "id": "REV-A-11",
+      "projectId": "REV·A-11",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Repair Arena/continuity monitor failures and complete a continuous 72-hour observation window.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 44,
-      "projectId": "REV·CG-13",
-      "task": "Enforce host-side TypeScript `tsc --noEmit` before sandbox execution with bounded diagnostics repair; exact CI verification remains pending.",
-      "status": "in_progress"
+      "id": "REV-CG-09",
+      "projectId": "REV·CG-09",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Implement deterministic E4 evidence producer in shadow-only mode, without publication or execution authority.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 45,
-      "projectId": "REV·EV-02",
-      "task": "Verify admission-prefilter forecast integration with implementation and test evidence.",
-      "status": "queued"
+      "id": "REV-CG-13",
+      "projectId": "REV·CG-13",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Enforce host-side TypeScript `tsc --noEmit` before sandbox execution with bounded diagnostics repair; exact CI verification remains pending.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 46,
-      "projectId": "REV·EV-03",
-      "task": "Verify E4-measurable target filtering with implementation and test evidence.",
-      "status": "queued"
+      "id": "REV-EV-02",
+      "projectId": "REV·EV-02",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Verify admission-prefilter forecast integration with implementation and test evidence.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 47,
-      "projectId": "REV·EV-06",
-      "task": "Verify candidate process/quality evidence attribution.",
-      "status": "queued"
+      "id": "REV-EV-03",
+      "projectId": "REV·EV-03",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Verify E4-measurable target filtering with implementation and test evidence.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 48,
-      "projectId": "REV·EV-07",
-      "task": "Verify deterministic operation-count evidence.",
-      "status": "queued"
+      "id": "REV-EV-06",
+      "projectId": "REV·EV-06",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Verify candidate process/quality evidence attribution.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 49,
-      "projectId": "REV·EV-08",
-      "task": "Verify E4 baseline operation attribution and candidate filtering.",
-      "status": "queued"
+      "id": "REV-EV-07",
+      "projectId": "REV·EV-07",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Verify deterministic operation-count evidence.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 50,
-      "projectId": "REV·A-12",
-      "task": "Regenerate the Lab evaluation report against current Lab code and current evidence; do not reuse stale reports.",
-      "status": "queued"
+      "id": "REV-EV-08",
+      "projectId": "REV·EV-08",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Verify E4 baseline operation attribution and candidate filtering.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 51,
-      "projectId": "REV·A-13",
-      "task": "Add agent-level capability evaluation, routing coverage, no-silent-downgrade checks and calibrated ECI.",
-      "status": "queued"
+      "id": "REV-A-12",
+      "projectId": "REV·A-12",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Regenerate the Lab evaluation report against current Lab code and current evidence; do not reuse stale reports.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 52,
-      "projectId": "REV·A-14",
-      "task": "Add cross-agent knowledge-transfer validation with provenance-bound inputs, destination verification and rollback evidence.",
-      "status": "queued"
+      "id": "REV-A-13",
+      "projectId": "REV·A-13",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Add agent-level capability evaluation, routing coverage, no-silent-downgrade checks and calibrated ECI.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 53,
-      "projectId": "REV·A-15",
-      "task": "Complete lifecycle integration and fair capability comparison, updating requirements only on code and exact-SHA test evidence.",
-      "status": "queued"
+      "id": "REV-A-14",
+      "projectId": "REV·A-14",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Add cross-agent knowledge-transfer validation with provenance-bound inputs, destination verification and rollback evidence.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     },
     {
       "number": 54,
-      "projectId": "LAB·L1-01",
-      "task": "Implement whole-agent runtime adapters for both complete agents.",
-      "status": "in_progress"
-    },
-    {
-      "number": 55,
-      "projectId": "LAB·L1-02",
-      "task": "Execute reproducible paired benchmarks across all 20 capability categories with identical inputs, budgets, tools, evaluator and baselines.",
-      "status": "in_progress"
-    },
-    {
-      "number": 56,
-      "projectId": "LAB·L1-03",
-      "task": "Calibrate ECI only after minimum independent sample and validation requirements are met.",
-      "status": "in_progress"
-    },
-    {
-      "number": 57,
-      "projectId": "LAB·L1-04",
-      "task": "Publish category/aggregate scores, process/result scoring, sample sizes, baselines, methodology, confidence intervals and limitations.",
-      "status": "in_progress"
-    },
-    {
-      "number": 58,
-      "projectId": "LAB·L1-05",
-      "task": "Keep ECI unavailable when calibration evidence is missing, stale, mixed-baseline or invalid.",
-      "status": "in_progress"
-    },
-    {
-      "number": 59,
-      "projectId": "LAB·L2-01",
-      "task": "Independently validate MR0–MR3 registry, routing, adaptive optimization and no-silent-downgrade in both platforms.",
-      "status": "queued"
-    },
-    {
-      "number": 60,
-      "projectId": "LAB·L2-02",
-      "task": "Verify seven role contracts, permissions and distinct runtime responsibilities in Genesis and Reverse.",
-      "status": "queued"
-    },
-    {
-      "number": 61,
-      "projectId": "LAB·L2-03",
-      "task": "Exercise the real eight-stage lifecycle across the two platforms.",
-      "status": "queued"
-    },
-    {
-      "number": 62,
-      "projectId": "LAB·L2-04",
-      "task": "Verify receiver-validated handoffs, rejection/rework, timeouts, retries and fail-closed behavior through real interfaces.",
-      "status": "queued"
-    },
-    {
-      "number": 63,
-      "projectId": "LAB·L3-01",
-      "task": "Independently validate patches, knowledge, hypotheses, artifacts and research results at the receiving platform.",
-      "status": "in_progress"
-    },
-    {
-      "number": 64,
-      "projectId": "LAB·L3-02",
-      "task": "Verify source identity/revision, digest, schema, compatibility, dependencies, baseline/environment, semantics, security, tests, evaluator evidence and rollback.",
-      "status": "in_progress"
-    },
-    {
-      "number": 65,
-      "projectId": "LAB·L3-03",
-      "task": "Verify ACCEPTED, ACCEPTED_WITH_LIMITATIONS, REJECTED, NEEDS_REVIEW and receipt-backed ROLLED_BACK decisions.",
-      "status": "in_progress"
-    },
-    {
-      "number": 66,
-      "projectId": "LAB·L3-04",
-      "task": "Add negative tests for corruption, stale baseline, source substitution, incompatible schema, malicious artifacts, false claims, conflicts, failed tests and rollback.",
-      "status": "in_progress"
-    },
-    {
-      "number": 67,
-      "projectId": "LAB·L4-01",
-      "task": "Enforce the full Requirement → Design → Implementation → Test → CI → exact SHA → Artifact → Independent Validation → Final Status chain.",
-      "status": "in_progress"
-    },
-    {
-      "number": 68,
-      "projectId": "LAB·L4-02",
-      "task": "Detect missing, stale, mismatched, corrupted and fabricated evidence.",
-      "status": "in_progress"
-    },
-    {
-      "number": 69,
-      "projectId": "LAB·L4-03",
-      "task": "Bind evidence to repository, exact SHA, requirement/component IDs, artifact digest, test/CI IDs, provenance, timestamp, result and independent validation.",
-      "status": "in_progress"
-    },
-    {
-      "number": 70,
-      "projectId": "LAB·L4-04",
-      "task": "Prevent DONE without implementation, passing exact-SHA checks and required independent evidence.",
-      "status": "in_progress"
-    },
-    {
-      "number": 71,
-      "projectId": "LAB·L5-01",
-      "task": "Complete fresh exact-SHA verification for both Arena directions.",
-      "status": "in_progress"
-    },
-    {
-      "number": 72,
-      "projectId": "LAB·L5-02",
-      "task": "Require accepted results, receiver post-check receipts and matching target/result digests in both directions.",
-      "status": "in_progress"
-    },
-    {
-      "number": 73,
-      "projectId": "LAB·L5-03",
-      "task": "Run uninterrupted 72-hour GREEN monitor interval.",
-      "status": "in_progress"
-    },
-    {
-      "number": 74,
-      "projectId": "LAB·L5-04",
-      "task": "Keep `qualified_72h=false` until the full evidence window is independently verified.",
-      "status": "in_progress"
-    },
-    {
-      "number": 75,
-      "projectId": "LAB·L6-01",
-      "task": "Improve predictive planning on a held-out task family with separate-seed calibration and evaluation.",
-      "status": "queued"
-    },
-    {
-      "number": 76,
-      "projectId": "LAB·L6-02",
-      "task": "Measure cumulative improvement from prior experience across consecutive real-ledger runs on a new held-out task family.",
-      "status": "queued"
-    },
-    {
-      "number": 77,
-      "projectId": "LAB·L6-03",
-      "task": "Run and retain ACE failure-recovery drills, including interrupted experiment/finalization and ledger recovery.",
-      "status": "queued"
-    },
-    {
-      "number": 78,
-      "projectId": "LAB·L6-04",
-      "task": "Complete read-only Reverse reuse-boundary comparison for prediction, planning and evidence interfaces.",
-      "status": "queued"
-    },
-    {
-      "number": 79,
-      "projectId": "LAB·L6-05",
-      "task": "Only after independently demonstrated cumulative held-out improvement, define a read-only export format and risk assessment; production integration requires separate Owner decision.",
-      "status": "queued"
-    },
-    {
-      "number": 80,
-      "projectId": "INF·ecooorg/Aether",
-      "task": "Maintain the canonical Roadmap, this consolidated register, shared normative specifications, mirror integrity and publication evidence. — **in progress**",
-      "status": "in_progress"
-    },
-    {
-      "number": 81,
-      "projectId": "INF·ecooorg/Aether-data",
-      "task": "Retain private operational data and historical archives; maintain manifests, access boundaries and provenance. It is not an execution host and has no independent project task queue. — **in progress**",
-      "status": "in_progress"
+      "id": "REV-A-15",
+      "projectId": "REV·A-15",
+      "owner": "Aether_Reverse",
+      "projects": [
+        "Aether_Reverse"
+      ],
+      "task": "Complete lifecycle integration and fair capability comparison, updating requirements only on code and exact-SHA test evidence.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration"
     }
   ]
 }
