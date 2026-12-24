@@ -495,7 +495,6 @@
     "cycle_id": "2026-12-24-semver-adoption-owner-baseline",
     "version": "1.0.0",
     "date": "2026-12-24",
-    "bump": "major",
-    "note": "Owner-authorized SemVer adoption baseline; legacy cycle history retained unchanged."
+    "bump": "major"
   }
 ]
