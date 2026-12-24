@@ -54,7 +54,7 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     proposal_review_workflow = _read(root, ".github/workflows/gemini-proposal-review.yml")
     independent_audit = _read(root, "scripts/run_independent_ai_security_audit.py")
     independent_audit_workflow = _read(root, ".github/workflows/independent-ai-security-audit.yml")
-    versioning = _read(root, ".github/workflows/version-cycle.yml")
+    versioning = _read(root, ".github/workflows/versioning.yml")
     stage_b_gate = _read(root, "scripts/evaluate_stage_b_gate.py")
     dockerfile = _read(root, "sandbox/Dockerfile")
     workflow_text = "\n".join(
@@ -347,20 +347,28 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "limits_are_requested_not_runtime_verified",
         ),
     )
-    require(
-        "release-publication-after-verification",
-        versioning,
-        (
-            "needs: verify",
-            "contents: write",
-            "ruff check .",
-            "mypy",
-            "pytest",
-            # 2026-12-18: the write token reaches only a fast-forward push of the verified commit
-            "ref: ${{ github.sha }}",
-            "Release script changed files outside the version allowlist",
-            'test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"',
-        ),
+    version_validation_fragments = (
+        "VERSION",
+        "scripts/validate_version.py",
+        "python scripts/validate_version.py",
+        "contents: read",
+        "workflow_dispatch",
+    )
+    missing_version_validation = _contains(versioning, version_validation_fragments)
+    forbidden_version_mutation = [
+        item for item in ("contents: write", "git push", "git tag", "gh release",
+                          "release_version.py", "VERSION_CYCLE", "VERSION_CYCLES")
+        if item in versioning
+    ]
+    checks.append(
+        Check(
+            "canonical-version-validation-is-read-only",
+            not missing_version_validation and not forbidden_version_mutation,
+            "VERSION-only validator is read-only"
+            if not missing_version_validation and not forbidden_version_mutation
+            else "missing: " + ", ".join(missing_version_validation)
+            + ("; forbidden: " + ", ".join(forbidden_version_mutation) if forbidden_version_mutation else ""),
+        )
     )
     action_refs = re.findall(r"^\s*uses:\s*([^\s]+)", workflow_text, re.MULTILINE)
     unpinned_actions = [
