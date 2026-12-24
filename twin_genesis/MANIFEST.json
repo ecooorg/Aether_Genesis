@@ -391,9 +391,9 @@
       "sha256": "273e2c090e54fb7c758eef17c5955889577e1f6f96c0e5d3e1ba59a56528c001"
     },
     {
-      "bytes": 471,
+      "bytes": 1119,
       "path": "scripts/validate_version.py",
-      "sha256": "45b4b130c5f9227b85c56fbc0f37c1c33fb93681e0d2230bcd0047bf74f1b3b5"
+      "sha256": "f261f64b2fc28f0b2fec493288060c1f4c7209c2e55ee2e869e21ab727063715"
     },
     {
       "bytes": 70,
@@ -884,6 +884,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "7d9eb0bb51b445c386463e469450f967b8eb31f3",
-  "total_bytes": 1456546
+  "source_commit": "cb5cde3a5bb33d827b145417f3d7bab14045c920",
+  "total_bytes": 1457194
 }
