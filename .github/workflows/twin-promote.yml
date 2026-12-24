@@ -58,8 +58,11 @@ jobs:
         run: |
           set -euo pipefail
           proposal=$(find "$RUNNER_TEMP/intake" -path '*sei-proposals/*.json' -print -quit)
-          python scripts/twin_promote.py --proposal "$proposal" \
-            --static-verdict "$RUNNER_TEMP/lab/static.json" --behavior-verdict "$RUNNER_TEMP/lab/behavior.json"
+          code=0
+          result=$(python scripts/twin_promote.py --proposal "$proposal" \
+            --static-verdict "$RUNNER_TEMP/lab/static.json" --behavior-verdict "$RUNNER_TEMP/lab/behavior.json") || code=$?
+          echo "::notice title=promotion::$result"
+          exit "$code"
       - name: Commit the promoted twin
         run: |
           git config user.name "github-actions[bot]"
