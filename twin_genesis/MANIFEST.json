@@ -3,7 +3,7 @@
     {
       "bytes": 2054,
       "path": "AETHER_SYNC_LOCK.json",
-      "sha256": "1b5027d80dd727988e5f203945b3ddc731cef44d03fe42cb7d0048887349a70d"
+      "sha256": "9e7579423464be0f2013656ec59a10e6b9d4f14477b838333b2887d55a07eefa"
     },
     {
       "bytes": 46663,
@@ -889,6 +889,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "b2306ce0e8a305adb40a8588838b0ab939110ded",
+  "source_commit": "58258fd8c88dadd7fc2064170e5d68d885e141bb",
   "total_bytes": 1460764
 }
