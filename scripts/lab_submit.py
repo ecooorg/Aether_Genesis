@@ -359,6 +359,19 @@ def allocate(records: list[dict[str, Any]], count: int) -> dict[str, int]:
     return shares
 
 
+def solve(task: dict[str, Any], limit: int = 3) -> list[str]:
+    """Genesis's best answers to one published task, most trusted first.
+
+    This is the entry point of the Lab's evolution exam (``ops/siie`` in Aether_Lab): a twin is
+    judged by how early this list holds a correct program for hidden tasks. Keep the signature.
+    """
+    answers = [source_for(task["function"], e) for e in acquire(task)[:1]]
+    for produce in (lab_programs.programs, bottom_up):
+        answers += [src for _, src, _ in plan_programs({"task": task}, [], set(), limit, produce)]
+    answers += [src for _, src in plan({"task": task}, [], set(), limit)]
+    return list(dict.fromkeys(answers))[:limit]
+
+
 def forecast(records: list[dict[str, Any]], task_id: str) -> float:
     """Genesis's own acceptance forecast for the lab's self-model probe: Laplace rate of its judged
     candidates on the task."""
