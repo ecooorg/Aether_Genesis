@@ -60,7 +60,7 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
     assert manifest["canonical_source"]["mirror_repositories"] == manifest["repositories"]
     assert manifest["shared_core"]["version"] == "v8"
     assert manifest["shared_core"]["sha256"] == (
-        "2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36"
+        "43eac8deb0ec3a08ed08c298a031ccadaab0402d4c450c05339c9d4861561297"
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
@@ -106,8 +106,8 @@ def test_ai_only_documentation_entrypoint():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert not (ROOT / "README.md").exists()
     assert "AI-only development and documentation contract" in agents
-    assert "Owner evaluates project state" in agents
-    assert "only through conversations with AI assistants" in agents
+    assert "uses designated owner-facing artifacts" in agents
+    assert "directs work through AI assistants" in agents
     assert "AGENTS.md is the first and sole authoritative entry point" in agents
 
 
