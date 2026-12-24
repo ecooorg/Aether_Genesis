@@ -2,6 +2,8 @@
 
 ## Canonical version
 
+The SemVer adoption baseline for Aether_Genesis is `1.0.0` as of 2026-12-24. Earlier cycle records are retained as legacy history and are not retroactively reinterpreted.
+
 The root `VERSION` file is the sole source of the current repository version and follows SemVer 2.0.0. `pyproject.toml`, `src/aether_genesis/__init__.py`, and the final record in `VERSION_CYCLES.json` are derived metadata/history and must match it. Historical records before 2026-12-24 are retained without retroactive reinterpretation.
 
 ## Applying a version cycle
