@@ -29,9 +29,9 @@ import argparse
 import hashlib
 import itertools
 import json
+import os
 import sys
 import time
-import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -45,7 +45,6 @@ import lab_programs  # noqa: E402
 from aether_genesis.meta_learning import AdaptiveBudgetAllocator, StrategySummary  # noqa: E402
 from aether_genesis.skill_learning import SkillDefinition  # noqa: E402
 
-LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 PROJECT = "aether_genesis"
 MAX_DEPTH = 4
 INT_CALLS = {"len", "sum", "max", "min"}  # widened 2026-12-15; only calls the task allows are used
@@ -53,11 +52,19 @@ LIST_CALLS = {"sorted", "set", "list"}
 
 
 def fetch(name: str) -> bytes | None:
+    """Read one task/feedback file from the explicitly mounted private Lab store.
+
+    Missing configuration, missing files and path escapes fail closed. No public fallback exists.
+    """
+    root = os.environ.get("AETHER_LAB_LEDGER_DIR", "").strip()
+    if not root:
+        return None
     try:
-        with urllib.request.urlopen(LAB_RAW + name, timeout=60) as response:  # noqa: S310
-            data: bytes = response.read()
-            return data
-    except OSError:
+        base = Path(root).resolve()
+        candidate = (base / name).resolve()
+        candidate.relative_to(base)
+        return candidate.read_bytes() if candidate.is_file() else None
+    except (OSError, RuntimeError, ValueError):
         return None
 
 
@@ -437,6 +444,9 @@ def main() -> int:
     parser.add_argument("--project-sha", required=True)
     parser.add_argument("--count", type=int, default=4)
     args = parser.parse_args()
+    if fetch("tasks.json") is None:  # a green run that submits nothing hid this for days
+        print("Lab tasks.json is unreadable: check AETHER_LAB_LEDGER_DIR", file=sys.stderr)
+        return 1
     written = run(
         args.out, args.existing, args.project_sha, max(1, min(args.count, 12)), datetime.now(UTC)
     )

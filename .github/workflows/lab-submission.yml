@@ -2,7 +2,7 @@ name: Aether Lab submissions
 
 # Hourly: Genesis's mechanisms (call-chain search, M4 skill acquisition, M5 allocation) proposes candidates for the shared Aether_Lab tasks and
 # uploads them as the artifact lab-submissions, which the lab pulls read-only (Core C2: no data branches). Nothing is executed here (no
-# candidate, no baseline, no model output) and no secret is used. Each run dispatches the next one 60 minutes
+# candidate, no baseline, no model output). The only secret reads the private Lab store (tasks and verdicts). Each run dispatches the next one 60 minutes
 # after its slot, so the cadence is hourly; the 3-hourly cron only restarts a broken chain (GitHub runs schedules
 # unreliably), and a run it starts continues the hourly chain like any other.
 
@@ -42,6 +42,17 @@ jobs:
         with:
           ref: ${{ github.sha }}  # the code that runs is the code named by --project-sha
           persist-credentials: false
+      - name: Read the private Lab task and feedback store
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether-data
+          ref: main
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          path: .private-data
+          sparse-checkout: |
+            lab/lab-ledger
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -62,6 +73,7 @@ jobs:
       - name: Search (earlier submissions come from the newest lab-submissions-history artifact, else the Lab copy)
         env:
           GH_TOKEN: ${{ github.token }}
+          AETHER_LAB_LEDGER_DIR: ${{ github.workspace }}/.private-data/lab/lab-ledger
         run: |
           set -euo pipefail
           python scripts/fetch_artifact_store.py --name lab-submissions-history --out history --lab-path data/branches/Aether_Genesis/lab-submissions
