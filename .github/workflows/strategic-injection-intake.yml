@@ -1,11 +1,7 @@
 name: Strategic injection intake
 # Controlled canary: one explicit task per workflow run; queue chaining is opt-in.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/strategic-injections/SEI-BIDIRECTIONAL-*.json"
-      - ".github/workflows/strategic-injection-intake.yml"
+  # Automatic intake on package push is paused while twin generations are introduced.
   workflow_dispatch:
     inputs:
       package:

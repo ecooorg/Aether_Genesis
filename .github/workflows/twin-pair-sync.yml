@@ -1,16 +1,21 @@
 name: Twin pair sync
 
+# A twin lives for one week. This runs daily and does nothing until a generation is due;
+# then it rebases the twin's own changes onto the newest green parent commit.
 on:
-  push:
-    branches: [main]
   schedule:
-    - cron: "17 */6 * * *"
-  repository_dispatch:
-    types: [twin.snapshot.refresh]
+    - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Start a new generation now"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: twin-pair-sync
@@ -25,28 +30,47 @@ jobs:
         with:
           ref: main
           persist-credentials: true
+      - name: Find the newest green parent commits
+        id: green
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pair in own:Aether_Genesis:ci.yml peer:Aether_Reverse:aether_ci.yml; do
+            IFS=: read -r key repo workflow <<<"$pair"
+            sha=$(gh api "repos/ecooorg/$repo/actions/workflows/$workflow/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+            test "${#sha}" = 40
+            echo "$key=$sha" >>"$GITHUB_OUTPUT"
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.green.outputs.own }}
+          path: own-parent
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ecooorg/Aether_Reverse
-          ref: main
+          ref: ${{ steps.green.outputs.peer }}
           path: peer-reverse
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Rebuild and verify both canonical twins
-        run: python scripts/sync_twin_pair.py --peer-root peer-reverse
+      - name: Start due twin generations
+        env:
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: python scripts/sync_twin_pair.py --own-root own-parent --peer-root peer-reverse $FORCE
       - name: Compile both source-only twins
         run: |
           python -m compileall -q twin_genesis twin_revers
           find twin_genesis twin_revers -name __pycache__ -type d -prune -exec rm -rf {} +
-      - name: Commit updated twin snapshots
+      - name: Commit new generations
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add twin_genesis twin_revers
-          if git diff --cached --quiet; then echo "Twin pair unchanged."; exit 0; fi
-          git commit -m "twin: refresh canonical Genesis and Reverse snapshots [skip ci]"
+          if [ -d twin_generations ]; then git add twin_generations; fi
+          if git diff --cached --quiet; then echo "No generation due."; exit 0; fi
+          git commit -m "twin: start a new generation [skip ci]"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
