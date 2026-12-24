@@ -140,3 +140,6 @@ def test_retired_arena_target_metadata_is_archived() -> None:
     assert not (ROOT / "arena_target" / "APPLIED.json").exists()
     assert not (ROOT / "arena_target" / "MANIFEST.json").exists()
     assert "archive/superseded-docs/Aether_Genesis/arena_target/" in readme
+
+def test_release_notes_are_not_active_documents() -> None:
+    assert not (ROOT / "CHANGELOG.md").exists()
