@@ -21,6 +21,32 @@ dev = [
 
 [tool.hatch.version]
 path = "VERSION"
+pattern = '^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aether_genesis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["twin_revers", "twin_genesis"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/health_check.py" = ["E501", "I001", "UP017"]  # shared byte-identical copy of the Aether_Lab / Aether_Reverse health check
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/aether_genesis"]
