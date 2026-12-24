@@ -19,6 +19,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 | Security policy and Stage B gate | [AUTONOMOUS_SECURITY_GATES.md](AUTONOMOUS_SECURITY_GATES.md), [STAGE_B_AUTOMATED_GATE.md](STAGE_B_AUTOMATED_GATE.md) |
 | Independent security audit | [SECURITY_REVIEW_BRIEF.md](SECURITY_REVIEW_BRIEF.md), [INDEPENDENT_AI_SECURITY_AUDIT_TASK.md](INDEPENDENT_AI_SECURITY_AUDIT_TASK.md) |
 | Experiment queue and research controls | [EXPERIMENT_QUEUE.md](EXPERIMENT_QUEUE.md), [RESEARCH_CONTROLS.md](RESEARCH_CONTROLS.md) |
+| Idea generation and search on the Lab tasks | [IDEA_GENERATION.md](IDEA_GENERATION.md) |
 | Integration and reuse boundaries | [INTEGRATIONS.md](INTEGRATIONS.md), [REUSE_MAP.md](REUSE_MAP.md) |
 | Project profile and release process | [PROJECT_PROFILE.md](PROJECT_PROFILE.md), [RELEASE_PROCESS.md](RELEASE_PROCESS.md) |
 | Model routing | [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) |

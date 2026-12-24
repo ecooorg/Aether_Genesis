@@ -18,7 +18,8 @@
 Checked against code and live runs on 2026-12-24. The product version is in root `VERSION`.
 
 - Lab submissions run hourly with four search strategies (`scripts/lab_submit.py`): call chains, acquired skills, program templates with composable parts (`lab_programs.py`, `lab_ideas.py`) and bottom-up enumeration (`lab_bottom_up.py`). `solve(task)` is the entry point of Lab's evolution exam.
-- `src/aether_genesis/world_model.py` is an offline experiment. Nothing calls it and it was no better than simple rates for Genesis itself.
+- [IDEA_GENERATION.md](docs/IDEA_GENERATION.md) describes the search, what its results do not show, what was tried without benefit (world model, agreement between candidates, word cues) and the approved design that is not built.
+- A promotion of a twin is `pending` until Lab's post-check; `twin-post-check.yml` keeps or undoes it.
 - `LifecycleOrchestrator` in `src/aether_genesis/model_orchestration.py` executes the bounded eight-stage Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator flow using seven distinct injected role handlers. It verifies output digests at receiver boundaries, returns rejected work to Architect/Engineer within a bounded rework budget, requires Evaluator/final Critic profiles distinct from the Engineer profile, and ends at `AWAITING_EXTERNAL_ACCEPTANCE`; Coordinator cannot self-certify.
 - `src/aether_genesis/model_orchestration.py` implements provenance-validated immutable model profiles, deterministic capability/task-family routing, strict MR floor, budget/privacy/tool checks, seven 15-field role contracts, distinct injected role handlers and digest-bound handoffs. It is not provider-integrated: no measured production model profiles are registered, so real model selection and MR2 optimization are not claimed.
 - `src/aether_genesis/transfer_validation.py` validates receiver identity, source allowlist/revision, artifact integrity/schema/path safety, dependencies, baseline/environment, independent evaluator, test verdict, evidence and rollback snapshot; it appends a decision to the existing evidence ledger. It does not apply patches or perform rollback; ACCEPTED_WITH_LIMITATIONS and ROLLED_BACK transitions are not yet implemented.
@@ -40,7 +41,7 @@ Checked against code and live runs on 2026-12-24. The product version is in root
 
 **Priority:** P0. **Status:** in progress.
 
-- [ ] Extend Genesis `EvolutionEngine` to operate on complete project trees and both isolated `twin_genesis/` and `twin_revers/` copies.
+- [ ] Extend Genesis `EvolutionEngine` to operate on complete project trees and both isolated `twin_genesis/` and `twin_revers/` copies. The code exists (`evolve_project_tree`, called by `scripts/native_arena.py`); open: a candidate of its own that passes the exam.
 - [ ] Use the same substantive generation, validation, evaluation/Critic, selection, publication/application-gate, post-check and rollback pipeline for cross-evolution and any future self-target mode. Only target context, permissions and necessary adapters may differ.
 - [x] Keep the Genesis mechanism independent from Reverse; do not copy or merge Reverse's algorithm.
 - [ ] Keep all current trial writes confined to Owner-authorized isolated targets; never mutate either live core or `main`.
@@ -69,9 +70,17 @@ Checked against code and live runs on 2026-12-24. The product version is in root
 - [ ] Obtain the required independent AI security audit and second-model critique before any Stage B authorization request.
 - [ ] Keep the automated Stage B gate fail-closed; a GO record is required for the exact commit and worker image, followed by separate Owner authorization.
 
+### Package G4 — Idea generation of Genesis's own
+
+**Priority:** P1. **Status:** the search runs; the design below is not started. Details and rules: [IDEA_GENERATION.md](docs/IDEA_GENERATION.md).
+
+- [ ] Judge the search on task families published after it was written, against a random control.
+- [ ] Let Genesis notice by itself which part it is missing, from tasks where no combination passes the examples.
+- [ ] Population of ideas, the motive of widening options, sleep, invented task features, library learning: one at a time, each only if the previous one shows something.
+
 ## 5. Execution backlog
 
-The actionable backlog is the ordered set of unchecked tasks in Packages G1–G3. Do not create a second copy of those tasks elsewhere.
+The actionable backlog is the ordered set of unchecked tasks in Packages G1–G3; G4 runs beside them, because both agents are strengthened at the same time. Do not create a second copy of those tasks elsewhere.
 
 Execution order:
 1. Complete the G1 target-mode pipeline and its negative/rollback tests.
@@ -109,7 +118,7 @@ A Genesis package is accepted only when:
 
 - CI evidence is the newest `ci.yml` run on the exact SHA; it is not copied here.
 - Rehearsal of 2026-12-24: exam runs `51654648507` and `51655566645` (helpful, `IMPROVED`), `51655742287` and `51655885716` (harmful, `NOT_IMPROVED`), `51656383259` (second exam refused); promotion `51656506014`, rollback `51656685736`, promotion again `51656805059`.
-- The nine Gemini research proposals of 2026-12-23 are unreviewed: do not dispatch or apply them.
+- Gemini research proposals (twice a day, artifacts of `gemini-research.yml`) are not reviewed by the Owner or an assistant: do not dispatch or apply them.
 - G1–G3 stay open and Stage B stays NO-GO.
 - Earlier run-by-run entries are in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/NEXT_2026-12-24.md`. They are history, not instructions.
 

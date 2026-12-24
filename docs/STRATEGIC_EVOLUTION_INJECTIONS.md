@@ -1,6 +1,6 @@
 # Strategic Evolution Injections
 
-A strategic injection is an externally supplied proposal entering the lifecycle at Intake; it does not bypass hypothesis review, bounded implementation, technical verification, independent evaluation or promotion gates. See [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md). The current bidirectional intake runner remains proposal-only; its three-attempt limit and fail-closed behavior are unchanged. A green intake workflow is not a capability gain.
+A strategic injection is an externally supplied proposal entering the lifecycle at Intake; it does not bypass hypothesis review, bounded implementation, technical verification, independent evaluation or promotion gates. See [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md). The intake runner only makes proposals; its three-attempt limit and fail-closed behavior are unchanged. Judging, applying and undoing a candidate are later, separate gates. A green intake workflow is not a capability gain.
 
 
 ## Purpose
@@ -134,8 +134,11 @@ errors fail closed and remain recorded; they never count as improvements.
 
 The current task runner creates a bounded, hash-pinned candidate patch from one pinned
 Python source file. It does not edit either snapshot, execute candidate code, change live
-source, or promote anything. Candidate patches are inert proposals until Aether_Lab's
-independent evaluation and the existing governance gates have reviewed the exact candidate.
+source, or promote anything. A candidate is executed only in Aether_Lab's isolated behavior
+exam (Owner decision 2026-12-24). `twin-promote.yml` applies it to a twin only with both Lab
+verdicts for the exact trees, and `twin-post-check.yml` undoes the promotion unless Lab's
+post-check of the resulting twin passes within 48 hours. Live source is never touched.
+Automatic intake is paused; the Owner enables it.
 A green intake workflow means only that a task was processed and its result recorded; it is
 not evidence of quality gain or acceptance.
 

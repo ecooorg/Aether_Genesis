@@ -90,6 +90,8 @@ The deterministic evaluator is implemented in `scripts/evaluate_stage_b_gate.py`
 
 This is intentional fail-closed behavior. No agent may override a NO-GO decision or expand the policy envelope. It does not prevent continued development, static analysis, benign tests or bounded research planning. It prevents Stage B activation and arbitrary candidate-code execution.
 
+**One exception (Owner decision, 2026-12-24).** Twin candidates may be executed for evaluation only in Aether_Lab's `siie-behavior-evaluate.yml`, in disposable containers without network, secrets or write access. That is not Stage B: it opens no execution in this repository, touches no live agent, is no evidence for this gate, and leaves the decision NO-GO.
+
 ## Output
 
 The gate writes stage-b-gate.json with:
