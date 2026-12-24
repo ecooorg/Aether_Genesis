@@ -13,6 +13,9 @@ if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
 const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const lock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'));
 manifest.version = version;
+for (const lifecycle of ['prepare', 'prepack', 'postpack', 'prepublish', 'prepublishOnly']) {
+    delete manifest.scripts?.[lifecycle];
+}
 lock.version = version;
 lock.packages[''].version = version;
 

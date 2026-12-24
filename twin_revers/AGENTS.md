@@ -168,6 +168,8 @@ green and the report is written.
 
 
 
+
+
 ## AI-only development and documentation contract
 
 This project is developed and operated by AI agents. No human programmer, maintainer, reviewer, operator or documentation author participates in repository engineering. The Owner does not directly edit code or operate repository internals; the Owner directs work through AI assistants and uses designated owner-facing artifacts, including `AETHER_EXECUTION_REGISTER.md` and the Control Center, to inspect project state.
@@ -291,7 +293,7 @@ The owner works from GitHub's website on an Android tablet and has no local term
 
 Use SemVer 2.0.0 in the root `VERSION` file. Version changes are deliberate and are not tied to every documentation, test, or code commit. State-only workflow commits do not bump it.
 
-- The root `VERSION` file is the only current product-version source. `package.json`, `package-lock.json` and `server.json` must not contain a product `version` field. Runtime CLI/MCP code reads `VERSION` through the filesystem accessor; no source constant is maintained.
+- The root `VERSION` file is the only current product-version source. `package.json`, `package-lock.json` and `server.json` must not contain a product `version` field. Runtime CLI/MCP code reads `VERSION` through the filesystem accessor; `npm run pack` derives temporary staging metadata from `VERSION` for package artifacts. No source constant or committed secondary version field is maintained.
 - Apply MAJOR/MINOR/PATCH according to `VERSIONING_STANDARD.md`; never infer or automatically increment a version.
 - Do not leave a stale prerelease label after later steps shipped.
 - Capability tests read the expected product version directly from root `VERSION` and assert that package/service manifests do not define competing product versions.
