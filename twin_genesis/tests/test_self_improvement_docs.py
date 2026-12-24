@@ -148,7 +148,7 @@ def test_version_workflow_is_read_only_and_uses_root_version() -> None:
     workflow = (ROOT / ".github" / "workflows" / "versioning.yml").read_text(encoding="utf-8")
     project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     version = (ROOT / "VERSION").read_text(encoding="utf-8")
-    assert version == version.strip() + "\\n"
+    assert version == version.strip() + "\n"
     assert len(version.strip().split(".")) == 3
     assert "__version__" not in (ROOT / "src/aether_genesis/__init__.py").read_text(encoding="utf-8")
     assert "python scripts/validate_version.py" in workflow
