@@ -24,7 +24,6 @@ def test_release_cycle_updates_all_version_sources_once(tmp_path: Path) -> None:
     (tmp_path / "src/aether_genesis/__init__.py").write_text('__version__ = "0.1.0"\n')
     (tmp_path / "VERSION_CYCLE").write_text("cycle_id=cycle-test-001\nbump=patch\n")
     (tmp_path / "VERSION_CYCLES.json").write_text("[]\n")
-    (tmp_path / "CHANGELOG.md").write_text("# Changelog\n")
     subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
     subprocess.run(["git", "config", "user.email", "ci@example.invalid"], cwd=tmp_path, check=True)
     subprocess.run(["git", "config", "user.name", "CI"], cwd=tmp_path, check=True)
@@ -34,6 +33,7 @@ def test_release_cycle_updates_all_version_sources_once(tmp_path: Path) -> None:
     assert '__version__ = "0.1.1"' in (tmp_path / "src/aether_genesis/__init__.py").read_text()
     cycles = json.loads((tmp_path / "VERSION_CYCLES.json").read_text())
     assert cycles[0]["cycle_id"] == "cycle-test-001"
+    assert not (tmp_path / "CHANGELOG.md").exists()
     assert apply_cycle(tmp_path) is None
 
 
