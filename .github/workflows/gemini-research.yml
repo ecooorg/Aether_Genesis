@@ -17,8 +17,6 @@ on:
       - "tests/test_proposal_registry.py"
       - "src/aether_genesis/providers/**"
       - ".github/workflows/gemini-research.yml"
-      - "NEXT.md"
-      - "docs/OFFLINE_RESEARCH_LOOP.md"
 
 permissions:
   contents: read
