@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 46750,
+      "bytes": 46752,
       "path": "AGENTS.md",
-      "sha256": "2dd9fdf90546abe8999612be0372226da6726cffc32c70c698a4a278ce116889"
+      "sha256": "1b2732072129dcd51e1cf998737bcc11d4f003add607c889daf7ad0d366ecc96"
     },
     {
       "bytes": 1060,
@@ -884,6 +884,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "b9f7811480c131a78a85af9355d3e386be9eea76",
-  "total_bytes": 1457360
+  "source_commit": "cfa61c20d1c0a6e0f45603c9425d238fcab2564f",
+  "total_bytes": 1457362
 }
