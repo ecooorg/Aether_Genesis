@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.20] - 2026-12-24
+
+- Completed change cycle: `2026-12-24-documentation-archive-audit-r1`.
+
+
 ## [0.12.19] - 2026-12-23
 
 - Replaced the legacy arena target workflow with verified synchronization of both canonical twins; enabled the four-lane executor/target model while keeping live-source self-evolution disabled.
