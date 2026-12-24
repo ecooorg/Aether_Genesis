@@ -206,7 +206,7 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
     assert sync["canonical_source"]["mirror_repositories"] == sync["repositories"]
     assert sync["shared_core"]["version"] == "v8"
     assert sync["shared_core"]["sha256"] == (
-        "2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36"
+        "43eac8deb0ec3a08ed08c298a031ccadaab0402d4c450c05339c9d4861561297"
     )
     matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     for requirement in (f"SIS-{number:03d}" for number in range(1, 18)):
@@ -274,6 +274,8 @@ def test_current_evolution_authority_is_derived_from_runtime_files():
 def test_ai_only_documentation_contract_is_authoritative():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert "AI-only development and documentation contract" in agents
-    assert "Owner evaluates project state and directs development only through conversations with AI assistants" in agents
+    assert "uses designated owner-facing artifacts" in agents
+    assert "directs work through AI assistants" in agents
     assert "AGENTS.md is the first and sole authoritative entry point" in agents
-    assert "README.md MUST NOT duplicate" in agents
+    assert "README.md MAY provide concise navigation" in agents
+    assert "MUST NOT duplicate normative rules" in agents
