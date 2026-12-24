@@ -6,9 +6,14 @@
       "sha256": "4bd8f58e085e3d941e631e685c0769b7f9e83a0d4fcefe906352b98ed7eb203e"
     },
     {
-      "bytes": 72379,
+      "bytes": 2047,
+      "path": "AETHER_SYNC_LOCK.json",
+      "sha256": "80b14b01c5270d023cd9b151374e929dd583c028626284da575d14d303342778"
+    },
+    {
+      "bytes": 72294,
       "path": "AGENTS.md",
-      "sha256": "c1e9620c87e60eb7de3d32cc5920ec71ace6c766d2afd35d1a5e65c308e9f5b4"
+      "sha256": "d2043d1b20044247974af1071196f8df242bceffbcfc3b99e210417c9b605432"
     },
     {
       "bytes": 1060,
@@ -661,14 +666,14 @@
       "sha256": "ebfed5be953946d42b7f999a0b208fe9d8c08e67a354bf8f16aeb7dc01574cbd"
     },
     {
-      "bytes": 2321,
+      "bytes": 2149,
       "path": "docs/SELF_IMPROVEMENT_SYNC.json",
-      "sha256": "baeebdc77e1e2bd9e38fd59ee5d3382844224b6b95d92d10b8e8f0de4f326bf0"
+      "sha256": "b21c41564c74e27c5c64dea1888fedeab10256ed05d85a94b74934dfc9775060"
     },
     {
-      "bytes": 4708,
+      "bytes": 4960,
       "path": "docs/SELF_IMPROVEMENT_SYNC.md",
-      "sha256": "5ea60bdb7f0037503ddb80feefc541753f6e024a8905bcecb29aaf650ceb0ea4"
+      "sha256": "0f626e0d59cb48a844c8d5dcf6b7e29d8e5dc6678939428bdad96fd3a0ca4f1e"
     },
     {
       "bytes": 9033,
@@ -1511,9 +1516,9 @@
       "sha256": "72966f37714079b945d0a4e8bcd0185e299d95630229fb7e1f2c0b1efbeb7e1d"
     },
     {
-      "bytes": 12500,
+      "bytes": 12685,
       "path": "tests/aether/test_docs_budget.py",
-      "sha256": "19ebef16aaec500e17c59d8bfdc07d01bf91778ab13a31de25024bc631c3c372"
+      "sha256": "4d84f7b1754c9b3d22641ca4052073f4667542e5ecf8a0d0aed9c440432bb520"
     },
     {
       "bytes": 5972,
@@ -2334,6 +2339,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "9e4860b132acffce89b0c3e01e9a5b0746b66c3f",
-  "total_bytes": 4247360
+  "source_commit": "45bf501c8ba22d8cb30dad8c956d31d438a3cabd",
+  "total_bytes": 4249587
 }

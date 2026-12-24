@@ -1,9 +1,14 @@
 {
   "files": [
     {
-      "bytes": 46756,
+      "bytes": 2054,
+      "path": "AETHER_SYNC_LOCK.json",
+      "sha256": "a1c55615cd4ee4f358e6a91399a3ad8eeadc5239552ce1f131badd988d9aa411"
+    },
+    {
+      "bytes": 46663,
       "path": "AGENTS.md",
-      "sha256": "6fc5a105dc41764935dd17e26736b772b58ac73c161da4dd40ab538ca79cfb1a"
+      "sha256": "096c58010a5a38f61d5f383bc21c3794558566a665d63db88b34800e2f8e176a"
     },
     {
       "bytes": 1060,
@@ -156,14 +161,14 @@
       "sha256": "ebfed5be953946d42b7f999a0b208fe9d8c08e67a354bf8f16aeb7dc01574cbd"
     },
     {
-      "bytes": 2321,
+      "bytes": 2149,
       "path": "docs/SELF_IMPROVEMENT_SYNC.json",
-      "sha256": "baeebdc77e1e2bd9e38fd59ee5d3382844224b6b95d92d10b8e8f0de4f326bf0"
+      "sha256": "b21c41564c74e27c5c64dea1888fedeab10256ed05d85a94b74934dfc9775060"
     },
     {
-      "bytes": 4708,
+      "bytes": 4960,
       "path": "docs/SELF_IMPROVEMENT_SYNC.md",
-      "sha256": "5ea60bdb7f0037503ddb80feefc541753f6e024a8905bcecb29aaf650ceb0ea4"
+      "sha256": "0f626e0d59cb48a844c8d5dcf6b7e29d8e5dc6678939428bdad96fd3a0ca4f1e"
     },
     {
       "bytes": 9033,
@@ -811,9 +816,9 @@
       "sha256": "1b6383d2c567db9ad13742cdf9d0ed0923d71e1882640f74f9192e41f92607ec"
     },
     {
-      "bytes": 7350,
+      "bytes": 7535,
       "path": "tests/test_self_improvement_docs.py",
-      "sha256": "ccc4be78c6d031d6bd4d842975c899601aa38e0c3daa09cc60f9f60f981fc425"
+      "sha256": "ad3e3a296de4245e04ecc27e84c93168d4071c4faa83119d66af50170621cfbb"
     },
     {
       "bytes": 6777,
@@ -884,6 +889,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "184b8fffd5bd4588712655f4e34bbb5a0af4140f",
-  "total_bytes": 1458504
+  "source_commit": "d3143986d0764aeeb7152cc38d601e12ca8c4909",
+  "total_bytes": 1460730
 }

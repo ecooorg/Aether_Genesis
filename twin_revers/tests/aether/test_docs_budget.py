@@ -3,6 +3,7 @@
 The limits sit just above the current sizes. To add text to a document that is at its limit, first remove
 or condense older text in the same document (git history is the archive), then raise nothing.
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -180,13 +181,14 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
         "ecooorg/Aether_Lab",
         "ecooorg/Aether-data",
     ]
-    assert sync["schema_version"] == "1.1.0"
+    assert sync["schema_version"] == "1.2.0"
     assert sync["canonical_source"]["repository"] == "ecooorg/Aether"
     assert sync["canonical_source"]["mirror_repositories"] == sync["repositories"]
-    assert sync["shared_core"]["version"] == "v8"
-    assert sync["shared_core"]["sha256"] == (
-        "2464dfbdd8c65bb384f90728278bb1712d0a750bd7dbd77c2b45207cbd78ac82"
-    )
+    lock = json.loads((ROOT / "AETHER_SYNC_LOCK.json").read_text(encoding="utf-8"))
+    assert sync["shared_core"] == lock["shared_core"]
+    assert sync["ai_only_contract"] == lock["ai_only_contract"]
+    for relative, digest in lock["files"].items():
+        assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
     matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     for requirement in (f"SIS-{number:03d}" for number in range(1, 18)):
         assert requirement in matrix
