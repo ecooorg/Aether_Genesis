@@ -103,10 +103,14 @@ def test_task_ids_have_one_ledger_in_next_md():
 
 
 def test_package_lock_root_version_matches_package_version():
+    canonical = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
-    assert lock["version"] == package["version"]
-    assert lock["packages"][""]["version"] == package["version"]
+    server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
+    assert package["version"] == canonical
+    assert lock["version"] == canonical
+    assert lock["packages"][""]["version"] == canonical
+    assert server["version"] == canonical
 
 
 def test_cg13_type_check_stays_pending_until_full_evidence():
@@ -181,7 +185,7 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
     assert sync["canonical_source"]["mirror_repositories"] == sync["repositories"]
     assert sync["shared_core"]["version"] == "v8"
     assert sync["shared_core"]["sha256"] == (
-        "ac99ef5ded57f96b8c869c79ad8ac6868283fd9d365b6d6aeadd6c28850dd899"
+        "8c63eabaf12f9c6eafa923f11054312d68edf72ae1a7fbcd3326d4265fb73fcc"
     )
     matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     for requirement in (f"SIS-{number:03d}" for number in range(1, 18)):
