@@ -30,7 +30,8 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | GROUND and TRACE contracts | [AETHER_GROUNDING_SPEC.md](AETHER_GROUNDING_SPEC.md), [AETHER_GROUNDING_DECISIONS.md](AETHER_GROUNDING_DECISIONS.md), [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md), [AETHER_TRACE_DECISIONS.md](AETHER_TRACE_DECISIONS.md), [AETHER_TRACE_SCORECARD.md](AETHER_TRACE_SCORECARD.md) |
 | Self-improvement specifications | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md), [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md), [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md), [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md), [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md), [DOCUMENTATION_COMPLIANCE.md](DOCUMENTATION_COMPLIANCE.md), [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json) |
 | Traceability and synchronization | [SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md](SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md), [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
-| Generated evidence payloads (not prose docs) | [SEI-BIDIRECTIONAL-2026-12-21-TEST02.md](../../docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md), [SEI-REVERSE-2026-12-21-TEST01.md](../../docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md) |
 | Historical archive | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` (non-authoritative) |
+
+Generated Markdown renderings of dated injection packages are archived privately; machine-readable package JSON, state and result records remain in active intake paths.
 
 Last reviewed against product version **4.175.0**.

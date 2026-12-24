@@ -6,6 +6,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 |---|---|
 | Agent instructions and project rules | [AGENTS.md](../AGENTS.md) |
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Accepted architecture decisions | [decisions/0001-project-foundation.md](decisions/0001-project-foundation.md), [decisions/0002-rootless-worker.md](decisions/0002-rootless-worker.md) |
 | Local execution queue | [NEXT.md](../NEXT.md) |
 | Normative self-improvement architecture and lifecycle | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md), [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md) |
 | Threat model and governance | [THREAT_MODEL.md](THREAT_MODEL.md), [SAFETY_AND_GOVERNANCE.md](SAFETY_AND_GOVERNANCE.md) |

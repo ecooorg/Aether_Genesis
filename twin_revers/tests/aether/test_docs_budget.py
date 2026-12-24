@@ -62,13 +62,10 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
         relative = f"docs/{path.name}"
         assert path.name in index or path.name == "INDEX.md", f"{relative} is not listed in docs/INDEX.md"
         assert relative in LIMITS or path.name == "INDEX.md", f"{relative} has no size limit in test_docs_budget.py"
-    # Large generated strategic-injection records are evidence payloads, not prose documentation;
-    # preserve them without applying the prose-document byte budget.
+    # Generated Markdown renderings are redundant with machine-readable package JSON;
+    # preserve the JSON intake/state/results, but keep generated prose out of the active docs tree.
     nested = {p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").rglob("*.md") if p.parent != ROOT / "docs"}
-    assert nested <= {
-        "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md",
-        "docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md",
-    }, nested
+    assert not nested, f"Generated Markdown payloads must be archived privately: {nested}"
 
 
 def test_changelog_has_one_short_entry_per_version_and_only_4x():

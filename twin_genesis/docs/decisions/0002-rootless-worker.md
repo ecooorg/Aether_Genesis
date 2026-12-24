@@ -32,8 +32,8 @@ version and resource limits.
 
 - The backend fails closed when Docker is missing, the host is not Linux, the
   daemon is not rootless or the image is not digest-pinned.
-- The backend does not pull or build images. An operator must provision and verify
-  a trusted image digest separately.
+- The backend does not pull or build images. The deployment pipeline must provision and verify
+  a trusted image digest separately under the Owner-authorized policy.
 - Rootless Docker still shares the host kernel. A disposable micro-VM is required
   where the threat model demands a stronger kernel boundary.
 - Real host integration verifies cgroup v2 memory/CPU/PID limits, read-only root and
