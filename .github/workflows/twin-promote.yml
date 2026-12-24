@@ -55,6 +55,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Apply the candidate to its twin
+        id: apply
         run: |
           set -euo pipefail
           proposal=$(find "$RUNNER_TEMP/intake" -path '*sei-proposals/*.json' -print -quit)
@@ -62,8 +63,12 @@ jobs:
           result=$(python scripts/twin_promote.py --proposal "$proposal" \
             --static-verdict "$RUNNER_TEMP/lab/static.json" --behavior-verdict "$RUNNER_TEMP/lab/behavior.json") || code=$?
           echo "::notice title=promotion::$result"
-          exit "$code"
+          # 2 = refused by the gate: a correct answer, not a defect of this workflow
+          if [ "$code" = 2 ]; then echo "promoted=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$code" = 0 ] || exit "$code"
+          echo "promoted=true" >> "$GITHUB_OUTPUT"
       - name: Commit the promoted twin
+        if: steps.apply.outputs.promoted == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

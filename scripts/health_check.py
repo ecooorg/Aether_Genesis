@@ -242,6 +242,22 @@ def read_runs(repo: str, since: str, workflow_file: str | None = None) -> list[d
     return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
+def current_workflows(repo: str) -> set[int]:
+    """Ids of the workflows that exist now; empty when the list cannot be read (then every run is judged)."""
+    try:
+        out = gh(
+            [
+                "--paginate",
+                f"repos/{repo}/actions/workflows?per_page=100",
+                "--jq",
+                ".workflows[].id",
+            ]
+        )
+        return {int(line) for line in out.split()}
+    except (RuntimeError, ValueError):
+        return set()
+
+
 def commit_time(repo: str, branch: str) -> str | None:
     try:
         return (
@@ -380,7 +396,9 @@ def run(
         return [
             check("github: the run list of this repository", False, f"could not be read: {exc}")
         ], "none"
-    checks += evaluate_red(runs, set(config.get("ignore_red", [])))
+    current = current_workflows(repo)  # a deleted workflow cannot turn green again
+    judged = [run for run in runs if not current or run.get("workflow_id") in current]
+    checks += evaluate_red(judged, set(config.get("ignore_red", [])))
     checks += evaluate_liveness(runs, config.get("liveness", []), now)
     notes = []
     for rule in config.get("branches", []):
