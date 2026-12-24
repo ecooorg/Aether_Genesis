@@ -34,6 +34,8 @@ import re
 from collections.abc import Callable, Iterator
 from typing import Any
 
+import lab_ideas
+
 Candidate = tuple[str, Callable[[list[int]], Any]]
 
 SPEED_NODES = (
@@ -775,8 +777,12 @@ SOLVE_SCHEMAS: dict[str, Callable[..., Iterator[Candidate]]] = {
     "balanced": balanced_programs,
     "distinct-windows": distinct_window_programs,
     "zigzag": zigzag_programs,
+    "idea-parts": lab_ideas.idea_programs,
 }
-PARAMETRIC = {"run", "pairs", "subsequence", "subarray", "balanced", "distinct-windows", "zigzag"}
+PARAMETRIC = {
+    "run", "pairs", "subsequence", "subarray", "balanced", "distinct-windows", "zigzag",
+    "idea-parts",
+}
 
 
 def programs(task: dict[str, Any]) -> Iterator[tuple[str, Candidate]]:
