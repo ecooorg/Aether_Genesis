@@ -1,11 +1,11 @@
 {
  "born": 12,
- "number": 1,
+ "number": 2,
  "population": [
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -14,7 +14,7 @@
   {
    "a": "_skill",
    "b": "acquire",
-   "energy": 1.0,
+   "energy": 0.38,
    "id": "g2",
    "move": "add",
    "path": "scripts/lab_submit.py",
@@ -23,7 +23,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -32,7 +32,7 @@
   {
    "a": "run",
    "b": "run",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g4",
    "move": "combine",
    "path": "scripts/lab_ideas.py",
@@ -41,7 +41,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -50,7 +50,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -59,7 +59,7 @@
   {
    "a": "Node",
    "b": "walks",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g7",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -68,7 +68,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g8",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -77,7 +77,7 @@
   {
    "a": "chain_of",
    "b": "source_for",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g9",
    "move": "order",
    "path": "scripts/lab_submit.py",
@@ -86,16 +86,16 @@
   {
    "a": "_merge",
    "b": "walks",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g10",
    "move": "replace",
    "path": "scripts/lab_bottom_up.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -104,7 +104,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
