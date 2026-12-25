@@ -2,20 +2,13 @@
   "repo": "ecooorg/Aether_Genesis",
   "owner_mention": "ecooorg",
   "window_hours": 26,
-  "liveness": [
-    {
-      "workflow": "Aether Lab submissions",
-      "max_age_min": 180
-    }
-  ],
+  "liveness": [],
   "branches": [],
   "ignore_red": [
     "Independent AI Security Audit",
     ".github/workflows/rootless-docker-integration.yml",
     "Validate and apply owner-defined version cycles"
   ],
-  "peers": [
-    "ecooorg/Aether_Lab"
-  ],
+  "peers": [],
   "peer_max_age_min": 400
 }

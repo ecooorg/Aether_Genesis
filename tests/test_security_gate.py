@@ -108,56 +108,6 @@ gh attestation verify
     )
     _write(
         root,
-        ".github/workflows/development-evolution.yml",
-        """
-scripts/build_stage_a_evidence_manifest.py
-attest-stage-a-evidence
-attestations: write
-id-token: write
-artifact-metadata: write
-actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
-gh attestation verify
-uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-""",
-    )
-    _write(
-        root,
-        ".github/workflows/gemini-research.yml",
-        """
-permissions:
-  contents: read
-persist-credentials: false
-""",
-    )
-    _write(
-        root,
-        ".github/workflows/gemini-research.yml",
-        """
-permissions:
-  contents: read
-persist-credentials: false
-attest-proposal-evidence
-history.json
-actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
-subject-path:
-LEDGER
-uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-""",
-    )
-    _write(
-        root,
-        ".github/workflows/gemini-proposal-review.yml",
-        """
-workflow_run:
-INDEPENDENT_REVIEW_MODEL_CASCADE
-ai-model:
-reviewer_reference
-gh attestation verify
-uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-""",
-    )
-    _write(
-        root,
         "scripts/review_gemini_proposal.py",
         """
 ai-model:

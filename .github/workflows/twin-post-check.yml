@@ -2,11 +2,8 @@ name: Twin post-check
 
 # Keeps a promotion only after Lab has checked the resulting twin (scripts/twin_post_check.py); undoes it when the
 # check fails or does not arrive within 48 hours. Candidate code is not executed here.
+# No automatic trigger since 2026-12-25: the twin experiment (or a person) starts it.
 on:
-  workflow_run:
-    workflows: ["Aether Lab submissions"]  # the hourly run that reliably starts
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:

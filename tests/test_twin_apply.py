@@ -102,11 +102,6 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
     assert (twin / "m/a.py").read_text().splitlines() == ["PRIOR = 1"]
 
 
-def test_legacy_twin_apply_workflow_is_retired_and_inert():
-    workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "twin-apply.yml"
-    workflow = workflow_path.read_text(encoding="utf-8")
-    assert "RETIRED" in workflow
-    assert "workflow_dispatch" in workflow
-    assert "arena_target" in workflow
-    assert "rollback_tree" not in workflow
-    assert "apply_tree_candidate.py" not in workflow
+def test_legacy_twin_apply_workflow_is_archived():
+    workflows = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+    assert not (workflows / "twin-apply.yml").exists()

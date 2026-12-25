@@ -41,7 +41,7 @@ The refiner is trusted orchestration code. This baseline does not ask Gemini to 
 
 ## ACE curriculum interchange
 
-`AceCurriculumAdapter` imports only a bounded JSON curriculum export pinned to `ecooorg/Cognitive_Lab` and an immutable source commit. It records source and suite digests without importing predecessor code. `split_cases()` creates deterministic input-disjoint train and holdout partitions. The holdout is public, not secret: do not use it for acquisition or refinement, and do not describe it as an independent hidden evaluator. See [Research Controls](RESEARCH_CONTROLS.md).
+`AceCurriculumAdapter` imports only a bounded JSON curriculum export pinned to `ecooorg/Cognitive_Lab` and an immutable source commit. It records source and suite digests without importing predecessor code. `split_cases()` creates deterministic input-disjoint train and holdout partitions. The holdout is public, not secret: do not use it for acquisition or refinement, and do not describe it as an independent hidden evaluator.
 
 
 ## Executed ACE transfer harness

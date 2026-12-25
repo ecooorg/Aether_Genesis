@@ -154,6 +154,10 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Genesis implementation status local.
 
+### Current program (Owner decision, 2026-12-25)
+
+The only active program is the twin experiment: [TWIN_EXPERIMENT.md](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md). It overrides any older passage below. All earlier research programs and automatic processes are retired; their workflows and documents are archived in `ecooorg/Aether-data`. Do not restart them.
+
 ## Shared competitive objective
 
 **What is being researched (Owner decision, 2026-12-24).** The subject is motivation, initiative and pseudo-consciousness arising inside the agents: an agent that notices, asks and proposes by itself, an idea generator. Self-improvement is the way to test and develop this: an idea counts when it survives independent evaluation and makes the agent better. The project does not create or train a self-improving language model, and the agents do not compete with external models. Agents propose; external models may implement what they propose. Only functional signs are claimed (choices of the agent's own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an external model or an assistant is labelled as such and is not credited to the agent.
@@ -164,8 +168,8 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 ### Project notes on Core C2 and C3
 
-- C2 in Aether Genesis (current data layout): `main` is the only permanent branch. Genesis runtime state and local working data stay in this repository; candidate and population workflow artifacts are produced by Genesis Actions. `scripts/fetch_artifact_store.py` first restores the newest unexpired artifact from this repository and falls back only to the public Genesis shadow-population copy at `Aether_Lab/data/evolution/genesis/`. Public Aether_Lab retains that shadow population and its manifest, not the Lab evidence ledger. Lab/ACE ledgers, archived workflow artifacts, branch copies, slices, workflow logs and chat exports live in private `ecooorg/Aether-data`; authorized Lab workflows access operational stores through `ops/store.py`. Genesis does not read the private Lab ledger through a public raw URL. `lab-submission.yml` reads `lab/lab-ledger/` read-only by authenticated sparse checkout with `ECOOORG_DATA_TOKEN`, and `scripts/lab_submit.py` takes it only from `AETHER_LAB_LEDGER_DIR`; without it the run fails. Private artifact/log/slice retention follows the shared path-specific policy; do not delete or trim other data.
-- C3 in Aether Genesis: the `ecooorg` account has 2,000 included Actions minutes per month for private repositories (public repositories on standard runners are free, but the rules apply to every repository so workflows stay portable). Chains and scheduled workflows exit early when there is nothing to do. Slot timing comes from the Cloudflare worker `ecooorg-scheduler` (`workflow_dispatch` with `trigger=external`).
+- C2 in Aether Genesis: `main` is the only permanent branch; private data, logs and archives live in `ecooorg/Aether-data`. Do not delete or trim data.
+- C3 in Aether Genesis: workflows run on push for checks; the twin chain is started by hand until the automatic loop exists.
 - The Shared Core is checked by `.github/scripts/agents-core-check.mjs` in `ci.yml`. Do not edit the text between the Shared Core markers without the Owner's approval. `scripts/security_gate.py` also requires the phrases "independent AI security audit", "second-model critique" and "automated launch gate" in this file or in `docs/SAFETY_AND_GOVERNANCE.md`.
 
 ### Mission and operating model
@@ -179,11 +183,9 @@ Related repositories:
 
 Genesis must remain independently buildable and must not acquire runtime dependencies on the other research platform or Lab by assumption. Cross-repository work is permitted only within the Owner-authorized scope of the current task.
 
-### Shared proving ground: `ecooorg/Aether_Lab`
+### Aether_Lab
 
-Owner decision 2026-12-14: Aether_Lab is the neutral proving ground shared by Aether_Genesis and Aether_Reverse. Genesis may submit candidates to it in the `lab-submission@1` format and may read its `lab-evidence@1` records. This adds no runtime dependency: Genesis must still build, test and run without the lab, and lab evidence is an untrusted input to Genesis's own evaluation, never a promotion or launch authorization. The lab's trust policy refuses to execute model-generated Genesis candidates until the automated Stage B gate records GO for the exact commit; Genesis must not work around that, and no Genesis secret is sent to the lab.
-
-Current Stage B policy: shadow execution is disabled. The automated gate is a fail-closed prerequisite, not blanket authorization; the current gate state is NO-GO. No Stage B shadow task, planning run or submission may execute until the exact commit has a verified GO record and the Owner separately authorizes the corresponding project configuration change. Executing model-generated code stays forbidden in the lab until the gate record for the exact commit is used to widen the `config/projects.json` entry (a separate change). Constant mutation (`scripts/lab_programs.py: mutated`) and search depth 4 widen the search without executing generated text.
+Aether_Lab judges the twin candidates and checks promoted twins (`docs/ARENA.md` in Aether_Lab). Stage B shadow execution is disabled and the current gate state is NO-GO: live agents are not changed and candidate code runs only in the Lab exam. Submissions to Lab research rounds are retired.
 
 ### First steps
 
@@ -191,7 +193,7 @@ Before changing code:
 1. Read this `AGENTS.md` first. It is the sole agent instruction entry point.
 2. Inspect the current `main` SHA, source code, configuration, workflow definitions, schemas and tests before interpreting any status claim.
 3. Use `docs/INDEX.md` only to locate a unique technical contract; it is navigation, not an authority source.
-4. Use root `NEXT.md` as the sole local execution queue and `docs/EXPERIMENT_QUEUE.md` only for the event-sourced queue's technical semantics. The central Aether Roadmap is the sole cross-project milestone plan. Neither planning source proves implementation; code, tests, workflows and exact-SHA evidence do.
+4. Use root `NEXT.md` as the sole local execution queue. The central Aether Roadmap is the sole cross-project milestone plan. Neither planning source proves implementation; code, tests, workflows and exact-SHA evidence do.
 5. For a specialized change, inspect the implementation and its tests first; consult a focused specification only where the contract cannot be derived from code.
 
 ### Self-improvement documentation
@@ -271,18 +273,14 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 
 ### Focused references
 
-- Current experiment candidates and research controls: `docs/EXPERIMENT_QUEUE.md`, `docs/RESEARCH_CONTROLS.md`
 - Architecture and trust zones: `docs/ARCHITECTURE.md`
 - Threats and residual risks: `docs/THREAT_MODEL.md`
 - Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
 - Human-free Stage B launch gate: `docs/STAGE_B_AUTOMATED_GATE.md`
 - Local execution queue: root `NEXT.md`; implementation state: code, configuration, workflows, tests and exact-SHA CI/evidence.
 - Evidence and evaluation contracts: `docs/EVIDENCE_AND_EVALUATION.md`
-- Offline research loop and its limitations: `docs/OFFLINE_RESEARCH_LOOP.md`
 - Declarative skill learning, refinement and transfer limits: `docs/LEARNING_AND_TRANSFER.md`
 - Strategy comparison, meta-learning and adaptive-budget limits: `docs/META_LEARNING.md`
-- Read-only predecessor integration and reviewed component staging: `docs/INTEGRATIONS.md`
-- Event-sourced experiment queue and at-least-once execution limits: `docs/EXPERIMENT_QUEUE.md`
 - Gemini ten-key rotation, model cascades and API budgets: `docs/MODEL_PROVIDERS.md`
 - Locale and repository conventions: `docs/PROJECT_PROFILE.md`
 - Version automation: `docs/RELEASE_PROCESS.md`

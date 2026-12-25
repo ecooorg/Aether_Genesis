@@ -43,15 +43,12 @@ def test_author_report_fails_closed_without_lab_evaluator_provenance(monkeypatch
         native_arena._evaluator_evidence(MissingProvenance())
 
 
-def test_legacy_arena_workflow_is_retired_and_siie_intake_is_inert():
+def test_legacy_arena_workflow_is_archived_and_siie_intake_is_inert():
     root = Path(__file__).resolve().parents[1]
-    legacy = (root / ".github" / "workflows" / "arena-patch.yml").read_text(encoding="utf-8")
     intake = (
         root / ".github" / "workflows" / "strategic-injection-intake.yml"
     ).read_text(encoding="utf-8")
-    assert "RETIRED" in legacy
-    assert "workflow_dispatch" in legacy
-    assert "arena_target" in legacy
+    assert not (root / ".github" / "workflows" / "arena-patch.yml").exists()
     assert "candidate code is never executed" in intake or "candidate_executed" in intake
     assert "scripts/arena_patch.py task" in intake
     assert "scripts/siie/apply_tree_candidate.py" in intake

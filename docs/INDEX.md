@@ -14,13 +14,11 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 | Provider adapters and budgets | [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) |
 | Meta-learning experiments | [META_LEARNING.md](META_LEARNING.md) |
 | Declarative skill learning and transfer | [LEARNING_AND_TRANSFER.md](LEARNING_AND_TRANSFER.md) |
-| Offline research loop | [OFFLINE_RESEARCH_LOOP.md](OFFLINE_RESEARCH_LOOP.md) |
 | Strategic proposals (non-normative) | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
 | Security policy and Stage B gate | [AUTONOMOUS_SECURITY_GATES.md](AUTONOMOUS_SECURITY_GATES.md), [STAGE_B_AUTOMATED_GATE.md](STAGE_B_AUTOMATED_GATE.md) |
 | Independent security audit | [SECURITY_REVIEW_BRIEF.md](SECURITY_REVIEW_BRIEF.md), [INDEPENDENT_AI_SECURITY_AUDIT_TASK.md](INDEPENDENT_AI_SECURITY_AUDIT_TASK.md) |
-| Experiment queue and research controls | [EXPERIMENT_QUEUE.md](EXPERIMENT_QUEUE.md), [RESEARCH_CONTROLS.md](RESEARCH_CONTROLS.md) |
 | Idea generation and search on the Lab tasks | [IDEA_GENERATION.md](IDEA_GENERATION.md) |
-| Integration and reuse boundaries | [INTEGRATIONS.md](INTEGRATIONS.md), [REUSE_MAP.md](REUSE_MAP.md) |
+| Integration and reuse boundaries | [REUSE_MAP.md](REUSE_MAP.md) |
 | Project profile and release process | [PROJECT_PROFILE.md](PROJECT_PROFILE.md), [RELEASE_PROCESS.md](RELEASE_PROCESS.md) |
 | Model routing | [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) |
 | Agent roles | [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) |
@@ -44,3 +42,5 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 ## Cross-project strategy
 
 - [Aether Development Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) — canonical cross-project milestones and dependencies.
+
+**Current program (Owner decision, 2026-12-25):** only the [twin experiment](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md) is active; other research topics in this index describe code that stays but is not run.

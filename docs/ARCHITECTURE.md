@@ -79,12 +79,9 @@ Specialized technical contracts own their respective details:
 | Area | Technical contract |
 |---|---|
 | Evidence ledger, artifact provenance and evaluation | [EVIDENCE_AND_EVALUATION.md](EVIDENCE_AND_EVALUATION.md) |
-| Offline observation, goals, hypotheses and research loop | [OFFLINE_RESEARCH_LOOP.md](OFFLINE_RESEARCH_LOOP.md) |
 | Provider adapters, model profiles and request boundaries | [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) |
 | Declarative skill learning and transfer | [LEARNING_AND_TRANSFER.md](LEARNING_AND_TRANSFER.md) |
 | Strategy experiments and meta-learning | [META_LEARNING.md](META_LEARNING.md) |
-| Read-only predecessor integrations and import staging | [INTEGRATIONS.md](INTEGRATIONS.md) |
-| Durable event-sourced experiment queue | [EXPERIMENT_QUEUE.md](EXPERIMENT_QUEUE.md) |
 | Candidate execution and security gates | [AUTONOMOUS_SECURITY_GATES.md](AUTONOMOUS_SECURITY_GATES.md) |
 
 These documents define bounded technical contracts; none is a second roadmap, task queue or implementation-status ledger.

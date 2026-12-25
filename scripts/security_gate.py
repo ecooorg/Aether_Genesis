@@ -24,6 +24,16 @@ class Check:
     detail: str
 
 
+# Archived by Owner decision 2026-12-25; bringing one back needs its controls back in this gate.
+RETIRED_WORKFLOWS = (
+    "development-evolution.yml",
+    "gemini-research.yml",
+    "gemini-proposal-review.yml",
+    "gemini-code-proposal.yml",
+    "gemini-candidate-review.yml",
+)
+
+
 def _read(root: Path, relative: str) -> str:
     try:
         return (root / relative).read_text(encoding="utf-8")
@@ -45,13 +55,9 @@ def evaluate_repository(root: Path) -> dict[str, object]:
     evidence_tests = _read(root, "tests/test_evidence.py")
     ci = _read(root, ".github/workflows/ci.yml")
     rootless = _read(root, ".github/workflows/rootless-docker-integration.yml")
-    gemini = _read(root, ".github/workflows/gemini-research.yml")
-    development = _read(root, ".github/workflows/development-evolution.yml")
     agents = _read(root, "AGENTS.md")
     safety = _read(root, "docs/SAFETY_AND_GOVERNANCE.md")
     candidate_validator = _read(root, "scripts/validate_gemini_candidate.py")
-    proposal_review = _read(root, "scripts/review_gemini_proposal.py")
-    proposal_review_workflow = _read(root, ".github/workflows/gemini-proposal-review.yml")
     independent_audit = _read(root, "scripts/run_independent_ai_security_audit.py")
     independent_audit_workflow = _read(root, ".github/workflows/independent-ai-security-audit.yml")
     versioning = _read(root, ".github/workflows/versioning.yml")
@@ -104,19 +110,6 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
             "gh attestation verify",
             "attest-security-review",
-        ),
-    )
-    require(
-        "signed-stage-a-ledger-evidence",
-        development,
-        (
-            "scripts/build_stage_a_evidence_manifest.py",
-            "attest-stage-a-evidence",
-            "attestations: write",
-            "id-token: write",
-            "artifact-metadata: write",
-            "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
-            "gh attestation verify",
         ),
     )
     require(
@@ -210,6 +203,14 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "stop_lane(",
         ),
     )
+    retired = [name for name in RETIRED_WORKFLOWS if (root / ".github/workflows" / name).exists()]
+    checks.append(
+        Check(
+            "retired-workflows-absent",
+            not retired,
+            "forbidden controls absent" if not retired else "present: " + ", ".join(retired),
+        )
+    )
     require("execution-default-off", sandbox, ("enabled: bool = False",))
     forbid(
         "no-model-secrets-in-worker-adapter",
@@ -219,14 +220,6 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "OPENAI_API_KEY",
             "GITHUB_TOKEN",
             "secrets.",
-        ),
-    )
-    require(
-        "model-proposals-not-executed",
-        gemini,
-        (
-            "persist-credentials: false",
-            "contents: read",
         ),
     )
     forbid(
@@ -286,28 +279,6 @@ def evaluate_repository(root: Path) -> dict[str, object]:
             "hmac.new",
             "AETHER_REQUIRE_SIGNED_CHECKPOINTS",
             "checkpoint signature mismatch",
-        ),
-    )
-    require(
-        "proposal-evidence-external-attestation",
-        gemini,
-        (
-            "attest-proposal-evidence",
-            "history.json",
-            "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
-            "subject-path:",
-            "LEDGER",
-        ),
-    )
-    require(
-        "independent-ai-proposal-review",
-        proposal_review + proposal_review_workflow,
-        (
-            "workflow_run:",
-            "INDEPENDENT_REVIEW_MODEL_CASCADE",
-            "ai-model:",
-            "reviewer_reference",
-            "gh attestation verify",
         ),
     )
     require(
