@@ -66,6 +66,20 @@ def test_round_makes_an_inert_candidate_and_leaves_the_twin_alone(tmp_path: Path
     assert (tmp_path / twin_round.LEDGER).is_file()
 
 
+def test_an_answer_that_cannot_be_applied_gets_one_repair(tmp_path: Path) -> None:
+    make_twin(tmp_path)
+    asked: list[str] = []
+
+    def second_time(prompt: str) -> tuple[str, int]:
+        asked.append(prompt)
+        first = prompt.split("\n\nYour previous answer", 1)[0]
+        return ("not json", 1) if len(asked) == 1 else writes(first)
+
+    report = twin_round.run_round(AGENT, "a3", None, tmp_path, second_time)
+    assert report["status"] == "candidate", report
+    assert report["tokens"] == 43 and len(asked) == 2
+
+
 def test_edits_outside_the_offered_file_are_refused(tmp_path: Path) -> None:
     make_twin(tmp_path)
 

@@ -117,6 +117,24 @@ def apply_answer(answer: str, sources: dict[str, str]) -> tuple[str, dict[str, s
     return str(data.get("rationale", ""))[:600], changed
 
 
+def write_code(
+    prompt: str, sources: dict[str, str], generate: Generate, report: dict[str, Any]
+) -> tuple[str, dict[str, str]]:
+    """The model's code for the idea, with one chance to repair an answer that cannot be applied."""
+    ask = prompt
+    for attempt in (1, 2):
+        answer, tokens = generate(ask)
+        report["tokens"] = report.get("tokens", 0) + tokens
+        try:
+            return apply_answer(answer, sources)
+        except (ValueError, SyntaxError) as error:
+            if attempt == 2:
+                raise
+            note = f"Your previous answer could not be applied: {error}. Answer again, complete and valid."
+            ask = f"{prompt}\n\n{note}"
+    raise AssertionError("unreachable")
+
+
 def proposal(
     agent: str, task_id: str, twin: Path, changed: dict[str, str], why: str
 ) -> dict[str, Any]:
@@ -175,9 +193,8 @@ def run_round(
             for path, symbols in twin_ideas.surfaces()
             if path == idea["path"]
         }
-        answer, tokens = generate(build_prompt(idea, shown))
-        report["tokens"] = tokens
-        why, changed = apply_answer(answer, {idea["path"]: sources[idea["path"]]})
+        only = {idea["path"]: sources[idea["path"]]}
+        why, changed = write_code(build_prompt(idea, shown), only, generate, report)
         task_id = f"{agent[0].upper()}-{round_id}"
         made = proposal(agent, task_id, twin, changed, why)
         folder = root / "out" / "sei-proposals"
