@@ -1,6 +1,6 @@
 {
  "born": 12,
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -11,9 +11,14 @@
    "outcome": "made a score worse",
    "path": "scripts/lab_ideas.py",
    "what": "Injected, careful version: loop synthesis only fills the last place of solve(), so earlier answers keep their rank."
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_ideas.py",
+   "what": "Injected: the solver invents tasks it cannot solve yet and remembers the fragments that solve them."
   }
  ],
- "number": 3,
+ "number": 4,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -23,7 +28,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -32,7 +37,7 @@
   {
    "a": "_skill",
    "b": "acquire",
-   "energy": 0.30951237499999995,
+   "energy": 0.2940367562499999,
    "id": "g2",
    "move": "add",
    "path": "scripts/lab_submit.py",
@@ -41,7 +46,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -50,7 +55,7 @@
   {
    "a": "run",
    "b": "run",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g4",
    "move": "combine",
    "path": "scripts/lab_ideas.py",
@@ -59,7 +64,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -68,7 +73,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -77,7 +82,7 @@
   {
    "a": "Node",
    "b": "walks",
-   "energy": 0.30951237499999995,
+   "energy": 0.2940367562499999,
    "id": "g7",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -86,16 +91,16 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g8",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "chain_of",
    "b": "source_for",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g9",
    "move": "order",
    "path": "scripts/lab_submit.py",
@@ -104,7 +109,7 @@
   {
    "a": "_merge",
    "b": "walks",
-   "energy": 0.30951237499999995,
+   "energy": 0.2940367562499999,
    "id": "g10",
    "move": "replace",
    "path": "scripts/lab_bottom_up.py",
@@ -113,7 +118,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -122,7 +127,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.7737809374999999,
+   "energy": 0.7350918906249998,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
