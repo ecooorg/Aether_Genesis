@@ -1,0 +1,114 @@
+{
+ "born": 12,
+ "number": 1,
+ "population": [
+  {
+   "a": "chain_function",
+   "b": "apply",
+   "energy": 1.0,
+   "id": "g1",
+   "move": "combine",
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "_skill",
+   "b": "acquire",
+   "energy": 1.0,
+   "id": "g2",
+   "move": "add",
+   "path": "scripts/lab_submit.py",
+   "tried": 1
+  },
+  {
+   "a": "CandidateRecord",
+   "b": "CandidateRecord",
+   "energy": 1.0,
+   "id": "g3",
+   "move": "replace",
+   "path": "src/aether_genesis/evolution.py",
+   "tried": 0
+  },
+  {
+   "a": "run",
+   "b": "run",
+   "energy": 1.0,
+   "id": "g4",
+   "move": "combine",
+   "path": "scripts/lab_ideas.py",
+   "tried": 0
+  },
+  {
+   "a": "CandidateRecord",
+   "b": "CandidateRecord",
+   "energy": 1.0,
+   "id": "g5",
+   "move": "replace",
+   "path": "src/aether_genesis/evolution.py",
+   "tried": 0
+  },
+  {
+   "a": "CandidateRecord",
+   "b": "CandidateRecord",
+   "energy": 1.0,
+   "id": "g6",
+   "move": "combine",
+   "path": "src/aether_genesis/evolution.py",
+   "tried": 0
+  },
+  {
+   "a": "Node",
+   "b": "walks",
+   "energy": 1.0,
+   "id": "g7",
+   "move": "combine",
+   "path": "scripts/lab_bottom_up.py",
+   "tried": 0
+  },
+  {
+   "a": "CandidateRecord",
+   "b": "CandidateRecord",
+   "energy": 1.0,
+   "id": "g8",
+   "move": "replace",
+   "path": "src/aether_genesis/evolution.py",
+   "tried": 0
+  },
+  {
+   "a": "chain_of",
+   "b": "source_for",
+   "energy": 1.0,
+   "id": "g9",
+   "move": "order",
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "_merge",
+   "b": "walks",
+   "energy": 1.0,
+   "id": "g10",
+   "move": "replace",
+   "path": "scripts/lab_bottom_up.py",
+   "tried": 0
+  },
+  {
+   "a": "chain_function",
+   "b": "bottom_up",
+   "energy": 1.0,
+   "id": "g11",
+   "move": "combine",
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "forecast",
+   "b": "main",
+   "energy": 1.0,
+   "id": "g12",
+   "move": "replace",
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  }
+ ]
+}
