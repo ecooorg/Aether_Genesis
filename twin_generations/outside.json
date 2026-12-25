@@ -4,6 +4,12 @@
   {
    "component": "solving",
    "from": "Claude",
+   "id": "inj-fold-2",
+   "text": "Ready-made code, careful version: loop synthesis takes only the last place among the solver's answers."
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
    "id": "inj-fold-1",
    "text": "Ready-made code: loop synthesis. The solver builds its own recurrences over the list and keeps the one most candidates agree with."
   },
