@@ -1,0 +1,9 @@
+{
+ "how_to_answer": "Read outside_brief.md. Append up to 3 objects {id, component, text, from} to ideas (a new id, plain words, no code), set request.status to 'answered', commit to main.",
+ "ideas": [],
+ "request": {
+  "how": "chat",
+  "id": "my2vkqxc",
+  "status": "open"
+ }
+}
