@@ -1,6 +1,10 @@
 {
  "born": 18,
  "credit": {
+  "move:add": [
+   0.0,
+   1.0
+  ],
   "move:combine": [
    0.2,
    1.0
@@ -10,6 +14,14 @@
    1.0
   ],
   "move:replace": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_bottom_up.py:_collect": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_bottom_up.py:bottom_up_programs": [
    0.0,
    1.0
   ],
@@ -29,6 +41,10 @@
    0.0,
    2.0
   ],
+  "place:scripts/lab_bottom_up.py": [
+   0.0,
+   1.0
+  ],
   "place:scripts/lab_ideas.py": [
    0.2,
    1.0
@@ -42,7 +58,7 @@
    1.0
   ]
  },
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -98,9 +114,14 @@
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
    "what": "In scripts/lab_submit.py, change solve() to sort/prioritize chain_of expressions in the light of source_for so that call chain search or related expressions are"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_bottom_up.py",
+   "what": "Add a new set of collected sub-programs in walks() specifically leveraging _collect to capture segments of solving-related properties and merge them into search"
   }
  ],
- "number": 7,
+ "number": 8,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -115,7 +136,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.48767497911552943,
+   "energy": 0.46329123015975293,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -124,7 +145,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.48767497911552943,
+   "energy": 0.46329123015975293,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -133,7 +154,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.48767497911552943,
+   "energy": 0.46329123015975293,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -142,7 +163,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.48767497911552943,
+   "energy": 0.46329123015975293,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -151,7 +172,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.48767497911552943,
+   "energy": 0.46329123015975293,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -160,7 +181,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.48767497911552943,
+   "energy": 0.46329123015975293,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
@@ -169,7 +190,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -182,7 +203,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -195,7 +216,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -203,12 +224,12 @@
     "g3"
    ],
    "path": "scripts/lab_submit.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "render",
    "b": "unary",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -217,7 +238,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 1.0,
+   "energy": 0.38,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -226,7 +247,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -240,6 +261,7 @@
  "seen": [
   "place:src/aether_genesis/evolution.py|move:replace|part:src/aether_genesis/evolution.py:CandidateRecord|part:src/aether_genesis/evolution.py:CandidateRecord",
   "place:scripts/lab_ideas.py|move:combine|part:scripts/lab_ideas.py:run|part:scripts/lab_ideas.py:run",
-  "place:scripts/lab_submit.py|move:order|part:scripts/lab_submit.py:chain_of|part:scripts/lab_submit.py:source_for"
+  "place:scripts/lab_submit.py|move:order|part:scripts/lab_submit.py:chain_of|part:scripts/lab_submit.py:source_for",
+  "place:scripts/lab_bottom_up.py|move:add|part:scripts/lab_bottom_up.py:_collect|part:scripts/lab_bottom_up.py:bottom_up_programs"
  ]
 }
