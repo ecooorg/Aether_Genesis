@@ -1,5 +1,5 @@
 {
- "born": 18,
+ "born": 19,
  "credit": {
   "move:add": [
    0.0,
@@ -15,7 +15,7 @@
   ],
   "move:replace": [
    0.5,
-   5.0
+   6.0
   ],
   "part:scripts/lab_bottom_up.py:_collect": [
    0.0,
@@ -49,6 +49,14 @@
    0.0,
    1.0
   ],
+  "part:scripts/lab_submit.py:forecast": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_submit.py:main": [
+   0.0,
+   1.0
+  ],
   "part:scripts/lab_submit.py:source_for": [
    0.0,
    1.0
@@ -67,7 +75,7 @@
   ],
   "place:scripts/lab_submit.py": [
    0.5,
-   6.0
+   7.0
   ],
   "place:src/aether_genesis/evolution.py": [
    0.0,
@@ -165,9 +173,14 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "In scripts/lab_submit.py, generalize chain_function to support both chain search and apply constructs by also handling SKILL_PYTHON templates during function bu"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Improve the forecast and exam solving by generalizing forecast to also incorporate task properties and structure, ensuring it contributes to solving and is invo"
   }
  ],
- "number": 14,
+ "number": 15,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -182,7 +195,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.34056162628811465,
+   "energy": 0.3235335449737089,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -191,7 +204,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.34056162628811465,
+   "energy": 0.3235335449737089,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -200,7 +213,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.34056162628811465,
+   "energy": 0.3235335449737089,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -209,7 +222,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.34056162628811465,
+   "energy": 0.3235335449737089,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -218,25 +231,16 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.34056162628811465,
+   "energy": 0.3235335449737089,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
    "tried": 0
   },
   {
-   "a": "forecast",
-   "b": "main",
-   "energy": 0.34056162628811465,
-   "id": "g12",
-   "move": "replace",
-   "path": "scripts/lab_submit.py",
-   "tried": 1
-  },
-  {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.46933491843749986,
+   "energy": 0.4458681725156248,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -249,7 +253,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.27933491843749997,
+   "energy": 0.26536817251562494,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -262,7 +266,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -275,7 +279,7 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -284,7 +288,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -293,7 +297,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -301,6 +305,15 @@
     "g3"
    ],
    "path": "scripts/lab_submit.py",
+   "tried": 1
+  },
+  {
+   "a": "render",
+   "b": "_returns",
+   "energy": 1.0,
+   "id": "g19",
+   "move": "combine",
+   "path": "scripts/lab_programs.py",
    "tried": 1
   }
  ],
@@ -314,6 +327,7 @@
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
-  "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply"
+  "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
+  "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:forecast|part:scripts/lab_submit.py:main"
  ]
 }
