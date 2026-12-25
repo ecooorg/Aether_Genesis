@@ -72,9 +72,14 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_bottom_up.py",
    "what": "Extend pair arithmetic in search() to include product, integer division, and remainder when divisors are non-zero across probes, ensuring render and run stay eq"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_bottom_up.py",
+   "what": "Order programs using a constant named in the task, and programs staying well behaved on empty and single zero, before equally small ones in search results."
   }
  ],
- "number": 5,
+ "number": 6,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -89,7 +94,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -98,7 +103,7 @@
   {
    "a": "_skill",
    "b": "acquire",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g2",
    "move": "add",
    "path": "scripts/lab_submit.py",
@@ -107,7 +112,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -116,7 +121,7 @@
   {
    "a": "run",
    "b": "run",
-   "energy": 0.21614403506505464,
+   "energy": 0.2053368333118019,
    "id": "g4",
    "move": "combine",
    "path": "scripts/lab_ideas.py",
@@ -125,7 +130,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -134,7 +139,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -143,7 +148,7 @@
   {
    "a": "Node",
    "b": "walks",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g7",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -152,7 +157,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g8",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -161,16 +166,16 @@
   {
    "a": "chain_of",
    "b": "source_for",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g9",
    "move": "order",
    "path": "scripts/lab_submit.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "_merge",
    "b": "walks",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g10",
    "move": "replace",
    "path": "scripts/lab_bottom_up.py",
@@ -179,7 +184,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -188,7 +193,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.5403600876626365,
+   "energy": 0.5133420832795047,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
