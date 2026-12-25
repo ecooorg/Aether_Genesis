@@ -7,7 +7,7 @@
   ],
   "move:combine": [
    0.2,
-   1.0
+   2.0
   ],
   "move:order": [
    0.0,
@@ -28,6 +28,14 @@
   "part:scripts/lab_ideas.py:run": [
    0.4,
    2.0
+  ],
+  "part:scripts/lab_submit.py:apply": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_submit.py:chain_function": [
+   0.0,
+   1.0
   ],
   "part:scripts/lab_submit.py:chain_of": [
    0.0,
@@ -51,7 +59,7 @@
   ],
   "place:scripts/lab_submit.py": [
    0.0,
-   1.0
+   2.0
   ],
   "place:src/aether_genesis/evolution.py": [
    0.0,
@@ -119,9 +127,14 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_bottom_up.py",
    "what": "Add a new set of collected sub-programs in walks() specifically leveraging _collect to capture segments of solving-related properties and merge them into search"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Combine chain_function and acquire/plan directly inside solve() to let both strategies work together on exam tasks."
   }
  ],
- "number": 8,
+ "number": 9,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -136,7 +149,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.46329123015975293,
+   "energy": 0.44012666865176525,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -145,7 +158,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.46329123015975293,
+   "energy": 0.44012666865176525,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -154,7 +167,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.46329123015975293,
+   "energy": 0.44012666865176525,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -163,7 +176,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.46329123015975293,
+   "energy": 0.44012666865176525,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -172,7 +185,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.46329123015975293,
+   "energy": 0.44012666865176525,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -181,7 +194,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.46329123015975293,
+   "energy": 0.44012666865176525,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
@@ -190,7 +203,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.95,
+   "energy": 0.9025,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -203,7 +216,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.95,
+   "energy": 0.9025,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -216,7 +229,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.95,
+   "energy": 0.361,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -229,16 +242,16 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.95,
+   "energy": 0.9025,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.38,
+   "energy": 0.361,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -247,7 +260,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.95,
+   "energy": 0.9025,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -262,6 +275,7 @@
   "place:src/aether_genesis/evolution.py|move:replace|part:src/aether_genesis/evolution.py:CandidateRecord|part:src/aether_genesis/evolution.py:CandidateRecord",
   "place:scripts/lab_ideas.py|move:combine|part:scripts/lab_ideas.py:run|part:scripts/lab_ideas.py:run",
   "place:scripts/lab_submit.py|move:order|part:scripts/lab_submit.py:chain_of|part:scripts/lab_submit.py:source_for",
-  "place:scripts/lab_bottom_up.py|move:add|part:scripts/lab_bottom_up.py:_collect|part:scripts/lab_bottom_up.py:bottom_up_programs"
+  "place:scripts/lab_bottom_up.py|move:add|part:scripts/lab_bottom_up.py:_collect|part:scripts/lab_bottom_up.py:bottom_up_programs",
+  "place:scripts/lab_submit.py|move:combine|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply"
  ]
 }
