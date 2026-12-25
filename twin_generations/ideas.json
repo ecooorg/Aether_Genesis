@@ -15,7 +15,7 @@
   ],
   "move:replace": [
    0.0,
-   2.0
+   3.0
   ],
   "part:scripts/lab_bottom_up.py:_collect": [
    0.0,
@@ -39,11 +39,11 @@
   ],
   "part:scripts/lab_submit.py:apply": [
    0.0,
-   2.0
+   3.0
   ],
   "part:scripts/lab_submit.py:chain_function": [
    0.0,
-   2.0
+   3.0
   ],
   "part:scripts/lab_submit.py:chain_of": [
    0.0,
@@ -67,7 +67,7 @@
   ],
   "place:scripts/lab_submit.py": [
    0.0,
-   3.0
+   4.0
   ],
   "place:src/aether_genesis/evolution.py": [
    0.0,
@@ -150,9 +150,14 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "In scripts/lab_submit.py, replace the weakest behavior around chain_function with a more general one that also covers apply. Specifically, generalize chain_func"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "In scripts/lab_submit.py, generalize chain_function and expressions logic to cover both chain search and apply constructs for solving tasks, ensuring it is invo"
   }
  ],
- "number": 11,
+ "number": 12,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -167,7 +172,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.3972143184582181,
+   "energy": 0.37735360253530714,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -176,7 +181,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.3972143184582181,
+   "energy": 0.37735360253530714,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -185,7 +190,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.3972143184582181,
+   "energy": 0.37735360253530714,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -194,7 +199,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.3972143184582181,
+   "energy": 0.37735360253530714,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -203,7 +208,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.3972143184582181,
+   "energy": 0.37735360253530714,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -212,7 +217,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.3972143184582181,
+   "energy": 0.37735360253530714,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
@@ -221,7 +226,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.8145062499999999,
+   "energy": 0.7737809374999999,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -229,12 +234,12 @@
     "g3"
    ],
    "path": "scripts/lab_submit.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.3258025,
+   "energy": 0.309512375,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -247,7 +252,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.32580249999999994,
+   "energy": 0.30951237499999995,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -260,7 +265,7 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.32580249999999994,
+   "energy": 0.30951237499999995,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -269,7 +274,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.32580249999999994,
+   "energy": 0.30951237499999995,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -278,7 +283,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.8145062499999999,
+   "energy": 0.30951237499999995,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -296,6 +301,7 @@
   "place:scripts/lab_bottom_up.py|move:add|part:scripts/lab_bottom_up.py:_collect|part:scripts/lab_bottom_up.py:bottom_up_programs",
   "place:scripts/lab_submit.py|move:combine|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_bottom_up.py|move:order|part:scripts/lab_bottom_up.py:render|part:scripts/lab_bottom_up.py:unary",
+  "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply"
  ]
 }
