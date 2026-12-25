@@ -7,7 +7,7 @@
   ],
   "move:combine": [
    0.2,
-   2.0
+   3.0
   ],
   "move:order": [
    0.0,
@@ -36,6 +36,14 @@
   "part:scripts/lab_ideas.py:run": [
    0.4,
    2.0
+  ],
+  "part:scripts/lab_programs.py:_returns": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_programs.py:render": [
+   0.0,
+   1.0
   ],
   "part:scripts/lab_submit.py:apply": [
    0.5,
@@ -71,6 +79,10 @@
   ],
   "place:scripts/lab_ideas.py": [
    0.2,
+   1.0
+  ],
+  "place:scripts/lab_programs.py": [
+   0.0,
    1.0
   ],
   "place:scripts/lab_submit.py": [
@@ -178,6 +190,11 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Improve the forecast and exam solving by generalizing forecast to also incorporate task properties and structure, ensuring it contributes to solving and is invo"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_programs.py",
+   "what": "Combine render and _returns together in speed_programs when building candidate program pairs and source code representations, ensuring the combined logic is exe"
   }
  ],
  "number": 15,
@@ -189,13 +206,14 @@
   "cmy2vkqxc-1",
   "inj-reading-2",
   "cmy2vkqxc-2",
-  "cmy2vkqxc-3"
+  "cmy2vkqxc-3",
+  "inj-join-1"
  ],
  "population": [
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.3235335449737089,
+   "energy": 0.30735686772502346,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -204,7 +222,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.3235335449737089,
+   "energy": 0.30735686772502346,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -213,7 +231,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.3235335449737089,
+   "energy": 0.30735686772502346,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -222,7 +240,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.3235335449737089,
+   "energy": 0.30735686772502346,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -231,7 +249,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.3235335449737089,
+   "energy": 0.30735686772502346,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -240,7 +258,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.4458681725156248,
+   "energy": 0.42357476388984355,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -253,7 +271,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.26536817251562494,
+   "energy": 0.2520997638898437,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -266,7 +284,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -279,7 +297,7 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -288,7 +306,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -297,7 +315,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -310,7 +328,7 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 1.0,
+   "energy": 0.38,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
@@ -328,6 +346,7 @@
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
-  "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:forecast|part:scripts/lab_submit.py:main"
+  "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:forecast|part:scripts/lab_submit.py:main",
+  "place:scripts/lab_programs.py|move:combine|part:scripts/lab_programs.py:render|part:scripts/lab_programs.py:_returns"
  ]
 }
