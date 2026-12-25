@@ -14,7 +14,7 @@
    1.0
   ]
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -35,6 +35,11 @@
    "outcome": "no score moved (probably never reached)",
    "path": "src/aether_genesis/evolution.py",
    "what": "Generalize the validation around CandidateRecord to handle more metadata combinations while strictly covering it, ensuring the validation logic is invoked withi"
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_ideas.py",
+   "what": "Injected: programs are checked against what the task says in words; the solver's own loops fill free places."
   }
  ],
  "number": 4,
@@ -42,13 +47,14 @@
   "inj-fold-1",
   "inj-fold-2",
   "inj-selftask-1",
-  "inj-reading-1"
+  "inj-reading-1",
+  "cmy2vkqxc-1"
  ],
  "population": [
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -57,7 +63,7 @@
   {
    "a": "_skill",
    "b": "acquire",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g2",
    "move": "add",
    "path": "scripts/lab_submit.py",
@@ -66,7 +72,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -75,7 +81,7 @@
   {
    "a": "run",
    "b": "run",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g4",
    "move": "combine",
    "path": "scripts/lab_ideas.py",
@@ -84,7 +90,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -93,7 +99,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -102,7 +108,7 @@
   {
    "a": "Node",
    "b": "walks",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g7",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -111,7 +117,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g8",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -120,7 +126,7 @@
   {
    "a": "chain_of",
    "b": "source_for",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g9",
    "move": "order",
    "path": "scripts/lab_submit.py",
@@ -129,7 +135,7 @@
   {
    "a": "_merge",
    "b": "walks",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g10",
    "move": "replace",
    "path": "scripts/lab_bottom_up.py",
@@ -138,7 +144,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -147,7 +153,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.6983372960937497,
+   "energy": 0.6634204312890623,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
