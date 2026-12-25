@@ -4,6 +4,12 @@
   {
    "component": "solving",
    "from": "Claude",
+   "id": "inj-reading-1",
+   "text": "Ready-made code: programs are checked against what the task says in words; the solver's own loops fill free places."
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
    "id": "inj-fold-2",
    "text": "Ready-made code, careful version: loop synthesis takes only the last place among the solver's answers."
   },
