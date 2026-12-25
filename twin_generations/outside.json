@@ -5,7 +5,8 @@
    "component": "solving",
    "from": "Claude",
    "id": "inj-reading-1",
-   "text": "Ready-made code: programs are checked against what the task says in words; the solver's own loops fill free places."
+   "text": "Ready-made code: programs are checked against what the task says in words; the solver's own loops fill free places.",
+   "title": "Check answers against the task's words"
   },
   {
    "component": "solving",
@@ -30,21 +31,24 @@
    "from": "Claude",
    "id": "cmy2vkqxc-1",
    "path": "scripts/lab_submit.py",
-   "text": "In solve(), do not keep the fixed order of the sources. Collect a larger pool of programs that reproduce the examples (from programs, bottom-up and chains), run each on RANDOM_INPUTS, and put first the program whose outputs agree most often with the rest of the pool; fill the other places with programs that behave differently from the ones already chosen."
+   "text": "In solve(), do not keep the fixed order of the sources. Collect a larger pool of programs that reproduce the examples (from programs, bottom-up and chains), run each on RANDOM_INPUTS, and put first the program whose outputs agree most often with the rest of the pool; fill the other places with programs that behave differently from the ones already chosen.",
+   "title": "Pick the answer most programs agree on"
   },
   {
    "component": "solving",
    "from": "Claude",
    "id": "cmy2vkqxc-2",
    "path": "scripts/lab_bottom_up.py",
-   "text": "In search(), pairs of small number results are joined only by plus and minus. Also join them by product, and by remainder and integer division when the second number is never zero on the probe inputs, offering a result only when it matches every example. Make render and run stay equivalent."
+   "text": "In search(), pairs of small number results are joined only by plus and minus. Also join them by product, and by remainder and integer division when the second number is never zero on the probe inputs, offering a result only when it matches every example. Make render and run stay equivalent.",
+   "title": "Multiply and divide partial results"
   },
   {
    "component": "solving",
    "from": "Claude",
    "id": "cmy2vkqxc-3",
    "path": "scripts/lab_bottom_up.py",
-   "text": "In search(), the results are ordered by size only and cut to the limit. Order programs that use a constant named in the task, and programs that stay well behaved on the empty list and on a single zero, before equally small ones that do not."
+   "text": "In search(), the results are ordered by size only and cut to the limit. Order programs that use a constant named in the task, and programs that stay well behaved on the empty list and on a single zero, before equally small ones that do not.",
+   "title": "Prefer programs using the task's numbers"
   }
  ],
  "request": {
