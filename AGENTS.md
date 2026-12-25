@@ -333,6 +333,14 @@ This section replaces three overlapping ones (2026-12-24). The dated Owner decis
 - Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
 - SIIE model context is bounded to 128 KiB of twin source text per generation request. Do not raise this cap without measuring Gemini input tokens; the Free Tier can enforce a per-model input-tokens-per-minute quota even when API keys belong to different projects.
 
+## Goal and approach (Owner, 2026-12-25)
+
+Genesis and Reverse are to develop, in competition, initiative and motivation and through them ideas of their own
+that improve their code, up to meaningful autonomy under the Owner's control. While they are weak, outside models
+build mechanisms into their twins and idea generators; help aims at that goal, the agents can change what was built
+in, their own results are counted apart and help shrinks as those grow. The full text is in
+`docs/TWIN_EXPERIMENT.md` of `ecooorg/Aether`, section "Goal and approach"; read it before planning further work.
+
 ## Outside ideas for the twins (Owner decision 2026-12-25)
 
 After every new message from the Owner in a chat, an assistant that can read this repository makes one short check
