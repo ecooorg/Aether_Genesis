@@ -1,5 +1,5 @@
 {
- "born": 19,
+ "born": 20,
  "credit": {
   "move:add": [
    0.0,
@@ -7,7 +7,7 @@
   ],
   "move:combine": [
    0.2,
-   3.0
+   4.0
   ],
   "move:order": [
    0.0,
@@ -49,9 +49,13 @@
    0.5,
    5.0
   ],
+  "part:scripts/lab_submit.py:bottom_up": [
+   0.0,
+   1.0
+  ],
   "part:scripts/lab_submit.py:chain_function": [
    0.5,
-   5.0
+   6.0
   ],
   "part:scripts/lab_submit.py:chain_of": [
    0.0,
@@ -87,7 +91,7 @@
   ],
   "place:scripts/lab_submit.py": [
    0.5,
-   7.0
+   8.0
   ],
   "place:src/aether_genesis/evolution.py": [
    0.0,
@@ -96,11 +100,6 @@
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "made a score worse",
-   "path": "scripts/lab_ideas.py",
-   "what": "Injected, careful version: loop synthesis only fills the last place of solve(), so earlier answers keep their rank."
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_ideas.py",
@@ -195,9 +194,14 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_ideas.py",
    "what": "Injected: when nothing fits, a number taken from pairs or segments is joined with a plain one by sum or difference."
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Combine chain_function and bottom_up capabilities in solve and run methods so they work together during task solving and program planning, ensuring bottom-up an"
   }
  ],
- "number": 16,
+ "number": 17,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -213,7 +217,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2919890243387723,
+   "energy": 0.27738957312183365,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -222,7 +226,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2919890243387723,
+   "energy": 0.27738957312183365,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -231,7 +235,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2919890243387723,
+   "energy": 0.27738957312183365,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -240,7 +244,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2919890243387723,
+   "energy": 0.27738957312183365,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -248,17 +252,8 @@
   },
   {
    "a": "chain_function",
-   "b": "bottom_up",
-   "energy": 0.2919890243387723,
-   "id": "g11",
-   "move": "combine",
-   "path": "scripts/lab_submit.py",
-   "tried": 1
-  },
-  {
-   "a": "chain_function",
    "b": "apply",
-   "energy": 0.4023960256953514,
+   "energy": 0.3822762244105838,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -271,7 +266,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2394947756953515,
+   "energy": 0.2275200369105839,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -284,7 +279,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.23949477569535144,
+   "energy": 0.22752003691058387,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -297,7 +292,7 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.23949477569535144,
+   "energy": 0.22752003691058387,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -306,7 +301,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.23949477569535144,
+   "energy": 0.22752003691058387,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -315,7 +310,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.23949477569535144,
+   "energy": 0.22752003691058387,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -328,10 +323,19 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 0.361,
+   "energy": 0.34295,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
+   "tried": 1
+  },
+  {
+   "a": "_largest",
+   "b": "idea_programs",
+   "energy": 1.0,
+   "id": "g20",
+   "move": "order",
+   "path": "scripts/lab_ideas.py",
    "tried": 1
   }
  ],
@@ -347,6 +351,7 @@
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:apply",
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:forecast|part:scripts/lab_submit.py:main",
-  "place:scripts/lab_programs.py|move:combine|part:scripts/lab_programs.py:render|part:scripts/lab_programs.py:_returns"
+  "place:scripts/lab_programs.py|move:combine|part:scripts/lab_programs.py:render|part:scripts/lab_programs.py:_returns",
+  "place:scripts/lab_submit.py|move:combine|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:bottom_up"
  ]
 }
