@@ -100,6 +100,8 @@ def brief(agent: str, root: Path, context: dict[str, Any]) -> str:
         for path, symbols in twin_ideas.surfaces()
         if path in sources
     )
+    # "x[i](y)" in code reads as a Markdown link to the documentation checks
+    files = files.replace("](", "] (")
     parts = "\n".join(f"- {name}: {', '.join(paths)}" for name, paths in components().items())
     return (
         f"# Ideas wanted for the {agent} twin\n\n"

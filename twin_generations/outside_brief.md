@@ -673,7 +673,7 @@ def chain_function(expression: str) -> Callable[[list[int]], Any]:
     def apply(values: list[int]) -> Any:
         value: Any = values
         for name in reversed(names):
-            value = BUILTINS[name](value)
+            value = BUILTINS[name] (value)
         return value
 
     return apply
@@ -730,7 +730,7 @@ def _most_trusted(
     kept = []
     for source, schema in ordered:
         try:
-            behavior = repr([functions[source](list(values)) for values in RANDOM_INPUTS])
+            behavior = repr([functions[source] (list(values)) for values in RANDOM_INPUTS])
         except (TypeError, ValueError, IndexError, ZeroDivisionError):
             behavior = source
         if behavior not in seen:
