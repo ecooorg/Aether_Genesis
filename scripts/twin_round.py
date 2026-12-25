@@ -130,7 +130,8 @@ def write_code(
         except (ValueError, SyntaxError) as error:
             if attempt == 2:
                 raise
-            note = f"Your previous answer could not be applied: {error}. Answer again, complete and valid."
+            note = f"Your previous answer could not be applied: {error}."
+            note += " Answer again, complete and valid."
             ask = f"{prompt}\n\n{note}"
     raise AssertionError("unreachable")
 
