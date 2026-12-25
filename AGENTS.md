@@ -332,3 +332,18 @@ This section replaces three overlapping ones (2026-12-24). The dated Owner decis
 - Gemini failures must preserve sanitized provider HTTP status, provider error status/reason/message, and request diagnostics while redacting all key material. Do not infer quota exhaustion from HTTP 429 alone; distinguish model/path errors, invalid request/schema, permission, quota, and transient service errors.
 - Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
 - SIIE model context is bounded to 128 KiB of twin source text per generation request. Do not raise this cap without measuring Gemini input tokens; the Free Tier can enforce a per-model input-tokens-per-minute quota even when API keys belong to different projects.
+
+## Outside ideas for the twins (Owner decision 2026-12-25)
+
+After every new message from the Owner in a chat, an assistant that can read this repository makes one short check
+of both request files before or alongside its answer:
+
+- `https://raw.githubusercontent.com/ecooorg/Aether_Genesis/main/twin_generations/outside.json`
+- `https://raw.githubusercontent.com/ecooorg/Aether_Reverse/main/twin_generations/outside.json`
+
+A missing file or a `request.status` other than `open` means there is nothing to do; say nothing about it. When it
+is `open`, read `twin_generations/outside_brief.md` of that repository, append up to 3 ideas to `ideas` (`id` new and
+unique, `component` from the brief, `text` in plain words, `from` the assistant's name), set `request.status` to
+`answered`, commit only that file to `main` with the message `outside: ideas from <assistant> [skip ci]`, and tell the
+Owner in one line. Write ideas only: no code, no change to twins, exams or evidence. Without write access, give the
+ideas to the Owner to paste into the Control Center.
