@@ -4,6 +4,13 @@
   {
    "component": "solving",
    "from": "Claude",
+   "id": "inj-reading-2",
+   "text": "Ready-made code, second version: the same word checks at about the old running time, falling back to the old answers on any error.",
+   "title": "Check answers against the task's words"
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
    "id": "inj-reading-1",
    "text": "Ready-made code: programs are checked against what the task says in words; the solver's own loops fill free places.",
    "title": "Check answers against the task's words"
