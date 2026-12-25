@@ -80,6 +80,19 @@ def test_an_answer_that_cannot_be_applied_gets_one_repair(tmp_path: Path) -> Non
     assert report["tokens"] == 43 and len(asked) == 2
 
 
+def test_a_change_without_effect_is_told_to_the_model(tmp_path: Path) -> None:
+    make_twin(tmp_path)
+    asked: list[str] = []
+
+    def listen(prompt: str) -> tuple[str, int]:
+        asked.append(prompt)
+        return writes(prompt)
+
+    feedback = {"idea_id": "none", "status": "NO_EFFECT", "components": {}}
+    twin_round.run_round(AGENT, "a4", feedback, tmp_path, listen)
+    assert twin_round.NO_EFFECT in asked[0]
+
+
 def test_edits_outside_the_offered_file_are_refused(tmp_path: Path) -> None:
     make_twin(tmp_path)
 
