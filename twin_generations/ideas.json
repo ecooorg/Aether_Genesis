@@ -1,8 +1,12 @@
 {
- "born": 12,
+ "born": 18,
  "credit": {
   "move:combine": [
    0.2,
+   1.0
+  ],
+  "move:order": [
+   0.0,
    1.0
   ],
   "move:replace": [
@@ -13,6 +17,14 @@
    0.4,
    2.0
   ],
+  "part:scripts/lab_submit.py:chain_of": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_submit.py:source_for": [
+   0.0,
+   1.0
+  ],
   "part:src/aether_genesis/evolution.py:CandidateRecord": [
    0.0,
    2.0
@@ -21,12 +33,16 @@
    0.2,
    1.0
   ],
+  "place:scripts/lab_submit.py": [
+   0.0,
+   1.0
+  ],
   "place:src/aether_genesis/evolution.py": [
    0.0,
    1.0
   ]
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -77,9 +93,14 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_bottom_up.py",
    "what": "Order programs using a constant named in the task, and programs staying well behaved on empty and single zero, before equally small ones in search results."
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_submit.py",
+   "what": "In scripts/lab_submit.py, change solve() to sort/prioritize chain_of expressions in the light of source_for so that call chain search or related expressions are"
   }
  ],
- "number": 6,
+ "number": 7,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -94,43 +115,25 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.5133420832795047,
+   "energy": 0.48767497911552943,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
    "tried": 0
   },
   {
-   "a": "_skill",
-   "b": "acquire",
-   "energy": 0.20533683331180191,
-   "id": "g2",
-   "move": "add",
-   "path": "scripts/lab_submit.py",
-   "tried": 1
-  },
-  {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.5133420832795047,
+   "energy": 0.48767497911552943,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
    "tried": 0
   },
   {
-   "a": "run",
-   "b": "run",
-   "energy": 0.2053368333118019,
-   "id": "g4",
-   "move": "combine",
-   "path": "scripts/lab_ideas.py",
-   "tried": 1
-  },
-  {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.5133420832795047,
+   "energy": 0.48767497911552943,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -139,52 +142,16 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.5133420832795047,
+   "energy": 0.48767497911552943,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
    "tried": 0
   },
   {
-   "a": "Node",
-   "b": "walks",
-   "energy": 0.20533683331180191,
-   "id": "g7",
-   "move": "combine",
-   "path": "scripts/lab_bottom_up.py",
-   "tried": 1
-  },
-  {
-   "a": "CandidateRecord",
-   "b": "CandidateRecord",
-   "energy": 0.20533683331180191,
-   "id": "g8",
-   "move": "replace",
-   "path": "src/aether_genesis/evolution.py",
-   "tried": 1
-  },
-  {
-   "a": "chain_of",
-   "b": "source_for",
-   "energy": 0.5133420832795047,
-   "id": "g9",
-   "move": "order",
-   "path": "scripts/lab_submit.py",
-   "tried": 1
-  },
-  {
-   "a": "_merge",
-   "b": "walks",
-   "energy": 0.20533683331180191,
-   "id": "g10",
-   "move": "replace",
-   "path": "scripts/lab_bottom_up.py",
-   "tried": 1
-  },
-  {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.5133420832795047,
+   "energy": 0.48767497911552943,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -193,15 +160,86 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.5133420832795047,
+   "energy": 0.48767497911552943,
    "id": "g12",
    "move": "replace",
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "chain_function",
+   "b": "apply",
+   "energy": 1.0,
+   "id": "g13",
+   "move": "replace",
+   "parents": [
+    "g1",
+    "g3"
+   ],
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "chain_function",
+   "b": "apply",
+   "energy": 1.0,
+   "id": "g14",
+   "move": "replace",
+   "parents": [
+    "g1",
+    "g3"
+   ],
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "chain_function",
+   "b": "apply",
+   "energy": 1.0,
+   "id": "g15",
+   "move": "combine",
+   "parents": [
+    "g1",
+    "g3"
+   ],
+   "path": "scripts/lab_submit.py",
+   "tried": 0
+  },
+  {
+   "a": "render",
+   "b": "unary",
+   "energy": 1.0,
+   "id": "g16",
+   "move": "order",
+   "path": "scripts/lab_bottom_up.py",
+   "tried": 0
+  },
+  {
+   "a": "_collect",
+   "b": "bottom_up_programs",
+   "energy": 1.0,
+   "id": "g17",
+   "move": "add",
+   "path": "scripts/lab_bottom_up.py",
+   "tried": 1
+  },
+  {
+   "a": "chain_function",
+   "b": "apply",
+   "energy": 1.0,
+   "id": "g18",
+   "move": "replace",
+   "parents": [
+    "g1",
+    "g3"
+   ],
    "path": "scripts/lab_submit.py",
    "tried": 0
   }
  ],
  "seen": [
   "place:src/aether_genesis/evolution.py|move:replace|part:src/aether_genesis/evolution.py:CandidateRecord|part:src/aether_genesis/evolution.py:CandidateRecord",
-  "place:scripts/lab_ideas.py|move:combine|part:scripts/lab_ideas.py:run|part:scripts/lab_ideas.py:run"
+  "place:scripts/lab_ideas.py|move:combine|part:scripts/lab_ideas.py:run|part:scripts/lab_ideas.py:run",
+  "place:scripts/lab_submit.py|move:order|part:scripts/lab_submit.py:chain_of|part:scripts/lab_submit.py:source_for"
  ]
 }
