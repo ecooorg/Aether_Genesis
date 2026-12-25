@@ -221,6 +221,33 @@ def proposal(
     }
 
 
+def outcome_words(feedback: dict[str, Any]) -> str:
+    if feedback.get("status") in ("IMPROVED", "PASSED"):
+        return "raised a score and passed"
+    if feedback.get("status") == "NO_EFFECT":
+        return "no score moved (probably never reached)"
+    gains = [c.get("gain") or 0 for c in feedback.get("components", {}).values()]
+    return "made a score worse" if gains and min(gains) < 0 else "no measurable gain"
+
+
+def remember(ledger: dict[str, Any], feedback: dict[str, Any]) -> None:
+    """A short journal of judged changes, so a refused one is not simply written again."""
+    row = {
+        "path": feedback.get("path"),
+        "what": str(feedback.get("why", ""))[:160],
+        "outcome": outcome_words(feedback),
+    }
+    ledger["journal"] = [*ledger.get("journal", []), row][-20:]
+
+
+def lessons(ledger: dict[str, Any], path: str) -> str:
+    rows = [row for row in ledger.get("journal", []) if row["path"] == path][-3:]
+    if not rows:
+        return ""
+    listed = "; ".join(f"'{row['what']}' -> {row['outcome']}" for row in rows)
+    return f"Earlier changes of this file: {listed}. Do something different."
+
+
 def outside_idea(wanted: dict[str, Any], sources: dict[str, str]) -> dict[str, Any]:
     """A queued idea from outside, placed in a file that idea may change."""
     places = twin_ideas.PLACES[wanted["component"]]
@@ -250,6 +277,7 @@ def run_round(
     ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.is_file() else {}
     if feedback:
         twin_ideas.learn(ledger, feedback)
+        remember(ledger, feedback)
         ledger["hint"] = NO_EFFECT if feedback.get("status") == "NO_EFFECT" else ""
     sources = read_sources(twin)
     if outside:
@@ -272,7 +300,9 @@ def run_round(
                 if path == idea["path"]
             }
             only = {idea["path"]: sources[idea["path"]]}
-            prompt = build_prompt(idea, shown, ledger.get("hint", ""))
+            prompt = build_prompt(
+                idea, shown, f"{ledger.get('hint', '')} {lessons(ledger, idea['path'])}".strip()
+            )
             why, changed = write_code(prompt, only, generate, report)
         task_id = f"{agent[0].upper()}-{round_id}"
         made = proposal(agent, task_id, twin, changed, why)

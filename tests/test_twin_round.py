@@ -164,3 +164,24 @@ def test_injection_becomes_a_candidate_without_the_model(tmp_path: Path) -> None
             {"changes": [{"path": "a.py", "edits": [{"find": "no", "replace": "x"}]}]}, twin
         )
     assert twin_round.injection(tmp_path, "inj-../x") is None
+
+
+def test_ideas_use_only_reachable_code_and_learn_from_refusals() -> None:
+    entry = "def solve(task):\n    return used(task)\n\n\ndef used(task):\n    return task\n"
+    entry += "\n\ndef forgotten():\n    return 0\n"
+    assert twin_ideas.reachable({"scripts/lab_submit.py": entry}) == {"solve", "used"}
+    ledger: dict = {}
+    first = twin_ideas.propose(ledger, {"scripts/lab_submit.py": entry})
+    assert "forgotten" not in first["text"]
+    idea = next(i for i in ledger["population"] if i["id"] == first["id"])
+    before = twin_ideas.value(ledger, idea)
+    twin_ideas.learn(ledger, {"idea_id": first["id"], "status": "NO_EFFECT", "components": {}})
+    assert twin_ideas.value(ledger, idea) < before == 0.5
+
+
+def test_refused_changes_are_told_to_the_next_writer() -> None:
+    ledger: dict = {}
+    feedback = {"path": "a.py", "why": "sorted first", "status": "REJECTED"}
+    twin_round.remember(ledger, feedback | {"components": {"solving": {"gain": -0.01}}})
+    assert "'sorted first' -> made a score worse" in twin_round.lessons(ledger, "a.py")
+    assert twin_round.lessons(ledger, "b.py") == ""
