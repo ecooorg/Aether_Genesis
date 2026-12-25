@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -134,3 +136,31 @@ def test_a_request_is_answered_and_the_idea_gets_its_own_cycle(tmp_path: Path) -
     assert ledger["outside_used"] == [queued[0]["id"]]
     twin_outside.run(AGENT, "drop", tmp_path, "k3", idea=queued[1]["id"])
     assert len(twin_outside.load(tmp_path)["ideas"]) == 1
+
+
+def test_injection_becomes_a_candidate_without_the_model(tmp_path: Path) -> None:
+    twin = tmp_path / "twin"
+    twin.mkdir()
+    (twin / "a.py").write_text("x = 1\n", encoding="utf-8")
+    (twin / "MANIFEST.json").write_text(
+        json.dumps({"files": [{"path": "a.py", "sha256": "0" * 64}]}), encoding="utf-8"
+    )
+    ready = {
+        "rationale": "ready",
+        "changes": [
+            {"path": "a.py", "edits": [{"find": "x = 1", "replace": "x = 2"}]},
+            {"path": "b.py", "content": "y = 3\n"},
+        ],
+    }
+    why, changed = twin_round.apply_injection(ready, twin)
+    made = twin_round.proposal("genesis", "G-1", twin, changed, why)
+    assert [(c["operation"], c["path"]) for c in made["changes"]] == [
+        ("update", "a.py"),
+        ("create", "b.py"),
+    ]
+    assert made["changes"][1]["parent_sha256"] is None
+    with pytest.raises(ValueError):
+        twin_round.apply_injection(
+            {"changes": [{"path": "a.py", "edits": [{"find": "no", "replace": "x"}]}]}, twin
+        )
+    assert twin_round.injection(tmp_path, "inj-../x") is None

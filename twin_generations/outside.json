@@ -4,6 +4,12 @@
   {
    "component": "solving",
    "from": "Claude",
+   "id": "inj-fold-1",
+   "text": "Ready-made code: loop synthesis. The solver builds its own recurrences over the list and keeps the one most candidates agree with."
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
    "id": "cmy2vkqxc-1",
    "path": "scripts/lab_submit.py",
    "text": "In solve(), do not keep the fixed order of the sources. Collect a larger pool of programs that reproduce the examples (from programs, bottom-up and chains), run each on RANDOM_INPUTS, and put first the program whose outputs agree most often with the rest of the pool; fill the other places with programs that behave differently from the ones already chosen."

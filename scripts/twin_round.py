@@ -5,6 +5,10 @@ The generator (``twin_ideas``) is the agent's own mechanism and keeps its memory
 ``twin_generations/ideas.json``. The model only turns the idea into find/replace edits of the listed
 twin files. Nothing is executed or applied to a twin here: the result is an inert candidate snapshot
 for Lab's exam.
+
+An injection is the one exception to the model writing the code: ready-made changes from an outside
+model, kept in ``twin_generations/injections/<id>.json`` and queued like an outside idea (Owner
+decision 2026-12-25). They become the same inert candidate and face the same exam.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ WHOLE_FILE_LIMIT = 32 * 1024
 MAX_EDITS = 5
 MAX_EDIT_BYTES = 6000
 LEDGER = "twin_generations/ideas.json"
+INJECTIONS = "twin_generations/injections"
 NO_EFFECT = (
     "Your previous change left every score exactly as before, so the new code was probably never "
     "reached. Make sure this change runs when the existing public functions are called."
@@ -142,6 +147,39 @@ def write_code(
     raise AssertionError("unreachable")
 
 
+def injection(root: Path, ident: str) -> dict[str, Any] | None:
+    """The ready-made change queued under this id, if there is one."""
+    if not (ident.startswith("inj-") and ident.replace("-", "").isalnum()):
+        return None
+    path = root / INJECTIONS / f"{ident}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def apply_injection(made: dict[str, Any], twin: Path) -> tuple[str, dict[str, str]]:
+    """New files and exact edits of listed ones; raises ValueError when the twin has moved on."""
+    manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
+    listed = {row["path"] for row in manifest["files"]}
+    changed: dict[str, str] = {}
+    for change in made["changes"]:
+        path = change["path"]
+        if "content" in change:
+            if path in listed:
+                raise ValueError(f"the new file already exists: {path}")
+            changed[path] = change["content"]
+            continue
+        if path not in listed:
+            raise ValueError(f"no such twin file: {path}")
+        text = (twin / path).read_text(encoding="utf-8")
+        for edit in change["edits"]:
+            if text.count(edit["find"]) != 1:
+                raise ValueError(f"find text does not occur exactly once in {path}")
+            text = text.replace(edit["find"], edit["replace"], 1)
+        changed[path] = text
+    for path, text in changed.items():
+        ast.parse(text, filename=path)
+    return str(made.get("rationale", ""))[:600], changed
+
+
 def proposal(
     agent: str, task_id: str, twin: Path, changed: dict[str, str], why: str
 ) -> dict[str, Any]:
@@ -153,9 +191,9 @@ def proposal(
 
     changes = [
         {
-            "operation": "update",
+            "operation": "update" if path in hashes else "create",
             "path": path,
-            "parent_sha256": hashes[path],
+            "parent_sha256": hashes.get(path),
             "content": text,
             "candidate_sha256": sha(text.encode()),
         }
@@ -221,15 +259,21 @@ def run_round(
     else:
         idea = twin_ideas.propose(ledger, sources)
     report: dict[str, Any] = {"round_id": round_id, "agent": agent, "idea": idea}
+    ready = injection(root, idea["id"]) if outside else None
+    if ready:
+        idea["source"] = "injected"
     try:
-        shown = {
-            path: excerpt(sources[path], symbols)
-            for path, symbols in twin_ideas.surfaces()
-            if path == idea["path"]
-        }
-        only = {idea["path"]: sources[idea["path"]]}
-        prompt = build_prompt(idea, shown, ledger.get("hint", ""))
-        why, changed = write_code(prompt, only, generate, report)
+        if ready:
+            why, changed = apply_injection(ready, twin)
+        else:
+            shown = {
+                path: excerpt(sources[path], symbols)
+                for path, symbols in twin_ideas.surfaces()
+                if path == idea["path"]
+            }
+            only = {idea["path"]: sources[idea["path"]]}
+            prompt = build_prompt(idea, shown, ledger.get("hint", ""))
+            why, changed = write_code(prompt, only, generate, report)
         task_id = f"{agent[0].upper()}-{round_id}"
         made = proposal(agent, task_id, twin, changed, why)
         folder = root / "out" / "sei-proposals"
