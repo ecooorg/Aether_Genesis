@@ -8,6 +8,8 @@ The Owner asked for an idea generator built on principles completely different f
 
 ## What runs
 
+**Nothing runs on a schedule since 2026-12-25** (Owner decision): the hourly Lab submissions described below are retired. The generator code stays; its place in the [twin experiment](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md) is not built yet.
+
 `scripts/lab_submit.py` submits hourly and divides its attempts between four strategies (`AdaptiveBudgetAllocator`, cost-normalized UCB over Lab outcomes):
 
 | Strategy | What it tries | Code |
