@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""One candidate of the twin experiment: the agent's generator has an idea, a model writes the code.
+
+The generator (``twin_ideas``) is the agent's own mechanism and keeps its memory in
+``twin_generations/ideas.json``. The model only turns the idea into find/replace edits of the listed
+twin files. Nothing is executed or applied to a twin here: the result is an inert candidate snapshot
+for Lab's exam.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+import shutil
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts")]
+import twin_ideas  # noqa: E402
+from siie.apply_tree_candidate import prepare  # noqa: E402
+
+WHOLE_FILE_LIMIT = 32 * 1024
+MAX_EDITS = 5
+MAX_EDIT_BYTES = 6000
+LEDGER = "twin_generations/ideas.json"
+SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "rationale": {"type": "STRING"},
+        "edits": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "path": {"type": "STRING"},
+                    "find": {"type": "STRING"},
+                    "replace": {"type": "STRING"},
+                },
+                "required": ["path", "find", "replace"],
+            },
+        },
+    },
+    "required": ["rationale", "edits"],
+}
+Generate = Callable[[str], tuple[str, int]]
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def excerpt(text: str, symbols: tuple[str, ...]) -> str:
+    """A small file whole, otherwise the source of the named top-level definitions."""
+    if len(text.encode()) <= WHOLE_FILE_LIMIT or not symbols:
+        return text[:WHOLE_FILE_LIMIT]
+    parts = [
+        ast.get_source_segment(text, node) or ""
+        for node in ast.parse(text).body
+        if getattr(node, "name", None) in symbols
+    ]
+    return "\n\n".join(parts)[:WHOLE_FILE_LIMIT]
+
+
+def read_sources(twin: Path) -> dict[str, str]:
+    """Full text of every file the generator may point at, as listed in the twin manifest."""
+    manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
+    listed = {row["path"] for row in manifest["files"]}
+    return {
+        path: (twin / path).read_text(encoding="utf-8")
+        for path, _ in twin_ideas.surfaces()
+        if path in listed
+    }
+
+
+def build_prompt(idea: dict[str, Any], shown: dict[str, str]) -> str:
+    files = "\n\n".join(f"FILE {path}\n{text}\nEND FILE" for path, text in shown.items())
+    return (
+        "You write code for an idea that another program (an agent) thought of. "
+        "Stay with that idea: do not replace it with a better one of your own. "
+        "The change is tested on tasks you never see.\n"
+        f"IDEA: {idea['text']}\n"
+        "Rules: answer as JSON {rationale, edits:[{path, find, replace}]}. At most "
+        f"{MAX_EDITS} edits. Each find is copied exactly from the file shown "
+        "and occurs there once. "
+        "Keep every public name, signature and return shape. Standard library only, deterministic, "
+        "no network, no files, no secrets.\n\n" + files
+    )
+
+
+def apply_answer(answer: str, sources: dict[str, str]) -> tuple[str, dict[str, str]]:
+    """The rationale and the changed files; raises ValueError when the edits cannot be applied."""
+    start, end = answer.find("{"), answer.rfind("}")
+    data = json.loads(answer[start : end + 1])
+    edits = data.get("edits")
+    if not isinstance(edits, list) or not 0 < len(edits) <= MAX_EDITS:
+        raise ValueError("edit count outside bounds")
+    changed: dict[str, str] = {}
+    for edit in edits:
+        path, find, replace = edit.get("path"), edit.get("find"), edit.get("replace")
+        if path not in sources:
+            raise ValueError(f"edit outside the offered files: {path}")
+        if not isinstance(find, str) or not isinstance(replace, str) or not find or find == replace:
+            raise ValueError("empty or unchanged edit")
+        if max(len(find.encode()), len(replace.encode())) > MAX_EDIT_BYTES:
+            raise ValueError("edit too large")
+        text = changed.get(path, sources[path])
+        if text.count(find) != 1:
+            raise ValueError(f"find text does not occur exactly once in {path}")
+        changed[path] = text.replace(find, replace, 1)
+    for path, text in changed.items():
+        ast.parse(text, filename=path)
+    return str(data.get("rationale", ""))[:600], changed
+
+
+def proposal(
+    agent: str, task_id: str, twin: Path, changed: dict[str, str], why: str
+) -> dict[str, Any]:
+    manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
+    hashes = {row["path"]: row["sha256"] for row in manifest["files"]}
+
+    def tree(rows: dict[str, str]) -> str:
+        return sha(json.dumps(sorted(rows.items()), separators=(",", ":")).encode())
+
+    changes = [
+        {
+            "operation": "update",
+            "path": path,
+            "parent_sha256": hashes[path],
+            "content": text,
+            "candidate_sha256": sha(text.encode()),
+        }
+        for path, text in sorted(changed.items())
+    ]
+    after = hashes | {row["path"]: row["candidate_sha256"] for row in changes}
+    return {
+        "schema": "sei-tree-candidate@1",
+        "task_id": task_id,
+        "package_id": "twin-loop",
+        "executor": agent,
+        "target": agent,
+        "twin": "twin_genesis" if agent == "genesis" else "twin_revers",
+        "parent_tree_sha256": tree(hashes),
+        "candidate_tree_sha256": tree(after),
+        "changes": changes,
+        "rationale": why,
+        "trust": {
+            "candidate_executed": False,
+            "twin_modified": False,
+            "live_source_modified": False,
+            "independent_lab_review_required": True,
+            "promotion": False,
+        },
+    }
+
+
+def run_round(
+    agent: str, round_id: str, feedback: dict[str, Any] | None, root: Path, generate: Generate
+) -> dict[str, Any]:
+    twin = root / ("twin_genesis" if agent == "genesis" else "twin_revers")
+    ledger_path = root / LEDGER
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.is_file() else {}
+    if feedback:
+        twin_ideas.learn(ledger, feedback)
+    sources = read_sources(twin)
+    idea = twin_ideas.propose(ledger, sources)
+    report: dict[str, Any] = {"round_id": round_id, "agent": agent, "idea": idea}
+    try:
+        shown = {
+            path: excerpt(sources[path], symbols)
+            for path, symbols in twin_ideas.surfaces()
+            if path == idea["path"]
+        }
+        answer, tokens = generate(build_prompt(idea, shown))
+        report["tokens"] = tokens
+        why, changed = apply_answer(answer, {idea["path"]: sources[idea["path"]]})
+        task_id = f"{agent[0].upper()}-{round_id}"
+        made = proposal(agent, task_id, twin, changed, why)
+        folder = root / "out" / "sei-proposals"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{task_id}.json"
+        path.write_text(json.dumps(made, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        candidate = root / "artifacts" / "siie-candidates" / task_id
+        shutil.rmtree(candidate, ignore_errors=True)
+        prepare(path, root, candidate, agent)
+        report |= {
+            "status": "candidate",
+            "task_id": task_id,
+            "rationale": why,
+            "files": sorted(changed),
+            "tree": made["candidate_tree_sha256"],
+        }
+    except Exception as error:  # a failed candidate is a result of the round, not a crash
+        report |= {"status": "no_candidate", "reason": f"{type(error).__name__}: {error}"[:300]}
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    ledger_path.write_text(json.dumps(ledger, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    out = root / "out"
+    out.mkdir(exist_ok=True)
+    (out / "round.json").write_text(json.dumps(report, sort_keys=True) + "\n", encoding="utf-8")
+    return report
+
+
+def model(agent: str) -> Generate:
+    if agent == "genesis":
+        sys.path.insert(0, str(ROOT / "src"))
+        from aether_genesis.providers import GeminiClient
+
+        client = GeminiClient.from_environment()
+
+        def ask(prompt: str) -> tuple[str, int]:
+            made = client.generate(
+                prompt, strong=True, response_mime_type="application/json", response_schema=SCHEMA
+            )
+            return made.text, made.total_tokens
+
+        return ask
+    sys.path.insert(0, str(ROOT))
+    from aether.llm import gemini_client
+
+    def ask_reverse(prompt: str) -> tuple[str, int]:
+        before = gemini_client._TOKENS_THIS_PULSE
+        text = gemini_client.generate(prompt, deep=True, response_schema=SCHEMA)
+        return text, gemini_client._TOKENS_THIS_PULSE - before
+
+    return ask_reverse
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent", choices=("genesis", "reverse"), required=True)
+    parser.add_argument("--round-id", required=True)
+    parser.add_argument("--feedback", default="")
+    args = parser.parse_args()
+    if not args.round_id.isalnum():
+        parser.error("round id must be alphanumeric")
+    feedback = json.loads(args.feedback) if args.feedback.strip() else None
+    report = run_round(args.agent, args.round_id, feedback, ROOT, model(args.agent))
+    print(json.dumps({key: report.get(key) for key in ("status", "reason", "task_id", "tokens")}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

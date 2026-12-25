@@ -1,0 +1,89 @@
+name: Twin round
+run-name: twin-round ${{ inputs.round_id }}
+
+# One candidate of the twin experiment: this agent's generator proposes an idea, a model writes the code.
+# Started by the experiment loop (Aether control-center) or by hand. Candidate code is not executed here.
+on:
+  workflow_dispatch:
+    inputs:
+      round_id:
+        description: "Round identifier (letters and digits)"
+        required: true
+      feedback:
+        description: "JSON verdict of the previous round, empty for none"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twin-round-genesis
+  cancel-in-progress: false
+
+jobs:
+  round:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Validate hard source-size limits
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python3 scripts/size_limits.py
+      - name: Propose an idea and write its candidate
+        env:
+          ROUND_ID: ${{ inputs.round_id }}
+          FEEDBACK: ${{ inputs.feedback }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_MAX_TOKENS_PER_CYCLE: "60000"
+          GEMINI_MAX_OUTPUT_TOKENS: "8192"
+          GEMINI_KEY_CURSOR_FILE: "docs/strategic-injections/state/gemini-key-cursor.genesis.json"
+        run: python scripts/twin_round.py --agent genesis --round-id "$ROUND_ID" --feedback "$FEEDBACK"
+      - name: Upload the round report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: twin-round-${{ inputs.round_id }}
+          path: out/round.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload the inert candidate for Lab
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: twin-candidate-${{ inputs.round_id }}
+          path: |
+            artifacts/siie-candidates
+            out/sei-proposals
+          if-no-files-found: ignore
+          retention-days: 30
+          include-hidden-files: true
+      - name: Keep the generator's memory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add twin_generations/ideas.json
+          if [ -f "docs/strategic-injections/state/gemini-key-cursor.genesis.json" ]; then git add "docs/strategic-injections/state/gemini-key-cursor.genesis.json"; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "twin: record idea ${{ inputs.round_id }} [skip ci]"
+          git stash push --include-untracked -q || true
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1

@@ -1,4 +1,5 @@
 name: Twin rollback
+run-name: twin-rollback
 
 # Puts back exactly the files one promotion changed (scripts/twin_rollback.py). Live sources are never touched.
 on:

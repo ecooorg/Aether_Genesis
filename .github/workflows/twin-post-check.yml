@@ -1,4 +1,5 @@
 name: Twin post-check
+run-name: twin-post-check
 
 # Keeps a promotion only after Lab has checked the resulting twin (scripts/twin_post_check.py); undoes it when the
 # check fails or does not arrive within 48 hours. Candidate code is not executed here.

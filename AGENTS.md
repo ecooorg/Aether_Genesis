@@ -169,7 +169,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 ### Project notes on Core C2 and C3
 
 - C2 in Aether Genesis: `main` is the only permanent branch; private data, logs and archives live in `ecooorg/Aether-data`. Do not delete or trim data.
-- C3 in Aether Genesis: workflows run on push for checks; the twin chain is started by hand until the automatic loop exists.
+- C3 in Aether Genesis: workflows run on push for checks; the twin chain (`twin-round.yml`, idea generator `scripts/twin_ideas.py`) is run by the Control Center loop after the Owner starts it, or by hand.
 - The Shared Core is checked by `.github/scripts/agents-core-check.mjs` in `ci.yml`. Do not edit the text between the Shared Core markers without the Owner's approval. `scripts/security_gate.py` also requires the phrases "independent AI security audit", "second-model critique" and "automated launch gate" in this file or in `docs/SAFETY_AND_GOVERNANCE.md`.
 
 ### Mission and operating model

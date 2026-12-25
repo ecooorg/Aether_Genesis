@@ -1,4 +1,5 @@
 name: Twin promotion
+run-name: twin-promote ${{ inputs.lab_run_id }}
 
 # Applies a candidate to its twin only if Lab's behavior run says IMPROVED. Candidate code is not executed here.
 on:
