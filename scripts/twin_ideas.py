@@ -118,10 +118,17 @@ def propose(ledger: dict[str, Any], sources: dict[str, str]) -> dict[str, Any]:
     }
 
 
+def expect(ledger: dict[str, Any], idea: dict[str, Any]) -> None:
+    """An outside idea is about to be tried; the population only reacts to its verdict."""
+
+
 def learn(ledger: dict[str, Any], feedback: dict[str, Any]) -> None:
     """Feed the judged idea and let all others slowly lose energy."""
+    absorbed = feedback.get("source") == "outside" and feedback.get("status") == "PASSED"
     for idea in ledger.get("population", []):
         idea["energy"] *= 0.95
+        if absorbed and idea["path"] == feedback.get("path"):
+            idea["energy"] += 0.5  # an outside success makes its place more interesting
         if idea["id"] != feedback.get("idea_id"):
             continue
         gains = [c.get("gain", 0) for c in feedback.get("components", {}).values()]
