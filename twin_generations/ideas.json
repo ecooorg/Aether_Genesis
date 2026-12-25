@@ -40,6 +40,11 @@
    "outcome": "no measurable gain",
    "path": "scripts/lab_ideas.py",
    "what": "Injected: programs are checked against what the task says in words; the solver's own loops fill free places."
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_submit.py",
+   "what": "Collect all candidate programs from programs, bottom-up and chains, execute them on RANDOM_INPUTS, and reorder them by putting first the program whose outputs a"
   }
  ],
  "number": 4,
@@ -48,13 +53,14 @@
   "inj-fold-2",
   "inj-selftask-1",
   "inj-reading-1",
-  "cmy2vkqxc-1"
+  "cmy2vkqxc-1",
+  "inj-reading-2"
  ],
  "population": [
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -63,7 +69,7 @@
   {
    "a": "_skill",
    "b": "acquire",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g2",
    "move": "add",
    "path": "scripts/lab_submit.py",
@@ -72,7 +78,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -81,7 +87,7 @@
   {
    "a": "run",
    "b": "run",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g4",
    "move": "combine",
    "path": "scripts/lab_ideas.py",
@@ -90,7 +96,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -99,7 +105,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -108,7 +114,7 @@
   {
    "a": "Node",
    "b": "walks",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g7",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -117,7 +123,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g8",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -126,7 +132,7 @@
   {
    "a": "chain_of",
    "b": "source_for",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g9",
    "move": "order",
    "path": "scripts/lab_submit.py",
@@ -135,7 +141,7 @@
   {
    "a": "_merge",
    "b": "walks",
-   "energy": 0.2653681725156249,
+   "energy": 0.2520997638898436,
    "id": "g10",
    "move": "replace",
    "path": "scripts/lab_bottom_up.py",
@@ -144,7 +150,7 @@
   {
    "a": "chain_function",
    "b": "bottom_up",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g11",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -153,7 +159,7 @@
   {
    "a": "forecast",
    "b": "main",
-   "energy": 0.6634204312890623,
+   "energy": 0.6302494097246091,
    "id": "g12",
    "move": "replace",
    "path": "scripts/lab_submit.py",
