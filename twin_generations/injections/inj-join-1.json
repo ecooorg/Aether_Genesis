@@ -1,0 +1,24 @@
+{
+ "id": "inj-join-1",
+ "component": "solving",
+ "rationale": "Injected: when nothing fits, a number taken from pairs or segments is joined with a plain one by sum or difference.",
+ "changes": [
+  {
+   "path": "scripts/lab_bottom_up.py",
+   "edits": [
+    {
+     "find": "def search(task: dict[str, Any], constants: list[int]) -> list[Node]:\n",
+     "replace": "def _join(left: list[Node], right: list[Node], wanted: list[Any], offer: Callable[[Node], None]) -> None:\n    \"\"\"Sum or difference of two numbers, found by looking up the missing part instead of trying every pair.\"\"\"\n    count = len(wanted)\n    index: dict[tuple[Any, ...], Node] = {}\n    for node in right:\n        index.setdefault(tuple(node.seen[:count]), node)\n    for a in left:\n        for sign, symbol in ((1, \"+\"), (-1, \"-\")):\n            b = index.get(tuple(sign * (w - v) for v, w in zip(a.seen, wanted, strict=False)))\n            if b is None:\n                continue\n            offer(\n                Node(\n                    a.size + b.size + 1,\n                    f\"{a.expr} {symbol} {b.expr}\",\n                    _merge(a.blocks, b.blocks),\n                    lambda v, a=a, b=b, sign=sign: a.run(v) + sign * b.run(v),\n                    tuple(x + sign * y for x, y in zip(a.seen, b.seen, strict=True)),\n                )\n            )\n\n\ndef search(task: dict[str, Any], constants: list[int]) -> list[Node]:\n"
+    },
+    {
+     "find": "    for node in distinct(walks(probes, constants), lists_seen):\n        for reduced in reducers(node):\n            offer(reduced)\n",
+     "replace": "    walked: list[Node] = []\n    for node in distinct(walks(probes, constants), lists_seen):\n        for reduced in reducers(node):\n            offer(reduced)\n            walked.append(reduced)\n"
+    },
+    {
+     "find": "    return sorted(found.values(), key=lambda n: (n.size, len(render(\"f\", n))))[:PER_TASK]\n",
+     "replace": "    if not found:  # nothing fits yet: join a number from pairs or segments with a plain one\n        _join(walked, small, wanted, offer)\n    return sorted(found.values(), key=lambda n: (n.size, len(render(\"f\", n))))[:PER_TASK]\n"
+    }
+   ]
+  }
+ ]
+}

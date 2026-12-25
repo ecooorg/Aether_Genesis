@@ -56,6 +56,13 @@
    "path": "scripts/lab_bottom_up.py",
    "text": "In search(), the results are ordered by size only and cut to the limit. Order programs that use a constant named in the task, and programs that stay well behaved on the empty list and on a single zero, before equally small ones that do not.",
    "title": "Prefer programs using the task's numbers"
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
+   "id": "inj-join-1",
+   "title": "Join numbers from pairs and segments",
+   "text": "Ready-made code: when no program fits, a number taken from pairs or segments is joined with a plain one by sum or difference."
   }
  ],
  "request": {
