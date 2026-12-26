@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-26",
+ "about": "Step 03.11, development trials on the practice part of pack 3 (ladder). No tuning or final set was opened. One seed each.",
+ "guide_network": {
+  "what": "move-peeling network, 0.33M weights, 1.5M self-made examples, 10 epochs; far more training than a session budget allows",
+  "unsolved_probe_tasks": 300,
+  "solved_with_network": 7,
+  "solved_with_same_beam_without_network": 3
+ },
+ "differences_first": {"unsolved_tried": 817, "solved_after_first_or_second_differences": 22},
+ "trial_world_with_shared_blocks": {
+  "what": "tasks made of 120 hidden blocks with up to two further operations; exam of 2000 probe tasks",
+  "practice_20000": {"with_dreamer": {"sessions_1": 954, "sessions_10": 1054}, "without_dreamer": {"sessions_1": 852, "sessions_10": 880}},
+  "practice_40000": {"with_dreamer": {"sessions_10": 894, "sessions_30": 911}},
+  "unexplained": "with 20000 practice tasks and 30 sessions the exam fell to 413, after the practice tasks were mostly used up"
+ }
+}
