@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0021",
- "question": "Pack 2: what do the Dreamer's pieces add on new sequences, and where does the present version stand?",
- "change": "The Dreamer is switched on (against the same version without it), on tuning A of pack 2",
- "source": "outside",
- "champion": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "budget": 1000000000,
  "challenger": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
- "other_half": "7e0210bfddf7811b35d9d85e56b4b99c0c53fcb8",
+ "champion": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "change": "The Dreamer is switched on (against the same version without it), on tuning A of pack 2",
+ "confirmation": null,
+ "id": "cmp-0021",
  "lab": "832b0c3819b9c8f04173d65b4c5c7da87a4f64e5",
- "world": {
-  "pack": "2",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Pack 2, first measurement of the present version (the challenger side; the champion side runs without the Dreamer). From the champion's memory it matches 218 to 224 of 3,480 (B0: 116), from empty memory 206 to 221; without the Dreamer 183 to 194. The Dreamer adds 24 to 29 matches in all ten pairs: it keeps its place on the new pack.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "7e0210bfddf7811b35d9d85e56b4b99c0c53fcb8",
+ "pairs": [
+  {
+   "challenger": 222,
+   "challenger_false_share": 0.2745,
+   "challenger_steps": 979960999,
+   "champion": 193,
+   "champion_false_share": 0.2548,
+   "champion_steps": 979958830,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 207,
+   "challenger_false_share": 0.1687,
+   "challenger_steps": 979961583,
+   "champion": 186,
+   "champion_false_share": 0.2051,
+   "champion_steps": 979958819,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 218,
+   "challenger_false_share": 0.2404,
+   "challenger_steps": 979960900,
+   "champion": 193,
+   "champion_false_share": 0.3107,
+   "champion_steps": 979958820,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 221,
+   "challenger_false_share": 0.2706,
+   "challenger_steps": 979964656,
+   "champion": 190,
+   "champion_false_share": 0.2276,
+   "champion_steps": 979958879,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 218,
+   "challenger_false_share": 0.1742,
+   "challenger_steps": 979961131,
+   "champion": 189,
+   "champion_false_share": 0.2125,
+   "champion_steps": 979958837,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 207,
+   "challenger_false_share": 0.1619,
+   "challenger_steps": 979961776,
+   "champion": 183,
+   "champion_false_share": 0.2213,
+   "champion_steps": 979958819,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 224,
+   "challenger_false_share": 0.2407,
+   "challenger_steps": 979961020,
+   "champion": 194,
+   "champion_false_share": 0.251,
+   "champion_steps": 979958837,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 206,
+   "challenger_false_share": 0.1825,
+   "challenger_steps": 979961263,
+   "champion": 190,
+   "champion_false_share": 0.2339,
+   "champion_steps": 979958869,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 218,
+   "challenger_false_share": 0.2297,
+   "challenger_steps": 979960900,
+   "champion": 187,
+   "champion_false_share": 0.194,
+   "champion_steps": 979958817,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 215,
+   "challenger_false_share": 0.1794,
+   "challenger_steps": 979962031,
+   "champion": 188,
+   "champion_false_share": 0.2,
+   "champion_steps": 979958863,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Pack 2: what do the Dreamer's pieces add on new sequences, and where does the present version stand?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,13 +120,17 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
  "without": [
   "dreamer"
- ]
+ ],
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "2"
+ }
 }
