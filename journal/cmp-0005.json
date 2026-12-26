@@ -1,0 +1,35 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0005",
+ "question": "Are the Solver's own questions better than as many random ones?",
+ "change": "The Solver first asks where programs that fit disagree, then about the answers it believes least",
+ "source": "outside",
+ "champion": "20482587be27ad7cf514f70658172618c47faa66",
+ "challenger": "20482587be27ad7cf514f70658172618c47faa66",
+ "other_half": "3922e63e890dce2cbde3019546c66269482bc7c5",
+ "lab": "90167edc039f3c0bce1fb399983f5923298f58f2",
+ "world": {
+  "pack": "1",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "false_share",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": "",
+ "without": [
+  "questions"
+ ]
+}
