@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-26",
+ "about": "Step 03.11, development trials on pack 4 probe (2000 tasks), 10 sessions, one seed. A small network ranks short programs as candidate parts for the meet search; it is trained on which of them served the search on unsolved practice tasks. No tuning or final set was opened.",
+ "matches": {
+  "champion": 1187,
+  "plus_1000_shortest_programs_no_network": 1212,
+  "plus_4000_shortest_programs_no_network": 1197,
+  "plus_1000_network_6000_school_tasks": 1262,
+  "plus_4000_network_6000_school_tasks": 1268,
+  "plus_1000_network_all_school_tasks": 1272,
+  "plus_4000_network_all_school_tasks": 1258
+ },
+ "not_yet": "The network's inference is not priced and its list is read from a file, not from the agent's memory. Gate 1 (10% more than the best version without the network, about 1333) is not reached."
+}
