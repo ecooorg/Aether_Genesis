@@ -1,0 +1,733 @@
+{"cost": 5.0, "id": "A000038", "program": "(if n 0 2)", "size": 4}
+{"cost": 8.0, "id": "A000051", "program": "(add 1 (div (prod 2) 2))", "size": 6}
+{"cost": 5.58, "id": "A000096", "program": "(add n (sum n))", "size": 4}
+{"cost": 3.0, "id": "A000217", "program": "(sum n)", "size": 2}
+{"cost": 5.58, "id": "A000330", "program": "(sum (mul n n))", "size": 4}
+{"cost": 11.32, "id": "A000567", "program": "(mul n (add n (add n (sub n 2))))", "size": 9}
+{"cost": 10.32, "id": "A000584", "program": "(mul n (loop (mul s s) 2 n))", "size": 8}
+{"cost": 12.58, "id": "A001045", "program": "(div (add 1 (div (prod 2) (add 1 2))) 2)", "size": 10}
+{"cost": 9.0, "id": "A001068", "program": "(add n (div n (add 2 2)))", "size": 7}
+{"cost": 7.0, "id": "A001296", "program": "(sum (mul n (sum n)))", "size": 5}
+{"cost": 13.0, "id": "A001298", "program": "(sum (mul n (mul (sum n) (sum (sum (sum n))))))", "size": 10}
+{"cost": 5.58, "id": "A001478", "program": "(sub 0 (sum 1))", "size": 4}
+{"cost": 8.0, "id": "A001651", "program": "(add (sum 1) (div n 2))", "size": 6}
+{"cost": 10.32, "id": "A001971", "program": "(div (add 1 (sum (div n 2))) 2)", "size": 8}
+{"cost": 6.58, "id": "A002264", "program": "(div n (add 1 2))", "size": 5}
+{"cost": 6.58, "id": "A002265", "program": "(div n (add 2 2))", "size": 5}
+{"cost": 11.58, "id": "A002415", "program": "(div (mul n (sum (sub (sum n) n))) 2)", "size": 9}
+{"cost": 6.58, "id": "A002522", "program": "(add 1 (mul n n))", "size": 5}
+{"cost": 1.0, "id": "A002837", "program": "n", "size": 1}
+{"cost": 11.32, "id": "A003682", "program": "(add (mul 2 (sum n)) (if n 2 1))", "size": 9}
+{"cost": 10.58, "id": "A003945", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 13.37, "id": "A004255", "program": "(loop (add s i) (sum n) (sum 1))", "size": 8}
+{"cost": 12.58, "id": "A004271", "program": "(add n (sum (if (sum (sub n 2)) 1 0)))", "size": 10}
+{"cost": 12.81, "id": "A004274", "program": "(add n (sum (div (mul n n) (sum (sum 1)))))", "size": 10}
+{"cost": 10.32, "id": "A004281", "program": "(sum (if (sum (sub n 2)) 2 1))", "size": 8}
+{"cost": 9.58, "id": "A004282", "program": "(mul (sum (sum 1)) (sum (sum n)))", "size": 7}
+{"cost": 11.58, "id": "A004443", "program": "(sub n (mul 2 (prod (prod (sub 0 1)))))", "size": 9}
+{"cost": 9.32, "id": "A004524", "program": "(sub n (sum (mod (sum n) 2)))", "size": 7}
+{"cost": 10.32, "id": "A004652", "program": "(add (mod n 2) (sum (div n 2)))", "size": 8}
+{"cost": 10.32, "id": "A004768", "program": "(add 1 (mul 2 (mul 2 (sum 2))))", "size": 8}
+{"cost": 11.32, "id": "A004772", "program": "(add n (div (add n 2) (add 1 2)))", "size": 9}
+{"cost": 16.32, "id": "A004949", "program": "(if n (if (sub n 1) (mul n (sub (a 1) (a 2))) (first 1)) (first 0))", "size": 13}
+{"cost": 9.32, "id": "A005448", "program": "(add (mul n n) (sum (sum 1)))", "size": 7}
+{"cost": 10.32, "id": "A005475", "program": "(add (sum n) (mul 2 (mul n n)))", "size": 8}
+{"cost": 11.58, "id": "A005564", "program": "(mul (add 2 (sum 1)) (sum (add n 2)))", "size": 9}
+{"cost": 10.81, "id": "A005584", "program": "(sum (sum (sum (sum (sum (add n 2))))))", "size": 8}
+{"cost": 10.58, "id": "A005718", "program": "(sum (sum (add 1 (sum (add n 2)))))", "size": 8}
+{"cost": 11.58, "id": "A005891", "program": "(add 1 (add (sum n) (mul n (sum 2))))", "size": 9}
+{"cost": 13.0, "id": "A005994", "program": "(sum (sum (sum (mul (sum 1) (mod (sum 1) 2)))))", "size": 10}
+{"cost": 10.32, "id": "A006004", "program": "(add 1 (mul n (add 2 (sum n))))", "size": 8}
+{"cost": 10.58, "id": "A006416", "program": "(sub (sum (sum (add 2 (sum 1)))) 2)", "size": 8}
+{"cost": 10.32, "id": "A006527", "program": "(add n (sum (sub (mul n n) n)))", "size": 8}
+{"cost": 14.09, "id": "A006999", "program": "(sub (loop (add s (div s 2)) n 2) 2)", "size": 10}
+{"cost": 9.32, "id": "A007283", "program": "(add (prod 2) (div (prod 2) 2))", "size": 7}
+{"cost": 11.58, "id": "A007290", "program": "(mul 2 (sub (sum (sum n)) (mul n n)))", "size": 9}
+{"cost": 11.58, "id": "A007980", "program": "(div (add 1 (sum (sum 2))) (add 1 2))", "size": 9}
+{"cost": 6.58, "id": "A008585", "program": "(add n (add n n))", "size": 5}
+{"cost": 9.0, "id": "A008587", "program": "(add n (mul 2 (add n n)))", "size": 7}
+{"cost": 12.58, "id": "A008599", "program": "(add n (mul n (loop (mul s s) 2 2)))", "size": 10}
+{"cost": 12.81, "id": "A008602", "program": "(mul 2 (loop (mul 2 (add s n)) 2 n))", "size": 10}
+{"cost": 13.17, "id": "A008604", "program": "(loop (mul 2 (add s n)) (add 1 2) n)", "size": 10}
+{"cost": 10.81, "id": "A008606", "program": "(loop (mul s i) (add 2 2) n)", "size": 8}
+{"cost": 11.32, "id": "A008615", "program": "(sub (div n 2) (div n (add 1 2)))", "size": 9}
+{"cost": 6.58, "id": "A008619", "program": "(add 1 (div n 2))", "size": 5}
+{"cost": 9.0, "id": "A008621", "program": "(add 1 (div n (add 2 2)))", "size": 7}
+{"cost": 12.32, "id": "A008706", "program": "(add n (if n (mul 2 (add n n)) 1))", "size": 10}
+{"cost": 12.58, "id": "A008726", "program": "(sum (add 1 (div n (mul 2 (add 2 2)))))", "size": 10}
+{"cost": 9.32, "id": "A008911", "program": "(mul n (sum (sub (sum n) n)))", "size": 7}
+{"cost": 9.32, "id": "A009005", "program": "(sum (add 1 (div 2 (sum 1))))", "size": 7}
+{"cost": 10.0, "id": "A010000", "program": "(add (mul n n) (if n 2 1))", "size": 8}
+{"cost": 9.0, "id": "A010675", "program": "(mul 2 (mul 2 (mod n 2)))", "size": 7}
+{"cost": 11.32, "id": "A010676", "program": "(mul (mod n 2) (add 1 (add 2 2)))", "size": 9}
+{"cost": 11.32, "id": "A010677", "program": "(mul 2 (mul (add 1 2) (mod n 2)))", "size": 9}
+{"cost": 11.32, "id": "A010679", "program": "(mul 2 (mul 2 (mul 2 (mod n 2))))", "size": 9}
+{"cost": 9.0, "id": "A010692", "program": "(add 2 (mul 2 (add 2 2)))", "size": 7}
+{"cost": 6.58, "id": "A010693", "program": "(add 2 (mod n 2))", "size": 5}
+{"cost": 11.32, "id": "A010704", "program": "(mul (add 1 2) (add 1 (mod n 2)))", "size": 9}
+{"cost": 11.32, "id": "A010713", "program": "(mul 2 (add 2 (mul 2 (mod n 2))))", "size": 9}
+{"cost": 6.58, "id": "A010716", "program": "(add 1 (add 2 2))", "size": 5}
+{"cost": 11.32, "id": "A010725", "program": "(mul (add 1 2) (add 2 (mod n 2)))", "size": 9}
+{"cost": 9.0, "id": "A010727", "program": "(add 1 (add 2 (add 2 2)))", "size": 7}
+{"cost": 10.32, "id": "A010853", "program": "(sub (loop (mul s s) 2 2) 2)", "size": 8}
+{"cost": 8.0, "id": "A010855", "program": "(loop (mul s s) 2 2)", "size": 6}
+{"cost": 10.32, "id": "A010857", "program": "(add 2 (loop (mul s s) 2 2))", "size": 8}
+{"cost": 12.81, "id": "A010861", "program": "(add 2 (loop (mul 2 (add s 2)) 2 2))", "size": 10}
+{"cost": 12.81, "id": "A010862", "program": "(sub (loop (mul s (add i 2)) 2 2) 1)", "size": 10}
+{"cost": 8.32, "id": "A010865", "program": "(if n (mul 1 (a 1)) (first 0))", "size": 6}
+{"cost": 10.32, "id": "A010871", "program": "(mul 2 (loop (mul s s) 2 2))", "size": 8}
+{"cost": 6.58, "id": "A010873", "program": "(mod n (add 2 2))", "size": 5}
+{"cost": 9.0, "id": "A010882", "program": "(add 1 (mod n (add 1 2)))", "size": 7}
+{"cost": 11.32, "id": "A010887", "program": "(add 1 (mod n (mul 2 (add 2 2))))", "size": 9}
+{"cost": 12.32, "id": "A011558", "program": "(if (mod n (add 1 (add 2 2))) 1 0)", "size": 10}
+{"cost": 9.0, "id": "A011782", "program": "(prod (if (sub 2 n) 1 2))", "size": 7}
+{"cost": 11.58, "id": "A013574", "program": "(add (mod (sum n) 2) (sum (add 1 2)))", "size": 9}
+{"cost": 10.81, "id": "A014125", "program": "(sum (div (sum (sum (sum 1))) (sum 1)))", "size": 8}
+{"cost": 9.32, "id": "A014209", "program": "(sub (sub (sum (sum 2)) 1) 2)", "size": 7}
+{"cost": 12.58, "id": "A014255", "program": "(sum (add 1 (mul n (sub 2 (mod n 2)))))", "size": 10}
+{"cost": 10.32, "id": "A014296", "program": "(if (sum (sum (sub n 2))) 0 1)", "size": 8}
+{"cost": 8.0, "id": "A016825", "program": "(add n (add n (sum 2)))", "size": 6}
+{"cost": 27.0, "id": "A016862", "program": "(if n (if (sub n 1) (sub (sub (mul 2 (a 1)) (prod (sub 1 (prod (add 1 (sub 2 n)))))) (a 2)) (first 1)) (first 0))", "size": 23}
+{"cost": 11.32, "id": "A016921", "program": "(add 1 (mul 2 (add n (add n n))))", "size": 9}
+{"cost": 11.81, "id": "A017005", "program": "(add n (sum (sum (prod (prod (sub 2 n))))))", "size": 9}
+{"cost": 11.81, "id": "A017317", "program": "(loop (mul 2 (add s n)) 2 (sum 1))", "size": 9}
+{"cost": 12.58, "id": "A017353", "program": "(sub (mul 2 (add n (mul 2 (sum 2)))) 1)", "size": 10}
+{"cost": 12.58, "id": "A017509", "program": "(add n (mul 2 (sum (add 1 (add 2 2)))))", "size": 10}
+{"cost": 12.81, "id": "A017533", "program": "(add 1 (loop (mul s (add i 2)) 2 n))", "size": 10}
+{"cost": 12.81, "id": "A017557", "program": "(sub (sum (sum (prod (mul 2 (sub 2 n))))) 1)", "size": 10}
+{"cost": 12.81, "id": "A017593", "program": "(add 2 (sum (sum (prod (mul 2 (sub 2 n))))))", "size": 10}
+{"cost": 12.58, "id": "A017653", "program": "(sub (mul 2 (mul 2 (sum (add 1 2)))) 1)", "size": 10}
+{"cost": 11.58, "id": "A020714", "program": "(add (mul 2 (prod 2)) (div (prod 2) 2))", "size": 9}
+{"cost": 8.32, "id": "A020715", "program": "(if n (add 1 (a 1)) (first 0))", "size": 6}
+{"cost": 10.32, "id": "A020723", "program": "(add (sum 1) (mul 2 (add 2 2)))", "size": 8}
+{"cost": 12.58, "id": "A022264", "program": "(sub (mul 2 (mul 2 (mul n n))) (sum n))", "size": 10}
+{"cost": 12.58, "id": "A022267", "program": "(add (sum n) (mul 2 (mul 2 (mul n n))))", "size": 10}
+{"cost": 12.81, "id": "A022994", "program": "(sub (loop (add 2 (mul s s)) 2 2) n)", "size": 10}
+{"cost": 4.0, "id": "A023443", "program": "(sub n 1)", "size": 3}
+{"cost": 11.58, "id": "A023545", "program": "(sum (add 2 (sum (add 2 (add n 2)))))", "size": 9}
+{"cost": 4.0, "id": "A024000", "program": "(sub 1 n)", "size": 3}
+{"cost": 8.32, "id": "A024166", "program": "(sum (mul (sum n) (sum n)))", "size": 6}
+{"cost": 12.58, "id": "A024169", "program": "(div (add (sum n) (div n (add 1 2))) 2)", "size": 10}
+{"cost": 8.0, "id": "A024206", "program": "(add n (sum (div n 2)))", "size": 6}
+{"cost": 22.7, "id": "A024493", "program": "(if n (if (sub n 1) (sub (prod (if (sub n 2) 2 1)) (sub (a 2) (a 1))) (first 1)) (first 0))", "size": 19}
+{"cost": 10.32, "id": "A025192", "program": "(prod (sum (if (sub n 2) 0 1)))", "size": 8}
+{"cost": 1.0, "id": "A025439", "program": "0", "size": 1}
+{"cost": 10.81, "id": "A025579", "program": "(prod (div (sum (sum (prod 2))) (prod 2)))", "size": 8}
+{"cost": 11.58, "id": "A026551", "program": "(add 1 (sum (prod (add 2 (mod n 2)))))", "size": 9}
+{"cost": 9.0, "id": "A026741", "program": "(div n (sub 2 (mod n 2)))", "size": 7}
+{"cost": 11.58, "id": "A027383", "program": "(div (sum (prod (sub 2 (mod n 2)))) 2)", "size": 9}
+{"cost": 12.58, "id": "A027694", "program": "(add 1 (mul 2 (add 2 (add 2 (sum n)))))", "size": 10}
+{"cost": 13.0, "id": "A027764", "program": "(sum (sum (sum (sum (add n (mul 2 (sum 2)))))))", "size": 10}
+{"cost": 12.0, "id": "A027810", "program": "(mul (sum 1) (sum (sum (sum (sum (sum 1))))))", "size": 9}
+{"cost": 13.17, "id": "A027818", "program": "(mul (sum 1) (sum (sum (sum (sum (sum (sum 1)))))))", "size": 10}
+{"cost": 5.0, "id": "A028310", "program": "(if n n 1)", "size": 4}
+{"cost": 12.58, "id": "A028563", "program": "(mul 2 (add n (add n (add n (sum n)))))", "size": 10}
+{"cost": 12.58, "id": "A028569", "program": "(mul 2 (add (sum n) (mul 2 (add n n))))", "size": 10}
+{"cost": 12.58, "id": "A028837", "program": "(sum (add 1 (mul 2 (mod n (add 1 2)))))", "size": 10}
+{"cost": 12.58, "id": "A028884", "program": "(add n (sum (if n (add 2 (sum 2)) 1)))", "size": 10}
+{"cost": 12.58, "id": "A030110", "program": "(add 1 (sub (div (prod 2) 2) (mul n n)))", "size": 10}
+{"cost": 5.58, "id": "A031193", "program": "(sum (add 1 2))", "size": 4}
+{"cost": 11.32, "id": "A031878", "program": "(add n (mul (sub n 1) (div n 2)))", "size": 9}
+{"cost": 10.32, "id": "A032527", "program": "(add (mul n n) (sum (div n 2)))", "size": 8}
+{"cost": 11.32, "id": "A032528", "program": "(add (mul n n) (div (mul n n) 2))", "size": 9}
+{"cost": 1.0, "id": "A032548", "program": "1", "size": 1}
+{"cost": 10.58, "id": "A032765", "program": "(div (mul 2 (sum (sum n))) (sum 1))", "size": 8}
+{"cost": 8.0, "id": "A033324", "program": "(div (add 2 2) (sum 1))", "size": 6}
+{"cost": 12.58, "id": "A033327", "program": "(div (add 1 (add 2 (add 2 2))) (sum 1))", "size": 10}
+{"cost": 11.58, "id": "A033336", "program": "(div (loop (mul s s) 2 2) (sum 1))", "size": 9}
+{"cost": 11.81, "id": "A033455", "program": "(sum (sum (sum (add 1 (mul n (sum 2))))))", "size": 9}
+{"cost": 10.58, "id": "A033484", "program": "(sub (sum (prod 2)) (div (prod 2) 2))", "size": 8}
+{"cost": 12.58, "id": "A033586", "program": "(mul 2 (mul 2 (sub (mul n (sum 2)) n)))", "size": 10}
+{"cost": 1.0, "id": "A033619", "program": "n", "size": 1}
+{"cost": 8.0, "id": "A033999", "program": "(sub 0 (prod (sub 0 1)))", "size": 6}
+{"cost": 13.17, "id": "A034265", "program": "(sum (mul (sum 1) (sum (sum (sum (sum (sum 1)))))))", "size": 10}
+{"cost": 7.0, "id": "A034856", "program": "(add n (sum (sum 1)))", "size": 5}
+{"cost": 9.32, "id": "A035006", "program": "(mul 2 (mul (sum 2) (sum n)))", "size": 7}
+{"cost": 9.0, "id": "A035608", "program": "(add (mul n n) (div n 2))", "size": 7}
+{"cost": 5.0, "id": "A036452", "program": "(if n 2 1)", "size": 4}
+{"cost": 10.32, "id": "A036563", "program": "(sub (sub (div (prod 2) 2) 1) 2)", "size": 8}
+{"cost": 28.0, "id": "A036605", "program": "(if n (if (sub n 1) (sub (add (mul (add 1 2) (mod (sum n) (add 1 2))) (add (a 1) (a 2))) 1) (first 1)) (first 0))", "size": 24}
+{"cost": 10.58, "id": "A036659", "program": "(mul (sum 1) (sum (add n (sum 2))))", "size": 8}
+{"cost": 9.32, "id": "A036799", "program": "(div (sum (mul n (prod 2))) 2)", "size": 7}
+{"cost": 10.32, "id": "A037223", "program": "(prod (loop (div i s) n 1))", "size": 7}
+{"cost": 10.58, "id": "A037237", "program": "(sum (add 1 (mul (sum 1) (sum 2))))", "size": 8}
+{"cost": 14.14, "id": "A037270", "program": "(loop (add s i) (mul n n) 0)", "size": 8}
+{"cost": 11.32, "id": "A037477", "program": "(add n (div n (mul 2 (add 2 2))))", "size": 9}
+{"cost": 10.32, "id": "A037915", "program": "(div (sum (sub 2 (mod n 2))) 2)", "size": 8}
+{"cost": 10.32, "id": "A038608", "program": "(sub 0 (mul n (prod (sub 0 1))))", "size": 8}
+{"cost": 11.32, "id": "A039259", "program": "(add n (div n (add 1 (add 2 2))))", "size": 9}
+{"cost": 9.32, "id": "A039825", "program": "(add 2 (div (sum (sum 1)) 2))", "size": 7}
+{"cost": 13.09, "id": "A040003", "program": "(sum (loop (sub (div 2 n) s) n 2))", "size": 9}
+{"cost": 18.32, "id": "A040093", "program": "(if n (if (sub n 1) (mul (add 1 (div 2 n)) (a 2)) (first 1)) (first 0))", "size": 15}
+{"cost": 10.0, "id": "A043547", "program": "(add n (if (mod n 2) n 1))", "size": 8}
+{"cost": 12.81, "id": "A044102", "program": "(mul n (sum (prod (prod (mul 2 (sub 2 n))))))", "size": 10}
+{"cost": 11.58, "id": "A044251", "program": "(sum (loop (mul s s) 2 (add 1 2)))", "size": 9}
+{"cost": 3.0, "id": "A044923", "program": "(sum 1)", "size": 2}
+{"cost": 12.81, "id": "A045945", "program": "(mul n (sum (prod (add 1 (prod (sub 2 n))))))", "size": 10}
+{"cost": 10.32, "id": "A046698", "program": "(add 1 (mod 1 (sub (sum n) 2)))", "size": 8}
+{"cost": 10.32, "id": "A047201", "program": "(add (sum 1) (div n (add 2 2)))", "size": 8}
+{"cost": 10.32, "id": "A047212", "program": "(add n (div (sum 2) (add 1 2)))", "size": 8}
+{"cost": 11.32, "id": "A047220", "program": "(add n (div (add n n) (add 1 2)))", "size": 9}
+{"cost": 10.32, "id": "A047228", "program": "(sub (sum 2) (mod n (add 1 2)))", "size": 8}
+{"cost": 12.58, "id": "A047239", "program": "(add n (add n (sub n (prod (sub 0 1)))))", "size": 10}
+{"cost": 12.58, "id": "A047245", "program": "(add n (sub (sum 1) (mod n (add 1 2))))", "size": 10}
+{"cost": 11.58, "id": "A047257", "program": "(sub (sum (add 1 2)) (prod (sub 0 1)))", "size": 9}
+{"cost": 12.81, "id": "A047260", "program": "(add n (mul 2 (div (sum (sum 1)) (sum 2))))", "size": 10}
+{"cost": 10.32, "id": "A047273", "program": "(add n (sum (mod (div n 2) 2)))", "size": 8}
+{"cost": 12.58, "id": "A047283", "program": "(add n (div (sum (mod n (add 2 2))) 2))", "size": 10}
+{"cost": 12.58, "id": "A047299", "program": "(add n (div (sum 2) (add 1 (add 2 2))))", "size": 10}
+{"cost": 12.81, "id": "A047329", "program": "(add n (div (sum (sum (add 1 2))) (sum 2)))", "size": 10}
+{"cost": 20.46, "id": "A047335", "program": "(if n (if (sub n 1) (add (add 1 (add 2 (add 2 2))) (a 2)) (first 1)) (first 0))", "size": 17}
+{"cost": 11.81, "id": "A047371", "program": "(loop (add n (div s 2)) 2 (sum 1))", "size": 9}
+{"cost": 10.32, "id": "A047406", "program": "(mul 2 (sub (sum 2) (mod n 2)))", "size": 8}
+{"cost": 12.58, "id": "A047454", "program": "(add n (sub (sum 1) (mod n (add 2 2))))", "size": 10}
+{"cost": 11.32, "id": "A047481", "program": "(add n (add n (mod (div n 2) 2)))", "size": 9}
+{"cost": 12.58, "id": "A047524", "program": "(add n (add n (add (sum 2) (mod n 2))))", "size": 10}
+{"cost": 11.58, "id": "A047541", "program": "(add n (sub (sum 1) (mod (sum n) 2)))", "size": 9}
+{"cost": 11.58, "id": "A047550", "program": "(sub (mul 2 (sum 2)) (prod (sub 0 1)))", "size": 9}
+{"cost": 12.58, "id": "A047551", "program": "(sub (sum 2) (mod (add n 2) (add 2 2)))", "size": 10}
+{"cost": 11.81, "id": "A047926", "program": "(sum (sum (prod (add 1 (mod 2 (sum 1))))))", "size": 9}
+{"cost": 12.58, "id": "A049332", "program": "(add 1 (add (mod n 2) (div (prod 2) 2)))", "size": 10}
+{"cost": 10.32, "id": "A049451", "program": "(sub (mul n (add n (sum 2))) n)", "size": 8}
+{"cost": 10.32, "id": "A049480", "program": "(add n (sum (add 1 (mul n n))))", "size": 8}
+{"cost": 11.58, "id": "A049778", "program": "(sum (mul (sum 1) (add 1 (div n 2))))", "size": 9}
+{"cost": 12.58, "id": "A049779", "program": "(sum (mul (add n 2) (add 1 (div n 2))))", "size": 10}
+{"cost": 13.17, "id": "A050484", "program": "(sum (sum (mul (sum 1) (sum (sum (sum (sum 1)))))))", "size": 10}
+{"cost": 11.58, "id": "A050534", "program": "(sum (mul (sub 2 n) (sub n (sum n))))", "size": 9}
+{"cost": 10.32, "id": "A051049", "program": "(sub (div (prod 2) 2) (mod n 2))", "size": 8}
+{"cost": 10.81, "id": "A051745", "program": "(sum (add 1 (sum (sum (sum (sum 1))))))", "size": 8}
+{"cost": 10.81, "id": "A051746", "program": "(sum (sum (add 1 (sum (sum (sum 1))))))", "size": 8}
+{"cost": 8.0, "id": "A051925", "program": "(sub (sum (mul n n)) n)", "size": 6}
+{"cost": 12.58, "id": "A051940", "program": "(sub (sum (add n (mul 2 (add 2 2)))) 2)", "size": 10}
+{"cost": 11.58, "id": "A052901", "program": "(add 2 (mod (sum (sum 1)) (add 1 2)))", "size": 9}
+{"cost": 12.58, "id": "A053438", "program": "(mod (sub (sub (mod n 2) 1) 2) (sum 2))", "size": 10}
+{"cost": 15.0, "id": "A054243", "program": "(if n (mul (if (mod (prod 2) n) 2 1) (a 1)) (first 0))", "size": 12}
+{"cost": 12.81, "id": "A054556", "program": "(loop (sub 1 (mul s n)) 2 (add 2 2))", "size": 10}
+{"cost": 16.16, "id": "A054603", "program": "(mul 2 (loop (add s i) (mul n n) n))", "size": 10}
+{"cost": 9.32, "id": "A054925", "program": "(sub (div (sum (sum 1)) 2) n)", "size": 7}
+{"cost": 13.0, "id": "A055250", "program": "(sum (sum (sum (sum (add 1 (mul n (prod 2)))))))", "size": 10}
+{"cost": 11.32, "id": "A055642", "program": "(if (sum (sub (div n 2) 2)) 2 1)", "size": 9}
+{"cost": 11.81, "id": "A055795", "program": "(sum (sum (sum (sub n (mod 2 (sum 1))))))", "size": 9}
+{"cost": 10.32, "id": "A055999", "program": "(add n (add n (add n (sum n))))", "size": 8}
+{"cost": 10.32, "id": "A056000", "program": "(add (sum n) (mul 2 (add n n)))", "size": 8}
+{"cost": 9.0, "id": "A056220", "program": "(sub (mul 2 (mul n n)) 1)", "size": 7}
+{"cost": 10.32, "id": "A056450", "program": "(div (prod 2) (sub 2 (mod n 2)))", "size": 8}
+{"cost": 12.81, "id": "A056640", "program": "(sum (add (mul n (sum 2)) (mod (sum 1) 2)))", "size": 10}
+{"cost": 12.58, "id": "A056822", "program": "(div (add 1 (div (sum (div n 2)) 2)) 2)", "size": 10}
+{"cost": 10.58, "id": "A056827", "program": "(div (sum (sum n)) (add 2 (sum 1)))", "size": 8}
+{"cost": 23.7, "id": "A056922", "program": "(if n (if (sub n 1) (add (mul (div n (if (mod n 2) n 2)) (a 1)) (a 2)) (first 1)) (first 0))", "size": 20}
+{"cost": 11.32, "id": "A057360", "program": "(div (add n (div n 2)) (add 2 2))", "size": 9}
+{"cost": 10.0, "id": "A057544", "program": "(add n (if n (mod 2 n) 1))", "size": 8}
+{"cost": 10.0, "id": "A057979", "program": "(div (if (mod n 2) n 2) 2)", "size": 8}
+{"cost": 10.32, "id": "A059029", "program": "(add n (mul (sum 1) (mod n 2)))", "size": 8}
+{"cost": 10.32, "id": "A059165", "program": "(mul 2 (mul 2 (mul n (prod 2))))", "size": 8}
+{"cost": 12.58, "id": "A059827", "program": "(loop (mul s (mul s s)) 1 (sum (sum 1)))", "size": 10}
+{"cost": 12.58, "id": "A059834", "program": "(mul 2 (add n (add n (sum (mul n n)))))", "size": 10}
+{"cost": 10.32, "id": "A059993", "program": "(sum (if n (mul 2 (sum 2)) 1))", "size": 8}
+{"cost": 11.58, "id": "A060354", "program": "(mul n (sum (sub n (mod 2 (sum 1)))))", "size": 9}
+{"cost": 10.58, "id": "A060505", "program": "(div (div (prod 2) (sum 1)) (sum 1))", "size": 8}
+{"cost": 6.58, "id": "A060747", "program": "(add n (sub n 1))", "size": 5}
+{"cost": 16.0, "id": "A060783", "program": "(mul (mul n (mod 2 (sub 2 (sum (sum 1))))) (sub 1 n))", "size": 13}
+{"cost": 11.86, "id": "A060806", "program": "(sum (loop (sub 1 s) (div n 2) 2))", "size": 9}
+{"cost": 12.58, "id": "A060890", "program": "(add 1 (loop (mul s s) 2 (mul n n)))", "size": 10}
+{"cost": 11.32, "id": "A061317", "program": "(add n (mul 2 (mul n (mul n n))))", "size": 9}
+{"cost": 12.58, "id": "A061761", "program": "(add n (add n (sub (div (prod 2) 2) 1)))", "size": 10}
+{"cost": 14.09, "id": "A062383", "program": "(add 1 (loop (add i (mod s i)) n 0))", "size": 10}
+{"cost": 9.0, "id": "A062545", "program": "(if n (add 1 (sum 2)) 0)", "size": 7}
+{"cost": 12.58, "id": "A062938", "program": "(loop (mul s s) 1 (sub 1 (sum (sum 2))))", "size": 10}
+{"cost": 8.0, "id": "A063524", "program": "(mul n (div 2 (sum 1)))", "size": 6}
+{"cost": 14.32, "id": "A063915", "program": "(sum (loop (mul s (div i s)) (sum 1) 1))", "size": 10}
+{"cost": 12.58, "id": "A064429", "program": "(add n (sub (mod (sum 1) (add 1 2)) 1))", "size": 10}
+{"cost": 13.46, "id": "A064680", "program": "(sub n (div n (loop (sub 1 s) n 2)))", "size": 10}
+{"cost": 9.32, "id": "A064999", "program": "(add 1 (mul 2 (sum (sum n))))", "size": 7}
+{"cost": 10.0, "id": "A065599", "program": "(mul n (if (mod n 2) n 1))", "size": 8}
+{"cost": 12.58, "id": "A066481", "program": "(add 2 (sub n (div (sum 1) (add 1 2))))", "size": 10}
+{"cost": 11.32, "id": "A067725", "program": "(mul n (mul (add 1 2) (add n 2)))", "size": 9}
+{"cost": 6.58, "id": "A067998", "program": "(mul n (sub n 2))", "size": 5}
+{"cost": 9.32, "id": "A068601", "program": "(add n (mul n (sum (sum 2))))", "size": 7}
+{"cost": 12.81, "id": "A069072", "program": "(mul (sum 2) (sub (mul (sum 2) (sum 2)) 1))", "size": 10}
+{"cost": 10.58, "id": "A069778", "program": "(add (sum 1) (mul (sum 2) (sum n)))", "size": 8}
+{"cost": 12.58, "id": "A069905", "program": "(div (add 1 (sum (div n 2))) (add 1 2))", "size": 10}
+{"cost": 21.7, "id": "A070050", "program": "(if n (add (add (div (mul (prod 2) (sum (sum 1))) (sum 2)) (mul 2 (a 1))) 1) (first 0))", "size": 18}
+{"cost": 14.09, "id": "A071054", "program": "(add n (loop (add 1 (div i s)) n 1))", "size": 10}
+{"cost": 12.81, "id": "A071099", "program": "(sub (mul (sum 1) (sum 1)) (div (prod 2) 2))", "size": 10}
+{"cost": 11.32, "id": "A071253", "program": "(mul n (add n (mul n (mul n n))))", "size": 9}
+{"cost": 23.81, "id": "A073636", "program": "(if n (if (sub n 1) (sub (add 2 (loop (mul s s) 2 2)) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 20}
+{"cost": 8.0, "id": "A073760", "program": "(add 2 (mul 2 (sum 2)))", "size": 6}
+{"cost": 11.58, "id": "A074231", "program": "(sum (add 1 (mul 2 (mod (sum n) 2))))", "size": 9}
+{"cost": 11.58, "id": "A074742", "program": "(add 2 (sub (sum (add n (sum n))) n))", "size": 9}
+{"cost": 12.58, "id": "A076506", "program": "(div (prod (add 2 (mod n (add 1 2)))) 2)", "size": 10}
+{"cost": 11.32, "id": "A077221", "program": "(sub (mul 2 (mul n n)) (mod n 2))", "size": 9}
+{"cost": 10.58, "id": "A077415", "program": "(add n (sum (sub (sum (sum 2)) 2)))", "size": 8}
+{"cost": 10.58, "id": "A077552", "program": "(sub (prod 2) (div (sum 2) (prod 2)))", "size": 8}
+{"cost": 12.58, "id": "A078370", "program": "(add 1 (mul 2 (add 2 (mul n (sum 2)))))", "size": 10}
+{"cost": 12.58, "id": "A079326", "program": "(add (sum 1) (mul (add n 2) (div n 2)))", "size": 10}
+{"cost": 13.35, "id": "A080260", "program": "(sum (sum (loop (sub s n) (sub n 2) 1)))", "size": 10}
+{"cost": 12.81, "id": "A080610", "program": "(div (sum (mod (prod (sub 0 1)) (prod 2))) 2)", "size": 10}
+{"cost": 10.32, "id": "A080782", "program": "(add n (mod (sum 1) (add 1 2)))", "size": 8}
+{"cost": 12.81, "id": "A081282", "program": "(sum (sum (add n (sum (sub (mul n n) n)))))", "size": 10}
+{"cost": 12.81, "id": "A081585", "program": "(add 1 (loop (mul s (add n n)) 2 2))", "size": 10}
+{"cost": 12.58, "id": "A081660", "program": "(add n (div (add 1 (prod 2)) (add 1 2)))", "size": 10}
+{"cost": 11.58, "id": "A082109", "program": "(sub (sub (mul (sum 2) (sum 2)) 1) 2)", "size": 9}
+{"cost": 12.58, "id": "A083074", "program": "(sub (mul n (sub (mul n n) (sum 1))) 1)", "size": 10}
+{"cost": 12.81, "id": "A083329", "program": "(div (add (prod 2) (sum (prod 2))) (add 2 2))", "size": 10}
+{"cost": 12.58, "id": "A083579", "program": "(sub (div (prod 2) (add 1 2)) (div n 2))", "size": 10}
+{"cost": 10.58, "id": "A083705", "program": "(if n (sub (mul 2 (a 1)) 1) (first 0))", "size": 8}
+{"cost": 14.09, "id": "A084056", "program": "(sub 0 (loop (sub i (add s n)) n n))", "size": 10}
+{"cost": 9.0, "id": "A084380", "program": "(add 2 (mul n (mul n n)))", "size": 7}
+{"cost": 14.17, "id": "A084567", "program": "(sum (prod (loop (sub (div s i) 2) n 1)))", "size": 10}
+{"cost": 11.81, "id": "A084569", "program": "(sum (sum (add (sum n) (mod (sum 1) 2))))", "size": 9}
+{"cost": 11.58, "id": "A084639", "program": "(div (sub (sum (prod 2)) 1) (add 1 2))", "size": 9}
+{"cost": 8.0, "id": "A084928", "program": "(mul n (div 2 (sum 1)))", "size": 6}
+{"cost": 12.0, "id": "A084964", "program": "(loop (sub i (sub s 1)) n 2)", "size": 8}
+{"cost": 3.0, "id": "A085736", "program": "(sum 1)", "size": 2}
+{"cost": 10.32, "id": "A086161", "program": "(add 1 (div (sum 1) (add 1 2)))", "size": 8}
+{"cost": 11.58, "id": "A086601", "program": "(add 1 (mul (sum n) (add 2 (sum n))))", "size": 9}
+{"cost": 10.81, "id": "A088475", "program": "(loop (add s i) (add 2 2) n)", "size": 8}
+{"cost": 12.81, "id": "A088921", "program": "(add 1 (sum (sub (sub (prod 2) (sum n)) 2)))", "size": 10}
+{"cost": 11.81, "id": "A089143", "program": "(sum (prod (add 2 (div (sum 2) (prod 2)))))", "size": 9}
+{"cost": 5.58, "id": "A089684", "program": "(add n (sum 1))", "size": 4}
+{"cost": 8.0, "id": "A091629", "program": "(mul (prod 2) (add 1 2))", "size": 6}
+{"cost": 10.32, "id": "A091940", "program": "(add n (loop (mul s s) 2 n))", "size": 8}
+{"cost": 10.32, "id": "A093005", "program": "(mul (sum 1) (add 1 (div n 2)))", "size": 8}
+{"cost": 11.32, "id": "A093328", "program": "(add 1 (add 2 (mul 2 (mul n n))))", "size": 9}
+{"cost": 14.09, "id": "A094002", "program": "(add n (loop (mul 2 (add s i)) n 1))", "size": 10}
+{"cost": 12.81, "id": "A094618", "program": "(add (sum 1) (sub (prod (add 1 2)) (prod 2)))", "size": 10}
+{"cost": 12.0, "id": "A095662", "program": "(sum (sum (sum (sum (sum (add 2 (sum 1)))))))", "size": 9}
+{"cost": 13.0, "id": "A095669", "program": "(sum (sum (sum (sum (sum (add 2 (add n 2)))))))", "size": 10}
+{"cost": 12.81, "id": "A095894", "program": "(sub (sum (add n (sum 2))) (mod (sum 1) 2))", "size": 10}
+{"cost": 12.81, "id": "A096773", "program": "(div (add (prod 2) (sum (prod (sub 0 2)))) 2)", "size": 10}
+{"cost": 13.0, "id": "A096943", "program": "(sum (sum (sum (sum (add 2 (add 2 (sum 1)))))))", "size": 10}
+{"cost": 12.81, "id": "A096958", "program": "(sum (sum (sum (add 2 (add 2 (add n 2))))))", "size": 10}
+{"cost": 12.58, "id": "A097062", "program": "(sub n (loop (sub 1 s) (sum 1) 2))", "size": 9}
+{"cost": 11.32, "id": "A097140", "program": "(loop (sub 1 s) n (div n 2))", "size": 8}
+{"cost": 12.58, "id": "A097339", "program": "(add (div (prod 2) 2) (mul n (mul n n)))", "size": 10}
+{"cost": 12.58, "id": "A097362", "program": "(div (add 2 (sum 1)) (sub 2 (mod n 2)))", "size": 10}
+{"cost": 12.0, "id": "A097809", "program": "(loop (mul 2 (add s i)) n 1)", "size": 8}
+{"cost": 9.32, "id": "A098181", "program": "(add (sum 1) (mod (sum n) 2))", "size": 7}
+{"cost": 10.32, "id": "A098547", "program": "(add 1 (mul 2 (mul n (sum n))))", "size": 8}
+{"cost": 13.0, "id": "A099903", "program": "(mul (sum 1) (mul (sum (sum 1)) (sum (sum 2))))", "size": 10}
+{"cost": 20.58, "id": "A099942", "program": "(if n (if (sub n 1) (add (mul (mod n 2) (a 2)) (add 2 (a 1))) (first 1)) (first 0))", "size": 17}
+{"cost": 12.58, "id": "A100019", "program": "(mul n (add n (mul 2 (mul n (sum n)))))", "size": 10}
+{"cost": 11.32, "id": "A100104", "program": "(add 1 (mul n (sub (mul n n) n)))", "size": 9}
+{"cost": 13.0, "id": "A100182", "program": "(add (sum (sum (sum 1))) (mul (sum 2) (sum n)))", "size": 10}
+{"cost": 18.32, "id": "A100313", "program": "(sub (mul (prod 2) (sum (add n (sum (sum 1))))) (if n (prod 2) 1))", "size": 15}
+{"cost": 11.81, "id": "A100431", "program": "(mul (sum 2) (sum (mul (sum 2) (sum 2))))", "size": 9}
+{"cost": 11.58, "id": "A100536", "program": "(sub (mul (sum 1) (sum (add 1 2))) 2)", "size": 9}
+{"cost": 11.81, "id": "A101089", "program": "(sum (sum (loop (mul s s) 2 (sum 1))))", "size": 9}
+{"cost": 13.58, "id": "A101101", "program": "(sub (sum (loop (div s n) n (sum 2))) 1)", "size": 10}
+{"cost": 12.58, "id": "A101328", "program": "(sub (sum (sum (if (sub n 2) 0 2))) 1)", "size": 10}
+{"cost": 11.58, "id": "A102305", "program": "(add 1 (add 2 (sum (add 1 (sum 2)))))", "size": 9}
+{"cost": 11.58, "id": "A102860", "program": "(mul 2 (mul 2 (sum (mul n (sum 2)))))", "size": 9}
+{"cost": 9.32, "id": "A103889", "program": "(sub (sum 1) (prod (sub 0 1)))", "size": 7}
+{"cost": 10.32, "id": "A104249", "program": "(add 1 (add (sum n) (mul n n)))", "size": 8}
+{"cost": 10.32, "id": "A104407", "program": "(div (div (div (sum 1) 2) 2) 2)", "size": 8}
+{"cost": 11.58, "id": "A104563", "program": "(sub (sum (add n (mod (sum n) 2))) n)", "size": 9}
+{"cost": 11.32, "id": "A105398", "program": "(mul 2 (add 2 (mul 2 (mod n 2))))", "size": 9}
+{"cost": 12.81, "id": "A105636", "program": "(sum (add (mul n (sum n)) (sum (div n 2))))", "size": 10}
+{"cost": 11.58, "id": "A108195", "program": "(add n (sum (add 1 (add 2 (sum 2)))))", "size": 9}
+{"cost": 12.58, "id": "A108411", "program": "(prod (sub 2 (if n (prod (sub 0 1)) 1)))", "size": 10}
+{"cost": 13.17, "id": "A108647", "program": "(mul (sum (sum (sum 1))) (sum (sum (sum (sum 1)))))", "size": 10}
+{"cost": 19.58, "id": "A108676", "program": "(mul (add (sum (sum (add (sum n) (mul n (sum 2))))) (sum (sum 1))) (sum 1))", "size": 16}
+{"cost": 11.81, "id": "A108678", "program": "(mul (sum 1) (sum (mul (sum 1) (sum 1))))", "size": 9}
+{"cost": 9.0, "id": "A109043", "program": "(add n (mul n (mod n 2)))", "size": 7}
+{"cost": 11.32, "id": "A110269", "program": "(add (mod n 2) (mod n (add 1 2)))", "size": 9}
+{"cost": 9.0, "id": "A110270", "program": "(mod n (add 2 (mod n 2)))", "size": 7}
+{"cost": 8.0, "id": "A110331", "program": "(sub 1 (mul 2 (sum n)))", "size": 6}
+{"cost": 9.32, "id": "A110427", "program": "(sub (sum 1) (mul n (sum n)))", "size": 7}
+{"cost": 15.0, "id": "A111277", "program": "(add (sum (div (prod (add 1 (mod 2 (sum 1)))) 2)) 1)", "size": 12}
+{"cost": 5.58, "id": "A112316", "program": "(div 1 (sum 1))", "size": 4}
+{"cost": 12.46, "id": "A113497", "program": "(sum (add 1 (loop (sub 2 s) n n)))", "size": 9}
+{"cost": 6.58, "id": "A114143", "program": "(add 2 (add n 2))", "size": 5}
+{"cost": 9.32, "id": "A114364", "program": "(mul (add n 2) (sum (sum 2)))", "size": 7}
+{"cost": 10.32, "id": "A114753", "program": "(add (sum 1) (mul n (mod n 2)))", "size": 8}
+{"cost": 11.32, "id": "A114949", "program": "(add 2 (add 2 (add 2 (mul n n))))", "size": 9}
+{"cost": 22.7, "id": "A115271", "program": "(if n (sub (add (sum (mod (mul (sum n) (sum n)) (add n 2))) (add 1 (a 1))) n) (first 0))", "size": 19}
+{"cost": 13.0, "id": "A115971", "program": "(sub 1 (mod (sum (sum (sum (sum (sum 1))))) 2))", "size": 10}
+{"cost": 10.58, "id": "A116699", "program": "(sum (add 1 (sub (sum (sum n)) n)))", "size": 8}
+{"cost": 12.58, "id": "A117447", "program": "(mod (add 1 (sum (div n 2))) (add 1 2))", "size": 10}
+{"cost": 10.58, "id": "A117560", "program": "(sub (sum (sum (sum (add 1 2)))) 1)", "size": 8}
+{"cost": 10.32, "id": "A117571", "program": "(sum (mod (sub 1 n) (add 1 2)))", "size": 8}
+{"cost": 13.09, "id": "A117855", "program": "(prod (loop (div (add 1 2) s) n 2))", "size": 9}
+{"cost": 28.0, "id": "A117902", "program": "(if n (if (sub n 1) (mul (sub (mod (sub (div 2 n) (sum n)) (add 1 2)) 2) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 24}
+{"cost": 12.58, "id": "A118286", "program": "(mul 2 (sum (add 1 (mod (div n 2) 2))))", "size": 10}
+{"cost": 9.32, "id": "A118417", "program": "(mul (prod 2) (add n (sum 1)))", "size": 7}
+{"cost": 1.0, "id": "A118759", "program": "n", "size": 1}
+{"cost": 3.0, "id": "A119432", "program": "(sum 2)", "size": 2}
+{"cost": 12.58, "id": "A121496", "program": "(add n (sum (sub 1 (mod n (add 2 2)))))", "size": 10}
+{"cost": 12.81, "id": "A122047", "program": "(sum (div (sum (sum 1)) (add 1 (add 2 2))))", "size": 10}
+{"cost": 11.58, "id": "A122746", "program": "(sub (prod 2) (prod (add 1 (mod n 2))))", "size": 9}
+{"cost": 11.32, "id": "A122958", "program": "(sub 2 (prod (if (sub 2 n) 1 2)))", "size": 9}
+{"cost": 12.58, "id": "A123596", "program": "(div (sum (div n 2)) (add 1 (mod n 2)))", "size": 10}
+{"cost": 11.46, "id": "A123684", "program": "(sum (loop (sub 2 s) n (sum 1)))", "size": 8}
+{"cost": 9.17, "id": "A124625", "program": "(loop (sub n s) n 1)", "size": 6}
+{"cost": 13.46, "id": "A125082", "program": "(loop (sub (mul s n) 1) (add 2 2) 1)", "size": 10}
+{"cost": 12.81, "id": "A127547", "program": "(add n (sum (sum (prod (mul 2 (sub 2 n))))))", "size": 10}
+{"cost": 15.17, "id": "A127873", "program": "(if n (add (add 2 (sum (sum (add 1 2)))) (a 1)) (first 0))", "size": 12}
+{"cost": 20.58, "id": "A128018", "program": "(if n (if (sub n 1) (sub (mul 2 (a 1)) (mul (add 2 2) (a 2))) (first 1)) (first 0))", "size": 17}
+{"cost": 11.58, "id": "A130104", "program": "(sub (if n (prod 2) 1) (sum (sum 1)))", "size": 9}
+{"cost": 10.0, "id": "A130196", "program": "(if (mod n (add 1 2)) 2 1)", "size": 8}
+{"cost": 12.0, "id": "A130472", "program": "(loop (sub n (add s i)) n n)", "size": 8}
+{"cost": 8.0, "id": "A130482", "program": "(sum (mod n (add 2 2)))", "size": 6}
+{"cost": 10.32, "id": "A130520", "program": "(sum (div n (add 1 (add 2 2))))", "size": 8}
+{"cost": 12.58, "id": "A130731", "program": "(mod (mod (sum 1) (add 2 2)) (add 1 2))", "size": 10}
+{"cost": 11.32, "id": "A130773", "program": "(add n (if (sub 2 n) n (sum 1)))", "size": 9}
+{"cost": 12.0, "id": "A130779", "program": "(loop (mul i (mod s 2)) n 1)", "size": 8}
+{"cost": 11.32, "id": "A130793", "program": "(add 1 (mul 2 (mod n (add 1 2))))", "size": 9}
+{"cost": 14.09, "id": "A131209", "program": "(add n (loop (div (sub i s) n) n n))", "size": 10}
+{"cost": 12.58, "id": "A131242", "program": "(sum (div n (add 2 (mul 2 (add 2 2)))))", "size": 10}
+{"cost": 11.32, "id": "A131532", "program": "(div (mod (div n 2) (add 1 2)) 2)", "size": 9}
+{"cost": 10.32, "id": "A131534", "program": "(add 1 (mod (sum n) (add 1 2)))", "size": 8}
+{"cost": 9.0, "id": "A131555", "program": "(mod (div n 2) (add 1 2))", "size": 7}
+{"cost": 12.58, "id": "A131561", "program": "(sub 1 (mod (sub n (sum n)) (add 1 2)))", "size": 10}
+{"cost": 8.0, "id": "A131577", "program": "(div (div (prod 2) 2) 2)", "size": 6}
+{"cost": 12.58, "id": "A131729", "program": "(sub (mod n 2) (mod (sum (div n 2)) 2))", "size": 10}
+{"cost": 20.58, "id": "A131739", "program": "(if n (if (sub n 1) (sub (sub n (mod (sum (sum 1)) 2)) (a 2)) (first 1)) (first 0))", "size": 17}
+{"cost": 9.0, "id": "A131806", "program": "(mul 2 (mod n (add 2 2)))", "size": 7}
+{"cost": 10.58, "id": "A131820", "program": "(add n (sum (mul (sum 1) (sum 1))))", "size": 8}
+{"cost": 11.58, "id": "A132127", "program": "(add 1 (mul n (add 2 (sum (sum 1)))))", "size": 9}
+{"cost": 9.0, "id": "A132292", "program": "(div n (mul 2 (add 2 2)))", "size": 7}
+{"cost": 5.58, "id": "A132337", "program": "(add n (sum n))", "size": 4}
+{"cost": 12.58, "id": "A132730", "program": "(sub 1 (add n (mod n (sub n (prod 2)))))", "size": 10}
+{"cost": 15.0, "id": "A133043", "program": "(if n (sub (a 1) (div 2 (sub (mod 2 n) n))) (first 0))", "size": 12}
+{"cost": 12.81, "id": "A133092", "program": "(add (sum (sum 1)) (mul (sum n) (mod n 2)))", "size": 10}
+{"cost": 9.0, "id": "A133263", "program": "(add (sum n) (if n 2 1))", "size": 7}
+{"cost": 9.0, "id": "A133265", "program": "(if (mod n 2) (sum 1) 2)", "size": 7}
+{"cost": 9.32, "id": "A133622", "program": "(add 1 (mod (sum n) (sum 1)))", "size": 7}
+{"cost": 1.0, "id": "A133707", "program": "1", "size": 1}
+{"cost": 7.0, "id": "A133872", "program": "(mod (sum (sum 1)) 2)", "size": 5}
+{"cost": 11.32, "id": "A133878", "program": "(add 1 (div n (mul 2 (add 2 2))))", "size": 9}
+{"cost": 11.58, "id": "A134393", "program": "(sum (sum (add 1 (sub (mul n n) n))))", "size": 9}
+{"cost": 12.58, "id": "A134804", "program": "(mod (sum n) (add 1 (mul 2 (add 2 2))))", "size": 10}
+{"cost": 12.58, "id": "A135497", "program": "(mul n (sub (loop (mul s s) 2 n) n))", "size": 10}
+{"cost": 23.7, "id": "A135541", "program": "(if n (if (sub n 1) (sub (sub (prod 2) (prod (if (sub n 2) 2 1))) (a 2)) (first 1)) (first 0))", "size": 20}
+{"cost": 9.32, "id": "A136252", "program": "(sum (prod (add 1 (mod n 2))))", "size": 7}
+{"cost": 12.58, "id": "A136254", "program": "(mul 2 (sum (sum (if n (sub n 2) 2))))", "size": 10}
+{"cost": 11.58, "id": "A137928", "program": "(sub (sub (sum (sum 2)) (mod n 2)) n)", "size": 9}
+{"cost": 9.32, "id": "A138191", "program": "(add 1 (mod (sum (sum n)) 2))", "size": 7}
+{"cost": 11.32, "id": "A138902", "program": "(if (sum (sub (div n 2) 2)) 2 1)", "size": 9}
+{"cost": 13.17, "id": "A139606", "program": "(loop (mul i (add s n)) (add 1 2) 1)", "size": 10}
+{"cost": 16.32, "id": "A139617", "program": "(if n (if (sub n 1) (sub (mul 2 (a 1)) (a 2)) (first 1)) (first 0))", "size": 13}
+{"cost": 12.81, "id": "A139757", "program": "(add (sum 1) (mul n (mul (sum 2) (sum 2))))", "size": 10}
+{"cost": 11.58, "id": "A140201", "program": "(add n (mod (add n (sum (sum n))) 2))", "size": 9}
+{"cost": 11.58, "id": "A140683", "program": "(sub (prod (sub (prod (sub n 1)) 2)) 1)", "size": 9}
+{"cost": 12.58, "id": "A141046", "program": "(mul 2 (mul 2 (loop (mul s s) 2 n)))", "size": 10}
+{"cost": 12.58, "id": "A141354", "program": "(sub 1 (mul 2 (sum (add n (mod n 2)))))", "size": 10}
+{"cost": 8.0, "id": "A142463", "program": "(sub (mul n (sum 2)) 1)", "size": 6}
+{"cost": 11.81, "id": "A142964", "program": "(add 1 (sub (sum (sum (prod 2))) (prod 2)))", "size": 9}
+{"cost": 11.81, "id": "A143945", "program": "(mul (sum 1) (mul (sum 2) (sum (sum n))))", "size": 9}
+{"cost": 10.32, "id": "A145068", "program": "(add n (add n (sum (mul n n))))", "size": 8}
+{"cost": 10.81, "id": "A145128", "program": "(sum (sum (add 1 (sum (sum (sum n))))))", "size": 8}
+{"cost": 12.0, "id": "A145129", "program": "(sum (sum (sum (add 1 (sum (sum (sum n)))))))", "size": 9}
+{"cost": 20.83, "id": "A147658", "program": "(if n (div (mul (loop (sub 1 s) (sub n 2) n) (add 1 2)) (a 1)) (first 0))", "size": 17}
+{"cost": 11.81, "id": "A151974", "program": "(mul n (sum (sum (sum (sum (add 1 2))))))", "size": 9}
+{"cost": 21.58, "id": "A151978", "program": "(if n (if (sub n 1) (add (add 1 (loop (mul s s) 2 2)) (a 2)) (first 1)) (first 0))", "size": 18}
+{"cost": 11.58, "id": "A152166", "program": "(sub 0 (prod (sub (mod (sum 1) 2) 2)))", "size": 9}
+{"cost": 12.0, "id": "A152423", "program": "(loop (add 2 (mod s i)) n 1)", "size": 8}
+{"cost": 11.32, "id": "A152618", "program": "(mul (sub 1 n) (sub 1 (mul n n)))", "size": 9}
+{"cost": 10.58, "id": "A152619", "program": "(loop (mul s (add n 2)) 2 n)", "size": 8}
+{"cost": 12.81, "id": "A152898", "program": "(mod (sum (sum (sum 1))) (add 1 (add 2 2)))", "size": 10}
+{"cost": 10.32, "id": "A152949", "program": "(add 1 (add 2 (sub (sum n) n)))", "size": 8}
+{"cost": 8.0, "id": "A152950", "program": "(add 1 (add 2 (sum n)))", "size": 6}
+{"cost": 11.32, "id": "A153284", "program": "(sub 2 (if n (prod (sub 0 1)) 1))", "size": 9}
+{"cost": 1.0, "id": "A153675", "program": "1", "size": 1}
+{"cost": 8.0, "id": "A153881", "program": "(sub 1 (mod 2 (sum 2)))", "size": 6}
+{"cost": 10.58, "id": "A153893", "program": "(div (add (prod 2) (sum (prod 2))) 2)", "size": 8}
+{"cost": 17.0, "id": "A155121", "program": "(sub (mul n (mul (sum 2) (add 1 (mul n n)))) (add 1 2))", "size": 14}
+{"cost": 9.0, "id": "A155559", "program": "(div (if n (prod 2) 0) 2)", "size": 7}
+{"cost": 11.58, "id": "A155753", "program": "(add 1 (add 2 (mul 2 (sum (sum n)))))", "size": 9}
+{"cost": 11.58, "id": "A155757", "program": "(add 1 (mul 2 (add 2 (sum (sum n)))))", "size": 9}
+{"cost": 10.32, "id": "A156859", "program": "(sum (add n (add n (mod n 2))))", "size": 8}
+{"cost": 25.91, "id": "A157433", "program": "(if n (if (sub n 1) (sub (add (loop (mul s s) 2 (add 2 2)) (mul 2 (a 1))) (a 2)) (first 1)) (first 0))", "size": 22}
+{"cost": 16.32, "id": "A157669", "program": "(if n (if (sub n 1) (sub (mul 2 (a 1)) (a 2)) (first 1)) (first 0))", "size": 13}
+{"cost": 11.58, "id": "A157914", "program": "(sub (mul 2 (mul (sum 2) (sum 2))) 1)", "size": 9}
+{"cost": 12.58, "id": "A158057", "program": "(add 1 (mul n (loop (mul s s) 2 2)))", "size": 10}
+{"cost": 7.58, "id": "A158388", "program": "(sub 1 (if n 0 2))", "size": 6}
+{"cost": 11.32, "id": "A158416", "program": "(add 1 (mod (sum n) (if n n 1)))", "size": 9}
+{"cost": 13.81, "id": "A158443", "program": "(mul (sub (mul 2 (mul (sum 2) (sum 2))) 2) 2)", "size": 11}
+{"cost": 9.0, "id": "A158799", "program": "(sum (if (sub n 2) 0 1))", "size": 7}
+{"cost": 10.32, "id": "A159075", "program": "(sub 0 (mul n (div 2 (sum 1))))", "size": 8}
+{"cost": 10.32, "id": "A160378", "program": "(sub (mul n (mul n n)) (sum n))", "size": 8}
+{"cost": 9.0, "id": "A160457", "program": "(add 2 (mul n (sub n 2)))", "size": 7}
+{"cost": 12.58, "id": "A162962", "program": "(prod (add 1 (mul 2 (mul 2 (mod n 2)))))", "size": 10}
+{"cost": 8.0, "id": "A163383", "program": "(sub (mul n (prod 2)) 1)", "size": 6}
+{"cost": 12.58, "id": "A163758", "program": "(mul n (mul (add 1 2) (sum (add 1 2))))", "size": 10}
+{"cost": 16.0, "id": "A163817", "program": "(sub (mod (sum 1) (add 2 (mod n 2))) (mod 1 (sum 1)))", "size": 13}
+{"cost": 10.32, "id": "A164560", "program": "(sub (prod (add 2 (mod n 2))) 1)", "size": 8}
+{"cost": 12.58, "id": "A164897", "program": "(add 1 (add 2 (mul 2 (mul n (sum 2)))))", "size": 10}
+{"cost": 12.58, "id": "A164907", "program": "(add (mod n 2) (div (prod (add 1 2)) 2))", "size": 10}
+{"cost": 9.0, "id": "A165326", "program": "(if n (prod (sub 0 1)) 1)", "size": 7}
+{"cost": 11.58, "id": "A165998", "program": "(add (sum 1) (mul (sum 2) (mod n 2)))", "size": 9}
+{"cost": 12.58, "id": "A166304", "program": "(mul (add n (sum 2)) (sub 2 (mod n 2)))", "size": 10}
+{"cost": 10.58, "id": "A166486", "program": "(sub 1 (mod (sum (sum (sum 1))) 2))", "size": 8}
+{"cost": 12.81, "id": "A166754", "program": "(add (mod (sum 1) 2) (sum (sub (prod 2) 2)))", "size": 10}
+{"cost": 12.81, "id": "A166781", "program": "(add n (mul (sum 1) (add 2 (sum (sum 2)))))", "size": 10}
+{"cost": 12.81, "id": "A166805", "program": "(add n (sum (sum (add 1 (sum (add n 2))))))", "size": 10}
+{"cost": 7.0, "id": "A167541", "program": "(sum (sum (sub 2 n)))", "size": 5}
+{"cost": 8.32, "id": "A167543", "program": "(sum (sum (sum (sub n 2))))", "size": 6}
+{"cost": 14.09, "id": "A168050", "program": "(sub 1 (loop (mod (sub i s) n) n 0))", "size": 10}
+{"cost": 12.58, "id": "A168183", "program": "(add (sum 1) (div n (mul 2 (add 2 2))))", "size": 10}
+{"cost": 11.32, "id": "A168309", "program": "(loop (sub 1 s) n (add 2 2))", "size": 8}
+{"cost": 9.17, "id": "A168361", "program": "(loop (sub 1 s) n 2)", "size": 6}
+{"cost": 11.81, "id": "A168380", "program": "(sum (sum (mul (sum 2) (mod (sum 1) 2))))", "size": 9}
+{"cost": 12.58, "id": "A168614", "program": "(add 1 (add 2 (add 2 (div (prod 2) 2))))", "size": 10}
+{"cost": 12.81, "id": "A169065", "program": "(prod (add n (sum (div 2 (sub 2 (sum n))))))", "size": 10}
+{"cost": 10.58, "id": "A169400", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 10.58, "id": "A169496", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 12.81, "id": "A169545", "program": "(prod (add n (sum (div 2 (sub 2 (sum n))))))", "size": 10}
+{"cost": 12.81, "id": "A169938", "program": "(sub 0 (loop (sub s (mul s s)) 2 n))", "size": 10}
+{"cost": 12.81, "id": "A170109", "program": "(prod (add n (sum (div 2 (sub 2 (sum n))))))", "size": 10}
+{"cost": 12.81, "id": "A170157", "program": "(prod (add n (sum (div 2 (sub 2 (sum n))))))", "size": 10}
+{"cost": 10.58, "id": "A170252", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 10.58, "id": "A170348", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 10.58, "id": "A170396", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 10.58, "id": "A170444", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 10.58, "id": "A170492", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 12.81, "id": "A170589", "program": "(prod (add n (sum (div 2 (sub 2 (sum n))))))", "size": 10}
+{"cost": 10.58, "id": "A170636", "program": "(prod (add 2 (prod (sum (sub n 1)))))", "size": 8}
+{"cost": 9.32, "id": "A171463", "program": "(add (sum 1) (mod 2 (sum 2)))", "size": 7}
+{"cost": 9.0, "id": "A171526", "program": "(if (sub n 2) (sum 1) 1)", "size": 7}
+{"cost": 11.81, "id": "A171965", "program": "(sum (div (sum (sum n)) (add 2 (sum 1))))", "size": 9}
+{"cost": 13.81, "id": "A173391", "program": "(add (mul 2 (sum (add 1 2))) (prod (add 1 2)))", "size": 11}
+{"cost": 11.32, "id": "A173562", "program": "(add (mul n n) (div n (add 2 2)))", "size": 9}
+{"cost": 12.32, "id": "A173857", "program": "(div (mod (if n n 2) (add 1 2)) 2)", "size": 10}
+{"cost": 12.32, "id": "A174296", "program": "(add (mod n 2) (if (sub 2 n) 1 2))", "size": 10}
+{"cost": 12.58, "id": "A174312", "program": "(mul 2 (mul n (loop (mul s s) 2 2)))", "size": 10}
+{"cost": 11.32, "id": "A174971", "program": "(prod (add 1 (if n (sub 0 2) 2)))", "size": 9}
+{"cost": 11.58, "id": "A175777", "program": "(sum (div (div (sum (div n 2)) 2) 2))", "size": 9}
+{"cost": 8.32, "id": "A175805", "program": "(if n (mul 2 (a 1)) (first 0))", "size": 6}
+{"cost": 12.81, "id": "A176514", "program": "(loop (sub s (mod n s)) 2 (add 1 2))", "size": 10}
+{"cost": 12.58, "id": "A176776", "program": "(add (div (prod 2) 2) (mul n (sub 2 n)))", "size": 10}
+{"cost": 11.58, "id": "A177704", "program": "(add 1 (mod (add n (sum (sum n))) 2))", "size": 9}
+{"cost": 5.58, "id": "A178334", "program": "(mod 1 (sum 1))", "size": 4}
+{"cost": 12.0, "id": "A178405", "program": "(loop (add s i) (add 2 2) (sum 1))", "size": 9}
+{"cost": 5.58, "id": "A178489", "program": "(mod 1 (sum 1))", "size": 4}
+{"cost": 8.0, "id": "A178815", "program": "(add 2 (div 1 (sum 1)))", "size": 6}
+{"cost": 12.81, "id": "A179783", "program": "(sub (sum (mul n (sum 2))) (prod (sub 0 1)))", "size": 10}
+{"cost": 27.91, "id": "A180292", "program": "(if n (if (sub n 1) (add (sum (add 2 (sum (add 2 (sum (add 1 2)))))) (div 2 (mod 1 n))) (first 1)) (first 0))", "size": 24}
+{"cost": 1.0, "id": "A180601", "program": "0", "size": 1}
+{"cost": 12.58, "id": "A181106", "program": "(sub (mul 2 (sum (add n (mod n 2)))) 1)", "size": 10}
+{"cost": 28.39, "id": "A181982", "program": "(if n (if (sub n 1) (div (mul (loop (sub 2 s) n (sub (div 2 n) 2)) 2) (mul (a 1) (a 2))) (first 1)) (first 0))", "size": 24}
+{"cost": 12.81, "id": "A182260", "program": "(sub (mul n (sum (sum 1))) (sum (div n 2)))", "size": 10}
+{"cost": 17.17, "id": "A182531", "program": "(if n (sub (a 1) (div n (div n (sub (mod 2 n) n)))) (first 0))", "size": 14}
+{"cost": 9.32, "id": "A183199", "program": "(add 1 (sub (sum (sum 2)) n))", "size": 7}
+{"cost": 11.58, "id": "A183207", "program": "(add (sum 1) (mul (sum 2) (div n 2)))", "size": 9}
+{"cost": 11.58, "id": "A183905", "program": "(sum (sum (if (sub n 2) 1 (sum 1))))", "size": 9}
+{"cost": 12.58, "id": "A184218", "program": "(sub (if (sum (sub 2 n)) 1 (sum n)) 1)", "size": 10}
+{"cost": 12.58, "id": "A185039", "program": "(sum (mul n (add 2 (add 2 (mod n 2)))))", "size": 10}
+{"cost": 13.46, "id": "A185452", "program": "(add n (loop (sub i s) n (sub 0 n)))", "size": 10}
+{"cost": 12.58, "id": "A186101", "program": "(sub n (mod (sum (sum n)) (if n n 1)))", "size": 10}
+{"cost": 11.32, "id": "A186685", "program": "(mul n (if (sub n 2) 0 (sum n)))", "size": 9}
+{"cost": 12.58, "id": "A186949", "program": "(div (if (prod (sub n 2)) 0 (prod 2)) 2)", "size": 10}
+{"cost": 11.58, "id": "A187163", "program": "(mul n (mul (sum 2) (sum (add 1 2))))", "size": 9}
+{"cost": 12.81, "id": "A187322", "program": "(sub (loop (add s (div s 2)) 2 n) n)", "size": 10}
+{"cost": 11.81, "id": "A188947", "program": "(loop (add i (mul s n)) 2 (sum 1))", "size": 9}
+{"cost": 11.58, "id": "A190091", "program": "(add n (sum (add 2 (div (sum 1) 2))))", "size": 9}
+{"cost": 10.0, "id": "A190621", "program": "(if (mod n (add 2 2)) n 0)", "size": 8}
+{"cost": 13.46, "id": "A191012", "program": "(loop (sub n (mul s n)) (add 2 2) n)", "size": 10}
+{"cost": 11.58, "id": "A191903", "program": "(div (loop (mul s s) 2 (sum 1)) 2)", "size": 9}
+{"cost": 14.81, "id": "A194268", "program": "(add (sub (mul 2 (mul 2 (mul n (sum 2)))) n) 1)", "size": 12}
+{"cost": 17.17, "id": "A195024", "program": "(sub (mul (mul 2 (loop (add s (add s n)) 2 n)) n) n)", "size": 14}
+{"cost": 11.58, "id": "A195084", "program": "(sub 2 (sum (mul n (prod (sub 0 1)))))", "size": 9}
+{"cost": 10.58, "id": "A195938", "program": "(mod (mul (sum n) (sum n)) (sum 1))", "size": 8}
+{"cost": 12.81, "id": "A199771", "program": "(sum (sum (add (sum 1) (mul n (mod n 2)))))", "size": 10}
+{"cost": 10.32, "id": "A201629", "program": "(mul 2 (sum (mod (div n 2) 2)))", "size": 8}
+{"cost": 12.58, "id": "A208138", "program": "(loop (mul s s) 1 (sum (sum (add 1 2))))", "size": 10}
+{"cost": 11.32, "id": "A211521", "program": "(div (add 1 (mul n (div n 2))) 2)", "size": 9}
+{"cost": 10.58, "id": "A211539", "program": "(sum (sub n (mod (sum n) (sum 1))))", "size": 8}
+{"cost": 12.81, "id": "A211540", "program": "(sub 1 (div (sum (sum (sub 2 n))) (sum 2)))", "size": 10}
+{"cost": 17.17, "id": "A212522", "program": "(mul (sub (div (sum (sum 1)) (add 1 2)) n) (sum (div n 2)))", "size": 14}
+{"cost": 11.81, "id": "A212755", "program": "(sum (sub (sum (mul (sum 1) (sum 2))) 1))", "size": 9}
+{"cost": 12.58, "id": "A212831", "program": "(if (mod n 2) n (sum (mod (sum n) 2)))", "size": 10}
+{"cost": 11.58, "id": "A212964", "program": "(sum (sub (sub (sum n) (div n 2)) n))", "size": 9}
+{"cost": 12.81, "id": "A212981", "program": "(sum (add (mul n n) (sum (div (sum 1) 2))))", "size": 10}
+{"cost": 13.17, "id": "A213033", "program": "(loop (mul s (div n i)) (add 1 2) 1)", "size": 10}
+{"cost": 11.58, "id": "A213398", "program": "(add (div n 2) (mul (sum 1) (sum 1)))", "size": 9}
+{"cost": 11.58, "id": "A213502", "program": "(sub (mul (sum 2) (sum n)) (div n 2))", "size": 9}
+{"cost": 11.81, "id": "A213581", "program": "(sum (sum (mul (sum 1) (sub (prod 2) 1))))", "size": 9}
+{"cost": 17.32, "id": "A213837", "program": "(add (mul (sum n) (add n (mul 2 (sum 2)))) (sum (sum (sum 1))))", "size": 14}
+{"cost": 11.81, "id": "A214731", "program": "(loop (sub (mul s n) i) 2 (sum 1))", "size": 9}
+{"cost": 1.0, "id": "A214956", "program": "1", "size": 1}
+{"cost": 19.58, "id": "A215147", "program": "(if n (sub (sum (sum (mul (sum 1) (mod (sum 1) 2)))) (sub (a 1) 1)) (first 0))", "size": 16}
+{"cost": 11.32, "id": "A216972", "program": "(if (mod (sum (div n 2)) 2) 2 n)", "size": 9}
+{"cost": 12.58, "id": "A217562", "program": "(add (sum 2) (mul 2 (div n (add 2 2))))", "size": 10}
+{"cost": 10.32, "id": "A217748", "program": "(sub (sum (sum 2)) (if n 2 1))", "size": 8}
+{"cost": 11.58, "id": "A218152", "program": "(add (sum 1) (mul n (sub (sum n) n)))", "size": 9}
+{"cost": 11.58, "id": "A219086", "program": "(mul (sum n) (add 1 (mul n (sum 2))))", "size": 9}
+{"cost": 12.58, "id": "A220425", "program": "(add (div (prod 2) 2) (mul n (add n 2)))", "size": 10}
+{"cost": 10.58, "id": "A223718", "program": "(add 1 (sum (add n (sum (sum n)))))", "size": 8}
+{"cost": 9.32, "id": "A226292", "program": "(sum (add (sum 2) (div n 2)))", "size": 7}
+{"cost": 11.58, "id": "A227380", "program": "(add n (mul n (mod (sum (sum 1)) 2)))", "size": 9}
+{"cost": 15.28, "id": "A228826", "program": "(loop (sub (mod n s) s) (sum n) 2)", "size": 9}
+{"cost": 11.58, "id": "A229183", "program": "(sub (mul n (add 2 (sum n))) (sum n))", "size": 9}
+{"cost": 10.58, "id": "A230628", "program": "(mul (sum 2) (sum (div 2 (sum 1))))", "size": 8}
+{"cost": 11.58, "id": "A231559", "program": "(add (sub (sum n) n) (div (sum n) 2))", "size": 9}
+{"cost": 11.58, "id": "A233035", "program": "(mul (sum 1) (div (div (sum 1) 2) 2))", "size": 9}
+{"cost": 12.81, "id": "A233334", "program": "(sum (if (prod (sum (sum (sub n 2)))) 2 1))", "size": 10}
+{"cost": 12.81, "id": "A233656", "program": "(add n (sum (prod (add 1 (mod 2 (sum 1))))))", "size": 10}
+{"cost": 11.32, "id": "A236619", "program": "(loop (div s i) n (mul n n))", "size": 8}
+{"cost": 12.46, "id": "A238377", "program": "(sum (add n (loop (sub i s) n 1)))", "size": 9}
+{"cost": 9.32, "id": "A238411", "program": "(mul (sum 2) (div (sum 1) 2))", "size": 7}
+{"cost": 11.58, "id": "A239352", "program": "(mul (sub 2 (sum n)) (sub n (sum n)))", "size": 9}
+{"cost": 9.32, "id": "A240329", "program": "(sub 0 (prod (sum (sub n 1))))", "size": 7}
+{"cost": 9.32, "id": "A240331", "program": "(sub 0 (prod (sum (sub n 1))))", "size": 7}
+{"cost": 9.32, "id": "A240349", "program": "(sub 0 (prod (sum (sub n 1))))", "size": 7}
+{"cost": 9.32, "id": "A240350", "program": "(sub 0 (prod (sum (sub n 1))))", "size": 7}
+{"cost": 9.32, "id": "A240352", "program": "(sub 0 (prod (sum (sub n 1))))", "size": 7}
+{"cost": 9.32, "id": "A240356", "program": "(sub 0 (prod (sum (sub n 1))))", "size": 7}
+{"cost": 11.58, "id": "A240467", "program": "(mod (div (sum 2) (sub (sum n) 2)) 2)", "size": 9}
+{"cost": 13.0, "id": "A241526", "program": "(sum (div (sum (mul (sum 1) (sum 2))) (sum 1)))", "size": 10}
+{"cost": 9.32, "id": "A241765", "program": "(sum (mul n (sum (add n 2))))", "size": 7}
+{"cost": 12.58, "id": "A242475", "program": "(add (div (prod 2) 2) (mul 2 (add 2 2)))", "size": 10}
+{"cost": 9.0, "id": "A243427", "program": "(add 2 (if n (sum 1) 2))", "size": 7}
+{"cost": 7.0, "id": "A244919", "program": "(sum (div 2 (sum 1)))", "size": 5}
+{"cost": 11.81, "id": "A245301", "program": "(add (sum (sum n)) (mul (sum 2) (sum n)))", "size": 9}
+{"cost": 12.81, "id": "A245477", "program": "(div (loop (add 2 (mod n s)) 2 2) 2)", "size": 10}
+{"cost": 12.58, "id": "A245524", "program": "(mul (add n (sum 1)) (add 1 (div n 2)))", "size": 10}
+{"cost": 1.0, "id": "A247151", "program": "n", "size": 1}
+{"cost": 1.0, "id": "A247163", "program": "n", "size": 1}
+{"cost": 5.58, "id": "A247328", "program": "(add n (sum 1))", "size": 4}
+{"cost": 12.58, "id": "A249124", "program": "(add (sum 2) (div n (mul 2 (add 2 2))))", "size": 10}
+{"cost": 13.46, "id": "A249674", "program": "(loop (mul 2 (add s n)) (add 2 2) 0)", "size": 10}
+{"cost": 11.58, "id": "A250554", "program": "(add (sum (prod 2)) (mul 2 (mod n 2)))", "size": 9}
+{"cost": 10.58, "id": "A250777", "program": "(if n (mul 2 (add 2 (a 1))) (first 0))", "size": 8}
+{"cost": 13.0, "id": "A253285", "program": "(mul n (mul (sum (sum 1)) (sum (sum (sum 2)))))", "size": 10}
+{"cost": 12.81, "id": "A253942", "program": "(sum (sum (mul (sub 2 n) (sub n (sum n)))))", "size": 10}
+{"cost": 1.0, "id": "A254109", "program": "n", "size": 1}
+{"cost": 9.0, "id": "A254667", "program": "(if (prod (sub n 2)) 2 n)", "size": 7}
+{"cost": 12.81, "id": "A255138", "program": "(div (sub (prod 2) (sum (prod (sub 0 2)))) 2)", "size": 10}
+{"cost": 12.58, "id": "A255808", "program": "(add (sum 1) (div n (mul 2 (add 2 2))))", "size": 10}
+{"cost": 12.81, "id": "A257055", "program": "(add (sum n) (mul n (sum (sub (sum n) n))))", "size": 10}
+{"cost": 12.81, "id": "A257093", "program": "(add (sum (sum n)) (mul n (mul n (sum 2))))", "size": 10}
+{"cost": 12.0, "id": "A257201", "program": "(sum (sum (sum (sum (sum (add 1 (sum n)))))))", "size": 9}
+{"cost": 14.95, "id": "A258582", "program": "(loop (add s (mul i i)) (add n n) 0)", "size": 10}
+{"cost": 12.58, "id": "A258617", "program": "(mul 2 (mul n (mul n (add 2 (sum 2)))))", "size": 10}
+{"cost": 11.81, "id": "A259748", "program": "(mod (sum (mul (sum 1) (sum n))) (sum 1))", "size": 9}
+{"cost": 10.32, "id": "A260196", "program": "(sub 0 (add 1 (prod (sub n 2))))", "size": 8}
+{"cost": 13.0, "id": "A260217", "program": "(sub (prod (sum (div 2 (sum 1)))) (sum (prod 2)))", "size": 10}
+{"cost": 14.0, "id": "A263313", "program": "(sub (sum 1) (mul 2 (prod (prod (prod (sub 0 1))))))", "size": 11}
+{"cost": 12.58, "id": "A263511", "program": "(add 1 (add (mul n n) (div (sum 1) 2)))", "size": 10}
+{"cost": 11.58, "id": "A263807", "program": "(add 1 (sum (add n (div (sum 1) 2))))", "size": 9}
+{"cost": 15.28, "id": "A263997", "program": "(loop (div (add s i) n) (sum n) 1)", "size": 9}
+{"cost": 1.0, "id": "A264668", "program": "0", "size": 1}
+{"cost": 11.32, "id": "A264754", "program": "(add 1 (sum (if (mod n 2) 2 n)))", "size": 9}
+{"cost": 11.58, "id": "A265429", "program": "(div (sum (sub (sum 2) (div n 2))) 2)", "size": 9}
+{"cost": 9.0, "id": "A265645", "program": "(mul n (mul n (div n 2)))", "size": 7}
+{"cost": 10.0, "id": "A266070", "program": "(if n (mod (mod n 2) n) 1)", "size": 8}
+{"cost": 11.32, "id": "A266073", "program": "(add n (loop (sub 2 s) n n))", "size": 8}
+{"cost": 11.32, "id": "A266257", "program": "(add (sum n) (if (mod n 2) n 1))", "size": 9}
+{"cost": 12.58, "id": "A266542", "program": "(add 2 (div (sum (add n 2)) (add 1 2)))", "size": 10}
+{"cost": 10.0, "id": "A266977", "program": "(add (div n 2) (if n 2 1))", "size": 8}
+{"cost": 14.4, "id": "A267707", "program": "(loop (add s i) (add 1 (sum n)) 0)", "size": 9}
+{"cost": 12.58, "id": "A269457", "program": "(mul (sum (add n 2)) (add 1 (add 2 2)))", "size": 10}
+{"cost": 19.91, "id": "A271064", "program": "(sub (mul (add 1 (loop (sub 2 s) n (sum 2))) (add 1 (sum 2))) 2)", "size": 16}
+{"cost": 12.58, "id": "A271713", "program": "(add 2 (sum (mul n (sub 2 (mod n 2)))))", "size": 10}
+{"cost": 13.09, "id": "A271771", "program": "(loop (add s (add s n)) n (sum 1))", "size": 9}
+{"cost": 12.58, "id": "A271911", "program": "(mul 2 (add n (add n (sum (div n 2)))))", "size": 10}
+{"cost": 6.58, "id": "A272651", "program": "(if n (sum 2) 1)", "size": 5}
+{"cost": 8.0, "id": "A274070", "program": "(div (mod 2 (sum 1)) 2)", "size": 6}
+{"cost": 11.32, "id": "A274077", "program": "(add 2 (add 2 (mul n (mul n n))))", "size": 9}
+{"cost": 12.58, "id": "A275365", "program": "(mod (if (mod n 2) (sum 1) 2) (sum 2))", "size": 10}
+{"cost": 10.32, "id": "A275709", "program": "(mul n (add n (mul n (sum 2))))", "size": 8}
+{"cost": 12.81, "id": "A276041", "program": "(add (div (prod 2) 2) (mul (sum n) (prod 2)))", "size": 10}
+{"cost": 20.46, "id": "A281333", "program": "(if n (if (sub n 1) (add (add n (div n (add 1 2))) (a 2)) (first 1)) (first 0))", "size": 17}
+{"cost": 11.58, "id": "A283642", "program": "(add 1 (div (sum (prod 2)) (add 1 2)))", "size": 9}
+{"cost": 12.58, "id": "A283971", "program": "(div n (add 1 (mod (sum (div n 2)) 2)))", "size": 10}
+{"cost": 9.32, "id": "A285173", "program": "(sum (add 1 (div 2 (sum 1))))", "size": 7}
+{"cost": 12.81, "id": "A287893", "program": "(div (mul 2 (sum (sum n))) (sum (add 1 2)))", "size": 10}
+{"cost": 16.81, "id": "A288534", "program": "(add (mul 2 (add n (mul n (mul n n)))) (if n n 1))", "size": 14}
+{"cost": 11.58, "id": "A289870", "program": "(mul (sum 1) (sub n (mod (sum 1) 2)))", "size": 9}
+{"cost": 11.58, "id": "A290113", "program": "(sub (sub (prod 2) (mod 2 (sum 1))) 1)", "size": 9}
+{"cost": 10.32, "id": "A290707", "program": "(add (mul n n) (sub (prod 2) 1))", "size": 8}
+{"cost": 9.32, "id": "A290743", "program": "(add 2 (sum (div (sum 1) 2)))", "size": 7}
+{"cost": 12.58, "id": "A291526", "program": "(add 2 (add 2 (mul (prod 2) (sub n 2))))", "size": 10}
+{"cost": 10.58, "id": "A292058", "program": "(mul (sum n) (sum (add 2 (sum 2))))", "size": 8}
+{"cost": 11.58, "id": "A295075", "program": "(add 2 (sum (add 1 (mod (sum n) 2))))", "size": 9}
+{"cost": 12.32, "id": "A295643", "program": "(loop (mul s s) 1 (div n (add 2 2)))", "size": 10}
+{"cost": 10.0, "id": "A295774", "program": "(if n (mul 2 (add n n)) 1)", "size": 8}
+{"cost": 3.0, "id": "A296885", "program": "(sum 1)", "size": 2}
+{"cost": 3.0, "id": "A296888", "program": "(sum 1)", "size": 2}
+{"cost": 3.0, "id": "A296891", "program": "(sum 1)", "size": 2}
+{"cost": 3.0, "id": "A296906", "program": "(sum 1)", "size": 2}
+{"cost": 3.0, "id": "A299174", "program": "(sum 2)", "size": 2}
+{"cost": 12.58, "id": "A300069", "program": "(mod (sub (mod n 2) (sum n)) (add 1 2))", "size": 10}
+{"cost": 12.32, "id": "A300404", "program": "(add 2 (sub 2 (div 2 (if n n 1))))", "size": 10}
+{"cost": 11.32, "id": "A300576", "program": "(sum (if (sub 2 n) 1 (mod 2 n)))", "size": 9}
+{"cost": 11.58, "id": "A300758", "program": "(mul n (mul (sum 2) (add n (sum 1))))", "size": 9}
+{"cost": 10.32, "id": "A301654", "program": "(div (add n (sum n)) (add 1 2))", "size": 8}
+{"cost": 21.58, "id": "A301708", "program": "(if n (add (add (add 2 (mod (mod (sum (sum 1)) 2) n)) (add 2 (a 1))) 1) (first 0))", "size": 18}
+{"cost": 3.0, "id": "A303502", "program": "(sum 1)", "size": 2}
+{"cost": 11.58, "id": "A303692", "program": "(mul (div n 2) (mul (sum 1) (sum 1)))", "size": 9}
+{"cost": 12.58, "id": "A304159", "program": "(sub (mul (sum 2) (add 2 (mul n n))) 2)", "size": 10}
+{"cost": 26.0, "id": "A304378", "program": "(if n (if (sub n 1) (sub (add (loop (mul s (add s s)) 2 2) (mul 2 (a 1))) (a 2)) (first 1)) (first 0))", "size": 22}
+{"cost": 12.81, "id": "A304725", "program": "(loop (sub (mul s s) 2) 2 (add n 2))", "size": 10}
+{"cost": 12.81, "id": "A308585", "program": "(mul 2 (sub (sum (sub (sum (prod 2)) 2)) n))", "size": 10}
+{"cost": 10.58, "id": "A309215", "program": "(sum (mul n (prod (prod (sub 0 1)))))", "size": 8}
+{"cost": 5.58, "id": "A317107", "program": "(add n (sum 1))", "size": 4}
+{"cost": 11.32, "id": "A317186", "program": "(add 1 (add (mul n n) (div n 2)))", "size": 9}
+{"cost": 12.81, "id": "A317297", "program": "(add n (loop (mul s (add n n)) 2 n))", "size": 10}
+{"cost": 5.58, "id": "A317439", "program": "(add n (sum 1))", "size": 4}
+{"cost": 12.81, "id": "A319006", "program": "(sum (add 1 (add (sum n) (div (sum n) 2))))", "size": 10}
+{"cost": 12.81, "id": "A319371", "program": "(add n (div (sum (sum 2)) (add n (sum 2))))", "size": 10}
+{"cost": 13.0, "id": "A320007", "program": "(sub 1 (mod (sum (sum (sum (sum (sum 1))))) 2))", "size": 10}
+{"cost": 12.81, "id": "A320259", "program": "(add (sum n) (div (sum (sum 1)) (add 1 2)))", "size": 10}
+{"cost": 11.58, "id": "A320661", "program": "(sum (sum (if (sub 2 n) 1 (prod 2))))", "size": 9}
+{"cost": 12.58, "id": "A322341", "program": "(sum (if (sum (sub 2 (div n 2))) 1 2))", "size": 10}
+{"cost": 1.0, "id": "A323048", "program": "n", "size": 1}
+{"cost": 12.58, "id": "A325656", "program": "(mul n (sum (sub (mul n n) (div n 2))))", "size": 10}
+{"cost": 14.09, "id": "A326494", "program": "(sub 1 (loop (sub (div s 2) n) n n))", "size": 10}
+{"cost": 10.32, "id": "A328588", "program": "(add n (sub (sum 2) (mod n 2)))", "size": 8}
+{"cost": 11.58, "id": "A329523", "program": "(add n (mul n (sum (sub (sum n) n))))", "size": 9}
+{"cost": 12.81, "id": "A329677", "program": "(div (sum 1) (prod (add 1 (mod (sum n) 2))))", "size": 10}
+{"cost": 12.32, "id": "A329680", "program": "(div 1 (if (mod n (add 1 2)) n 1))", "size": 10}
+{"cost": 7.58, "id": "A329683", "program": "(if (sub n 2) 2 1)", "size": 6}
+{"cost": 12.81, "id": "A329841", "program": "(add n (div (sum (sum (add 1 2))) (sum 2)))", "size": 10}
+{"cost": 11.81, "id": "A330117", "program": "(sum (sub 2 (mod (sum (sum (sum 1))) 2)))", "size": 9}
+{"cost": 10.32, "id": "A330357", "program": "(add 2 (sub (sum n) (div n 2)))", "size": 8}
+{"cost": 11.58, "id": "A330651", "program": "(mul n (sub (mul n (sum (sum 2))) 2))", "size": 9}
+{"cost": 26.0, "id": "A332756", "program": "(if n (if (sub n 1) (sub (loop (add i (mul s s)) 2 (add 1 2)) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 22}
+{"cost": 10.32, "id": "A333183", "program": "(sum (if (sum (sub 2 n)) 1 2))", "size": 8}
+{"cost": 12.32, "id": "A333574", "program": "(add (if n 2 1) (div (mul n n) 2))", "size": 10}
+{"cost": 11.58, "id": "A334694", "program": "(add n (mul (sum n) (add 2 (sum n))))", "size": 9}
+{"cost": 11.58, "id": "A340266", "program": "(sum (add 2 (add n (div 2 (sum 1)))))", "size": 9}
+{"cost": 11.58, "id": "A340519", "program": "(mul (sum 2) (add 2 (mod (sum 1) 2)))", "size": 9}
+{"cost": 10.32, "id": "A341744", "program": "(add (sum 1) (mod (div n 2) 2))", "size": 8}
+{"cost": 10.0, "id": "A345073", "program": "(add 1 (if (sub n 2) 2 1))", "size": 8}
+{"cost": 6.58, "id": "A346663", "program": "(sub n (mod n 2))", "size": 5}
+{"cost": 12.81, "id": "A347553", "program": "(add (sum (sum 1)) (div 1 (sub 2 (sum n))))", "size": 10}
+{"cost": 12.81, "id": "A348173", "program": "(div (sum 1) (add 1 (mod (sum (sum n)) 2)))", "size": 10}
+{"cost": 7.0, "id": "A348264", "program": "(mod (sum (sum n)) 2)", "size": 5}
+{"cost": 10.0, "id": "A348776", "program": "(add n (if (sub 2 n) 2 1))", "size": 8}
+{"cost": 9.32, "id": "A349417", "program": "(add 2 (sub (sum (sum n)) n))", "size": 7}
+{"cost": 14.81, "id": "A350666", "program": "(add (sub (sum 2) (mod (add n 2) (add 1 2))) n)", "size": 12}
+{"cost": 14.95, "id": "A357930", "program": "(loop (div i (add s 2)) (add n n) 0)", "size": 10}
+{"cost": 10.58, "id": "A362116", "program": "(loop (mul s (add i 2)) 2 2)", "size": 8}
+{"cost": 28.09, "id": "A363378", "program": "(if n (if (sub n 1) (add (add (sum (add 1 (sum (add 2 (add 2 (sum 1)))))) (div (a 1) (a 2))) n) (first 1)) (first 0))", "size": 24}
+{"cost": 13.0, "id": "A363706", "program": "(add (sum (sum 2)) (mul n (sum (sum (sum 2)))))", "size": 10}
+{"cost": 18.32, "id": "A364401", "program": "(sub (mul n (sub (mul (sum 2) (sum 2)) n)) (sub (sum (sum n)) 1))", "size": 15}
+{"cost": 22.7, "id": "A364685", "program": "(if n (if (sub n 1) (add (mul 2 (add 2 (sub 2 n))) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 19}
+{"cost": 12.81, "id": "A370349", "program": "(sum (div (mul (sum 2) (sum 2)) (add 1 2)))", "size": 10}
+{"cost": 12.81, "id": "A371154", "program": "(div (add 1 (sum (sum (sum 2)))) (add n 2))", "size": 10}
+{"cost": 10.32, "id": "A373561", "program": "(mul n (mul n (sum (mul n n))))", "size": 8}
+{"cost": 15.35, "id": "A373733", "program": "(loop (add s i) (sum (sum n)) 0)", "size": 8}
+{"cost": 5.58, "id": "A374134", "program": "(mod (sum 1) 2)", "size": 4}
+{"cost": 13.09, "id": "A380418", "program": "(loop (div n (add s i)) n (sum 1))", "size": 9}
+{"cost": 1.0, "id": "A380510", "program": "1", "size": 1}
+{"cost": 11.32, "id": "A381534", "program": "(add 1 (if (mod n 2) n (sum n)))", "size": 9}
+{"cost": 12.58, "id": "A390343", "program": "(sub 0 (div (mul (sum n) (sub 1 n)) 2))", "size": 10}
+{"cost": 10.58, "id": "A392590", "program": "(sub (sum 1) (mod (sum (sum n)) 2))", "size": 8}
+{"cost": 12.58, "id": "A395241", "program": "(mul n (sub (mul 2 (mul n (sum 2))) n))", "size": 10}
+{"cost": 11.58, "id": "A396111", "program": "(mod (mul n (sum n)) (add n (sum 1)))", "size": 9}
+{"cost": 12.81, "id": "A397339", "program": "(sub (sum 1) (mod 2 (sub 2 (sum (sum 1)))))", "size": 10}
+{"cost": 12.58, "id": "A397980", "program": "(add (mul n n) (div (sum n) (add 1 2)))", "size": 10}
+{"cost": 12.81, "id": "A398652", "program": "(add (sum (sum n)) (div (add 1 (sum n)) 2))", "size": 10}
+{"cost": 12.81, "id": "A398653", "program": "(div (sum (sub (sum (sum 2)) 2)) (add 1 2))", "size": 10}
+{"cost": 11.58, "id": "A398657", "program": "(div (mul (sum n) (add 1 (sum 2))) 2)", "size": 9}
+{"cost": 12.58, "id": "A398842", "program": "(add (div (sum n) 2) (mul n (sub n 2)))", "size": 10}
+{"cost": 12.58, "id": "A398860", "program": "(add (div (sum n) 2) (mul 2 (mul n n)))", "size": 10}
+{"cost": 14.09, "id": "A399521", "program": "(add 1 (loop (add i (mod s i)) n 0))", "size": 10}
+{"cost": 11.58, "id": "A400561", "program": "(sum (sum (add 2 (sub (mul n n) n))))", "size": 9}
+{"cost": 13.35, "id": "A401652", "program": "(sum (loop (sub n s) (sub n 2) (sum 1)))", "size": 10}
+{"cost": 14.09, "id": "A401739", "program": "(add 1 (loop (add i (mod s i)) n 0))", "size": 10}
+{"cost": 1.0, "id": "A402298", "program": "n", "size": 1}
+{"cost": 1.0, "id": "A402578", "program": "0", "size": 1}
