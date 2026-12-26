@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0028",
- "question": "Does meeting in the middle around its own programs solve more (pack 2)?",
- "change": "Challenger: one operation on a known program and at most one move, priced in steps; no network.",
- "source": "outside",
- "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "budget": 1000000000,
  "challenger": "a033f3c4e75772b336e1ff7ad474309ff066d6f5",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "change": "Challenger: one operation on a known program and at most one move, priced in steps; no network.",
+ "confirmation": null,
+ "id": "cmp-0028",
  "lab": "a3cdba73b72b962d2b8fccbb91f9cd322cc1d67f",
- "world": {
-  "pack": "2",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "The same on the encyclopedia: no change (+0 to +3 matches). Encyclopedia sequences are rarely one operation from a found program.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 220,
+   "challenger_false_share": 0.2086,
+   "challenger_steps": 979962365,
+   "champion": 225,
+   "champion_false_share": 0.2347,
+   "champion_steps": 979961011,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 220,
+   "challenger_false_share": 0.2491,
+   "challenger_steps": 979962028,
+   "champion": 207,
+   "champion_false_share": 0.1687,
+   "champion_steps": 979961583,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 226,
+   "challenger_false_share": 0.2756,
+   "challenger_steps": 979962373,
+   "champion": 221,
+   "champion_false_share": 0.2107,
+   "champion_steps": 979960888,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 210,
+   "challenger_false_share": 0.2473,
+   "challenger_steps": 979962691,
+   "champion": 221,
+   "champion_false_share": 0.2706,
+   "champion_steps": 979964656,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 224,
+   "challenger_false_share": 0.2302,
+   "challenger_steps": 979960901,
+   "champion": 227,
+   "champion_false_share": 0.2582,
+   "champion_steps": 979961020,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 215,
+   "challenger_false_share": 0.2509,
+   "challenger_steps": 979962039,
+   "champion": 207,
+   "champion_false_share": 0.1619,
+   "champion_steps": 979961776,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 229,
+   "challenger_false_share": 0.2684,
+   "challenger_steps": 979960948,
+   "champion": 223,
+   "champion_false_share": 0.2591,
+   "champion_steps": 979961176,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 208,
+   "challenger_false_share": 0.1779,
+   "challenger_steps": 979961494,
+   "champion": 206,
+   "champion_false_share": 0.1825,
+   "champion_steps": 979961263,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 221,
+   "challenger_false_share": 0.2633,
+   "challenger_steps": 979961606,
+   "champion": 224,
+   "champion_false_share": 0.2168,
+   "champion_steps": 979960780,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 220,
+   "challenger_false_share": 0.2542,
+   "challenger_steps": 979962371,
+   "champion": 215,
+   "champion_false_share": 0.1794,
+   "champion_steps": 979962031,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does meeting in the middle around its own programs solve more (pack 2)?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "lost",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "2"
+ }
 }
