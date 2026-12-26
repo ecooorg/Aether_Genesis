@@ -1,0 +1,9 @@
+{
+ "schema": "world-version@1",
+ "half": "genesis",
+ "version": 4,
+ "language": "1",
+ "board": "1",
+ "last_comparison": "cmp-0030",
+ "note": "A thousand of the shortest programs take part in the meet search (cmp-0030, cmp-0031)."
+}
