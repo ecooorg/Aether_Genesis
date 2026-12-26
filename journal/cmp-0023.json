@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0023",
- "question": "Do steps shared by forecast find more matches than equal steps per goal?",
- "change": "No simplification for goals the table already solves; the third of the rest with the highest forecast gets four times the steps of another goal",
- "source": "outside",
- "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "budget": 1000000000,
  "challenger": "a935d4392a6ad31f5ae58aaf484acbd8ea3bf9b6",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "change": "No simplification for goals the table already solves; the third of the rest with the highest forecast gets four times the steps of another goal",
+ "confirmation": null,
+ "id": "cmp-0023",
  "lab": "a0a245a681d90cee85df3dfad3c2e48c9037bbc1",
- "world": {
-  "pack": "2",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Sharing steps by forecast added 3.4 matches from the champion's memory and 7.8 from empty memory (1.5% and 3.6%), below the 5% and two paired errors needed, with more false answers on average. Equal steps per goal stay. More steps in the right places do not replace missing moves.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 229,
+   "challenger_false_share": 0.2565,
+   "challenger_steps": 979969399,
+   "champion": 225,
+   "champion_false_share": 0.2347,
+   "champion_steps": 979961011,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 216,
+   "challenger_false_share": 0.2474,
+   "challenger_steps": 979964314,
+   "champion": 207,
+   "champion_false_share": 0.1687,
+   "champion_steps": 979961583,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 229,
+   "challenger_false_share": 0.2844,
+   "challenger_steps": 979955218,
+   "champion": 221,
+   "champion_false_share": 0.2107,
+   "champion_steps": 979960888,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 217,
+   "challenger_false_share": 0.1686,
+   "challenger_steps": 979964245,
+   "champion": 221,
+   "champion_false_share": 0.2706,
+   "champion_steps": 979964656,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 228,
+   "challenger_false_share": 0.2853,
+   "challenger_steps": 979966042,
+   "champion": 227,
+   "champion_false_share": 0.2582,
+   "champion_steps": 979961020,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 221,
+   "challenger_false_share": 0.2534,
+   "challenger_steps": 979965178,
+   "champion": 207,
+   "champion_false_share": 0.1619,
+   "champion_steps": 979961776,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 223,
+   "challenger_false_share": 0.2363,
+   "challenger_steps": 979967845,
+   "champion": 223,
+   "champion_false_share": 0.2591,
+   "champion_steps": 979961176,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 218,
+   "challenger_false_share": 0.2534,
+   "challenger_steps": 979955211,
+   "champion": 206,
+   "champion_false_share": 0.1825,
+   "champion_steps": 979961263,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 228,
+   "challenger_false_share": 0.2919,
+   "challenger_steps": 979967800,
+   "champion": 224,
+   "champion_false_share": 0.2168,
+   "champion_steps": 979960780,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 223,
+   "challenger_false_share": 0.2175,
+   "challenger_steps": 979955206,
+   "champion": 215,
+   "champion_false_share": 0.1794,
+   "champion_steps": 979962031,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Do steps shared by forecast find more matches than equal steps per goal?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "lost",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "2"
+ }
 }
