@@ -1,7 +1,6 @@
 name: CI
 
-# CI covers the digest-bound twin-application and fail-closed evaluator provenance tests.
-# APPLIED.json receipts are verified as valid newline-terminated JSON after application.
+# Checks of the frozen original of Genesis. The new half in champion/ and challenger/ has its own workflow, champion.yml.
 
 on:
   push:

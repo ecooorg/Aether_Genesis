@@ -90,22 +90,21 @@ def test_stage_b_shadow_policy_is_fail_closed_and_not_blanket_authorized() -> No
     assert "current gate state is NO-GO" in agents
 
 
-def test_cross_evolution_target_path_matches_current_workflow() -> None:
+def test_the_original_is_frozen_and_versions_enter_only_by_comparison() -> None:
+    """Owner decision 2026-12-26: the twins are gone; the new half competes by comparison."""
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "`twin_genesis/`" in agents
-    assert "`twin_revers/`" in agents
-    assert "`arena_target/` is retired" in agents
-    assert "never modify live source trees" in agents
-
-
-def test_evolution_stays_inside_the_twins_and_behind_the_exam() -> None:
-    """The Owner decision of 2026-12-23 superseded "only Reverse may change twin_genesis/"."""
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "four independent lanes" in agents
-    assert "All accepted changes stay inside those isolated copies" in agents
-    assert "only when the behavior run says `IMPROVED` and the static verdict matches" in agents
-    assert "Stage B stays NO-GO" in agents
-    assert "the Owner alone permits self-evolution" in agents
+    assert "is the frozen original of the earlier agent" in agents
+    assert "Nothing is moved into the original without a separate Owner decision" in agents
+    assert (
+        "`evolution_enabled: false` and `test_evolution_enabled: false` remain; "
+        "Stage B stays NO-GO" in agents
+    )
+    assert "only by a promised, won and\nconfirmed comparison" in agents
+    assert "without secrets and network" in agents
+    for name in ("twin_genesis", "twin_revers", "twin_generations"):
+        assert not (ROOT / name).exists(), name
+    workflows = [path.name for path in (ROOT / ".github" / "workflows").glob("*.yml")]
+    assert not [name for name in workflows if name.startswith("twin-") or "injection" in name]
 
 
 def test_ai_only_documentation_entrypoint():

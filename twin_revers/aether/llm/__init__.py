@@ -1,1 +1,0 @@
-"""Optional Gemini model integration."""

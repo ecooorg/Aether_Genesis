@@ -1,1 +1,0 @@
-"""Reverse CLI adapter."""

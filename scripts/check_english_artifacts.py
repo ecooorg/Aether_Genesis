@@ -66,8 +66,6 @@ def check_repository(root: Path) -> list[tuple[str, list[str]]]:
             not path.is_file()
             or ".git" in path.parts
             or ".venv" in path.parts
-            or "twin_genesis" in path.parts
-            or "twin_revers" in path.parts
             or "arena_target" in path.parts
         ):
             continue

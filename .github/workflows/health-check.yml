@@ -1,4 +1,4 @@
-# PAUSED 2026-12-25 (Owner decision): started by hand only until the twin experiment runs.
+# PAUSED 2026-12-25 (Owner decision): started by hand only while the new agent is being built.
 name: Health Check
 
 # Hourly check that Genesis's automation works (not of experiment results): scripts/health_check.py (the same file as in
