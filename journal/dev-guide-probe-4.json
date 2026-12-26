@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-26",
+ "about": "Step 03.11, development trials on a made world with 120 shared term-free blocks, 2000 probe tasks, one seed, present version after 10 sessions. No tuning or final set was opened.",
+ "present_version_matches": 1487,
+ "unsolved": 513,
+ "more_solved": {
+  "library_as_pieces_in_the_table": 36,
+  "blocks_told_exactly_present_search_333k_steps_per_task": 27,
+  "blocks_told_exactly_present_search_1M_steps_per_task": 159,
+  "blocks_told_exactly_meet_in_the_middle_about_50k_steps_per_task": 237,
+  "whole_found_library_meet_in_the_middle_no_network": 86,
+  "whole_library_with_the_blocks_added_no_network": 128
+ },
+ "correction": "The earlier 120-block trial used blocks that read earlier terms (99 of 120); such blocks are not shared parts. Its numbers (954 to 1054) understate sharing."
+}
