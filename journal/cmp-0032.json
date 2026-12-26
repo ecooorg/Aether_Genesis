@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0032",
+ "question": "Does the Solver's own network add matches by choosing further parts and operations?",
+ "change": "A small network with weights learned in school chooses further parts and operations for the meet search",
+ "source": "outside",
+ "champion": "4901d6861ed0af3ef6d0a5a2e5e6c335a248c724",
+ "challenger": "5b31860db48502a265098fe101f77df1ad9bbaa6",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "lab": "242b58da8582fcdff110e1d0c6615f95fbbb4434",
+ "world": {
+  "pack": "4",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
