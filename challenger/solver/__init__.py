@@ -1,0 +1,208 @@
+"""The Solver: takes something simple away from a sequence, then looks the rest up.
+
+First every goal is looked up in the shared table of short programs. Then simplifications are
+tried, those first that led to confirmed solutions before. The cheapest program that fits is the
+answer. When programs that fit go on differently, one more term is asked for where it decides most.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import heapq
+import json
+import math
+import random
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from world.baseline.plain import Fit, answer, look
+from world.language import Program, engine, write
+from world.pack.load import EXTRA, SHOWN
+from world.session.halves import Answer, Ask, View
+from world.session.tools import Tools
+
+from .moves import Moves
+
+TABLE_SHARE = 0.2
+MOST_PROGRAMS = 2_000_000
+MOST_FITS = 8
+MOST_REFUTED = 100_000
+BITS_PER_PART = 2.5  # information in one part of a program, roughly
+SURVIVED = 12.0  # bits of trust for a term foretold correctly
+
+
+@dataclass
+class Case:
+    """Work on one goal: the programs that fit, and the moves that led to them."""
+
+    view: View
+    fits: list[Fit]
+    plans: dict[str, engine.Plan] = field(default_factory=dict)
+    closeness: float = 0.0
+    asked: set[int] = field(default_factory=set)
+
+
+def doubt(case: Case) -> float:
+    """How much longer the best program is than what it explains, in bits; the more, the worse."""
+    rows = [list(case.view.terms[:SHOWN])]
+    for _ in range(2):
+        rows.append([b - a for a, b in zip(rows[-1], rows[-1][1:], strict=False)])
+    explained = min(
+        sum(math.log2(1 + abs(x)) for x in row) + 4 * k for k, row in enumerate(rows)
+    )
+    return BITS_PER_PART * case.fits[0].cost - explained
+
+
+def fingerprint(sequence: str, program: str) -> str:
+    return hashlib.sha256(f"{sequence}:{program}".encode()).hexdigest()[:10]
+
+
+class Solver:
+    def __init__(self, memory: Path | None, seed: int) -> None:
+        self._rng = random.Random(f"solver:{seed}")
+        habits, refuted, self.solved = {}, [], {}
+        if memory is not None and (memory / "habits.json").is_file():
+            habits = json.loads((memory / "habits.json").read_text(encoding="utf-8"))
+            refuted = json.loads((memory / "refuted.json").read_text(encoding="utf-8"))
+            for line in (memory / "solutions.jsonl").read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                self.solved[row["id"]] = row
+        self.moves = Moves(habits.get("moves"))
+        self._looked = habits.get("looked", False)
+        self._refuted = dict.fromkeys(refuted)
+        self._cases: dict[str, Case] = {}
+
+    # ---- solving ---------------------------------------------------------------------------
+    def solve(
+        self, goals: Sequence[View], others: Sequence[View], ask: Ask, tools: Tools
+    ) -> list[Answer]:
+        goals = [view for view in goals if view.id not in self.solved]
+        others = [] if self._looked else [v for v in others if v.id not in self.solved]
+        views = [*goals, *others]
+        if not views:
+            return []
+        self._looked = self._looked or bool(others)
+        starts = [view.terms[:SHOWN] for view in views]
+        budget = int(tools.limit * TABLE_SHARE)
+        with tools.table(starts, budget=budget, most=MOST_PROGRAMS) as table:
+            self.moves.prepare(table)
+            for k, view in enumerate(views):
+                programs = [table.program(entry) for entry in table.hits[k]]
+                case = self._cases[view.id] = Case(view, self._look(programs, view, tools))
+                case.closeness = table.reach[k] / SHOWN
+            self._simplify(goals, table, tools)
+        self._question([self._cases[view.id] for view in goals], ask)
+        answers = [self._answer(self._cases[view.id]) for view in goals]
+        ways = (self._answer(self._cases[view.id], True) for view in others)
+        return answers + [way for way in ways if way.program is not None]
+
+    def _look(self, programs: Sequence[Program], view: View, tools: Tools) -> list[Fit]:
+        fits = {}
+        for program in programs:
+            if tools.left <= 0 or fingerprint(view.id, write(program)) in self._refuted:
+                continue
+            fit = look(program, view, tools)
+            same = fits.get(fit.ahead)
+            if same is None or fit.cost < same.cost:
+                fits[fit.ahead] = fit
+        return sorted(fits.values(), key=lambda fit: fit.cost)[:MOST_FITS]
+
+    def _simplify(self, goals: Sequence[View], table: engine.Table, tools: Tools) -> None:
+        reserve = 60 * SHOWN * MOST_FITS * len(goals)  # for looking at what is found
+        left = max(0, tools.left - reserve)
+        families = sorted({view.family for view in goals})
+        done = 0
+        for family in families:
+            mine = [view for view in goals if view.family == family]
+            plans = self.moves.plans(family)
+            finds, _ = tools.simplify(
+                table,
+                [view.terms[:SHOWN] for view in mine],
+                self.moves.operands,
+                plans,
+                prices=self.moves.prices,
+                budget=int(left * len(mine) / max(1, len(goals) - done)),
+                keep=MOST_FITS,
+            )
+            done += len(mine)
+            left = max(0, tools.left - reserve)
+            for view, found in zip(mine, finds, strict=True):
+                case, programs = self._cases[view.id], []
+                for find in found:
+                    rest = table.program(find.entry)
+                    plan = plans[find.plan]
+                    programs.append(engine.undo(plan, self.moves.operands, rest, find.first))
+                    case.plans[write(programs[-1])] = plan
+                old = [fit.program for fit in case.fits]
+                case.fits = self._look([*old, *programs], view, tools)
+
+    def _question(self, cases: Sequence[Case], ask: Ask) -> None:
+        """First where programs that fit disagree, then where the best one is hardest to believe."""
+        open_cases = [case for case in cases if case.fits]
+        for case in open_cases:
+            while (place := self._dispute(case)) is not None:
+                if not self._ask(case, place, ask):
+                    return
+        # a program that is wrong soon is mostly wrong later too, so the last position tells most
+        waiting = [(SURVIVED * len(c.asked) - doubt(c), c.view.id, c) for c in open_cases if c.fits]
+        heapq.heapify(waiting)
+        while waiting:
+            trust, name, case = heapq.heappop(waiting)
+            places = set(range(EXTRA)) - case.asked
+            if not places:
+                continue
+            if not self._ask(case, max(places), ask):
+                return
+            if case.fits:
+                heapq.heappush(waiting, (trust + SURVIVED, name, case))
+
+    def _dispute(self, case: Case) -> int | None:
+        """The open position with the most different continuations, or None without a dispute."""
+        spread = {
+            place: len({fit.ahead[place] for fit in case.fits})
+            for place in range(EXTRA)
+            if place not in case.asked
+        }
+        best = max(spread, key=lambda place: (spread[place], -place), default=None)
+        return None if best is None or spread[best] < 2 else best
+
+    def _ask(self, case: Case, place: int, ask: Ask) -> bool:
+        """Asks for one term and drops what is wrong there; False when no question is left."""
+        term = ask(case.view.id, SHOWN + place, len({fit.ahead[place] for fit in case.fits}))
+        if term is None:
+            return False
+        case.asked.add(place)
+        case.fits = [fit for fit in case.fits if fit.ahead[place] == term]
+        return True
+
+    def _answer(self, case: Case, by_the_way: bool = False) -> Answer:
+        return answer(case.view, case.fits, case.closeness, by_the_way)
+
+    def reconsider(self, doubts, ask: Ask, tools: Tools) -> list[Answer]:
+        return []
+
+    # ---- learning --------------------------------------------------------------------------
+    def learn(self, results) -> None:
+        for result in results:
+            program = result.answer.program
+            if program is None or result.verdict is None:
+                continue
+            text, name = write(program), result.view.id
+            if result.verdict != "match":
+                self._refuted[fingerprint(name, text)] = None
+                continue
+            row = {"id": name, "program": text, "size": result.answer.size}
+            self.solved[name] = {**row, "cost": round(result.answer.cost, 2)}
+            case = self._cases.get(name)
+            if case is not None and text in case.plans:
+                self.moves.credit(result.view.family, case.plans[text])
+
+    def save(self, folder: Path) -> None:
+        habits = {"format": 1, "looked": self._looked, "moves": self.moves.state()}
+        (folder / "habits.json").write_text(json.dumps(habits, sort_keys=True), encoding="utf-8")
+        refuted = list(self._refuted)[-MOST_REFUTED:]
+        (folder / "refuted.json").write_text(json.dumps(refuted), encoding="utf-8")
+        rows = (json.dumps(self.solved[name], sort_keys=True) for name in sorted(self.solved))
+        text = "".join(row + "\n" for row in rows)
+        (folder / "solutions.jsonl").write_text(text, encoding="utf-8")
