@@ -3,7 +3,7 @@
  "challenger": "a033f3c4e75772b336e1ff7ad474309ff066d6f5",
  "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
  "change": "Challenger: one operation on a known program and at most one move, priced in steps; no network.",
- "confirmation": null,
+ "confirmation": "cmp-0029",
  "id": "cmp-0027",
  "lab": "a3cdba73b72b962d2b8fccbb91f9cd322cc1d67f",
  "lesson": "Meet in the middle around its own programs, pack 4: with empty memory about 17% more matches (all five pairs), with the champion's memory about 5% more. Won.",
