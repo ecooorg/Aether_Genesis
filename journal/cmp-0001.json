@@ -3,7 +3,7 @@
  "challenger": "df4205bf3a5a2db8bf0e651aa047c97b858130ea",
  "champion": "5e0d891a7dca18859cabd5b252ef716c0a91df0b",
  "change": "The Solver takes simple parts away from a sequence before looking the rest up, learns which of these moves lead to solutions, and asks about doubtful answers; before it was the plain search",
- "confirmation": null,
+ "confirmation": "cmp-0002",
  "id": "cmp-0001",
  "lab": "bbe0ec0b8ce4c64c4675fd9c79ada7bffcb62e13",
  "lesson": "Taking simple parts away first makes the search reach much further with the same steps; every pair gained.",

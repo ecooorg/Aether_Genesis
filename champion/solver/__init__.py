@@ -215,6 +215,6 @@ class Solver:
         (folder / "habits.json").write_text(json.dumps(habits, sort_keys=True), encoding="utf-8")
         refuted = list(self._refuted)[-MOST_REFUTED:]
         (folder / "refuted.json").write_text(json.dumps(refuted), encoding="utf-8")
-        rows = (json.dumps(self.solved[name], sort_keys=True) for name in sorted(self.solved))
+        rows = (json.dumps(row, sort_keys=True) for row in self.solved.values())  # oldest first
         text = "".join(row + "\n" for row in rows)
         (folder / "solutions.jsonl").write_text(text, encoding="utf-8")

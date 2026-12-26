@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "genesis",
- "version": 0,
+ "version": 1,
  "language": "1",
  "board": "1",
- "last_comparison": null,
- "note": "Stand-ins only: the baseline."
+ "last_comparison": "cmp-0001",
+ "note": "The Solver takes simple parts away from a sequence before looking the rest up, learns which of these moves lead to solutions, and asks about answers it doubts."
 }

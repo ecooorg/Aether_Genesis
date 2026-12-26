@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0002",
- "question": "Does the outcome of cmp-0001 hold on tuning part B?",
- "change": "The Solver takes simple parts away from a sequence before looking the rest up, learns which of these moves lead to solutions, and asks about doubtful answers; before it was the plain search",
- "source": "outside",
- "champion": "5e0d891a7dca18859cabd5b252ef716c0a91df0b",
+ "budget": 1000000000,
  "challenger": "df4205bf3a5a2db8bf0e651aa047c97b858130ea",
- "other_half": "18aa4244102f8359d4fab1d091074abb5b2cb073",
+ "champion": "5e0d891a7dca18859cabd5b252ef716c0a91df0b",
+ "change": "The Solver takes simple parts away from a sequence before looking the rest up, learns which of these moves lead to solutions, and asks about doubtful answers; before it was the plain search",
+ "confirmation": null,
+ "id": "cmp-0002",
  "lab": "bbe0ec0b8ce4c64c4675fd9c79ada7bffcb62e13",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Holds on the second part with a gain of the same size.",
  "measure": "matches",
- "threshold": "Protocol section 4, and for gate 1 at least 10% more matches in every pair",
- "set": "tuning-b",
+ "other_half": "18aa4244102f8359d4fab1d091074abb5b2cb073",
+ "pairs": [
+  {
+   "challenger": 158,
+   "challenger_false_share": 0.4903,
+   "challenger_steps": 983689137,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 158,
+   "challenger_false_share": 0.4903,
+   "challenger_steps": 983689137,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 160,
+   "challenger_false_share": 0.5,
+   "challenger_steps": 983689773,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 160,
+   "challenger_false_share": 0.5,
+   "challenger_steps": 983689773,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 153,
+   "challenger_false_share": 0.4778,
+   "challenger_steps": 983689154,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 153,
+   "challenger_false_share": 0.4778,
+   "challenger_steps": 983689154,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 160,
+   "challenger_false_share": 0.4839,
+   "challenger_steps": 983689890,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 160,
+   "challenger_false_share": 0.4839,
+   "challenger_steps": 983689890,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 156,
+   "challenger_false_share": 0.5079,
+   "challenger_steps": 983689311,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 156,
+   "challenger_false_share": 0.5079,
+   "challenger_steps": 983689311,
+   "champion": 86,
+   "champion_false_share": 0.5805,
+   "champion_steps": 998400487,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the outcome of cmp-0001 hold on tuning part B?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-b",
+ "source": "outside",
+ "threshold": "Protocol section 4, and for gate 1 at least 10% more matches in every pair",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
