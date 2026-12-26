@@ -1,6 +1,6 @@
 {
-  "last_key_slot": "GEMINI_API_KEY_3",
+  "last_key_slot": "GEMINI_API_KEY_4",
   "last_model": "gemini-3.5-flash-lite",
-  "next_key_index": 4,
+  "next_key_index": 5,
   "schema": "gemini-key-cursor@1"
 }

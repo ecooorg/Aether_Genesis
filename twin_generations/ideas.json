@@ -3,7 +3,7 @@
  "credit": {
   "move:add": [
    0.0,
-   1.0
+   2.0
   ],
   "move:combine": [
    0.2,
@@ -35,11 +35,11 @@
   ],
   "part:scripts/lab_ideas.py:_largest": [
    1.2,
-   3.0
+   4.0
   ],
   "part:scripts/lab_ideas.py:idea_programs": [
    1.2,
-   3.0
+   4.0
   ],
   "part:scripts/lab_ideas.py:run": [
    0.4,
@@ -91,7 +91,7 @@
   ],
   "place:scripts/lab_ideas.py": [
    1.4,
-   4.0
+   5.0
   ],
   "place:scripts/lab_programs.py": [
    0.0,
@@ -106,13 +106,8 @@
    1.0
   ]
  },
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "scripts/lab_ideas.py",
-   "what": "Injected: programs are checked against what the task says in words; the solver's own loops fill free places. Second version: the same checks at about the old ru"
-  },
   {
    "outcome": "made a score worse",
    "path": "scripts/lab_ideas.py",
@@ -207,9 +202,14 @@
    "outcome": "made a score worse",
    "path": "scripts/lab_ideas.py",
    "what": "Injected: more parts to build from: spread, last minus first."
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_ideas.py",
+   "what": "Add a new reducer combining _largest and idea_programs without reordering existing REDUCERS, implementing a new part using _largest in a different combination o"
   }
  ],
- "number": 20,
+ "number": 21,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -226,7 +226,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2259355409925655,
+   "energy": 0.2146387639429372,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -235,7 +235,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2259355409925655,
+   "energy": 0.2146387639429372,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -244,7 +244,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2259355409925655,
+   "energy": 0.2146387639429372,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -253,7 +253,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.2259355409925655,
+   "energy": 0.2146387639429372,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -262,7 +262,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.31136637400882305,
+   "energy": 0.2957980553083819,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -275,7 +275,7 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 0.2793349184374999,
+   "energy": 0.2653681725156249,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
@@ -284,7 +284,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.9722774999999999,
+   "energy": 0.9236636249999999,
    "id": "g20",
    "move": "order",
    "path": "scripts/lab_ideas.py",
@@ -293,16 +293,16 @@
   {
    "a": "_put",
    "b": "kth",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g21",
    "move": "replace",
    "path": "scripts/lab_programs.py",
-   "tried": 0
+   "tried": 1
   },
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g22",
    "move": "replace",
    "parents": [
@@ -315,7 +315,7 @@
   {
    "a": "_running",
    "b": "walks",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g23",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -324,7 +324,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 1.0,
+   "energy": 0.95,
    "id": "g24",
    "move": "combine",
    "parents": [
@@ -337,7 +337,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 1.0,
+   "energy": 0.38,
    "id": "g25",
    "move": "add",
    "parents": [
@@ -364,6 +364,7 @@
   "place:scripts/lab_submit.py|move:combine|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:bottom_up",
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
-  "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs"
+  "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
+  "place:scripts/lab_ideas.py|move:add|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs"
  ]
 }
