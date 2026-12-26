@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0011",
- "question": "Does the Solver match more sequences with pieces made by the Dreamer?",
- "change": "The Dreamer turns parts that several solutions share into pieces; the Solver uses them as single values and as moves",
- "source": "outside",
- "champion": "20482587be27ad7cf514f70658172618c47faa66",
+ "budget": 1000000000,
  "challenger": "5e7374ae2166c9ed6d3786270a7fc6e081f48dd8",
- "other_half": "8fc0a5f49e66174217a5f4ae0d346229a35ee4fb",
+ "champion": "20482587be27ad7cf514f70658172618c47faa66",
+ "change": "The Dreamer turns parts that several solutions share into pieces; the Solver uses them as single values and as moves",
+ "confirmation": "cmp-0012",
+ "id": "cmp-0011",
  "lab": "d1864858c19ad13f6017bfd0e163cceda24658b2",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Pieces add about 14% more matches.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "8fc0a5f49e66174217a5f4ae0d346229a35ee4fb",
+ "pairs": [
+  {
+   "challenger": 196,
+   "challenger_false_share": 0.5576,
+   "challenger_steps": 982928665,
+   "champion": 171,
+   "champion_false_share": 0.5512,
+   "champion_steps": 982919740,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 196,
+   "challenger_false_share": 0.5576,
+   "challenger_steps": 982928665,
+   "champion": 171,
+   "champion_false_share": 0.5512,
+   "champion_steps": 982919740,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 190,
+   "challenger_false_share": 0.5833,
+   "challenger_steps": 982925938,
+   "champion": 173,
+   "champion_false_share": 0.5495,
+   "champion_steps": 982921187,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 190,
+   "challenger_false_share": 0.5833,
+   "challenger_steps": 982925938,
+   "champion": 173,
+   "champion_false_share": 0.5495,
+   "champion_steps": 982921187,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 194,
+   "challenger_false_share": 0.5819,
+   "challenger_steps": 982926991,
+   "champion": 171,
+   "champion_false_share": 0.5524,
+   "champion_steps": 982919972,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 194,
+   "challenger_false_share": 0.5819,
+   "challenger_steps": 982926991,
+   "champion": 171,
+   "champion_false_share": 0.5524,
+   "champion_steps": 982919972,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 195,
+   "challenger_false_share": 0.5788,
+   "challenger_steps": 982926022,
+   "champion": 166,
+   "champion_false_share": 0.5573,
+   "champion_steps": 982919968,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 195,
+   "challenger_false_share": 0.5788,
+   "challenger_steps": 982926022,
+   "champion": 166,
+   "champion_false_share": 0.5573,
+   "champion_steps": 982919968,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 196,
+   "challenger_false_share": 0.5515,
+   "challenger_steps": 982925391,
+   "champion": 170,
+   "champion_false_share": 0.5515,
+   "champion_steps": 982920466,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 196,
+   "challenger_false_share": 0.5515,
+   "challenger_steps": 982925391,
+   "champion": 170,
+   "champion_false_share": 0.5515,
+   "champion_steps": 982920466,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the Solver match more sequences with pieces made by the Dreamer?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }

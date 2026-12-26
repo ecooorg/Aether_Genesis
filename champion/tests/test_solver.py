@@ -8,7 +8,7 @@ import pytest
 from world.baseline import reverse as other
 from world.language import engine, read
 from world.pack.load import Entry
-from world.session.halves import load
+from world.session.halves import Doubt, load
 from world.session.run import session
 
 HERE = Path(__file__).resolve().parents[1]
@@ -117,3 +117,27 @@ def test_what_is_switched_off_leaves_no_trace(tmp_path):
     random_ones = play(load("genesis", HERE, None, 1, ["questions"]), world, goals=90, questions=60)
     assert random_ones.totals["questions"] > 0
     assert own.totals["refuted"] <= random_ones.totals["refuted"]
+
+
+def test_doubts_of_a_critic_lead_the_questions():
+    half = load("genesis", HERE, None, 1)
+    world = entries(change=5)
+    plain = load("reverse", Path(other.__file__).parent, None, 1)
+
+    class Critic:
+        rounds = 0
+
+        def __getattr__(self, name):
+            return getattr(plain, name)
+
+        def criticise(self, answers, views, tools):
+            self.rounds += 1
+            late = {a.id: int(a.id[1:]) % 5 == 0 for a in answers}
+            return [Doubt(a.id, 0.99 if late[a.id] else 0.25) for a in answers]
+
+    critic = Critic()
+    settings = {"number": 1, "budget": BUDGET, "goals": 60, "questions": 30}
+    done = session(half, critic, world, **settings)
+    guessed = {r.view.id for r in done.results if r.answer.program and not r.answer.sure}
+    assert critic.rounds >= 2 and done.totals["questions"] == 30
+    assert guessed and all(int(name[1:]) % 5 == 0 for name in guessed)

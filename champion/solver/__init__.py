@@ -12,14 +12,14 @@ import heapq
 import json
 import math
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from world.baseline.plain import Fit, answer, look
 from world.language import Program, engine, write
 from world.pack.load import EXTRA, SHOWN
-from world.session.halves import Answer, Ask, View
+from world.session.halves import Answer, Ask, Doubt, View
 from world.session.tools import Tools
 
 from .moves import Moves
@@ -27,6 +27,8 @@ from .moves import Moves
 TABLE_SHARE = 0.2
 MOST_PROGRAMS = 2_000_000
 MOST_FITS = 8
+AT_ONCE = 100  # questions between two looks of the Critic
+FALSE_WANTED = 0.3  # share of claims that may be false, by the Critic's own numbers
 MOST_REFUTED = 100_000
 BITS_PER_PART = 2.5  # information in one part of a program, roughly
 SURVIVED = 12.0  # bits of trust for a term foretold correctly
@@ -41,6 +43,7 @@ class Case:
     plans: dict[str, engine.Plan] = field(default_factory=dict)
     closeness: float = 0.0
     asked: set[int] = field(default_factory=set)
+    by_the_way: bool = False
 
 
 def doubt(case: Case) -> float:
@@ -75,6 +78,8 @@ class Solver:
         self._looked = habits.get("looked", False)
         self._refuted = dict.fromkeys(refuted)
         self._cases: dict[str, Case] = {}
+        self._goals: list[str] = []
+        self._guesses: set[str] = set()
 
     # ---- solving ---------------------------------------------------------------------------
     def solve(
@@ -95,10 +100,11 @@ class Solver:
                 case = self._cases[view.id] = Case(view, self._look(programs, view, tools))
                 case.closeness = table.reach[k] / SHOWN
             self._simplify(goals, table, tools)
-        question = self._at_random if "questions" in self._without else self._question
-        question([self._cases[view.id] for view in goals], ask)
+        self._goals = [view.id for view in goals]
         answers = [self._answer(self._cases[view.id]) for view in goals]
-        ways = (self._answer(self._cases[view.id], True) for view in others)
+        for view in others:
+            self._cases[view.id].by_the_way = True
+        ways = (self._answer(self._cases[view.id]) for view in others)
         return answers + [way for way in ways if way.program is not None]
 
     def _look(self, programs: Sequence[Program], view: View, tools: Tools) -> list[Fit]:
@@ -188,11 +194,47 @@ class Solver:
         case.fits = [fit for fit in case.fits if fit.ahead[place] == term]
         return True
 
-    def _answer(self, case: Case, by_the_way: bool = False) -> Answer:
-        return answer(case.view, case.fits, case.closeness, by_the_way)
+    def _answer(self, case: Case) -> Answer:
+        made = answer(case.view, case.fits, case.closeness, case.by_the_way)
+        made.rivals = max(0, len({fit.ahead for fit in case.fits}) - 1)
+        made.sure = case.view.id not in self._guesses
+        return made
 
-    def reconsider(self, doubts, ask: Ask, tools: Tools) -> list[Answer]:
-        return []
+    def reconsider(self, doubts: Sequence[Doubt], ask: Ask, tools: Tools) -> list[Answer]:
+        """Asks and corrects. With a Critic its doubts lead, otherwise the Solver's own."""
+        if not doubts:
+            cases = [self._cases[name] for name in self._goals]
+            (self._at_random if "questions" in self._without else self._question)(cases, ask)
+            return [self._answer(case) for case in cases]
+        wrong = {doubt.id: doubt.chance_wrong for doubt in doubts}
+        worth = {}  # an answer is worth a question when it may turn out either way
+        for name in self._goals:
+            case = self._cases[name]
+            if name in wrong and len(case.asked) < EXTRA:
+                worth[name] = wrong[name] * (1 - wrong[name])
+        changed = []
+        for name in sorted(worth, key=lambda name: (-worth[name], name))[:AT_ONCE]:
+            case, place = self._cases[name], self._place(self._cases[name])
+            if not self._ask(case, place, ask):
+                break
+            changed.append(self._answer(case))
+        return changed or self._withdraw(wrong)
+
+    def _withdraw(self, wrong: Mapping[str, float]) -> list[Answer]:
+        """Claims as many answers as the wanted share of false ones allows; the rest are guesses."""
+        total, changed = 0.0, []
+        for k, name in enumerate(sorted(wrong, key=lambda name: (wrong[name], name)), start=1):
+            total += wrong[name]
+            sure = total <= FALSE_WANTED * k
+            if not sure and name not in self._guesses:
+                self._guesses.add(name)
+                changed.append(self._answer(self._cases[name]))
+        return changed
+
+    def _place(self, case: Case) -> int:
+        """Where to ask: at a dispute if there is one, else as late as possible."""
+        place = self._dispute(case)
+        return max(set(range(EXTRA)) - case.asked) if place is None else place
 
     # ---- learning --------------------------------------------------------------------------
     def learn(self, results) -> None:
