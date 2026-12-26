@@ -13,7 +13,7 @@ import heapq
 import itertools
 import math
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 List = list[int]
@@ -43,6 +43,10 @@ class Habits:
 
     def solve(self, shown: list[Any]) -> Chain | None:
         """The first chain that fits every example, or None when the budget is spent."""
+        return next(self.fits(shown), None)
+
+    def fits(self, shown: list[Any]) -> Iterator[Chain]:
+        """Chains that fit every example, likely ones first, until the budget is spent."""
         wanted = tuple(out for _, out in shown)
         start = tuple(tuple(v) for v, _ in shown)
         order = itertools.count()
@@ -66,19 +70,48 @@ class Habits:
             seen.add(made)
             for end, measure in self.ends.items():
                 if all(measure(v) == w for v, w in zip(made, wanted, strict=True)):
-                    return (*chain, end)
+                    yield (*chain, end)
             widen(cost, chain, made)
-        return None
+
+    def run(self, chain: Chain, values: List) -> int:
+        for step in chain[:-1]:
+            values = self.steps[step](values)
+        return self.ends[chain[-1]](values)
+
+    def doubt(self, answers: list[Chain], inputs: list[List]) -> tuple[int, List]:
+        """How many different results the answers give at most on one input, and that input."""
+        return max(
+            ((len({self.run(a, v) for a in answers}), v) for v in inputs), key=lambda pair: pair[0]
+        )
+
+    def inquire(
+        self,
+        shown: list[Any],
+        ask: Callable[[List], int],
+        inputs: list[List],
+        questions: int = 3,
+        most: int = 8,
+    ) -> tuple[Chain | None, int]:
+        """Solve, but ask first while its own answers disagree; returns the answer and the count.
+
+        The question is the input on which the answers that still fit disagree most.
+        """
+        shown, asked = list(shown), 0
+        while True:
+            answers = list(itertools.islice(self.fits(shown), most))
+            if asked == questions or len(answers) < 2:
+                break
+            spread, values = self.doubt(answers, inputs)
+            if spread == 1:
+                break
+            shown.append((values, ask(values)))
+            asked += 1
+        return (answers[0] if answers else None), asked
 
     def right(self, answer: Chain | None, hidden: list[Any]) -> bool:
         if answer is None:
             return False
-        for values, wanted in hidden:
-            for step in answer[:-1]:
-                values = self.steps[step](values)
-            if self.ends[answer[-1]](values) != wanted:
-                return False
-        return True
+        return all(self.run(answer, values) == wanted for values, wanted in hidden)
 
     def remember(self, answer: Chain) -> None:
         for before, step in itertools.pairwise((START, *answer[:-1])):
