@@ -1,0 +1,35 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0024",
+ "question": "How many matches does the present version reach after 30 sessions from empty memory, with and without the Dreamer?",
+ "change": "Measurement of the learning curve (plan step 03.9): 30 sessions instead of 10; the champion side runs without the Dreamer",
+ "source": "outside",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "challenger": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "lab": "d99b3970a68963e86fe1fa96cd26c67c325c1310",
+ "world": {
+  "pack": "2",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 30,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": "",
+ "without": [
+  "dreamer"
+ ]
+}
