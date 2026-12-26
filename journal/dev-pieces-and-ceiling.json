@@ -1,0 +1,13 @@
+{
+ "what": "Development runs on practice sequences only (not a comparison): exam of 3,000 unseen practice sequences of pack 2 from the memory saved after 20 sessions (seed 1), with one setting changed at a time. Plan steps 03.10 and 03.11.",
+ "present_version": 224,
+ "by_sessions_of_learning": {"1": 194, "3": 205, "5": 214, "10": 217, "20": 224},
+ "pieces": {"none": 189, "50_active": 213, "500_active": 224, "price_1": 220, "price_3": 221, "price_4": 217, "ranked_by_use": 221, "ranked_by_use_100_active": 208},
+ "compounds_of_most_used_pieces_added": {"10": 223, "25": 206, "50": 209},
+ "more_of_the_present_search": {"steps_x2": 225, "steps_x4": 226, "steps_x16": 225, "steps_x4_table_x4": 233, "steps_x16_table_x8": 234},
+ "conclusions": [
+  "Pieces are worth 35 matches (189 to 224); what counts is learned in the first sessions.",
+  "Adding compounds of pieces does not help: the table already combines pieces, and more entries crowd it. Step 03.10 is not sent to a comparison.",
+  "The present kind of search is used up at about 234 matches, even with sixteen times the steps and eight times the table. A guide that only reorders it cannot reach the goal of the plan (at least 15% more). The guide has to compose longer programs than the search can list."
+ ]
+}
