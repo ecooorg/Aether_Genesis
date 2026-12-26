@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0020",
- "question": "Does a stricter limit for sure claims lower the share of false claims? Planted cases and the forecast of doubt are read from the same run.",
- "change": "A solution is called sure only while the Critic's numbers allow at most a quarter of such claims to be false (was three in ten)",
- "source": "outside",
- "champion": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "budget": 1000000000,
  "challenger": "b6e66ff43857e15f5f136b72f766cbf8f9f0d982",
- "other_half": "8de3b91a57b01a3e96f2e6cff1a8ed67d812a4b6",
+ "champion": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "change": "A solution is called sure only while the Critic's numbers allow at most a quarter of such claims to be false (was three in ten)",
+ "confirmation": null,
+ "id": "cmp-0020",
  "lab": "ac34d8ca5306e6a637cc3e6d5b88563769d980cf",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "False claims fell by about 5 points in all ten pairs, at the price of 2-3% of the matches. The promise did not name may_lose, so by its own words any loss of matches fails it: a mistake of the outside author, not of the change. It is not sent again with a looser rule after the numbers were seen; that needs the Owner's word.",
  "measure": "false_share",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "8de3b91a57b01a3e96f2e6cff1a8ed67d812a4b6",
+ "pairs": [
+  {
+   "challenger": 0.2286,
+   "challenger_false_share": 0.2286,
+   "challenger_steps": 982931671,
+   "champion": 0.2873,
+   "champion_false_share": 0.2873,
+   "champion_steps": 982931671,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 0.2298,
+   "challenger_false_share": 0.2298,
+   "challenger_steps": 982926211,
+   "champion": 0.2791,
+   "champion_false_share": 0.2791,
+   "champion_steps": 982926211,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 0.1574,
+   "challenger_false_share": 0.1574,
+   "challenger_steps": 982929511,
+   "champion": 0.2161,
+   "champion_false_share": 0.2161,
+   "champion_steps": 982929511,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 0.1831,
+   "challenger_false_share": 0.1831,
+   "challenger_steps": 982926175,
+   "champion": 0.2284,
+   "champion_false_share": 0.2284,
+   "champion_steps": 982926175,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 0.2198,
+   "challenger_false_share": 0.2198,
+   "challenger_steps": 982926619,
+   "champion": 0.2784,
+   "champion_false_share": 0.2784,
+   "champion_steps": 982926619,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 0.1797,
+   "challenger_false_share": 0.1797,
+   "challenger_steps": 982931773,
+   "champion": 0.2385,
+   "champion_false_share": 0.2385,
+   "champion_steps": 982931773,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 0.213,
+   "challenger_false_share": 0.213,
+   "challenger_steps": 982931398,
+   "champion": 0.2698,
+   "champion_false_share": 0.2698,
+   "champion_steps": 982931398,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 0.2203,
+   "challenger_false_share": 0.2203,
+   "challenger_steps": 982925737,
+   "champion": 0.2691,
+   "champion_false_share": 0.2691,
+   "champion_steps": 982925737,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 0.2063,
+   "challenger_false_share": 0.2063,
+   "challenger_steps": 982926664,
+   "champion": 0.2623,
+   "champion_false_share": 0.2623,
+   "champion_steps": 982926664,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 0.1422,
+   "challenger_false_share": 0.1422,
+   "challenger_steps": 982926463,
+   "champion": 0.1786,
+   "champion_false_share": 0.1786,
+   "champion_steps": 982926463,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does a stricter limit for sure claims lower the share of false claims? Planted cases and the forecast of doubt are read from the same run.",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "lost",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
