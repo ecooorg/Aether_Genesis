@@ -1,21 +1,68 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0007",
- "question": "Does the Solver match more with learned habits than with its starting belief?",
- "change": "The Solver learns from confirmed solutions which moves to try first",
- "source": "outside",
- "champion": "20482587be27ad7cf514f70658172618c47faa66",
+ "budget": 1000000000,
  "challenger": "20482587be27ad7cf514f70658172618c47faa66",
- "other_half": "3922e63e890dce2cbde3019546c66269482bc7c5",
+ "champion": "20482587be27ad7cf514f70658172618c47faa66",
+ "change": "The Solver learns from confirmed solutions which moves to try first",
+ "confirmation": "cmp-0008",
+ "id": "cmp-0007",
  "lab": "90167edc039f3c0bce1fb399983f5923298f58f2",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "What was learned in practice carries over to sequences nobody has shown.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "3922e63e890dce2cbde3019546c66269482bc7c5",
+ "pairs": [
+  {
+   "challenger": 172,
+   "challenger_false_share": 0.5567,
+   "challenger_steps": 982920828,
+   "champion": 155,
+   "champion_false_share": 0.5597,
+   "champion_steps": 982920952,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 169,
+   "challenger_false_share": 0.5541,
+   "challenger_steps": 982920343,
+   "champion": 155,
+   "champion_false_share": 0.5597,
+   "champion_steps": 982920952,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 172,
+   "challenger_false_share": 0.5462,
+   "challenger_steps": 982920729,
+   "champion": 155,
+   "champion_false_share": 0.5597,
+   "champion_steps": 982920952,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 172,
+   "challenger_false_share": 0.5623,
+   "challenger_steps": 982921755,
+   "champion": 155,
+   "champion_false_share": 0.5597,
+   "champion_steps": 982920952,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 171,
+   "challenger_false_share": 0.5682,
+   "challenger_steps": 982920899,
+   "champion": 155,
+   "champion_false_share": 0.5597,
+   "champion_steps": 982920952,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the Solver match more with learned habits than with its starting belief?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,13 +70,17 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
  "without": [
   "habits"
- ]
+ ],
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
