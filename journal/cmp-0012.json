@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0012",
+ "question": "Does the outcome of cmp-0011 hold on tuning part B?",
+ "change": "The Dreamer turns parts that several solutions share into pieces; the Solver uses them as single values and as moves",
+ "source": "outside",
+ "champion": "20482587be27ad7cf514f70658172618c47faa66",
+ "challenger": "5e7374ae2166c9ed6d3786270a7fc6e081f48dd8",
+ "other_half": "8fc0a5f49e66174217a5f4ae0d346229a35ee4fb",
+ "lab": "d1864858c19ad13f6017bfd0e163cceda24658b2",
+ "world": {
+  "pack": "1",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-b",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
