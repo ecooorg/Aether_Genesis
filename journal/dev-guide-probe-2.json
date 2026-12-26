@@ -1,0 +1,11 @@
+{
+ "what": "Second probe for plan step 03.11 outside the agent's versions (not a comparison). A network of 0.7 million weights chooses which operation to take away from a sequence, up to four in a row; the exact table of short programs looks the rest up. Trained 14 passes on 1.5 million made examples. Much more calculation per sequence than a session allows, the same with and without the network.",
+ "unsolved_by_the_agent": {"sequences": 400, "right_with_network": 2, "right_without_network": 4, "right_at_three_or_four_operations": 0},
+ "solved_by_the_agent_as_a_check": {"sequences": 150, "found_with_network": 110, "found_without_network": 76},
+ "made_tasks_of_three_or_four_operations": {"sequences": 300, "note": "new instances from the same generator as the training examples, which favours the network", "solved_with_network": 135, "solved_without_network": 22},
+ "conclusions": [
+  "The network learns to order operations: on made tasks of depth three and four it solves six times as many as the same search without it.",
+  "On unseen sequences of the encyclopedia that the agent does not solve, it adds nothing: the few new finds need only one or two operations and come from the larger table and budget.",
+  "Nothing is built into the Lab. The question of where the agent can learn goes to the Owner."
+ ]
+}
