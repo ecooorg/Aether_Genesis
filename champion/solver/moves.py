@@ -18,6 +18,7 @@ from world.language import Failure, Program, engine, size, write
 from world.language.reader import BINARY, uses_terms
 
 ALL = "all"
+PIECE_PRICE = 3
 LARGEST_PLAIN, LARGEST_WITH_TERMS = 5, 3
 LEAVES: tuple[Program, ...] = (0, 1, 2, "n", ("a", 1), ("a", 2))
 Move = engine.Move
@@ -74,9 +75,14 @@ class Moves:
         self._names: dict[Move, str] = {}
         self._start: dict[Move, float] = {}
 
-    def prepare(self, table: engine.Table) -> None:
+    def prepare(self, table: engine.Table, pieces: Sequence[Program] = ()) -> None:
         self.operands = operands(table)
         self.prices = [size(p) + 1 for p in self.operands]
+        known = set(self.operands)
+        for piece in pieces:  # large, but as good as a small one
+            if piece not in known:
+                self.operands.append(piece)
+                self.prices.append(PIECE_PRICE)
         self._moves = [
             (kind, k)
             for k, operand in enumerate(self.operands)

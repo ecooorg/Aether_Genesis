@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "genesis",
- "version": 1,
+ "version": 2,
  "language": "1",
  "board": "1",
- "last_comparison": "cmp-0001",
- "note": "The Solver takes simple parts away from a sequence before looking the rest up, learns which of these moves lead to solutions, and asks about answers it doubts."
+ "last_comparison": "cmp-0017",
+ "note": "The Dreamer turns parts that several solutions share into pieces. The Solver builds with them as with single values and claims fewer doubtful answers."
 }

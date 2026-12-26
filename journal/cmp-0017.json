@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0017",
- "question": "Does the Solver match more with pieces, now that a Critic holds false answers back?",
- "change": "The Dreamer turns parts that several solutions share into pieces; as they make wrong programs cheap as well, fewer claims may be false by the Critic's numbers (0.3 in place of 0.5)",
- "source": "outside",
- "champion": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "budget": 1000000000,
  "challenger": "91948fe7abe20c957f13d934d23631dedb10528d",
- "other_half": "d6ca61a32ee1d000b8396a8a05fa2e0a092e463d",
+ "champion": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "change": "The Dreamer turns parts that several solutions share into pieces; as they make wrong programs cheap as well, fewer claims may be false by the Critic's numbers (0.3 in place of 0.5)",
+ "confirmation": "cmp-0018",
+ "id": "cmp-0017",
  "lab": "b8128dac1f88755ab5a0ce53029020eac53b01ba",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "With a Critic at its side the Dreamer brings more matches and far fewer false claims at once.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "d6ca61a32ee1d000b8396a8a05fa2e0a092e463d",
+ "pairs": [
+  {
+   "challenger": 175,
+   "challenger_false_share": 0.2152,
+   "challenger_steps": 982928266,
+   "champion": 169,
+   "champion_false_share": 0.4601,
+   "champion_steps": 982920839,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 188,
+   "challenger_false_share": 0.248,
+   "challenger_steps": 982928665,
+   "champion": 171,
+   "champion_false_share": 0.4519,
+   "champion_steps": 982919740,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 182,
+   "challenger_false_share": 0.2448,
+   "challenger_steps": 982930033,
+   "champion": 170,
+   "champion_false_share": 0.4955,
+   "champion_steps": 982919909,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 181,
+   "challenger_false_share": 0.2874,
+   "challenger_steps": 982925938,
+   "champion": 173,
+   "champion_false_share": 0.4611,
+   "champion_steps": 982921187,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 183,
+   "challenger_false_share": 0.2469,
+   "challenger_steps": 982928554,
+   "champion": 163,
+   "champion_false_share": 0.3633,
+   "champion_steps": 982919900,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 182,
+   "challenger_false_share": 0.2541,
+   "challenger_steps": 982926991,
+   "champion": 170,
+   "champion_false_share": 0.4056,
+   "champion_steps": 982919972,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 183,
+   "challenger_false_share": 0.2469,
+   "challenger_steps": 982929880,
+   "champion": 167,
+   "champion_false_share": 0.4377,
+   "champion_steps": 982920390,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 188,
+   "challenger_false_share": 0.245,
+   "challenger_steps": 982926022,
+   "champion": 163,
+   "champion_false_share": 0.3731,
+   "champion_steps": 982919968,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 185,
+   "challenger_false_share": 0.2292,
+   "challenger_steps": 982930969,
+   "champion": 171,
+   "champion_false_share": 0.4356,
+   "champion_steps": 982920281,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 182,
+   "challenger_false_share": 0.2255,
+   "challenger_steps": 982925391,
+   "champion": 170,
+   "champion_false_share": 0.5238,
+   "champion_steps": 982920466,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the Solver match more with pieces, now that a Critic holds false answers back?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }

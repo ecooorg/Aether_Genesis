@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from world.language import read
 from world.session.halves import Notes
 
+from .dreamer import Dreamer
 from .solver import Solver
 from .standin import Half as Plain
 
@@ -20,7 +22,8 @@ class Half:
     """The chains of this half.
 
     ``without`` names what is switched off for a comparison: ``solver`` puts the plain stand-in in
-    its place, ``habits`` keeps the starting belief in moves, ``questions`` asks at random.
+    its place, ``dreamer`` leaves out all pieces, ``habits`` keeps the starting belief in moves,
+    ``questions`` asks at random.
     """
 
     SWITCHES = ("habits", "questions")
@@ -35,7 +38,11 @@ class Half:
             else Solver(memory, seed, without)
         )
 
+        self._dreamer = None if {"solver", "dreamer"} & set(without) else Dreamer(memory)
+
     def solve(self, goals, others, ask, tools):
+        if self._dreamer is not None:
+            self._solver.pieces = self._dreamer.active()
         return self._solver.solve(goals, others, ask, tools)
 
     def reconsider(self, doubts, ask, tools):
@@ -45,7 +52,13 @@ class Half:
         self._solver.learn(results)
 
     def dream(self, tools) -> Notes:
-        return Notes()
+        if self._dreamer is None:
+            return Notes()
+        self._dreamer.used(self._solver.pieces_used)
+        solutions = {name: read(row["program"]) for name, row in self._solver.solved.items()}
+        return self._dreamer.dream(solutions, tools)
 
     def save(self, folder: Path) -> None:
         self._solver.save(folder)
+        if self._dreamer is not None:
+            self._dreamer.save(folder)

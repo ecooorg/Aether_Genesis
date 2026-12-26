@@ -18,6 +18,7 @@ from pathlib import Path
 
 from world.baseline.plain import Fit, answer, look
 from world.language import Program, engine, write
+from world.language.reader import uses_terms
 from world.pack.load import EXTRA, SHOWN
 from world.session.halves import Answer, Ask, Doubt, View
 from world.session.tools import Tools
@@ -28,7 +29,9 @@ TABLE_SHARE = 0.2
 MOST_PROGRAMS = 2_000_000
 MOST_FITS = 8
 AT_ONCE = 100  # questions between two looks of the Critic
-FALSE_WANTED = 0.5  # share of claims that may be false, by the Critic's own numbers
+FALSE_WANTED = 0.3  # share of claims that may be false, by the Critic's own numbers
+PIECE_PRICE = 2  # a piece in the shared table counts as two values
+OPERAND_STEPS = 3_000_000  # for the small programs that moves use
 MOST_REFUTED = 100_000
 BITS_PER_PART = 2.5  # information in one part of a program, roughly
 SURVIVED = 12.0  # bits of trust for a term foretold correctly
@@ -41,6 +44,7 @@ class Case:
     view: View
     fits: list[Fit]
     plans: dict[str, engine.Plan] = field(default_factory=dict)
+    pieces: dict[str, list[int]] = field(default_factory=dict)  # used by which program
     closeness: float = 0.0
     asked: set[int] = field(default_factory=set)
     by_the_way: bool = False
@@ -80,6 +84,9 @@ class Solver:
         self._cases: dict[str, Case] = {}
         self._goals: list[str] = []
         self._guesses: set[str] = set()
+        self.pieces: list[Program] = []  # from the Dreamer
+        self._shared: list[Program] = []  # those in the shared table
+        self.pieces_used: list[str] = []  # by solutions confirmed in this session
 
     # ---- solving ---------------------------------------------------------------------------
     def solve(
@@ -93,11 +100,17 @@ class Solver:
         self._looked = self._looked or bool(others)
         starts = [view.terms[:SHOWN] for view in views]
         budget = int(tools.limit * TABLE_SHARE)
-        with tools.table(starts, budget=budget, most=MOST_PROGRAMS) as table:
-            self.moves.prepare(table)
+        # only parts that do not depend on the sequence can enter the shared table
+        self._shared = [piece for piece in self.pieces if not uses_terms(piece)]
+        priced = [(piece, PIECE_PRICE) for piece in self._shared]
+        with tools.table(starts, budget=budget, most=MOST_PROGRAMS, pieces=priced) as table:
+            with tools.table(budget=OPERAND_STEPS) as plain:
+                self.moves.prepare(plain, self.pieces)
             for k, view in enumerate(views):
                 programs = [table.program(entry) for entry in table.hits[k]]
                 case = self._cases[view.id] = Case(view, self._look(programs, view, tools))
+                pairs = zip(programs, table.hits[k], strict=True)
+                case.pieces = {write(p): table.pieces_in(entry) for p, entry in pairs}
                 case.closeness = table.reach[k] / SHOWN
             self._simplify(goals, table, tools)
         self._goals = [view.id for view in goals]
@@ -144,6 +157,7 @@ class Solver:
                     plan = plans[find.plan]
                     programs.append(engine.undo(plan, self.moves.operands, rest, find.first))
                     case.plans[write(programs[-1])] = plan
+                    case.pieces[write(programs[-1])] = table.pieces_in(find.entry)
                 old = [fit.program for fit in case.fits]
                 case.fits = self._look([*old, *programs], view, tools)
 
@@ -249,6 +263,8 @@ class Solver:
             row = {"id": name, "program": text, "size": result.answer.size}
             self.solved[name] = {**row, "cost": round(result.answer.cost, 2)}
             case = self._cases.get(name)
+            if case is not None:
+                self.pieces_used += [write(self._shared[k]) for k in case.pieces.get(text, ())]
             if case is not None and text in case.plans and "habits" not in self._without:
                 self.moves.credit(result.view.family, case.plans[text])
 

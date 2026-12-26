@@ -133,7 +133,7 @@ def test_doubts_of_a_critic_lead_the_questions():
         def criticise(self, answers, views, tools):
             self.rounds += 1
             late = {a.id: int(a.id[1:]) % 5 == 0 for a in answers}
-            return [Doubt(a.id, 0.99 if late[a.id] else 0.45) for a in answers]
+            return [Doubt(a.id, 0.99 if late[a.id] else 0.25) for a in answers]
 
     critic = Critic()
     settings = {"number": 1, "budget": BUDGET, "goals": 60, "questions": 30}

@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0018",
- "question": "Does the outcome of cmp-0017 hold on tuning part B?",
- "change": "The Dreamer turns parts that several solutions share into pieces; as they make wrong programs cheap as well, fewer claims may be false by the Critic's numbers (0.3 in place of 0.5)",
- "source": "outside",
- "champion": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "budget": 1000000000,
  "challenger": "91948fe7abe20c957f13d934d23631dedb10528d",
- "other_half": "d6ca61a32ee1d000b8396a8a05fa2e0a092e463d",
+ "champion": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "change": "The Dreamer turns parts that several solutions share into pieces; as they make wrong programs cheap as well, fewer claims may be false by the Critic's numbers (0.3 in place of 0.5)",
+ "confirmation": null,
+ "id": "cmp-0018",
  "lab": "b8128dac1f88755ab5a0ce53029020eac53b01ba",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Holds on the second part, with 15% more matches.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-b",
+ "other_half": "d6ca61a32ee1d000b8396a8a05fa2e0a092e463d",
+ "pairs": [
+  {
+   "challenger": 172,
+   "challenger_false_share": 0.2287,
+   "challenger_steps": 983695231,
+   "champion": 152,
+   "champion_false_share": 0.4591,
+   "champion_steps": 983689375,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 182,
+   "challenger_false_share": 0.2541,
+   "challenger_steps": 983693563,
+   "champion": 153,
+   "champion_false_share": 0.4477,
+   "champion_steps": 983688542,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 179,
+   "challenger_false_share": 0.2573,
+   "challenger_steps": 983693200,
+   "champion": 153,
+   "champion_false_share": 0.4883,
+   "champion_steps": 983688508,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 179,
+   "challenger_false_share": 0.2724,
+   "challenger_steps": 983692816,
+   "champion": 159,
+   "champion_false_share": 0.446,
+   "champion_steps": 983689763,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 178,
+   "challenger_false_share": 0.2675,
+   "challenger_steps": 983692213,
+   "champion": 153,
+   "champion_false_share": 0.3517,
+   "champion_steps": 983688767,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 179,
+   "challenger_false_share": 0.251,
+   "challenger_steps": 983692924,
+   "champion": 152,
+   "champion_false_share": 0.4062,
+   "champion_steps": 983688704,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 178,
+   "challenger_false_share": 0.2393,
+   "challenger_steps": 983695930,
+   "champion": 153,
+   "champion_false_share": 0.4354,
+   "champion_steps": 983689377,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 176,
+   "challenger_false_share": 0.2511,
+   "challenger_steps": 983692855,
+   "champion": 152,
+   "champion_false_share": 0.377,
+   "champion_steps": 983688702,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 178,
+   "challenger_false_share": 0.2328,
+   "challenger_steps": 983693179,
+   "champion": 156,
+   "champion_false_share": 0.4201,
+   "champion_steps": 983689593,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 173,
+   "challenger_false_share": 0.2172,
+   "challenger_steps": 983692362,
+   "champion": 155,
+   "champion_false_share": 0.4968,
+   "champion_steps": 983689574,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the outcome of cmp-0017 hold on tuning part B?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-b",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
