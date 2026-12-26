@@ -1,0 +1,35 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0021",
+ "question": "Pack 2: what do the Dreamer's pieces add on new sequences, and where does the present version stand?",
+ "change": "The Dreamer is switched on (against the same version without it), on tuning A of pack 2",
+ "source": "outside",
+ "champion": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "challenger": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "other_half": "7e0210bfddf7811b35d9d85e56b4b99c0c53fcb8",
+ "lab": "832b0c3819b9c8f04173d65b4c5c7da87a4f64e5",
+ "world": {
+  "pack": "2",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": "",
+ "without": [
+  "dreamer"
+ ]
+}
