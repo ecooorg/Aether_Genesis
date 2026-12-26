@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0034",
- "question": "Does judging the parts from a table without pieces add matches?",
- "change": "The network judges its parts from a table without pieces, as it learned in school",
- "source": "outside",
- "champion": "10c5f37cc03638ba2cee30f9c28a1112f45c0eae",
+ "budget": 1000000000,
  "challenger": "4179fc54cb2f552656cc3045f754407c9d7de9cd",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "10c5f37cc03638ba2cee30f9c28a1112f45c0eae",
+ "change": "The network judges its parts from a table without pieces, as it learned in school",
+ "confirmation": null,
+ "id": "cmp-0034",
  "lab": "8ae25c3e618e2fe099bac41572fcbda11e045934",
- "world": {
-  "pack": "4",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Judging parts from a table without pieces: +87 from the champion memory (about 5.5%, all five pairs); from empty memory nothing changes, as expected.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 1669,
+   "challenger_false_share": 0.043,
+   "challenger_steps": 982806891,
+   "champion": 1585,
+   "champion_false_share": 0.0435,
+   "champion_steps": 982812473,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 1822,
+   "challenger_false_share": 0.0339,
+   "challenger_steps": 982807945,
+   "champion": 1822,
+   "champion_false_share": 0.0339,
+   "champion_steps": 982807945,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 1683,
+   "challenger_false_share": 0.0394,
+   "challenger_steps": 982821336,
+   "champion": 1583,
+   "champion_false_share": 0.0418,
+   "champion_steps": 982812468,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 1835,
+   "challenger_false_share": 0.0347,
+   "challenger_steps": 982806573,
+   "champion": 1835,
+   "champion_false_share": 0.0347,
+   "champion_steps": 982806573,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 1675,
+   "challenger_false_share": 0.0351,
+   "challenger_steps": 982810862,
+   "champion": 1591,
+   "champion_false_share": 0.0427,
+   "champion_steps": 982819586,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 1842,
+   "challenger_false_share": 0.0341,
+   "challenger_steps": 982800014,
+   "champion": 1842,
+   "champion_false_share": 0.0341,
+   "champion_steps": 982800014,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 1669,
+   "challenger_false_share": 0.0419,
+   "challenger_steps": 982812283,
+   "champion": 1568,
+   "champion_false_share": 0.0433,
+   "champion_steps": 982811011,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 1831,
+   "challenger_false_share": 0.0373,
+   "challenger_steps": 982814851,
+   "champion": 1831,
+   "champion_false_share": 0.0373,
+   "champion_steps": 982814851,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 1657,
+   "challenger_false_share": 0.0444,
+   "challenger_steps": 982804105,
+   "champion": 1592,
+   "champion_false_share": 0.0467,
+   "champion_steps": 982805333,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 1837,
+   "challenger_false_share": 0.0316,
+   "challenger_steps": 982812271,
+   "champion": 1837,
+   "champion_false_share": 0.0316,
+   "champion_steps": 982812271,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does judging the parts from a table without pieces add matches?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "4"
+ }
 }
