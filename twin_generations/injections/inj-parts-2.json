@@ -1,0 +1,20 @@
+{
+ "id": "inj-parts-2",
+ "component": "solving",
+ "rationale": "Injected: four more numbers made from a list (spread, last minus first, count of the largest and of the smallest), for short derivations only.",
+ "changes": [
+  {
+   "path": "scripts/lab_bottom_up.py",
+   "edits": [
+    {
+     "find": "# ---------------------------------------------------------------- pairs, triples, segments\n",
+     "replace": "def more_reducers(node: Node) -> Iterator[Node]:\n    \"\"\"Further numbers made from one list; only for short derivations, to keep the search cheap.\"\"\"\n    yield _or_zero(node, \"max({0}) - min({0})\", lambda v: max(v) - min(v))\n    yield _or_zero(node, \"({0})[-1] - ({0})[0]\", lambda v: v[-1] - v[0])\n    yield _or_zero(node, \"sum(1 for x in {0} if x == max({0}))\", lambda v: v.count(max(v)))\n    yield _or_zero(node, \"sum(1 for x in {0} if x == min({0}))\", lambda v: v.count(min(v)))\n\n\n# ---------------------------------------------------------------- pairs, triples, segments\n"
+    },
+    {
+     "find": "        made = distinct((r for child in group for r in reducers(child)), numbers_seen)\n",
+     "replace": "        made = distinct((r for child in group for r in reducers(child)), numbers_seen)\n        if level < 2:\n            made += distinct((r for child in group for r in more_reducers(child)), numbers_seen)\n"
+    }
+   ]
+  }
+ ]
+}

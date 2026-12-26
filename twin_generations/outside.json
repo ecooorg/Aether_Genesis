@@ -70,6 +70,13 @@
    "id": "inj-parts-1",
    "title": "Two more building parts",
    "text": "Ready-made code: the solver can also take the spread of a list and the difference between its last and first element."
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
+   "id": "inj-parts-2",
+   "title": "Four more parts for short derivations",
+   "text": "Injected: four more numbers made from a list (spread, last minus first, count of the largest and of the smallest), for short derivations only."
   }
  ],
  "request": {
