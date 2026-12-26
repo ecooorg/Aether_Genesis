@@ -7,7 +7,7 @@
   ],
   "move:combine": [
    0.2,
-   4.0
+   5.0
   ],
   "move:order": [
    1.2,
@@ -21,6 +21,10 @@
    0.0,
    1.0
   ],
+  "part:scripts/lab_bottom_up.py:_running": [
+   0.0,
+   1.0
+  ],
   "part:scripts/lab_bottom_up.py:bottom_up_programs": [
    0.0,
    1.0
@@ -30,6 +34,10 @@
    1.0
   ],
   "part:scripts/lab_bottom_up.py:unary": [
+   0.0,
+   1.0
+  ],
+  "part:scripts/lab_bottom_up.py:walks": [
    0.0,
    1.0
   ],
@@ -95,7 +103,7 @@
   ],
   "place:scripts/lab_bottom_up.py": [
    0.0,
-   2.0
+   3.0
   ],
   "place:scripts/lab_ideas.py": [
    1.4,
@@ -114,13 +122,8 @@
    1.0
   ]
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "scripts/lab_bottom_up.py",
-   "what": "Extend pair arithmetic in search() to include product, integer division, and remainder when divisors are non-zero across probes, ensuring render and run stay eq"
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_bottom_up.py",
@@ -215,6 +218,11 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_programs.py",
    "what": "Replace the restricted helper _put in scripts/lab_programs.py with a general version supporting both set/list collection and indexed storage like kth order stat"
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_bottom_up.py",
+   "what": "Combine _running calculations directly with collected walks during search so that running state transformations and segment/pair/triple items work together to y"
   }
  ],
  "number": 22,
@@ -228,13 +236,14 @@
   "cmy2vkqxc-2",
   "cmy2vkqxc-3",
   "inj-join-1",
-  "inj-parts-1"
+  "inj-parts-1",
+  "inj-parts-2"
  ],
  "population": [
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.20390682574579033,
+   "energy": 0.1937114844585008,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -243,7 +252,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.20390682574579033,
+   "energy": 0.1937114844585008,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -252,7 +261,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.20390682574579033,
+   "energy": 0.1937114844585008,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -261,7 +270,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.20390682574579033,
+   "energy": 0.1937114844585008,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -270,7 +279,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2810081525429628,
+   "energy": 0.26695774491581464,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -283,7 +292,7 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 0.2520997638898436,
+   "energy": 0.23949477569535144,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
@@ -292,7 +301,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.8774804437499999,
+   "energy": 0.8336064215624999,
    "id": "g20",
    "move": "order",
    "path": "scripts/lab_ideas.py",
@@ -301,7 +310,7 @@
   {
    "a": "_put",
    "b": "kth",
-   "energy": 0.361,
+   "energy": 0.34295,
    "id": "g21",
    "move": "replace",
    "path": "scripts/lab_programs.py",
@@ -310,7 +319,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.9025,
+   "energy": 0.8573749999999999,
    "id": "g22",
    "move": "replace",
    "parents": [
@@ -323,7 +332,7 @@
   {
    "a": "_running",
    "b": "walks",
-   "energy": 0.9025,
+   "energy": 0.34295,
    "id": "g23",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -332,7 +341,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.9025,
+   "energy": 0.8573749999999999,
    "id": "g24",
    "move": "combine",
    "parents": [
@@ -345,7 +354,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.361,
+   "energy": 0.34295,
    "id": "g25",
    "move": "add",
    "parents": [
@@ -374,6 +383,7 @@
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
   "place:scripts/lab_ideas.py|move:add|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
-  "place:scripts/lab_programs.py|move:replace|part:scripts/lab_programs.py:_put|part:scripts/lab_programs.py:kth"
+  "place:scripts/lab_programs.py|move:replace|part:scripts/lab_programs.py:_put|part:scripts/lab_programs.py:kth",
+  "place:scripts/lab_bottom_up.py|move:combine|part:scripts/lab_bottom_up.py:_running|part:scripts/lab_bottom_up.py:walks"
  ]
 }
