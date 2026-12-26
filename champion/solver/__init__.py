@@ -23,6 +23,7 @@ from world.pack.load import EXTRA, SHOWN
 from world.session.halves import Answer, Ask, Doubt, View
 from world.session.tools import Tools
 
+from .guide import Guide
 from .moves import Moves
 
 TABLE_SHARE = 0.2
@@ -84,6 +85,7 @@ class Solver:
         self.moves = Moves(None if "habits" in self._without else habits.get("moves"))
         self._looked = habits.get("looked", False)
         self._refuted = dict.fromkeys(refuted)
+        self._guide = Guide(Path(__file__).parent, memory)
         self._cases: dict[str, Case] = {}
         self._goals: list[str] = []
         self._guesses: set[str] = set()
@@ -150,7 +152,16 @@ class Solver:
         prices = dict(plain)
         small = self._pieces([p for p, _ in plain], prices.__getitem__, tools)
         starts = [view.terms[:SHOWN] for view in open_goals]
-        found = tools.meet(starts, library, small, budget=limit, keep=MOST_FITS)
+        further, chosen = None, []
+        if "guide" not in self._without:
+            operands = [write(program) for program in small.programs]
+            spent = tools.spent
+            known_rows = set(library.values)
+            further, chosen = self._guide.choose(table, operands, SHORT_BASES, known_rows, tools)
+            limit = max(0, min(limit - (tools.spent - spent), tools.left))
+        found = tools.meet(
+            starts, library, small, budget=limit, keep=MOST_FITS, extra=further, chosen=chosen
+        )
         for view, programs in zip(open_goals, found, strict=True):
             if programs:
                 self._cases[view.id].fits = self._look(programs, view, tools)
@@ -308,6 +319,7 @@ class Solver:
                 self.moves.credit(result.view.family, case.plans[text])
 
     def save(self, folder: Path) -> None:
+        self._guide.save(folder)
         habits = {"format": 1, "looked": self._looked, "moves": self.moves.state()}
         (folder / "habits.json").write_text(json.dumps(habits, sort_keys=True), encoding="utf-8")
         refuted = list(self._refuted)[-MOST_REFUTED:]

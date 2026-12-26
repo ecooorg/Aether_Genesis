@@ -3,7 +3,7 @@
  "challenger": "5b31860db48502a265098fe101f77df1ad9bbaa6",
  "champion": "4901d6861ed0af3ef6d0a5a2e5e6c335a248c724",
  "change": "A small network with weights learned in school chooses further parts and operations for the meet search",
- "confirmation": null,
+ "confirmation": "cmp-0033",
  "id": "cmp-0032",
  "lab": "242b58da8582fcdff110e1d0c6615f95fbbb4434",
  "lesson": "The Solver's network wins from empty memory (+63, about 3.6%, all five pairs); from the champion's memory the gain is small and uneven (+11, one pair -2).",

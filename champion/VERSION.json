@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "genesis",
- "version": 4,
+ "version": 5,
  "language": "1",
  "board": "1",
- "last_comparison": "cmp-0030",
- "note": "A thousand of the shortest programs take part in the meet search (cmp-0030, cmp-0031)."
+ "last_comparison": "cmp-0032",
+ "note": "The Solver's own network chooses further parts and operations for the meet search (cmp-0032, cmp-0033)."
 }
