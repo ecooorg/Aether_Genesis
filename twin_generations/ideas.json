@@ -10,8 +10,8 @@
    4.0
   ],
   "move:order": [
-   0.7,
-   4.0
+   1.2,
+   5.0
   ],
   "move:replace": [
    0.5,
@@ -34,12 +34,12 @@
    1.0
   ],
   "part:scripts/lab_ideas.py:_largest": [
-   0.7,
-   2.0
+   1.2,
+   3.0
   ],
   "part:scripts/lab_ideas.py:idea_programs": [
-   0.7,
-   2.0
+   1.2,
+   3.0
   ],
   "part:scripts/lab_ideas.py:run": [
    0.4,
@@ -90,8 +90,8 @@
    2.0
   ],
   "place:scripts/lab_ideas.py": [
-   0.8999999999999999,
-   3.0
+   1.4,
+   4.0
   ],
   "place:scripts/lab_programs.py": [
    0.0,
@@ -108,11 +108,6 @@
  },
  "hint": "",
  "journal": [
-  {
-   "outcome": "no measurable gain",
-   "path": "scripts/lab_ideas.py",
-   "what": "Injected: programs are checked against what the task says in words; the solver's own loops fill free places."
-  },
   {
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
@@ -207,6 +202,11 @@
    "outcome": "made a score worse",
    "path": "scripts/lab_ideas.py",
    "what": "Reorder REDUCERS so that 'largest' comes first, making it tried and preferred first during solving as requested by the idea."
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_ideas.py",
+   "what": "To judge _largest in the light of idea_programs without reordering the dictionary of REDUCERS (which previously caused worse scores), we can change how idea_pro"
   }
  ],
  "number": 19,
@@ -219,13 +219,14 @@
   "inj-reading-2",
   "cmy2vkqxc-2",
   "cmy2vkqxc-3",
-  "inj-join-1"
+  "inj-join-1",
+  "inj-parts-1"
  ],
  "population": [
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.25034408974245487,
+   "energy": 0.2378268852553321,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -234,7 +235,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.25034408974245487,
+   "energy": 0.2378268852553321,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -243,7 +244,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.25034408974245487,
+   "energy": 0.2378268852553321,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -252,7 +253,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.25034408974245487,
+   "energy": 0.2378268852553321,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -261,7 +262,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.34500429253055187,
+   "energy": 0.3277540779040243,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -274,7 +275,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.20533683331180194,
+   "energy": 0.19506999164621183,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -287,7 +288,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.20533683331180191,
+   "energy": 0.1950699916462118,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -300,7 +301,7 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.20533683331180191,
+   "energy": 0.1950699916462118,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -309,7 +310,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.20533683331180191,
+   "energy": 0.1950699916462118,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -318,7 +319,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.20533683331180191,
+   "energy": 0.1950699916462118,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -331,7 +332,7 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 0.30951237499999995,
+   "energy": 0.2940367562499999,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
@@ -340,7 +341,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.551,
+   "energy": 1.02345,
    "id": "g20",
    "move": "order",
    "path": "scripts/lab_ideas.py",
@@ -361,6 +362,7 @@
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:forecast|part:scripts/lab_submit.py:main",
   "place:scripts/lab_programs.py|move:combine|part:scripts/lab_programs.py:render|part:scripts/lab_programs.py:_returns",
   "place:scripts/lab_submit.py|move:combine|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:bottom_up",
+  "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs"
  ]
