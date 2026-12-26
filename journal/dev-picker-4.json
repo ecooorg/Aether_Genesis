@@ -8,7 +8,17 @@
   "plus_1000_network_6000_school_tasks": 1262,
   "plus_4000_network_6000_school_tasks": 1268,
   "plus_1000_network_all_school_tasks": 1272,
-  "plus_4000_network_all_school_tasks": 1258
+  "plus_4000_network_all_school_tasks": 1258,
+  "network_chooses_part_and_operation_1M_entries": 1270,
+  "network_chooses_part_and_operation_4M_entries": 1279,
+  "the_same_with_meet_share_0.9": 1227,
+  "ranked_parts_1000_with_table_share_0.08": 1208
  },
- "not_yet": "The network's inference is not priced and its list is read from a file, not from the agent's memory. Gate 1 (10% more than the best version without the network, about 1333) is not reached."
+ "not_yet": "The network's inference is not priced and its list is read from a file, not from the agent's memory. Gate 1 (10% more than the best version without the network, about 1333) is not reached.",
+ "standalone_meet_813_unsolved": {
+  "1000_parts_all_operations": 35,
+  "the_same_entries_chosen_one_by_one": 72,
+  "4000_parts_all_operations": 78,
+  "the_same_entries_chosen": 95
+ }
 }
