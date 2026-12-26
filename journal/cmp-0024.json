@@ -1,21 +1,68 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0024",
- "question": "How many matches does the present version reach after 30 sessions from empty memory, with and without the Dreamer?",
- "change": "Measurement of the learning curve (plan step 03.9): 30 sessions instead of 10; the champion side runs without the Dreamer",
- "source": "outside",
- "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "budget": 1000000000,
  "challenger": "21509a164dc75771f01584cef427913bc1d33c7e",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "change": "Measurement of the learning curve (plan step 03.9): 30 sessions instead of 10; the champion side runs without the Dreamer",
+ "confirmation": null,
+ "id": "cmp-0024",
  "lab": "d99b3970a68963e86fe1fa96cd26c67c325c1310",
- "world": {
-  "pack": "2",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Learning curve (plan step 03.9), empty memory, tuning A of pack 2. The present version matches 207, 221, 207, 206, 215 after 10 sessions (cmp-0021, cmp-0022) and 217, 205, 212, 216, 211 after 30: 0.5% more on average. The goal of steps 03.9 to 03.12 asks for at least 15% in all five pairs, so for 239, 255, 239, 237, 248 after 30 at the least.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 217,
+   "challenger_false_share": 0.2491,
+   "challenger_steps": 979960813,
+   "champion": 189,
+   "champion_false_share": 0.2158,
+   "champion_steps": 979958828,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 205,
+   "challenger_false_share": 0.1598,
+   "challenger_steps": 979962535,
+   "champion": 185,
+   "champion_false_share": 0.2128,
+   "champion_steps": 979958832,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 212,
+   "challenger_false_share": 0.2639,
+   "challenger_steps": 979961362,
+   "champion": 190,
+   "champion_false_share": 0.2276,
+   "champion_steps": 979958838,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 216,
+   "challenger_false_share": 0.2313,
+   "challenger_steps": 979960822,
+   "champion": 194,
+   "champion_false_share": 0.2567,
+   "champion_steps": 979958834,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 211,
+   "challenger_false_share": 0.1725,
+   "challenger_steps": 979961445,
+   "champion": 193,
+   "champion_false_share": 0.228,
+   "champion_steps": 979958818,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "How many matches does the present version reach after 30 sessions from empty memory, with and without the Dreamer?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,13 +70,17 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 30,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
  "without": [
   "dreamer"
- ]
+ ],
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "2"
+ }
 }
