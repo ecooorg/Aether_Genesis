@@ -35,6 +35,7 @@ OPERAND_STEPS = 3_000_000  # for the small programs that moves use
 MOST_REFUTED = 100_000
 MEET_SHARE = 0.6  # of what is left: at most this much goes to meeting around known programs
 MOST_BASES = 40_000  # library programs that take part, simplest first
+SHORT_BASES = 1000  # so many of the shortest programs of the table take part as well
 BITS_PER_PART = 2.5  # information in one part of a program, roughly
 SURVIVED = 12.0  # bits of trust for a term foretold correctly
 
@@ -115,7 +116,7 @@ class Solver:
                 case.pieces = {write(p): table.pieces_in(entry) for p, entry in pairs}
                 case.closeness = table.reach[k] / SHOWN
             if "meet" not in self._without:
-                self._meet(goals, tools)
+                self._meet(goals, table, tools)
             self._simplify(goals, table, tools)
         self._goals = [view.id for view in goals]
         answers = [self._answer(self._cases[view.id]) for view in goals]
@@ -135,10 +136,11 @@ class Solver:
                 fits[fit.ahead] = fit
         return sorted(fits.values(), key=lambda fit: fit.cost)[:MOST_FITS]
 
-    def _meet(self, goals: Sequence[View], tools: Tools) -> None:
+    def _meet(self, goals: Sequence[View], table: engine.Table, tools: Tools) -> None:
         """One operation on a known program, at most one move: for goals the table did not reach."""
         open_goals = [view for view in goals if not self._cases[view.id].fits]
         known = [read(row["program"]) for row in self.solved.values()] + list(self.pieces)
+        known += [table.program(entry) for entry in range(min(SHORT_BASES, table.count))]
         if not open_goals or not known:
             return
         limit = int(tools.left * MEET_SHARE)

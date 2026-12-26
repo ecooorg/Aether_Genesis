@@ -3,7 +3,7 @@
  "challenger": "bf9547f3bcdbd0eae51b6bd981d20d236b9e531f",
  "champion": "283a888b53e3ac9285466b77f84305fde727c363",
  "change": "The meet search also works around the 1000 shortest programs of the table",
- "confirmation": null,
+ "confirmation": "cmp-0031",
  "id": "cmp-0030",
  "lab": "e12712056f616fdde43e9a1f9ebd4b83937bd93b",
  "lesson": "The shortest table programs as further bases of the meet search add about 3% in every pair (+48.8 of champion memory, +54.4 of empty memory, paired error about 16).",

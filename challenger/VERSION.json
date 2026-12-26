@@ -1,9 +1,0 @@
-{
- "schema": "world-version@1",
- "half": "genesis",
- "version": 3,
- "language": "1",
- "board": "1",
- "last_comparison": "cmp-0027",
- "note": "The Solver meets in the middle around its own programs (cmp-0027, cmp-0029)."
-}
