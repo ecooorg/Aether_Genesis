@@ -17,14 +17,22 @@ __all__ = ["Half"]
 
 
 class Half:
-    """The chains of this half. A chain named in ``without`` is replaced by its plain stand-in."""
+    """The chains of this half.
+
+    ``without`` names what is switched off for a comparison: ``solver`` puts the plain stand-in in
+    its place, ``habits`` keeps the starting belief in moves, ``questions`` asks at random.
+    """
+
+    SWITCHES = ("habits", "questions")
 
     def __init__(
         self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
     ) -> None:
         self.pieces: dict = {}
         self._solver = (
-            Plain(memory, seed, without) if "solver" in without else Solver(memory, seed)
+            Plain(memory, seed, without)
+            if "solver" in without
+            else Solver(memory, seed, without)
         )
 
     def solve(self, goals, others, ask, tools):

@@ -59,7 +59,10 @@ def fingerprint(sequence: str, program: str) -> str:
 
 
 class Solver:
-    def __init__(self, memory: Path | None, seed: int) -> None:
+    def __init__(
+        self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
+    ) -> None:
+        self._without = frozenset(without)
         self._rng = random.Random(f"solver:{seed}")
         habits, refuted, self.solved = {}, [], {}
         if memory is not None and (memory / "habits.json").is_file():
@@ -68,7 +71,7 @@ class Solver:
             for line in (memory / "solutions.jsonl").read_text(encoding="utf-8").splitlines():
                 row = json.loads(line)
                 self.solved[row["id"]] = row
-        self.moves = Moves(habits.get("moves"))
+        self.moves = Moves(None if "habits" in self._without else habits.get("moves"))
         self._looked = habits.get("looked", False)
         self._refuted = dict.fromkeys(refuted)
         self._cases: dict[str, Case] = {}
@@ -92,7 +95,8 @@ class Solver:
                 case = self._cases[view.id] = Case(view, self._look(programs, view, tools))
                 case.closeness = table.reach[k] / SHOWN
             self._simplify(goals, table, tools)
-        self._question([self._cases[view.id] for view in goals], ask)
+        question = self._at_random if "questions" in self._without else self._question
+        question([self._cases[view.id] for view in goals], ask)
         answers = [self._answer(self._cases[view.id]) for view in goals]
         ways = (self._answer(self._cases[view.id], True) for view in others)
         return answers + [way for way in ways if way.program is not None]
@@ -157,6 +161,14 @@ class Solver:
             if case.fits:
                 heapq.heappush(waiting, (trust + SURVIVED, name, case))
 
+    def _at_random(self, cases: Sequence[Case], ask: Ask) -> None:
+        """For comparison: the same number of questions about any goals that have an answer."""
+        pool = [(case, place) for case in cases if case.fits for place in range(EXTRA)]
+        self._rng.shuffle(pool)
+        for case, place in pool:
+            if case.fits and not self._ask(case, place, ask):
+                return
+
     def _dispute(self, case: Case) -> int | None:
         """The open position with the most different continuations, or None without a dispute."""
         spread = {
@@ -195,7 +207,7 @@ class Solver:
             row = {"id": name, "program": text, "size": result.answer.size}
             self.solved[name] = {**row, "cost": round(result.answer.cost, 2)}
             case = self._cases.get(name)
-            if case is not None and text in case.plans:
+            if case is not None and text in case.plans and "habits" not in self._without:
                 self.moves.credit(result.view.family, case.plans[text])
 
     def save(self, folder: Path) -> None:

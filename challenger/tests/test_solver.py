@@ -105,3 +105,15 @@ def test_success_moves_belief():
         moves.credit("f01", rare)
     assert moves.plans("f01").index(rare) < 30 < before.index(rare)
     assert abs(sum(moves.belief("f02").values()) - 1) < 1e-6
+
+
+def test_what_is_switched_off_leaves_no_trace(tmp_path):
+    world = entries(change=5)
+    half = load("genesis", HERE, None, 1, ["habits"])
+    play(half, world)
+    half.save(tmp_path)
+    assert json.loads((tmp_path / "habits.json").read_text())["moves"] == {}
+    own = play(load("genesis", HERE, None, 1), world, goals=90, questions=60)
+    random_ones = play(load("genesis", HERE, None, 1, ["questions"]), world, goals=90, questions=60)
+    assert random_ones.totals["questions"] > 0
+    assert own.totals["refuted"] <= random_ones.totals["refuted"]
