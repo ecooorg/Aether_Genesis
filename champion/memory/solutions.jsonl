@@ -731,3 +731,48 @@
 {"cost": 14.09, "id": "A401739", "program": "(add 1 (loop (add i (mod s i)) n 0))", "size": 10}
 {"cost": 1.0, "id": "A402298", "program": "n", "size": 1}
 {"cost": 1.0, "id": "A402578", "program": "0", "size": 1}
+{"cost": 18.46, "id": "A001303", "program": "(mul (add 1 (add 2 (sum (add 2 (sum 1))))) (sum (sum (sum (sum 1)))))", "size": 15}
+{"cost": 22.7, "id": "A004482", "program": "(if n (if (sub n 1) (sub (mul (add 1 2) (sub n 1)) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 19}
+{"cost": 20.0, "id": "A030533", "program": "(if n (add (sum (mul n (loop (sub 1 s) n 2))) (add 1 (a 1))) (first 0))", "size": 16}
+{"cost": 20.58, "id": "A037568", "program": "(if n (add (sub (a 1) (sub (mod (sum n) (add 1 2)) 2)) (mul 2 (a 1))) (first 0))", "size": 17}
+{"cost": 18.32, "id": "A040073", "program": "(if n (if (sub n 1) (mul (add 1 (div 2 n)) (a 2)) (first 1)) (first 0))", "size": 15}
+{"cost": 18.32, "id": "A040929", "program": "(if n (if (sub n 1) (mul (add 1 (div 2 n)) (a 2)) (first 1)) (first 0))", "size": 15}
+{"cost": 15.0, "id": "A047312", "program": "(add (mul (add 1 2) (sum (mod (sum (sum n)) 2))) n)", "size": 12}
+{"cost": 13.58, "id": "A049452", "program": "(sub (mul 2 (mul n (add n (add n n)))) n)", "size": 11}
+{"cost": 23.81, "id": "A051927", "program": "(if n (if (sub n 1) (sub (mul 2 (a 1)) (sub (mul 2 (prod (sub 0 1))) (a 2))) (first 1)) (first 0))", "size": 20}
+{"cost": 18.32, "id": "A077750", "program": "(if n (if (sub n 1) (sub (add 2 (add 2 2)) (a 2)) (first 1)) (first 0))", "size": 15}
+{"cost": 15.17, "id": "A077802", "program": "(if n (add (mul (mod 2 (sum 1)) (a 1)) (sum 1)) (first 0))", "size": 12}
+{"cost": 20.58, "id": "A084244", "program": "(if n (if (sub n 1) (mul (sub (mul 0 (a 2)) (add 1 2)) (a 1)) (first 1)) (first 0))", "size": 17}
+{"cost": 23.58, "id": "A089849", "program": "(if n (div (mul (if (mod n 2) 1 (sub (mul n n) n)) (a 1)) (div (sum n) n)) (first 0))", "size": 20}
+{"cost": 18.58, "id": "A096944", "program": "(if n (add (sum (sum (sum (sum (add 2 (add 2 (sum 1))))))) (a 1)) (first 0))", "size": 15}
+{"cost": 19.0, "id": "A109046", "program": "(add (mul (if (mod n (add 1 (add 2 2))) n 0) (add 2 2)) n)", "size": 16}
+{"cost": 22.7, "id": "A111396", "program": "(if n (if (sub n 1) (sub (add (add 2 (add n 2)) (mul 2 (a 1))) (a 2)) (first 1)) (first 0))", "size": 19}
+{"cost": 16.17, "id": "A124349", "program": "(if n (if (sub n 1) (add (add 2 2) (a 2)) (first 1)) (first 0))", "size": 13}
+{"cost": 16.17, "id": "A126930", "program": "(if n (div (mul (sub 0 n) (a 1)) (div (sum n) n)) (first 0))", "size": 13}
+{"cost": 30.0, "id": "A136362", "program": "(if n (if (sub n 1) (add (mul (mul 2 (loop (sub (mul s s) 1) 2 n)) 2) (div 2 (mod 1 n))) (first 1)) (first 0))", "size": 26}
+{"cost": 24.91, "id": "A138188", "program": "(if n (if (sub n 1) (sub (sub (mod (sum (sum 2)) (add 1 2)) 2) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 21}
+{"cost": 16.32, "id": "A139222", "program": "(if n (if (sub n 1) (sub (mul 2 (a 1)) (a 2)) (first 1)) (first 0))", "size": 13}
+{"cost": 18.46, "id": "A154589", "program": "(if n (if (sub n 1) (add (mul 0 (a 2)) (mul 2 (a 1))) (first 1)) (first 0))", "size": 15}
+{"cost": 23.81, "id": "A158481", "program": "(if n (add (mul (add 1 (loop (mul s (add s i)) 2 2)) (add n (sum 1))) (a 1)) (first 0))", "size": 20}
+{"cost": 28.17, "id": "A158550", "program": "(if n (if (sub n 1) (sub (mul (loop (add 1 (mul s s)) (add 1 2) 2) n) (sub n (a 2))) (first 1)) (first 0))", "size": 24}
+{"cost": 11.32, "id": "A161099", "program": "(if (sum (sub (div n 2) 2)) 1 0)", "size": 9}
+{"cost": 28.0, "id": "A167632", "program": "(if n (if (sub n 1) (mul (mul (loop (add s (add s s)) 2 (sub n 1)) (mod 2 (a 1))) 2) (first 1)) (first 0))", "size": 24}
+{"cost": 19.32, "id": "A179903", "program": "(if n (add (mul n (add n (mod (sub 0 2) n))) (add 1 (a 1))) (first 0))", "size": 16}
+{"cost": 24.91, "id": "A188480", "program": "(if n (if (sub n 1) (sub (add (add n (sum (add 2 (sum 2)))) (mul 2 (a 1))) (a 2)) (first 1)) (first 0))", "size": 21}
+{"cost": 22.7, "id": "A192955", "program": "(if n (if (sub n 1) (add (add 1 (mul n (sub n 2))) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 19}
+{"cost": 18.32, "id": "A214945", "program": "(mul (sub (mul n (mul n (sum (add 1 (sum 2))))) n) (sum (sum 2)))", "size": 15}
+{"cost": 14.81, "id": "A227541", "program": "(add (mul n (add n (add n n))) (sum (div n 2)))", "size": 12}
+{"cost": 19.46, "id": "A245827", "program": "(add (mul (sum 2) (sub (mul (sum 2) (sum 2)) 2)) (mul n (sum (sum 1))))", "size": 16}
+{"cost": 18.32, "id": "A262402", "program": "(add (add (sum n) (mul n (mul (sum 2) (sum 2)))) (div (sum 1) 2))", "size": 15}
+{"cost": 23.58, "id": "A267352", "program": "(if n (if (sub n 1) (sub (mul 2 (if (mod n 2) n 2)) (mod (a 2) 2)) (first 1)) (first 0))", "size": 20}
+{"cost": 26.91, "id": "A267808", "program": "(if n (if (sub n 1) (sub n (sub (div (a 2) 2) (mod (sum 1) (add 2 (mod (sum 1) 2))))) (first 1)) (first 0))", "size": 23}
+{"cost": 14.81, "id": "A274681", "program": "(sub (mul n (add (sum 2) (mod n 2))) (div n 2))", "size": 12}
+{"cost": 16.32, "id": "A280154", "program": "(if n (if (sub n 1) (add 0 (add (a 1) (a 2))) (first 1)) (first 0))", "size": 13}
+{"cost": 25.91, "id": "A295724", "program": "(if n (if (sub n 1) (add (div (div (prod (sub 2 (mod n 2))) 2) 2) (add (a 1) (a 2))) (first 1)) (first 0))", "size": 22}
+{"cost": 25.91, "id": "A301792", "program": "(if n (if (sub n 1) (sub (a 1) (sub (add 2 (if (sum (sub 2 n)) (sum n) 2)) (a 2))) (first 1)) (first 0))", "size": 22}
+{"cost": 20.32, "id": "A304025", "program": "(sub (mul (sub (loop (add s (div s 2)) n 2) 1) (add 1 2)) 1)", "size": 16}
+{"cost": 18.58, "id": "A305062", "program": "(if n (if (sub n 1) (add (mul 2 (sub (a 1) (a 2))) (a 1)) (first 1)) (first 0))", "size": 15}
+{"cost": 32.09, "id": "A315306", "program": "(if n (if (sub n 1) (add (add (mul 2 (mod (div (sum (sub n 1)) 2) 2)) (div 2 (mod 1 n))) (add 2 (a 1))) (first 1)) (first 0))", "size": 28}
+{"cost": 17.0, "id": "A316224", "program": "(sub n (mul (mul n (sub n (mul 2 (mul n (sum 2))))) 2))", "size": 14}
+{"cost": 30.0, "id": "A349050", "program": "(if n (if (sub n 1) (add (add (div (div (prod (add 1 (mod n 2))) 2) 2) (mul 2 (a 2))) (div 2 n)) (first 1)) (first 0))", "size": 26}
+{"cost": 16.0, "id": "A398655", "program": "(add (div (mul 2 (sum (mul n n))) (add 1 2)) (sum n))", "size": 13}
