@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0030",
- "question": "Do the shortest programs as further bases of the meet search add matches?",
- "change": "The meet search also works around the 1000 shortest programs of the table",
- "source": "outside",
- "champion": "283a888b53e3ac9285466b77f84305fde727c363",
+ "budget": 1000000000,
  "challenger": "bf9547f3bcdbd0eae51b6bd981d20d236b9e531f",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "283a888b53e3ac9285466b77f84305fde727c363",
+ "change": "The meet search also works around the 1000 shortest programs of the table",
+ "confirmation": null,
+ "id": "cmp-0030",
  "lab": "e12712056f616fdde43e9a1f9ebd4b83937bd93b",
- "world": {
-  "pack": "4",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "The shortest table programs as further bases of the meet search add about 3% in every pair (+48.8 of champion memory, +54.4 of empty memory, paired error about 16).",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 1587,
+   "challenger_false_share": 0.0428,
+   "challenger_steps": 982812724,
+   "champion": 1520,
+   "champion_false_share": 0.0416,
+   "champion_steps": 982812837,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 1785,
+   "challenger_false_share": 0.0362,
+   "challenger_steps": 982806577,
+   "champion": 1730,
+   "champion_false_share": 0.033,
+   "champion_steps": 982804066,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 1566,
+   "challenger_false_share": 0.0422,
+   "challenger_steps": 982819273,
+   "champion": 1548,
+   "champion_false_share": 0.0385,
+   "champion_steps": 982816398,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 1768,
+   "challenger_false_share": 0.0402,
+   "challenger_steps": 982803490,
+   "champion": 1713,
+   "champion_false_share": 0.0366,
+   "champion_steps": 982802197,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 1576,
+   "challenger_false_share": 0.0472,
+   "challenger_steps": 982811695,
+   "champion": 1522,
+   "champion_false_share": 0.0337,
+   "champion_steps": 982818683,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 1773,
+   "challenger_false_share": 0.0343,
+   "challenger_steps": 982815798,
+   "champion": 1725,
+   "champion_false_share": 0.0401,
+   "champion_steps": 982803480,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 1560,
+   "challenger_false_share": 0.04,
+   "challenger_steps": 982811542,
+   "champion": 1512,
+   "champion_false_share": 0.0418,
+   "champion_steps": 982807578,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 1754,
+   "challenger_false_share": 0.0384,
+   "challenger_steps": 982808305,
+   "champion": 1704,
+   "champion_false_share": 0.0367,
+   "champion_steps": 982806394,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 1575,
+   "challenger_false_share": 0.0466,
+   "challenger_steps": 982806955,
+   "champion": 1518,
+   "champion_false_share": 0.0441,
+   "champion_steps": 982813317,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 1772,
+   "challenger_false_share": 0.0359,
+   "challenger_steps": 982805305,
+   "champion": 1708,
+   "champion_false_share": 0.0437,
+   "champion_steps": 982806526,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Do the shortest programs as further bases of the meet search add matches?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "4"
+ }
 }
