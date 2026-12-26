@@ -1,21 +1,68 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0025",
- "question": "How many exam tasks of the ladder does the present version match after 10 sessions from empty memory, and does the Dreamer help?",
- "change": "First measurement on pack 3 (ladder of made tasks). Champion side: present version without the Dreamer; challenger side: present version whole.",
- "source": "outside",
- "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "budget": 1000000000,
  "challenger": "21509a164dc75771f01584cef427913bc1d33c7e",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "change": "First measurement on pack 3 (ladder of made tasks). Champion side: present version without the Dreamer; challenger side: present version whole.",
+ "confirmation": null,
+ "id": "cmp-0025",
  "lab": "a4c52a7ed787a0d3242a6a3829d75fb26a5b4678",
- "world": {
-  "pack": "3",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Ladder, 10 sessions from empty memory: the whole version matches 1741-1749 of 3000 exam tasks, without the Dreamer 1745-1754. The Dreamer does not help on made tasks and raises the false share from 4% to 6-7%.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 1742,
+   "challenger_false_share": 0.0739,
+   "challenger_steps": 982915513,
+   "champion": 1748,
+   "champion_false_share": 0.0422,
+   "champion_steps": 982894966,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 1741,
+   "challenger_false_share": 0.062,
+   "challenger_steps": 982912729,
+   "champion": 1754,
+   "champion_false_share": 0.04,
+   "champion_steps": 982894710,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 1747,
+   "challenger_false_share": 0.0602,
+   "challenger_steps": 982915300,
+   "champion": 1752,
+   "champion_false_share": 0.0426,
+   "champion_steps": 982896041,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 1749,
+   "challenger_false_share": 0.0637,
+   "challenger_steps": 982918384,
+   "champion": 1745,
+   "champion_false_share": 0.0438,
+   "champion_steps": 982896990,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 1743,
+   "challenger_false_share": 0.0664,
+   "challenger_steps": 982915837,
+   "champion": 1752,
+   "champion_false_share": 0.0416,
+   "champion_steps": 982891244,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "How many exam tasks of the ladder does the present version match after 10 sessions from empty memory, and does the Dreamer help?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,13 +70,17 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "lost",
  "without": [
   "dreamer"
- ]
+ ],
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "3"
+ }
 }

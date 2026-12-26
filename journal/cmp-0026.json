@@ -1,21 +1,68 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0026",
- "question": "The same after 30 sessions: where does the present version stand on the ladder before the guide?",
- "change": "First measurement on pack 3, 30 sessions. Champion side: without the Dreamer; challenger side: whole.",
- "source": "outside",
- "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "budget": 1000000000,
  "challenger": "21509a164dc75771f01584cef427913bc1d33c7e",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "change": "First measurement on pack 3, 30 sessions. Champion side: without the Dreamer; challenger side: whole.",
+ "confirmation": null,
+ "id": "cmp-0026",
  "lab": "a4c52a7ed787a0d3242a6a3829d75fb26a5b4678",
- "world": {
-  "pack": "3",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Ladder, 30 sessions: the whole version matches 1748-1756 of 3000, only 0.4% more than after 10. This is the baseline the guide must beat by 15% (2011 to 2020 by seed).",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 1748,
+   "challenger_false_share": 0.0712,
+   "challenger_steps": 982917508,
+   "champion": 1760,
+   "champion_false_share": 0.0497,
+   "champion_steps": 982892829,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 1750,
+   "challenger_false_share": 0.0662,
+   "challenger_steps": 982920214,
+   "champion": 1761,
+   "champion_false_share": 0.046,
+   "champion_steps": 982892652,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 1756,
+   "challenger_false_share": 0.0689,
+   "challenger_steps": 982918861,
+   "champion": 1763,
+   "champion_false_share": 0.0398,
+   "champion_steps": 982896922,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 1753,
+   "challenger_false_share": 0.0695,
+   "challenger_steps": 982921594,
+   "champion": 1760,
+   "champion_false_share": 0.0492,
+   "champion_steps": 982896411,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 1751,
+   "challenger_false_share": 0.076,
+   "challenger_steps": 982919896,
+   "champion": 1767,
+   "champion_false_share": 0.0402,
+   "champion_steps": 982898787,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "The same after 30 sessions: where does the present version stand on the ladder before the guide?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,13 +70,17 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 30,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "lost",
  "without": [
   "dreamer"
- ]
+ ],
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "3"
+ }
 }
