@@ -1,5 +1,5 @@
 {
- "born": 25,
+ "born": 29,
  "credit": {
   "move:add": [
    0.0,
@@ -125,11 +125,6 @@
  "hint": "",
  "journal": [
   {
-   "outcome": "no score moved (probably never reached)",
-   "path": "scripts/lab_bottom_up.py",
-   "what": "Order programs using a constant named in the task, and programs staying well behaved on empty and single zero, before equally small ones in search results."
-  },
-  {
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
    "what": "In scripts/lab_submit.py, change solve() to sort/prioritize chain_of expressions in the light of source_for so that call chain search or related expressions are"
@@ -223,9 +218,14 @@
    "outcome": "no measurable gain",
    "path": "scripts/lab_bottom_up.py",
    "what": "Combine _running calculations directly with collected walks during search so that running state transformations and segment/pair/triple items work together to y"
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_ideas.py",
+   "what": "Injected: four more numbers made from a list (spread, last minus first, count of the largest and of the smallest), for short derivations only."
   }
  ],
- "number": 22,
+ "number": 23,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -243,43 +243,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.1937114844585008,
-   "id": "g1",
-   "move": "combine",
-   "path": "scripts/lab_submit.py",
-   "tried": 0
-  },
-  {
-   "a": "CandidateRecord",
-   "b": "CandidateRecord",
-   "energy": 0.1937114844585008,
-   "id": "g3",
-   "move": "replace",
-   "path": "src/aether_genesis/evolution.py",
-   "tried": 0
-  },
-  {
-   "a": "CandidateRecord",
-   "b": "CandidateRecord",
-   "energy": 0.1937114844585008,
-   "id": "g5",
-   "move": "replace",
-   "path": "src/aether_genesis/evolution.py",
-   "tried": 0
-  },
-  {
-   "a": "CandidateRecord",
-   "b": "CandidateRecord",
-   "energy": 0.1937114844585008,
-   "id": "g6",
-   "move": "combine",
-   "path": "src/aether_genesis/evolution.py",
-   "tried": 0
-  },
-  {
-   "a": "chain_function",
-   "b": "apply",
-   "energy": 0.26695774491581464,
+   "energy": 0.2536098576700239,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -292,7 +256,7 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 0.23949477569535144,
+   "energy": 0.22752003691058387,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
@@ -301,7 +265,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.8336064215624999,
+   "energy": 0.7919261004843748,
    "id": "g20",
    "move": "order",
    "path": "scripts/lab_ideas.py",
@@ -310,7 +274,7 @@
   {
    "a": "_put",
    "b": "kth",
-   "energy": 0.34295,
+   "energy": 0.32580249999999994,
    "id": "g21",
    "move": "replace",
    "path": "scripts/lab_programs.py",
@@ -319,7 +283,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.8573749999999999,
+   "energy": 0.8145062499999999,
    "id": "g22",
    "move": "replace",
    "parents": [
@@ -332,7 +296,7 @@
   {
    "a": "_running",
    "b": "walks",
-   "energy": 0.34295,
+   "energy": 0.32580249999999994,
    "id": "g23",
    "move": "combine",
    "path": "scripts/lab_bottom_up.py",
@@ -341,7 +305,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.8573749999999999,
+   "energy": 0.8145062499999999,
    "id": "g24",
    "move": "combine",
    "parents": [
@@ -354,7 +318,7 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 0.34295,
+   "energy": 0.32580249999999994,
    "id": "g25",
    "move": "add",
    "parents": [
@@ -363,6 +327,54 @@
    ],
    "path": "scripts/lab_ideas.py",
    "tried": 1
+  },
+  {
+   "a": "_largest",
+   "b": "idea_programs",
+   "energy": 1.0,
+   "id": "g26",
+   "move": "combine",
+   "parents": [
+    "g22",
+    "g24"
+   ],
+   "path": "scripts/lab_ideas.py",
+   "tried": 0
+  },
+  {
+   "a": "idea_programs",
+   "b": "_around",
+   "energy": 1.0,
+   "id": "g27",
+   "move": "replace",
+   "path": "scripts/lab_ideas.py",
+   "tried": 1
+  },
+  {
+   "a": "_largest",
+   "b": "idea_programs",
+   "energy": 1.0,
+   "id": "g28",
+   "move": "add",
+   "parents": [
+    "g22",
+    "g24"
+   ],
+   "path": "scripts/lab_ideas.py",
+   "tried": 0
+  },
+  {
+   "a": "_largest",
+   "b": "idea_programs",
+   "energy": 1.0,
+   "id": "g29",
+   "move": "add",
+   "parents": [
+    "g22",
+    "g24"
+   ],
+   "path": "scripts/lab_ideas.py",
+   "tried": 0
   }
  ],
  "seen": [
