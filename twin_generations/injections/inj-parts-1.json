@@ -1,0 +1,20 @@
+{
+ "id": "inj-parts-1",
+ "component": "solving",
+ "rationale": "Injected: more parts to build from: spread, last minus first.",
+ "changes": [
+  {
+   "path": "scripts/lab_bottom_up.py",
+   "edits": [
+    {
+     "find": "    yield _apply(node, f\"({e})[1:]\", lambda v: v[1:])\n",
+     "replace": "    yield _apply(node, f\"({e})[1:]\", lambda v: v[1:])\n"
+    },
+    {
+     "find": "    yield _or_zero(node, \"({})[-1]\", lambda v: v[-1])\n",
+     "replace": "    yield _or_zero(node, \"({})[-1]\", lambda v: v[-1])\n    yield _or_zero(node, \"max({0}) - min({0})\", lambda v: max(v) - min(v))\n    yield _or_zero(node, \"({0})[-1] - ({0})[0]\", lambda v: v[-1] - v[0])\n"
+    }
+   ]
+  }
+ ]
+}

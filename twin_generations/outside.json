@@ -63,6 +63,13 @@
    "id": "inj-join-1",
    "title": "Join numbers from pairs and segments",
    "text": "Ready-made code: when no program fits, a number taken from pairs or segments is joined with a plain one by sum or difference."
+  },
+  {
+   "component": "solving",
+   "from": "Claude",
+   "id": "inj-parts-1",
+   "title": "Two more building parts",
+   "text": "Ready-made code: the solver can also take the spread of a list and the difference between its last and first element."
   }
  ],
  "request": {
