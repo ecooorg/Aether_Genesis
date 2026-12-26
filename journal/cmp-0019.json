@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0019",
+ "question": "Does the agent solve more real sequences when it may ask for links and set itself tasks?",
+ "change": "The Dreamer claims links between sequences, which the world checks, and makes tasks from its own solutions; both teach the Solver",
+ "source": "outside",
+ "champion": "63a19967a1fac2091451f9a3e86d2951fb2ff1be",
+ "challenger": "75405a92b78b8226f08b50d80eeece8ccea37740",
+ "other_half": "8de3b91a57b01a3e96f2e6cff1a8ed67d812a4b6",
+ "lab": "0ddc9d36c1b24016c6de5634cd58043adc5b53df",
+ "world": {
+  "pack": "1",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
