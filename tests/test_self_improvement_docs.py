@@ -117,7 +117,7 @@ def test_ai_only_documentation_entrypoint():
     assert "AGENTS.md is the first and sole authoritative entry point" in agents
 
 
-def test_genesis_plan_is_one_local_queue_with_only_the_twin_experiment() -> None:
+def test_genesis_plan_is_one_local_queue_with_only_the_strategy() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
@@ -127,7 +127,7 @@ def test_genesis_plan_is_one_local_queue_with_only_the_twin_experiment() -> None
     assert "[NEXT.md](../NEXT.md)" in index
     assert "docs/ROADMAP.md" not in next_doc
     assert "capability/status ledger" not in next_doc
-    for task in ("TWIN-01", "TWIN-02", "TWIN-03", "TWIN-04"):
+    for task in [f"WORLD-0{number}" for number in range(8)]:
         assert task in next_doc
     assert "Stage B stays NO-GO" in next_doc
     assert "NEXT.md" in audit_task
