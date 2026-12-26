@@ -1,0 +1,6 @@
+{
+ "what": "Feasibility probe for plan step 03.11 outside the agent's versions, practice sequences only (not a comparison). A small network (about 0.1 to 0.2 million weights) writes programs top down from the first 12 terms; the interpreter checks each one. Trained on the agent's 1,542 usable confirmed solutions and on programs composed from them and run.",
+ "unsolved_by_the_agent": {"sequences": 400, "tries_each": 6000, "new_right_with_network": 0, "new_right_without_reading_the_sequence": 0, "fit_12_terms_but_wrong_later": {"with_network": 4, "without": 2}},
+ "solved_by_the_agent_as_a_check": {"sequences": 150, "found_with_network": 35, "found_without_reading_the_sequence": 5},
+ "conclusion": "The network learns something (seven times more finds than without reading the sequence) but finds only a quarter of what the exact search finds and nothing beyond it. This design is not built into the Lab. Next probe: the network chooses which operations to take away from a sequence, one after another, and the exact table looks up the rest, so that it works on values and not only on text."
+}
