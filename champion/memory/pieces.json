@@ -1,0 +1,1332 @@
+{
+"format":1,
+"pieces":{
+"(prod (add 2 (prod (sum (sub n 1)))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":54
+},
+"(prod (add n (sum (div 2 (sub 2 (sum n))))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":48
+},
+"(mul 2 (add 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":45
+},
+"(div (prod 2) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":44
+},
+"(loop (mul s s) 2 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":44
+},
+"(sum (sum (sum 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":38
+},
+"(sum (div n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":36
+},
+"(mul n (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":34
+},
+"(add 1 (add 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":33
+},
+"(mod n (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":33
+},
+"(prod (sub 0 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":32
+},
+"(sum (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":32
+},
+"(mul (sum 2) (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":30
+},
+"(sub 0 (prod (sum (sub n 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":30
+},
+"(sub 2 (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":27
+},
+"(mod (sum 1) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":26
+},
+"(add 1 (loop (add i (mod s i)) n 0))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":24
+},
+"(add 2 (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":24
+},
+"(mul 2 (mul n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":24
+},
+"(add 2 (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":22
+},
+"(add n (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":22
+},
+"(div n (add 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":21
+},
+"(mod n (add 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":21
+},
+"(mul n (mul n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":21
+},
+"(add (mul 2 (sub (a 1) (a 2))) (a 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":20
+},
+"(loop (mul s s) 2 n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":20
+},
+"(mul n (sum (sub (sum n) n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":20
+},
+"(div (sum 1) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(div 2 (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(mod (sum n) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(mul (sum 1) (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(mul 2 (add n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(mul 2 (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(sub (mul n n) n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(sum (add n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(sum (sum (prod (mul 2 (sub 2 n)))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":18
+},
+"(if (sub n 2) 2 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":16
+},
+"(mod (sum n) (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":16
+},
+"(mod 2 (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":16
+},
+"(add 1 (add 2 (add 2 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(add 1 (div n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(add 1 (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(add 2 (add n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(mod (div n 2) (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(mod (div n 2) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(mod (sum (sum n)) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(mul (add 1 (div 2 n)) (a 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(mul (sum 2) (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":15
+},
+"(div n (mul 2 (add 2 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":14
+},
+"(if (sum (sub (div n 2) 2)) 2 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":14
+},
+"(if n 2 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":14
+},
+"(mul 2 (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":14
+},
+"(sum (mul (sub 2 n) (sub n (sum n))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":14
+},
+"(add (sum 1) (mul n (mod n 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add 2 (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add 2 (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add n (add n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add n (div (sum (sum (add 1 2))) (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add n (loop (sub i s) n 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add n (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add n (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(div n (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(if (mod n 2) n 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(if (mod n 2) n 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(if (sub 2 n) 1 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(loop (add s (div s 2)) n 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(loop (mul 2 (add s i)) n 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(loop (mul s (add i 2)) 2 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(loop (sub 1 s) n 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(mod (sum (sum 1)) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(mul 2 (sum (add n (mod n 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(mul 2 (sum (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(mul n (sub n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(mul n (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(sub 1 (mod (sum (sum (sum (sum (sum 1))))) 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(sum (add n (add n (mod n 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(sum (mul n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(sum (sum (add 1 (sum (sum (sum n))))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(sum (sum (sum (sum (add 2 (add 2 (sum 1)))))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":12
+},
+"(add (mul n n) (div n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(add 1 (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(div (sum (sum 1)) (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(div (sum n) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(if (mod n 2) (sum 1) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(if n n 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(loop (mul s s) 2 (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(mod (add n (sum (sum n))) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(mod 2 (sub 2 (sum (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(mul (sum 1) (sum (sum (sum (sum (sum 1))))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(mul 2 (mul n (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(sub 2 (if n (prod (sub 0 1)) 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(sum (if (sub n 2) 0 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(sum (sub 2 n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(sum (sub n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(sum (sum (mul (sum 1) (mod (sum 1) 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":10
+},
+"(add 1 (mul n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(div 2 (mod 1 n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(mul (sum 1) (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(mul (sum n) (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(mul n (sum (sum 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(prod (add 1 (mod 2 (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(sub (div n 2) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(sub (mod 2 n) n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(sub (mul 2 (a 1)) (a 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":9
+},
+"(add (prod 2) (sum (prod 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(add (sum 2) (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(add (sum n) (mul n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(add 1 (mul 2 (mod n (add 1 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(add n (add n (add n (sum n))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(add n (add n (sum (mul n n))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(div (prod 2) (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(div (sum (sum n)) (add 2 (sum 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(div (sum 1) (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(if n (mod 2 n) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(loop (sub 2 s) n n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(mod (sum 1) (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(mul (sum n) (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(mul 2 (add 2 (mul 2 (mod n 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(mul n (prod 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(prod (mul 2 (sub 2 n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sub (sum 2) (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sub (sum n) (div n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sub (sum n) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sub (sum n) n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sum (sub (sum (sum 2)) 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sum (sum (add 1 (sum (add n 2)))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sum (sum (sum (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(sum (sum (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":8
+},
+"(add n (sum (div 2 (sub 2 (sum n)))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":7
+},
+"(add (sum 1) (div n (mul 2 (add 2 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add (sum n) (mul 2 (add n n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add (sum n) (mul 2 (mul n n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add (sum n) (mul n (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add 1 (sum (div n 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add 1 (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add 2 (add 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add 2 (mul n n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add n (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add n (mul 2 (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add n (sum (sub (mul n n) n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add n (sum (sum 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(add n (sum (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(div (div (prod 2) 2) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(div (mul n n) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(div (sum (sum 1)) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(div (sum 2) (prod 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(if n (mul 2 (add n n)) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(if n (prod (sub 0 1)) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(if n (prod 2) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(loop (add i (mod s i)) n 0)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mod (mod n 2) n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mod (sum (div n 2)) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mod (sum n) (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mod 1 (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul (sub 2 n) (sub n (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul (sum 1) (add 1 (div n 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul (sum n) (add 2 (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul 2 (add 2 (a 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul 2 (mul 2 (mod n 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul 2 (sub (a 1) (a 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul 2 (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul n (div 2 (sum 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul n (div n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul n (loop (mul s s) 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul n (mod n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(mul n (sum (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(prod (add 1 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(prod (sub n 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(prod (sum (sub n 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sub (sum (sum n)) n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sub 2 (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sub n (sum n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sum (add 1 (div 2 (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sum (add 2 (add 2 (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sum (prod (sub 0 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sum (sub 1 (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sum (sub n (mod 2 (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":6
+},
+"(sum (add 1 (sum (sum (sum n)))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":5
+},
+"(sum (sum (add 1 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":5
+},
+"(add 1 (div n (mul 2 (add 2 2))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 1 (mod (sum (sum n)) 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 1 (mod (sum n) 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 1 (mul n (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 2 (loop (mul s s) 2 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 2 (mod (sum 1) 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 2 (mul 2 (add 2 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 2 (mul n (mul n n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add 2 (prod 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add n (mul n (mul n n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(add n (sum (div n 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(div (div (sum 1) 2) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(div (sum (div n 2)) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(div (sum n) n)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(div 1 (sum 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(div n (add 1 (add 2 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(if (sub n 2) 0 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(if n 0 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(loop (sub i s) n 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mod (sum (sum (sum 1))) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mod 2 (sum 2))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mod n (add 1 (add 2 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul 2 (mod n (add 1 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul 2 (mul (sum 2) (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul 2 (mul 2 (mul n n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul 2 (mul n (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul 2 (sum (add 1 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul n (add 2 (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul n (add n (add n n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul n (mul (sum 2) (sum 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul n (prod (sub 0 1)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(mul n (sub 2 (mod n 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(prod (sub 2 n))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sub (div (prod 2) 2) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sub (mod (sum n) (add 1 2)) 2)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sub (mul (sum 2) (sum 2)) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sub (prod 2) 1)":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sum (mul (sum 1) (mod (sum 1) 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sum (sub n 1))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sum (sum (add 2 (sum 1))))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sum (sum (prod 2)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+},
+"(sum (sum (sum n)))":{
+"made":1,
+"last":1,
+"uses":0,
+"saved":4
+}
+},
+"session":1
+}
