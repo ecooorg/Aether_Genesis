@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0029",
- "question": "Confirmation of cmp-0027 on another tuning set.",
- "change": "Challenger: one operation on a known program and at most one move, priced in steps; no network.",
- "source": "outside",
- "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "budget": 1000000000,
  "challenger": "a033f3c4e75772b336e1ff7ad474309ff066d6f5",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "change": "Challenger: one operation on a known program and at most one move, priced in steps; no network.",
+ "confirmation": null,
+ "id": "cmp-0029",
  "lab": "a3cdba73b72b962d2b8fccbb91f9cd322cc1d67f",
- "world": {
-  "pack": "4",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Confirmation of cmp-0027 on tuning-b: verdict won.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-b",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 1514,
+   "challenger_false_share": 0.0418,
+   "challenger_steps": 982835759,
+   "champion": 1446,
+   "champion_false_share": 0.0302,
+   "champion_steps": 982826719,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 1714,
+   "challenger_false_share": 0.0392,
+   "challenger_steps": 982828906,
+   "champion": 1449,
+   "champion_false_share": 0.0436,
+   "champion_steps": 982822948,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 1524,
+   "challenger_false_share": 0.0451,
+   "challenger_steps": 982833880,
+   "champion": 1446,
+   "champion_false_share": 0.0424,
+   "champion_steps": 982832050,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 1700,
+   "challenger_false_share": 0.0395,
+   "challenger_steps": 982827154,
+   "champion": 1457,
+   "champion_false_share": 0.0351,
+   "champion_steps": 982824100,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 1532,
+   "challenger_false_share": 0.0395,
+   "challenger_steps": 982830726,
+   "champion": 1435,
+   "champion_false_share": 0.035,
+   "champion_steps": 982829551,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 1705,
+   "challenger_false_share": 0.0394,
+   "challenger_steps": 982828723,
+   "champion": 1467,
+   "champion_false_share": 0.0336,
+   "champion_steps": 982819963,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 1530,
+   "challenger_false_share": 0.0426,
+   "challenger_steps": 982836662,
+   "champion": 1450,
+   "champion_false_share": 0.0333,
+   "champion_steps": 982826278,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 1699,
+   "challenger_false_share": 0.0514,
+   "challenger_steps": 982827090,
+   "champion": 1446,
+   "champion_false_share": 0.0417,
+   "champion_steps": 982820110,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 1539,
+   "challenger_false_share": 0.0441,
+   "challenger_steps": 982832068,
+   "champion": 1451,
+   "champion_false_share": 0.0372,
+   "champion_steps": 982824547,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 1712,
+   "challenger_false_share": 0.0382,
+   "challenger_steps": 982829938,
+   "champion": 1468,
+   "champion_false_share": 0.0367,
+   "champion_steps": 982824358,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Confirmation of cmp-0027 on another tuning set.",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-b",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "4"
+ }
 }
