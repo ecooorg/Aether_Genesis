@@ -4,8 +4,8 @@ Reverse's side is ``scripts/curiosity.py`` in its own copy, Genesis' side is ``h
 Genesis sees only examples, never the recipe. When several of its answers fit, it may ask for up to
 three more results on inputs it chooses. Both remember between sessions. After the session new tasks
 are solved in several ways: with the learned habits, without any, with the same habits under other
-step names (only a lead over both counts as learning), with its own questions, and with as many extra
-examples on random inputs (only a lead over these counts as asking well).
+step names (only a lead over both counts as learning), with its own questions, and with as many
+extra examples on random inputs (only a lead over these counts as asking well).
 
     python play_session.py --asker <Reverse copy> --memory <folder> --rounds 200
 
@@ -18,6 +18,7 @@ import functools
 import importlib.util
 import json
 import random
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ def load_asker(copy: Path) -> Any:
     spec = importlib.util.spec_from_file_location("curiosity", copy / "scripts" / "curiosity.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(copy / "scripts"))
     spec.loader.exec_module(module)
     return module
 
@@ -71,7 +73,7 @@ def main() -> int:
         if ok:
             solver.remember(answer)
             solved.append(recipe)
-        surprises.append((asker.learn(recipe, forecast, ok), recipe, ok))
+        surprises.append((asker.learn(recipe, forecast, ok, answer), recipe, ok))
         asked.append(recipe)
 
     memory = {
@@ -82,8 +84,10 @@ def main() -> int:
         "no_habits": Habits(ask.STEPS, ask.ENDS),
         "shuffled": shuffled(solver, ask.STEPS, ask.ENDS, random.Random(session)),
     }
-    recipes = [asker.invent()[0] for _ in range(TEST_TASKS)]
-    test = [asker.task(recipe) for recipe in recipes]
+    recipes, test = [], []
+    for _ in range(TEST_TASKS):
+        recipes.append(asker.invent()[0])
+        test.append(asker.task(recipes[-1]))
     plain = ask.Curiosity(seed=10_000 + session, grow=False)
     drawn = [plain.task(plain.invent()[0]) for _ in range(TEST_TASKS)]
 

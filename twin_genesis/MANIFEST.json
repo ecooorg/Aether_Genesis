@@ -386,9 +386,9 @@
     },
     {
       "base_sha256": null,
-      "bytes": 5330,
+      "bytes": 5426,
       "path": "scripts/play_session.py",
-      "sha256": "dd794a71c5788a06cd9478230b6a5e3c717b0c2166640525fdf2c9d71013fef6"
+      "sha256": "b892784465e739b8d5b7fcfe128e9e3dc7f6e7ade6a1b15c7a8f08f30c4c4ac8"
     },
     {
       "base_sha256": "b08d2fdcac7f97ae0e5f772672cb60240319b15d2d4e826f0805ad63d165f415",
@@ -1159,5 +1159,5 @@
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
   "source_commit": "04e007ad9cbc4979d4481591c08eed3072c8be68",
-  "total_bytes": 1533604
+  "total_bytes": 1533700
 }
