@@ -13,7 +13,7 @@ Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVEL
 The steps of every item (00.1, 00.2, ...) with their proof are in the
 [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md).
 
-- [ ] WORLD-00: foundation. Here: new folders `champion/` and `challenger/`, plain search as a baseline.
+- [x] WORLD-00: foundation. Here: new folders `champion/` and `challenger/`, plain search as a baseline.
 - [ ] WORLD-01: Solver and Explorer on real sequences. Here: Solver with memory and questions.
 - [ ] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: Dreamer: pieces and links.
 - [ ] WORLD-03: homeostat decides what to do. Here: take goals and budgets from the homeostat.
