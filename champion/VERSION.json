@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "genesis",
- "version": 2,
+ "version": 3,
  "language": "1",
  "board": "1",
- "last_comparison": "cmp-0017",
- "note": "The Dreamer turns parts that several solutions share into pieces. The Solver builds with them as with single values and claims fewer doubtful answers."
+ "last_comparison": "cmp-0027",
+ "note": "The Solver meets in the middle around its own programs (cmp-0027, cmp-0029)."
 }
