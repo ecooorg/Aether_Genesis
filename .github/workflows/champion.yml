@@ -1,0 +1,41 @@
+name: Champion checks
+
+# Lint and tests of the current and the tested version of this half. They need the world from Aether_Lab.
+on:
+  push:
+    branches: [main]
+    paths: ["champion/**", "challenger/**", "!champion/memory/**", ".github/workflows/champion.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Lab
+          path: lab
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: world
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q pytest==8.4.2 ruff==0.13.2
+      - run: ruff check --isolated --line-length 100 --select E,F,I,B,UP champion challenger
+      - name: Tests of every version present
+        run: |
+          for version in champion challenger; do
+            if [ -d "$version/tests" ]; then PYTHONPATH=lab python -m pytest -q --rootdir "$version" "$version/tests"; fi
+          done

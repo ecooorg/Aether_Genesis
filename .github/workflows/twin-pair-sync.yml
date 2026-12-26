@@ -1,10 +1,8 @@
 name: Twin pair sync
 
-# A twin lives for one week. This runs daily and does nothing until a generation is due;
-# then it rebases the twin's own changes onto the newest green parent commit.
+# A twin lives for one week; a generation rebases its own changes onto the newest green parent commit.
+# Started by hand only: the twin program closed on 2026-12-26 (Owner decision), so the daily run was removed.
 on:
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
       force:

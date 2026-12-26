@@ -1,0 +1,63 @@
+name: World record
+run-name: world-record ${{ inputs.lab_run_id }}
+
+# Takes this half's memory and journal row from a verified session of Aether_Lab. Loads no agent code.
+on:
+  workflow_dispatch:
+    inputs:
+      lab_run_id:
+        description: "Run of world-session.yml in Aether_Lab"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: world-record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 200
+          filter: blob:none
+          persist-credentials: true
+      - name: Require a successful session from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAB_RUN: ${{ inputs.lab_run_id }}
+        run: |
+          got=$(gh api "repos/ecooorg/Aether_Lab/actions/runs/$LAB_RUN" --jq '[.path, .head_branch, .conclusion] | join(" ")')
+          test "$got" = ".github/workflows/world-session.yml main success"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          repository: ecooorg/Aether_Lab
+          run-id: ${{ inputs.lab_run_id }}
+          name: sealed-session
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/sealed
+      - name: Record and publish
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 scripts/world_record.py --half genesis --sealed "$RUNNER_TEMP/sealed" | tee outcome.txt
+            echo "::notice title=record::$(cat outcome.txt)"
+            rm outcome.txt
+            git add champion/memory journal
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -qm "world: record session $(tail -n 1 journal/sessions.jsonl | python3 -c 'import json,sys; print(json.load(sys.stdin)["session"])') [skip ci]"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          echo "main kept moving; nothing was pushed" >&2
+          exit 1

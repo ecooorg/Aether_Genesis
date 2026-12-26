@@ -1,0 +1,9 @@
+{
+ "schema": "world-version@1",
+ "half": "genesis",
+ "version": 0,
+ "language": "1",
+ "board": "1",
+ "last_comparison": null,
+ "note": "Stand-ins only: the baseline."
+}
