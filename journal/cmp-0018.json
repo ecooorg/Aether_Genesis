@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0018",
+ "question": "Does the outcome of cmp-0017 hold on tuning part B?",
+ "change": "The Dreamer turns parts that several solutions share into pieces; as they make wrong programs cheap as well, fewer claims may be false by the Critic's numbers (0.3 in place of 0.5)",
+ "source": "outside",
+ "champion": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "challenger": "91948fe7abe20c957f13d934d23631dedb10528d",
+ "other_half": "d6ca61a32ee1d000b8396a8a05fa2e0a092e463d",
+ "lab": "b8128dac1f88755ab5a0ce53029020eac53b01ba",
+ "world": {
+  "pack": "1",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-b",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
