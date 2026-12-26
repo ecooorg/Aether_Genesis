@@ -10,8 +10,8 @@
    4.0
   ],
   "move:order": [
-   0.5,
-   3.0
+   0.7,
+   4.0
   ],
   "move:replace": [
    0.5,
@@ -34,12 +34,12 @@
    1.0
   ],
   "part:scripts/lab_ideas.py:_largest": [
-   0.5,
-   1.0
+   0.7,
+   2.0
   ],
   "part:scripts/lab_ideas.py:idea_programs": [
-   0.5,
-   1.0
+   0.7,
+   2.0
   ],
   "part:scripts/lab_ideas.py:run": [
    0.4,
@@ -90,8 +90,8 @@
    2.0
   ],
   "place:scripts/lab_ideas.py": [
-   0.7,
-   2.0
+   0.8999999999999999,
+   3.0
   ],
   "place:scripts/lab_programs.py": [
    0.0,
@@ -108,11 +108,6 @@
  },
  "hint": "",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "src/aether_genesis/evolution.py",
-   "what": "Generalize the validation around CandidateRecord to handle more metadata combinations while strictly covering it, ensuring the validation logic is invoked withi"
-  },
   {
    "outcome": "no measurable gain",
    "path": "scripts/lab_ideas.py",
@@ -207,9 +202,14 @@
    "outcome": "no measurable gain",
    "path": "scripts/lab_ideas.py",
    "what": "Modify idea_programs to prioritize or reorder REDUCERS so that 'largest' is evaluated first or explicitly utilized in the light of idea_programs, ensuring the n"
+  },
+  {
+   "outcome": "made a score worse",
+   "path": "scripts/lab_ideas.py",
+   "what": "Reorder REDUCERS so that 'largest' comes first, making it tried and preferred first during solving as requested by the idea."
   }
  ],
- "number": 18,
+ "number": 19,
  "outside_used": [
   "inj-fold-1",
   "inj-fold-2",
@@ -225,7 +225,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.263520094465742,
+   "energy": 0.25034408974245487,
    "id": "g1",
    "move": "combine",
    "path": "scripts/lab_submit.py",
@@ -234,7 +234,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.263520094465742,
+   "energy": 0.25034408974245487,
    "id": "g3",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -243,7 +243,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.263520094465742,
+   "energy": 0.25034408974245487,
    "id": "g5",
    "move": "replace",
    "path": "src/aether_genesis/evolution.py",
@@ -252,7 +252,7 @@
   {
    "a": "CandidateRecord",
    "b": "CandidateRecord",
-   "energy": 0.263520094465742,
+   "energy": 0.25034408974245487,
    "id": "g6",
    "move": "combine",
    "path": "src/aether_genesis/evolution.py",
@@ -261,7 +261,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.3631624131900546,
+   "energy": 0.34500429253055187,
    "id": "g13",
    "move": "replace",
    "parents": [
@@ -274,7 +274,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.2161440350650547,
+   "energy": 0.20533683331180194,
    "id": "g14",
    "move": "replace",
    "parents": [
@@ -287,7 +287,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g15",
    "move": "combine",
    "parents": [
@@ -300,7 +300,7 @@
   {
    "a": "render",
    "b": "unary",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g16",
    "move": "order",
    "path": "scripts/lab_bottom_up.py",
@@ -309,7 +309,7 @@
   {
    "a": "_collect",
    "b": "bottom_up_programs",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g17",
    "move": "add",
    "path": "scripts/lab_bottom_up.py",
@@ -318,7 +318,7 @@
   {
    "a": "chain_function",
    "b": "apply",
-   "energy": 0.21614403506505467,
+   "energy": 0.20533683331180191,
    "id": "g18",
    "move": "replace",
    "parents": [
@@ -331,7 +331,7 @@
   {
    "a": "render",
    "b": "_returns",
-   "energy": 0.32580249999999994,
+   "energy": 0.30951237499999995,
    "id": "g19",
    "move": "combine",
    "path": "scripts/lab_programs.py",
@@ -340,11 +340,11 @@
   {
    "a": "_largest",
    "b": "idea_programs",
-   "energy": 1.45,
+   "energy": 0.551,
    "id": "g20",
    "move": "order",
    "path": "scripts/lab_ideas.py",
-   "tried": 2
+   "tried": 3
   }
  ],
  "seen": [
@@ -361,6 +361,7 @@
   "place:scripts/lab_submit.py|move:replace|part:scripts/lab_submit.py:forecast|part:scripts/lab_submit.py:main",
   "place:scripts/lab_programs.py|move:combine|part:scripts/lab_programs.py:render|part:scripts/lab_programs.py:_returns",
   "place:scripts/lab_submit.py|move:combine|part:scripts/lab_submit.py:chain_function|part:scripts/lab_submit.py:bottom_up",
+  "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs",
   "place:scripts/lab_ideas.py|move:order|part:scripts/lab_ideas.py:_largest|part:scripts/lab_ideas.py:idea_programs"
  ]
 }
