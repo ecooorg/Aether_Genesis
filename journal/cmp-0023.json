@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0023",
+ "question": "Do steps shared by forecast find more matches than equal steps per goal?",
+ "change": "No simplification for goals the table already solves; the third of the rest with the highest forecast gets four times the steps of another goal",
+ "source": "outside",
+ "champion": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "challenger": "a935d4392a6ad31f5ae58aaf484acbd8ea3bf9b6",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "lab": "a0a245a681d90cee85df3dfad3c2e48c9037bbc1",
+ "world": {
+  "pack": "2",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
