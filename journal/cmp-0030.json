@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0030",
+ "question": "Do the shortest programs as further bases of the meet search add matches?",
+ "change": "The meet search also works around the 1000 shortest programs of the table",
+ "source": "outside",
+ "champion": "283a888b53e3ac9285466b77f84305fde727c363",
+ "challenger": "bf9547f3bcdbd0eae51b6bd981d20d236b9e531f",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "lab": "e12712056f616fdde43e9a1f9ebd4b83937bd93b",
+ "world": {
+  "pack": "4",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-a",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
