@@ -21,7 +21,9 @@ def entries():
         lambda n, k: k,
     ]
     return [
-        Entry(f"A{k:06d}", "practice", f"f0{k % 3 + 1}", tuple(rules[k % 4](n, k) for n in range(30)))
+        Entry(
+            f"A{k:06d}", "practice", f"f0{k % 3 + 1}", tuple(rules[k % 4](n, k) for n in range(30))
+        )
         for k in range(1, 121)
     ]
 
