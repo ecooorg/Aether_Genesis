@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from world.baseline import reverse as other
 from world.language import engine, read
+from world.language.reader import MOST_BACK
 from world.pack.load import Entry
 from world.session.halves import Doubt, load
 from world.session.run import session
@@ -67,7 +68,7 @@ def test_memory_holds_moves_and_true_solutions(taught):
     assert len(rows) == done.totals["matches"]
     terms = {entry.id: entry.terms for entry in world}
     for row in rows:
-        made = engine.evaluate(read(row["program"]), 24, terms[row["id"]][:2])
+        made = engine.evaluate(read(row["program"]), 24, terms[row["id"]][:MOST_BACK])
         assert made.values == terms[row["id"]][:24]
 
 
