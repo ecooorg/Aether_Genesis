@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0038",
+ "question": "Does solving linear rules over up to six earlier terms raise the number of matched encyclopedia sequences?",
+ "change": "The version of cmp-0036, judged by the rule on false answers of 27.12.2026, on a tuning part it has not met. Added by hand.",
+ "source": "outside",
+ "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
+ "challenger": "4cbe3eac3ce8afe6f4bd9b602392591cddc5fef0",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "lab": "723850ea35bf2d2893d52d78e47c8203ba1fa355",
+ "world": {
+  "pack": "2",
+  "language": "2",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-b",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
