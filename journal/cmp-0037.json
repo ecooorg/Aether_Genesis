@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0037",
- "question": "Does solving linear rules over up to six earlier terms raise the number of matched encyclopedia sequences when a rule must prove itself?",
- "change": "As cmp-0036, but a rule over three to six earlier terms is answered only when the shown terms leave two equations more than it has weights. Added by hand.",
- "source": "outside",
- "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
+ "budget": 1000000000,
  "challenger": "32bb0b750f8d4bc2261fd534a4c95c1941bf7739",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
+ "change": "As cmp-0036, but a rule over three to six earlier terms is answered only when the shown terms leave two equations more than it has weights. Added by hand.",
+ "confirmation": null,
+ "id": "cmp-0037",
  "lab": "a13ee5f8310caae091cde455ca2603061ee31732",
- "world": {
-  "pack": "2",
-  "language": "2",
-  "board": "1"
- },
+ "lesson": "Strict version of the longer rules (two spare equations): about 63 more matches of 2000 with either memory on tuning A; the false share of the champion memory rose 3.2 points, so it passes only by the two-right-per-wrong rule, adopted while this run was under way and before its numbers were read. Held until the full version (cmp-0038) is judged; one of the two is confirmed and promoted.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 277,
+   "challenger_false_share": 0.1829,
+   "challenger_steps": 979961175,
+   "champion": 222,
+   "champion_false_share": 0.1957,
+   "champion_steps": 979961855,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 282,
+   "challenger_false_share": 0.2231,
+   "challenger_steps": 979961507,
+   "champion": 202,
+   "champion_false_share": 0.1687,
+   "champion_steps": 979961417,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 282,
+   "challenger_false_share": 0.244,
+   "challenger_steps": 979961179,
+   "champion": 225,
+   "champion_false_share": 0.2049,
+   "champion_steps": 979962078,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 277,
+   "challenger_false_share": 0.2131,
+   "challenger_steps": 979963781,
+   "champion": 222,
+   "champion_false_share": 0.2371,
+   "champion_steps": 979961630,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 289,
+   "challenger_false_share": 0.2739,
+   "challenger_steps": 979961188,
+   "champion": 218,
+   "champion_false_share": 0.2214,
+   "champion_steps": 979961562,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 276,
+   "challenger_false_share": 0.1977,
+   "challenger_steps": 979961883,
+   "champion": 208,
+   "champion_false_share": 0.2268,
+   "champion_steps": 979961566,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 280,
+   "challenger_false_share": 0.2513,
+   "challenger_steps": 979961909,
+   "champion": 220,
+   "champion_false_share": 0.2058,
+   "champion_steps": 979961635,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 275,
+   "challenger_false_share": 0.1935,
+   "challenger_steps": 979963736,
+   "champion": 217,
+   "champion_false_share": 0.2332,
+   "champion_steps": 979962062,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 278,
+   "challenger_false_share": 0.2011,
+   "challenger_steps": 979962036,
+   "champion": 218,
+   "champion_false_share": 0.1679,
+   "champion_steps": 979962173,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 284,
+   "challenger_false_share": 0.2045,
+   "challenger_steps": 979962714,
+   "champion": 213,
+   "champion_false_share": 0.1808,
+   "champion_steps": 979961041,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does solving linear rules over up to six earlier terms raise the number of matched encyclopedia sequences when a rule must prove itself?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "2",
+  "pack": "2"
+ }
 }
