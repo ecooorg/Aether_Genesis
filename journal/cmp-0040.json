@@ -1,0 +1,32 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0040",
+ "question": "Does the gain of cmp-0037 hold on a second tuning part?",
+ "change": "Confirmation of the strict version of cmp-0037 (longer rules with two spare equations). Added by hand.",
+ "source": "outside",
+ "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
+ "challenger": "454b32eee377226dd47f586feb4d028d0c2d6766",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "lab": "8ed54e0b8838b1db286b7817202f27e92991bc91",
+ "world": {
+  "pack": "2",
+  "language": "2",
+  "board": "1"
+ },
+ "measure": "matches",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-b",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": ""
+}
