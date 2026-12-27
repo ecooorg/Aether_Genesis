@@ -26,6 +26,7 @@ MOST_PARTS = 20_000  # the best of them by the network
 MOST_CHOSEN = 1_000_000  # pairs of a part and an operation
 NET_SHARE = 0.05  # of the steps left: the network is asked only if its judging costs less
 LEFT_PER_CHOSEN = 400  # steps left for every chosen pair, so a small budget takes fewer
+CLEAN_TABLE = 200_000_000  # steps of a table without pieces, built once to judge the parts from
 KEPT = "guide-parts.json"
 UNARY = 3  # the first forms take no operand: the part itself, its sum, its product
 FORMS = len(engine.FORWARD)
@@ -108,15 +109,26 @@ class Guide:
         return math.log((seen + apart + 0.05) / total)
 
     def choose(
-        self, table: engine.Table, operands: Sequence[str], skip: int, known: set, tools: Tools
+        self,
+        table: engine.Table,
+        operands: Sequence[str],
+        skip: int,
+        known: set,
+        tools: Tools,
+        pieces: bool = False,
     ) -> tuple[engine.Pieces, list[tuple[int, int, int]]]:
         """Parts of the table and operations on them, the most promising first.
 
         ``operands`` are the small programs as text; the first ``skip`` entries of the table and
-        the rows in ``known`` take part anyway and are left out.
+        the rows in ``known`` take part anyway and are left out. The network learned from a table
+        without pieces; when ``table`` holds ``pieces``, such a table is built once for judging.
         """
         if not self._liked:
-            self._liked = self._judge(table, skip, known, tools)
+            if pieces and tools.left >= 2 * CLEAN_TABLE:
+                with tools.table(budget=CLEAN_TABLE) as clean:
+                    self._liked = self._judge(clean, skip, known, tools)
+            else:
+                self._liked = self._judge(table, skip, known, tools)
         if not self._liked or not operands:
             return engine.Pieces([], [], []), []
         pairs = [(form, 0) for form in range(UNARY)]

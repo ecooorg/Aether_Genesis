@@ -157,7 +157,9 @@ class Solver:
             operands = [write(program) for program in small.programs]
             spent = tools.spent
             known_rows = set(library.values)
-            further, chosen = self._guide.choose(table, operands, SHORT_BASES, known_rows, tools)
+            further, chosen = self._guide.choose(
+                table, operands, SHORT_BASES, known_rows, tools, pieces=bool(self._shared)
+            )
             limit = max(0, min(limit - (tools.spent - spent), tools.left))
         found = tools.meet(
             starts, library, small, budget=limit, keep=MOST_FITS, extra=further, chosen=chosen

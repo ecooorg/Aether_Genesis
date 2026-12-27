@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "genesis",
- "version": 5,
+ "version": 6,
  "language": "1",
  "board": "1",
- "last_comparison": "cmp-0032",
- "note": "The Solver's own network chooses further parts and operations for the meet search (cmp-0032, cmp-0033)."
+ "last_comparison": "cmp-0034",
+ "note": "The network judges its parts from a table without pieces (cmp-0034, cmp-0035)."
 }
