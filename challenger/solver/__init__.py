@@ -147,7 +147,7 @@ class Solver:
             return
         starts = [view.terms[:SHOWN] for view in open_views]
         short = tools.recurrences(starts, budget=int(tools.left * RULE_SHARE))
-        longer = tools.longer_recurrences(starts, budget=int(tools.left * RULE_SHARE), spare=2)
+        longer = tools.longer_recurrences(starts, budget=int(tools.left * RULE_SHARE))
         for view, first, second in zip(open_views, short, longer, strict=True):
             if first or second:
                 self._cases[view.id].fits = self._look([*first, *second], view, tools)
