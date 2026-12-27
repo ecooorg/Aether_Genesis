@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0040",
- "question": "Does the gain of cmp-0037 hold on a second tuning part?",
- "change": "Confirmation of the strict version of cmp-0037 (longer rules with two spare equations). Added by hand.",
- "source": "outside",
- "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
+ "budget": 1000000000,
  "challenger": "454b32eee377226dd47f586feb4d028d0c2d6766",
- "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
+ "change": "Confirmation of the strict version of cmp-0037 (longer rules with two spare equations). Added by hand.",
+ "confirmation": null,
+ "id": "cmp-0040",
  "lab": "8ed54e0b8838b1db286b7817202f27e92991bc91",
- "world": {
-  "pack": "2",
-  "language": "2",
-  "board": "1"
- },
+ "lesson": "Confirmation of cmp-0037 on tuning B: the strict longer rules match about 64 more of 2000 (220 to 283) with either memory, false share up 2.0 points with the champion memory and unchanged from empty memory. Promoted.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-b",
+ "other_half": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "pairs": [
+  {
+   "challenger": 279,
+   "challenger_false_share": 0.2207,
+   "challenger_steps": 979792967,
+   "champion": 219,
+   "champion_false_share": 0.2448,
+   "champion_steps": 979793487,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 282,
+   "challenger_false_share": 0.2399,
+   "challenger_steps": 979796030,
+   "champion": 212,
+   "champion_false_share": 0.1877,
+   "champion_steps": 979795305,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 286,
+   "challenger_false_share": 0.2741,
+   "challenger_steps": 979793432,
+   "champion": 225,
+   "champion_false_share": 0.2373,
+   "champion_steps": 979795157,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 286,
+   "challenger_false_share": 0.2332,
+   "challenger_steps": 979795924,
+   "champion": 224,
+   "champion_false_share": 0.268,
+   "champion_steps": 979796762,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 284,
+   "challenger_false_share": 0.309,
+   "challenger_steps": 979793361,
+   "champion": 219,
+   "champion_false_share": 0.2601,
+   "champion_steps": 979796386,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 281,
+   "challenger_false_share": 0.2216,
+   "challenger_steps": 979797841,
+   "champion": 214,
+   "champion_false_share": 0.2491,
+   "champion_steps": 979795983,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 285,
+   "challenger_false_share": 0.2692,
+   "challenger_steps": 979793913,
+   "champion": 222,
+   "champion_false_share": 0.2475,
+   "champion_steps": 979796007,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 281,
+   "challenger_false_share": 0.2151,
+   "challenger_steps": 979798062,
+   "champion": 220,
+   "champion_false_share": 0.2593,
+   "champion_steps": 979797272,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 282,
+   "challenger_false_share": 0.2399,
+   "challenger_steps": 979794759,
+   "champion": 217,
+   "champion_false_share": 0.225,
+   "champion_steps": 979795887,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 283,
+   "challenger_false_share": 0.2351,
+   "challenger_steps": 979796437,
+   "champion": 216,
+   "champion_false_share": 0.191,
+   "champion_steps": 979795641,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the gain of cmp-0037 hold on a second tuning part?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-b",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "2",
+  "pack": "2"
+ }
 }

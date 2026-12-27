@@ -3,7 +3,7 @@
  "challenger": "32bb0b750f8d4bc2261fd534a4c95c1941bf7739",
  "champion": "c8f3b3fd5001f56cffab0d62e6a3edce4271ed71",
  "change": "As cmp-0036, but a rule over three to six earlier terms is answered only when the shown terms leave two equations more than it has weights. Added by hand.",
- "confirmation": null,
+ "confirmation": "cmp-0040",
  "id": "cmp-0037",
  "lab": "a13ee5f8310caae091cde455ca2603061ee31732",
  "lesson": "Strict version of the longer rules (two spare equations): about 63 more matches of 2000 with either memory on tuning A; the false share of the champion memory rose 3.2 points, so it passes only by the two-right-per-wrong rule, adopted while this run was under way and before its numbers were read. Held until the full version (cmp-0038) is judged; one of the two is confirmed and promoted.",
