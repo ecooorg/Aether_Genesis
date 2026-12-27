@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "genesis",
- "version": 6,
- "language": "1",
+ "version": 7,
+ "language": "2",
  "board": "1",
- "last_comparison": "cmp-0034",
- "note": "The network judges its parts from a table without pieces (cmp-0034, cmp-0035)."
+ "last_comparison": "cmp-0037",
+ "note": "Solves linear rules over up to six earlier terms from the shown terms, with two spare equations (cmp-0037, cmp-0040; world language 2)."
 }

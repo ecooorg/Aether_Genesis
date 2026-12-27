@@ -36,6 +36,7 @@ OPERAND_STEPS = 3_000_000  # for the small programs that moves use
 MOST_REFUTED = 100_000
 MEET_SHARE = 0.6  # of what is left: at most this much goes to meeting around known programs
 MOST_BASES = 40_000  # library programs that take part, simplest first
+RULE_SHARE = 0.05  # of what is left, for each of the two kinds of rules over earlier terms
 SHORT_BASES = 1000  # so many of the shortest programs of the table take part as well
 BITS_PER_PART = 2.5  # information in one part of a program, roughly
 SURVIVED = 12.0  # bits of trust for a term foretold correctly
@@ -117,6 +118,7 @@ class Solver:
                 pairs = zip(programs, table.hits[k], strict=True)
                 case.pieces = {write(p): table.pieces_in(entry) for p, entry in pairs}
                 case.closeness = table.reach[k] / SHOWN
+            self._rules(views, tools)
             if "meet" not in self._without:
                 self._meet(goals, table, tools)
             self._simplify(goals, table, tools)
@@ -137,6 +139,18 @@ class Solver:
             if same is None or fit.cost < same.cost:
                 fits[fit.ahead] = fit
         return sorted(fits.values(), key=lambda fit: fit.cost)[:MOST_FITS]
+
+    def _rules(self, views: Sequence[View], tools: Tools) -> None:
+        """Linear rules over earlier terms, solved from the shown terms, for sequences the table did not reach."""
+        open_views = [view for view in views if not self._cases[view.id].fits]
+        if not open_views or "rules" in self._without:
+            return
+        starts = [view.terms[:SHOWN] for view in open_views]
+        short = tools.recurrences(starts, budget=int(tools.left * RULE_SHARE))
+        longer = tools.longer_recurrences(starts, budget=int(tools.left * RULE_SHARE), spare=2)
+        for view, first, second in zip(open_views, short, longer, strict=True):
+            if first or second:
+                self._cases[view.id].fits = self._look([*first, *second], view, tools)
 
     def _meet(self, goals: Sequence[View], table: engine.Table, tools: Tools) -> None:
         """One operation on a known program, at most one move: for goals the table did not reach."""
