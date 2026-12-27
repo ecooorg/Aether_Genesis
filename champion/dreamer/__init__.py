@@ -22,6 +22,8 @@ from world.language.reader import uses_terms
 from world.session.halves import Notes
 from world.session.tools import Tools
 
+from ..slots import Slots
+
 PRICE = 2  # what a piece costs in a search, in values
 MOST_ACTIVE = 200
 TRIAL_PLACES = 10  # of these, for pieces that rest
@@ -40,6 +42,7 @@ Meaning = tuple
 
 class Dreamer:
     def __init__(self, memory: Path | None) -> None:
+        self.slots = Slots(memory)
         stored = {}
         if memory is not None and (memory / "pieces.json").is_file():
             stored = json.loads((memory / "pieces.json").read_text(encoding="utf-8"))
@@ -59,7 +62,13 @@ class Dreamer:
         return [read(text) for text in best + tried]
 
     def _rank(self, text: str) -> tuple[int, str]:
-        return -self.pieces[text]["saved"], text
+        row = self.pieces[text]
+        inputs = {
+            "uses": row["uses"],
+            "saved": row.get("saved", 0),
+            "age": self.session - row["made"],
+        }
+        return -self.slots.number("keep_piece", inputs), text
 
     def used(self, texts: Iterable[str]) -> None:
         """Pieces with which a confirmed solution was found in this session."""

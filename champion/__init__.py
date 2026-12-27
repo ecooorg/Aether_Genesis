@@ -33,9 +33,7 @@ class Half:
     ) -> None:
         self.pieces: dict = {}
         self._solver = (
-            Plain(memory, seed, without)
-            if "solver" in without
-            else Solver(memory, seed, without)
+            Plain(memory, seed, without) if "solver" in without else Solver(memory, seed, without)
         )
 
         self._dreamer = None if {"solver", "dreamer"} & set(without) else Dreamer(memory)
@@ -60,5 +58,6 @@ class Half:
 
     def save(self, folder: Path) -> None:
         self._solver.save(folder)
+        self._solver.slots.save(folder)
         if self._dreamer is not None:
             self._dreamer.save(folder)

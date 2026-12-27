@@ -23,10 +23,10 @@ from world.pack.load import EXTRA, SHOWN
 from world.session.halves import Answer, Ask, Doubt, View
 from world.session.tools import Tools
 
+from ..slots import Slots
 from .guide import Guide
 from .moves import Moves
 
-TABLE_SHARE = 0.2
 MOST_PROGRAMS = 2_000_000
 MOST_FITS = 8
 AT_ONCE = 100  # questions between two looks of the Critic
@@ -34,9 +34,7 @@ FALSE_WANTED = 0.3  # share of claims that may be false, by the Critic's own num
 PIECE_PRICE = 2  # a piece in the shared table counts as two values
 OPERAND_STEPS = 3_000_000  # for the small programs that moves use
 MOST_REFUTED = 100_000
-MEET_SHARE = 0.6  # of what is left: at most this much goes to meeting around known programs
 MOST_BASES = 40_000  # library programs that take part, simplest first
-RULE_SHARE = 0.05  # of what is left, for each of the two kinds of rules over earlier terms
 SHORT_BASES = 1000  # so many of the shortest programs of the table take part as well
 BITS_PER_PART = 2.5  # information in one part of a program, roughly
 SURVIVED = 12.0  # bits of trust for a term foretold correctly
@@ -60,9 +58,7 @@ def doubt(case: Case) -> float:
     rows = [list(case.view.terms[:SHOWN])]
     for _ in range(2):
         rows.append([b - a for a, b in zip(rows[-1], rows[-1][1:], strict=False)])
-    explained = min(
-        sum(math.log2(1 + abs(x)) for x in row) + 4 * k for k, row in enumerate(rows)
-    )
+    explained = min(sum(math.log2(1 + abs(x)) for x in row) + 4 * k for k, row in enumerate(rows))
     return BITS_PER_PART * case.fits[0].cost - explained
 
 
@@ -74,6 +70,7 @@ class Solver:
     def __init__(
         self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
     ) -> None:
+        self.slots = Slots(memory)
         self._without = frozenset(without)
         self._rng = random.Random(f"solver:{seed}")
         habits, refuted, self.solved = {}, [], {}
@@ -83,7 +80,10 @@ class Solver:
             for line in (memory / "solutions.jsonl").read_text(encoding="utf-8").splitlines():
                 row = json.loads(line)
                 self.solved[row["id"]] = row
-        self.moves = Moves(None if "habits" in self._without else habits.get("moves"))
+        self.moves = Moves(
+            None if "habits" in self._without else habits.get("moves"),
+            lambda inputs: self.slots.number("price", inputs),
+        )
         self._looked = habits.get("looked", False)
         self._refuted = dict.fromkeys(refuted)
         self._guide = Guide(Path(__file__).parent, memory)
@@ -105,7 +105,7 @@ class Solver:
             return []
         self._looked = self._looked or bool(others)
         starts = [view.terms[:SHOWN] for view in views]
-        budget = int(tools.limit * TABLE_SHARE)
+        budget = int(tools.limit * self._share("table", tools))
         # only parts that do not depend on the sequence can enter the shared table
         self._shared = [piece for piece in self.pieces if not uses_terms(piece)]
         priced = [(piece, PIECE_PRICE) for piece in self._shared]
@@ -129,6 +129,14 @@ class Solver:
         ways = (self._answer(self._cases[view.id]) for view in others)
         return answers + [way for way in ways if way.program is not None]
 
+    def _share(self, part: str, tools: Tools) -> float:
+        """The share of one part of the budget, from its formula in thousandths."""
+        energy = 1000 * max(0, tools.left) // tools.limit
+        made = self.slots.number(
+            part, {"boredom": 0, "tension": 0, "curiosity": 0, "energy": energy}
+        )
+        return min(max(made, 0), 1000) / 1000
+
     def _look(self, programs: Sequence[Program], view: View, tools: Tools) -> list[Fit]:
         fits = {}
         for program in programs:
@@ -141,13 +149,15 @@ class Solver:
         return sorted(fits.values(), key=lambda fit: fit.cost)[:MOST_FITS]
 
     def _rules(self, views: Sequence[View], tools: Tools) -> None:
-        """Linear rules over earlier terms, solved from the shown terms, for sequences the table did not reach."""
+        """Linear rules over earlier terms, solved from the shown terms, where the table failed."""
         open_views = [view for view in views if not self._cases[view.id].fits]
         if not open_views or "rules" in self._without:
             return
         starts = [view.terms[:SHOWN] for view in open_views]
-        short = tools.recurrences(starts, budget=int(tools.left * RULE_SHARE))
-        longer = tools.longer_recurrences(starts, budget=int(tools.left * RULE_SHARE), spare=2)
+        short = tools.recurrences(starts, budget=int(tools.left * self._share("rules", tools)))
+        longer = tools.longer_recurrences(
+            starts, budget=int(tools.left * self._share("rules", tools)), spare=2
+        )
         for view, first, second in zip(open_views, short, longer, strict=True):
             if first or second:
                 self._cases[view.id].fits = self._look([*first, *second], view, tools)
@@ -159,10 +169,13 @@ class Solver:
         known += [table.program(entry) for entry in range(min(SHORT_BASES, table.count))]
         if not open_goals or not known:
             return
-        limit = int(tools.left * MEET_SHARE)
+        limit = int(tools.left * self._share("meet", tools))
         library = self._pieces(sorted(known, key=size)[:MOST_BASES], size, tools)
-        plain = [(p, price) for p, price in zip(self.moves.operands, self.moves.prices, strict=True)
-                 if not uses_terms(p)]
+        plain = [
+            (p, price)
+            for p, price in zip(self.moves.operands, self.moves.prices, strict=True)
+            if not uses_terms(p)
+        ]
         prices = dict(plain)
         small = self._pieces([p for p, _ in plain], prices.__getitem__, tools)
         starts = [view.terms[:SHOWN] for view in open_goals]
@@ -291,7 +304,12 @@ class Solver:
         for name in self._goals:
             case = self._cases[name]
             if name in wrong and len(case.asked) < EXTRA:
-                worth[name] = wrong[name] * (1 - wrong[name])
+                inputs = {
+                    "rivals": max(0, len({fit.ahead for fit in case.fits}) - 1),
+                    "questions": EXTRA - len(case.asked),
+                    "doubt": int(wrong[name] * 1_000_000),
+                }
+                worth[name] = self.slots.number("ask", inputs)
         changed = []
         for name in sorted(worth, key=lambda name: (-worth[name], name))[:AT_ONCE]:
             case, place = self._cases[name], self._place(self._cases[name])

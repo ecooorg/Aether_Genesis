@@ -65,7 +65,8 @@ class Moves:
     OF_FAMILY = 20.0  # weight of all families in the belief of one, in solutions
     SINGLES, PLANS = 700, 40_000
 
-    def __init__(self, counts: dict[str, dict[str, int]] | None = None) -> None:
+    def __init__(self, counts: dict[str, dict[str, int]] | None = None, price=None) -> None:
+        self._price = price  # the step_price slot; without it size plus one
         self.counts: defaultdict[str, Counter[str]] = defaultdict(Counter)
         for family, moves in (counts or {}).items():
             self.counts[family].update(moves)
@@ -77,7 +78,21 @@ class Moves:
 
     def prepare(self, table: engine.Table, pieces: Sequence[Program] = ()) -> None:
         self.operands = operands(table)
-        self.prices = [size(p) + 1 for p in self.operands]
+        if self._price is None:
+            self.prices = [size(p) + 1 for p in self.operands]
+        else:  # habit: solutions so far with this part; closeness is per sequence, so none here
+            habit: Counter[str] = Counter()
+            for name, count in self.counts[ALL].items():
+                habit[name.split(" ", 1)[1]] += count
+            self.prices = [
+                min(
+                    max(
+                        self._price({"habit": habit[write(p)], "size": size(p), "closeness": 0}), 0
+                    ),
+                    60,
+                )
+                for p in self.operands
+            ]
         known = set(self.operands)
         for piece in pieces:  # large, but as good as a small one
             if piece not in known:
