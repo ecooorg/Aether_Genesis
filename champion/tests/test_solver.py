@@ -159,3 +159,17 @@ def test_the_wave_finds_a_neighbour_of_a_solution(tmp_path, monkeypatch):
     assert matches == [0, 1]
     half.save(tmp_path)
     assert json.loads((tmp_path / "habits.json").read_text())["waved"] == 1
+
+
+def test_exact_rules_find_large_weights(monkeypatch):
+    terms = [1, 3]
+    while len(terms) < 15:
+        terms.append(2 * terms[-1] + 23 * terms[-2])
+    matches = []
+    for on in (False, True):
+        half = load("genesis", HERE, None, 1)
+        module = __import__(type(half._solver).__module__, fromlist=["exact"])
+        monkeypatch.setattr(module.exact, "ON", on)
+        entry = Entry("A000001", "practice", "f01", tuple(terms))
+        matches.append(play(half, [entry], goals=1).totals["matches"])
+    assert matches == [0, 1]

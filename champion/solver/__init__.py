@@ -24,7 +24,7 @@ from world.session.halves import Answer, Ask, Doubt, View
 from world.session.tools import Tools
 
 from ..slots import Slots
-from . import wave
+from . import exact, wave
 from .guide import Guide
 from .moves import Moves
 
@@ -167,6 +167,11 @@ class Solver:
         for view, first, second in zip(open_views, short, longer, strict=True):
             if first or second:
                 self._cases[view.id].fits = self._look([*first, *second], view, tools)
+        if exact.ON and "exact" not in self._without:
+            for view in open_views:
+                if not self._cases[view.id].fits:
+                    programs = exact.rules(view.terms[:SHOWN])
+                    self._cases[view.id].fits = self._look(programs, view, tools)
 
     def _meet(self, goals: Sequence[View], table: engine.Table, tools: Tools) -> None:
         """One operation on a known program, at most one move: for goals the table did not reach."""
