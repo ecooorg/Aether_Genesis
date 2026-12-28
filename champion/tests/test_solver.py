@@ -142,3 +142,20 @@ def test_doubts_of_a_critic_lead_the_questions():
     guessed = {r.view.id for r in done.results if r.answer.program and not r.answer.sure}
     assert critic.rounds >= 2 and done.totals["questions"] == 30
     assert guessed and all(int(name[1:]) % 5 == 0 for name in guessed)
+
+
+def test_the_wave_finds_a_neighbour_of_a_solution(tmp_path, monkeypatch):
+    child = "(mod (mul (mul n n) (add n 1)) (add n (add 2 (mul 2 2))))"
+    parent = child.replace("(mul 2 2)", "(mul 2 1)")
+    entry = Entry("A000002", "practice", "f01", engine.evaluate(read(child), 30).values)
+    matches = []
+    for on in (False, True):
+        half = load("genesis", HERE, None, 1)
+        module = __import__(type(half._solver).__module__, fromlist=["wave"])
+        monkeypatch.setattr(module.wave, "ON", on)
+        solution = {"id": "A000001", "program": parent, "size": 1, "cost": 4}
+        half._solver.solved = {"A000001": solution}
+        matches.append(play(half, [entry], goals=1).totals["matches"])
+    assert matches == [0, 1]
+    half.save(tmp_path)
+    assert json.loads((tmp_path / "habits.json").read_text())["waved"] == 1

@@ -24,6 +24,7 @@ from world.session.halves import Answer, Ask, Doubt, View
 from world.session.tools import Tools
 
 from ..slots import Slots
+from . import wave
 from .guide import Guide
 from .moves import Moves
 
@@ -85,6 +86,7 @@ class Solver:
             lambda inputs: self.slots.number("price", inputs),
         )
         self._looked = habits.get("looked", False)
+        self._waved = habits.get("waved", 0)  # solutions whose neighbours were tried
         self._refuted = dict.fromkeys(refuted)
         self._guide = Guide(Path(__file__).parent, memory)
         self._cases: dict[str, Case] = {}
@@ -98,10 +100,11 @@ class Solver:
     def solve(
         self, goals: Sequence[View], others: Sequence[View], ask: Ask, tools: Tools
     ) -> list[Answer]:
+        every = [view for view in [*goals, *others] if view.id not in self.solved]
         goals = [view for view in goals if view.id not in self.solved]
         others = [] if self._looked else [v for v in others if v.id not in self.solved]
         views = [*goals, *others]
-        if not views:
+        if not views and not wave.ON:
             return []
         self._looked = self._looked or bool(others)
         starts = [view.terms[:SHOWN] for view in views]
@@ -122,6 +125,9 @@ class Solver:
             if "meet" not in self._without:
                 self._meet(goals, table, tools)
             self._simplify(goals, table, tools)
+        if wave.ON and "wave" not in self._without:
+            met = {view.id for view in views}
+            others = [*others, *self._wave(every, tools, met)]
         self._goals = [view.id for view in goals]
         answers = [self._answer(self._cases[view.id]) for view in goals]
         for view in others:
@@ -194,6 +200,41 @@ class Solver:
         for view, programs in zip(open_goals, found, strict=True):
             if programs:
                 self._cases[view.id].fits = self._look(programs, view, tools)
+
+    def _wave(self, views: Sequence[View], tools: Tools, met: set[str]) -> list[View]:
+        """Neighbours of confirmed solutions not tried before, on every open sequence.
+
+        Gives back the sequences this call met for the first time and found a program for.
+        """
+        open_rows: dict[tuple[int, ...], list[View]] = {}
+        for view in views:
+            if view.id not in met or not self._cases[view.id].fits:
+                open_rows.setdefault(tuple(view.terms[:SHOWN]), []).append(view)
+        found: dict[str, list[Program]] = {}
+        stop = tools.spent + int(tools.left * wave.SHARE)
+        seen: set[str] = set()
+        for row in list(self.solved.values())[self._waved : self._waved + wave.MOST_PARENTS]:
+            if tools.spent >= stop or not open_rows:
+                break
+            self._waved += 1
+            if uses_terms(read(row["program"])):
+                continue
+            for tree in wave.neighbours(row["program"]):
+                text = write(tree)
+                if text in seen or uses_terms(tree):
+                    continue
+                seen.add(text)
+                for view in open_rows.get(tools.evaluate(tree, SHOWN).values, ()):
+                    found.setdefault(view.id, []).append(tree)
+        new = []
+        for view in (view for view in views if view.id in found):
+            fits = self._look(found[view.id], view, tools)
+            if view.id in met:
+                self._cases[view.id].fits = fits
+            elif fits:
+                self._cases[view.id] = Case(view, fits, by_the_way=True)
+                new.append(view)
+        return new
 
     def _pieces(self, programs: Sequence[Program], price, tools: Tools) -> engine.Pieces:
         """Programs that do not read earlier terms, one for every row of first values."""
@@ -355,6 +396,8 @@ class Solver:
     def save(self, folder: Path) -> None:
         self._guide.save(folder)
         habits = {"format": 1, "looked": self._looked, "moves": self.moves.state()}
+        if self._waved:
+            habits["waved"] = self._waved
         (folder / "habits.json").write_text(json.dumps(habits, sort_keys=True), encoding="utf-8")
         refuted = list(self._refuted)[-MOST_REFUTED:]
         (folder / "refuted.json").write_text(json.dumps(refuted), encoding="utf-8")
