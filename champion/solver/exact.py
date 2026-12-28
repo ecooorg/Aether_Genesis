@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 
 from world.language import Program
-from world.language.reader import check
+from world.language.reader import check, expand
 
 ON = False  # found while measuring step 03.21; switched on only after a won comparison
 ORDERS = (
@@ -89,6 +89,7 @@ def rules(terms: Sequence[int]) -> list[Program]:
             continue
         try:
             check(program)
+            expand(program, {})  # refuses a program that is too large for the world
         except ValueError:
             continue
         return [program]
