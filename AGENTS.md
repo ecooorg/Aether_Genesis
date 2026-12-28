@@ -298,7 +298,7 @@ Never raise a cap automatically, and never use GitHub's repository `size`, commi
 ## Mandatory Gemini provider policy
 
 - The only permitted Gemini API model IDs are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, in that order. Both normal and deep/strong calls use this same two-model cascade. No other model ID, legacy override, profile override, hidden fallback, or silent substitution is allowed.
-- A workflow that calls Gemini must expose all ten distinct secrets `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, set `GEMINI_REQUIRE_ALL_KEYS=true` and fail closed if any slot is absent or duplicated. No active workflow calls Gemini now.
+- A workflow that calls Gemini must expose all ten distinct secrets `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, set `GEMINI_REQUIRE_ALL_KEYS=true` and fail closed if any slot is absent or duplicated. Only `independent-ai-security-audit.yml` calls Gemini now, after a run of the rootless Docker check.
 - Key selection is a persisted round-robin cursor across workflow runs. Every attempted model/key request advances to the next configured key; the cursor is stored in the agent's private tracked state file and committed with the task receipt. A new request or workflow must never restart at slot 1 unless slot 10 was the last key used.
 - Gemini failures must preserve sanitized provider HTTP status, provider error status/reason/message, and request diagnostics while redacting all key material. Do not infer quota exhaustion from HTTP 429 alone; distinguish model/path errors, invalid request/schema, permission, quota, and transient service errors.
 - Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
