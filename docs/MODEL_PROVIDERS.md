@@ -26,7 +26,7 @@ For each key, the adapter tries the selected model cascade in order. A 401/403 a
 - `GEMINI_MAX_CALLS_PER_CYCLE` and `GEMINI_MAX_TOKENS_PER_CYCLE` can override the cumulative budgets with positive integers.
 - A new workflow run creates a new client and therefore a new budget. `reset_cycle_budget()` is available only for an explicit in-process cycle boundary.
 
-The workflows that called Gemini are retired and archived; no active workflow calls it. Fallback keys were exercised by deterministic mocked tests only.
+The research workflows that called Gemini are retired and archived. Only `independent-ai-security-audit.yml` calls it now, after a run of the rootless Docker check. Fallback keys were exercised by deterministic mocked tests only.
 
 ## Trust boundary
 
