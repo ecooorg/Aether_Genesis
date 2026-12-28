@@ -1,6 +1,6 @@
 # Meta-Learning and Strategy Experiments
 
-The M5 implementation below is a bounded, ledger-backed strategy experiment system: it retrieves outcomes, allocates budgets and compares parameter-only variants. It is not a general meta-learning policy, model-weight update or complete Learning Evolution engine. The broader target is defined in [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) and [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md).
+The M5 implementation below is a bounded, ledger-backed strategy experiment system: it retrieves outcomes, allocates budgets and compares parameter-only variants. It is not a general meta-learning policy and updates no model weights.
 
 
 ## Scope

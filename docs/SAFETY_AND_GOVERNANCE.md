@@ -1,6 +1,6 @@
 # Safety and Governance
 
-The logical roles and model-routing contracts in [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) and [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) grant no additional permissions. The immutable policy envelope, default-deny execution, exact-commit launch gates, independent security audit and second-model critique below take precedence over proposed role workflows. No model or agent may change its own trust boundary.
+No role or model route in the code grants additional permissions; whoever proposes or implements a change is never its only judge. The immutable policy envelope, default-deny execution, exact-commit launch gates, independent security audit and second-model critique below take precedence over proposed role workflows. No model or agent may change its own trust boundary.
 
 
 ## Trust boundaries

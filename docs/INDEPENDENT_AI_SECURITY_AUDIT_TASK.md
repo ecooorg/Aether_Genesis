@@ -1,6 +1,6 @@
 # Task Template: Independent AI Security Auditor
 
-**Authority:** audit procedure only. Local uncompleted execution tasks are in root `NEXT.md`; cross-project milestones are in the canonical Aether Roadmap; implementation status must be verified from current code and exact-SHA evidence. Current self-improvement requirements are in `docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` and `docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md`. This task template does not itself establish current status, GO/NO-GO or authorization.
+**Authority:** audit procedure only. Local uncompleted execution tasks are in root `NEXT.md`; cross-project milestones are in the canonical Aether Roadmap; implementation status must be verified from current code and exact-SHA evidence. This task template does not itself establish current status, GO/NO-GO or authorization.
 
 ## Role
 
@@ -22,7 +22,6 @@ Read:
 - docs/SECURITY_REVIEW_BRIEF.md
 - NEXT.md
 - https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md
-- docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md
 - src/aether_genesis/sandbox.py
 - src/aether_genesis/evidence.py
 - src/aether_genesis/holdout.py

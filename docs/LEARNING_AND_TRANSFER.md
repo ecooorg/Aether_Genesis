@@ -1,6 +1,6 @@
 # Declarative Skill Learning and Transfer
 
-The current implementation learns bounded declarative skills through the trusted interpreter and public deterministic suites described below. The broader Learning Evolution target does not authorize arbitrary generated code, protected-suite access or model-weight changes. Cross-agent or cross-task transfer follows [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md).
+The current implementation learns bounded declarative skills through the trusted interpreter and public deterministic suites described below. Nothing here authorizes arbitrary generated code, protected-suite access or model-weight changes. A lesson from another agent or task is a hypothesis until it is tested here.
 
 
 ## Scope

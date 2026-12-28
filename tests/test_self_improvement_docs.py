@@ -8,47 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
 
-def test_self_improvement_requirements_registry_is_traceable() -> None:
-    registry = json.loads((DOCS / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
-    assert registry["schema_version"] == "1.0.0"
-    requirements = registry["requirements"]
-    ids = [item["id"] for item in requirements]
-    assert len(ids) == len(set(ids))
-    assert len(requirements) >= 10
-    for item in requirements:
-        assert item["status"] == "normative"
-        assert item["rule"].strip()
-        assert item["verification"].strip()
-        expected_scope = (
-            ["genesis", "reverse"]
-            if item["id"] != "SIS-017"
-            else ["genesis", "reverse", "lab", "aether-data"]
-        )
-        assert item["applies_to"] == expected_scope
-        assert (ROOT / item["source"]).is_file()
-
-
-def test_self_improvement_documentation_map_lists_all_specifications() -> None:
-    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
-    required = (
-        "SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md",
-        "AI_MODEL_ORCHESTRATION.md",
-        "AI_AGENT_ROLES_AND_RESPONSIBILITIES.md",
-        "SELF_IMPROVEMENT_LIFECYCLE.md",
-        "CAPABILITY_EVALUATION.md",
-        "EVOLUTION_MEMORY_AND_KNOWLEDGE.md",
-        "DOCUMENTATION_COMPLIANCE.md",
-        "SELF_IMPROVEMENT_REQUIREMENTS.json",
-        "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
-        "SELF_IMPROVEMENT_SYNC.md",
-        "SELF_IMPROVEMENT_SYNC.json",
-    )
-    for name in required:
-        assert name in index
-        assert (DOCS / name).is_file()
-
-
-def test_four_repository_sync_manifest_and_matrix() -> None:
+def test_four_repository_sync_manifest() -> None:
     manifest = json.loads((DOCS / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8"))
     assert manifest["repositories"] == [
         "ecooorg/Aether_Genesis",
@@ -64,9 +24,28 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
     assert manifest["ai_only_contract"] == lock["ai_only_contract"]
     for relative, digest in lock["files"].items():
         assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
-    matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
-    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
-    assert "Aether-data" in matrix and "| Lab |" in matrix
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    for path in manifest["shared_files"]:
+        assert (ROOT / path).is_file()
+        assert Path(path).name in index
+
+
+def test_the_retired_suite_of_general_rules_does_not_return() -> None:
+    """Owner decision 2026-12-28: archived in Aether-data."""
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    for name in (
+        "SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md",
+        "SELF_IMPROVEMENT_LIFECYCLE.md",
+        "SELF_IMPROVEMENT_REQUIREMENTS.json",
+        "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
+        "AI_MODEL_ORCHESTRATION.md",
+        "AI_AGENT_ROLES_AND_RESPONSIBILITIES.md",
+        "CAPABILITY_EVALUATION.md",
+        "EVOLUTION_MEMORY_AND_KNOWLEDGE.md",
+        "DOCUMENTATION_COMPLIANCE.md",
+    ):
+        assert not (DOCS / name).exists(), name
+        assert name not in index, name
 
 
 def test_aether_data_source_ceiling_matches_owner_authorization() -> None:
