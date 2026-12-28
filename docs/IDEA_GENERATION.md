@@ -1,6 +1,6 @@
 # Idea generation in Genesis
 
-What Genesis itself invents and tries on the shared Aether_Lab tasks, what is known about it, and what is still only a design. Reverse uses a different principle (surprise and questions about itself); do not merge the two.
+What the original Genesis invented and tried on the shared Aether_Lab tasks, what is known about it, and what is still only a design. Reverse uses a different principle (surprise and questions about itself); do not merge the two.
 
 ## Principle
 
@@ -8,9 +8,9 @@ The Owner asked for an idea generator built on principles completely different f
 
 ## What runs
 
-**Nothing runs on a schedule since 2026-12-25** (Owner decision): the hourly Lab submissions described below are retired. The generator code stays; its place in the [twin experiment](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md) is not built yet.
+**Nothing of this runs since 2026-12-25** (Owner decision). The code belongs to the frozen original and stays as a store of ready parts; the tense below is that of the time when it ran. The present agent searches differently: [architecture](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
 
-`scripts/lab_submit.py` submits hourly and divides its attempts between four strategies (`AdaptiveBudgetAllocator`, cost-normalized UCB over Lab outcomes):
+`scripts/lab_submit.py` submitted hourly and divided its attempts between four strategies (`AdaptiveBudgetAllocator`, cost-normalized UCB over Lab outcomes):
 
 | Strategy | What it tries | Code |
 |---|---|---|
@@ -19,7 +19,7 @@ The Owner asked for an idea generator built on principles completely different f
 | `program-schema-search` | hand-written program templates, and ideas from parts: a selector (which items) crossed with a reducer (what to do with them) | `scripts/lab_programs.py`, `scripts/lab_ideas.py` |
 | `bottom-up-search` | small general operations combined into larger programs; programs that behave alike on probe inputs are kept once | `scripts/lab_bottom_up.py` |
 
-A program is ranked by how many of the constants stated in the task it uses, and only one program per behavior is kept. A program must obey the Lab's published syntax rules, reproduce the public examples and keep the declared properties. Generated source is never executed; every program has an equivalent trusted callable. `solve(task)` is the entry point of the Lab's evolution exam.
+A program is ranked by how many of the constants stated in the task it uses, and only one program per behavior is kept. A program must obey the Lab's published syntax rules, reproduce the public examples and keep the declared properties. Generated source is never executed; every program has an equivalent trusted callable. `solve(task)` was the entry point of the Lab's former exam.
 
 ## What the results do and do not show
 
@@ -36,6 +36,8 @@ Do not repeat these without a new reason.
 - **Learned word cues** from task descriptions overfitted.
 
 ## Designed, not built
+
+Superseded on 2026-12-26 by the agent development strategy; kept as ideas.
 
 The Owner chose these building blocks on 2026-12-24: what Genesis already has, widening of options, joint novelty, sleep and evolving heuristics, a model of the agent's own world, and new task features invented from persistent errors. The details below are the assistant's design. Each step goes on only if the previous one shows something.
 

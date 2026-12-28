@@ -90,7 +90,7 @@ The deterministic evaluator is implemented in `scripts/evaluate_stage_b_gate.py`
 
 This is intentional fail-closed behavior. No agent may override a NO-GO decision or expand the policy envelope. It does not prevent continued development, static analysis, benign tests or bounded research planning. It prevents Stage B activation and arbitrary candidate-code execution.
 
-**One exception (Owner decision, 2026-12-24).** Twin candidates may be executed for evaluation only in Aether_Lab's `siie-behavior-evaluate.yml`, in disposable containers without network, secrets or write access. That is not Stage B: it opens no execution in this repository, touches no live agent, is no evidence for this gate, and leaves the decision NO-GO.
+**Champions, challengers and prototypes** of the united agent run only in the isolated jobs of Aether_Lab. That is not Stage B: it opens no execution in this repository, touches no live agent, is no evidence for this gate, and leaves the decision NO-GO.
 
 ## Output
 
@@ -111,6 +111,6 @@ The independent AI security audit workflow invokes the script, uploads the outpu
 
 The current repository contains independent security-audit, adversarial, recovery, holdout, evaluator, rootless-runtime and source-size-guard workflows. The independent security-audit workflow invokes `scripts/evaluate_stage_b_gate.py` and attests the decision artifact. It may fail before evaluation if required prerequisite runs or evidence cannot be resolved.
 
-There is no `.github/workflows/stage-b-shadow.yml` in the current repository. The active `.github/workflows/development-evolution.yml` is the Stage A development-evolution runner; it is not Stage B shadow evolution and does not authorize model-generated candidate execution. Historical descriptions of the removed Stage B shadow workflow and dated producer status are archived in private `ecooorg/Aether-data` and are not current operating instructions.
+No workflow for Stage A or Stage B evolution exists in this repository; the former ones are retired. Their descriptions and last versions are archived in private `ecooorg/Aether-data` and are not current operating instructions.
 
 The gate remains fail-closed. Missing, unverified or mismatched evidence produces NO-GO. No documentation, historical report or agent may override that result.

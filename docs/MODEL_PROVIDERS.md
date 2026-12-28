@@ -1,6 +1,6 @@
 # Model Provider Configuration
 
-This document remains the operational source of truth for the currently implemented Gemini adapter, model cascades, key slots and budgets. The target L0–L3 task-routing contract is defined in [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md). No multi-provider router or additional provider access is implied; use only configured adapters until a separately tested implementation is delivered.
+This document remains the operational source of truth for the currently implemented Gemini adapter, model cascades, key slots and budgets. The target MR0–MR3 task-routing contract is defined in [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md). No multi-provider router or additional provider access is implied; use only configured adapters until a separately tested implementation is delivered.
 
 
 ## Gemini credential carousel
@@ -26,8 +26,8 @@ For each key, the adapter tries the selected model cascade in order. A 401/403 a
 - `GEMINI_MAX_CALLS_PER_CYCLE` and `GEMINI_MAX_TOKENS_PER_CYCLE` can override the cumulative budgets with positive integers.
 - A new workflow run creates a new client and therefore a new budget. `reset_cycle_budget()` is available only for an explicit in-process cycle boundary.
 
-The Gemini workflow runs on a 12-hour schedule, relevant source changes and manual dispatch. It retains proposal and failure evidence for 30 days. A successful live run confirms only the key/model slot used in that run; fallback keys are exercised by deterministic mocked tests and are not presumed live-validated unless a real fallback occurs.
+The workflows that called Gemini are retired and archived; no active workflow calls it. Fallback keys were exercised by deterministic mocked tests only.
 
 ## Trust boundary
 
-Gemini output is untrusted research text. The workflow scores, validates and deduplicates proposals; it does not apply model-generated patches, execute generated source, or write to `main`. Model calls are an optional research aid and are not required for offline core tests or Stage A.
+Gemini output is untrusted research text. The code scores, validates and deduplicates proposals; it does not apply model-generated patches, execute generated source, or write to `main`. Model calls are an optional research aid and are not required for offline core tests or Stage A.

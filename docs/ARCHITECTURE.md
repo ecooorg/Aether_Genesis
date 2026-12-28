@@ -1,4 +1,6 @@
-# Aether Genesis — Architecture
+# Aether Genesis — Architecture of the original
+
+This is the frozen original in `src/aether_genesis/`. The new half of the agent is described in the [architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
 
 Architecture decisions that change these boundaries require an evidence-backed decision record.
 
@@ -42,7 +44,7 @@ Archiving and promotion are separate operations.
 
 PROPOSED → GENERATED → SANDBOXED → EVALUATED → ARCHIVED or REJECTED.
 
-ARCHIVED → PROMOTION_REVIEW → CANARY → HUMAN_APPROVED_DEPLOYMENT.
+ARCHIVED → PROMOTION_REVIEW → CANARY → OWNER_AUTHORIZED_DEPLOYMENT.
 
 Candidates cannot skip states. Failed, timed-out or incomplete evaluations are never successes.
 

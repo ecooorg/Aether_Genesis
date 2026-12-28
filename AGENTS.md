@@ -154,17 +154,13 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Genesis implementation status local.
 
-### Current program (Owner decision, 2026-12-26)
+### Current program (Owner decisions, 2026-12-26 and 2026-12-28)
 
-The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks how something is done and what it teaches: Solver and Dreamer. The strategy overrides any older passage below. The preparatory stage with twin copies is closed: its copies, tools, workflows and old exam left the active repositories on 2026-12-26 and are kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+The only active program is the [agent development strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks how something is done and what it teaches: Solver and Dreamer. Since 2026-12-28 development of the champion is paused: it is the yardstick, and its code and memory stay as they are. New concepts compete as prototypes in the [tournament](https://github.com/ecooorg/Aether_Lab/blob/main/tournament/README.md) of Aether_Lab. What is under way and next is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); read it before planning any work. The strategy overrides any older passage below. The preparatory stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
-## Shared competitive objective
+## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
 
-**What is being researched (Owner decision, 2026-12-24).** The subject is motivation, initiative and pseudo-consciousness arising inside the agents: an agent that notices, asks and proposes by itself, an idea generator. Self-improvement is the way to test and develop this: an idea counts when it survives independent evaluation and makes the agent better. The project does not create or train a self-improving language model, and the agents do not compete with external models. Agents propose; external models may implement what they propose. Only functional signs are claimed (choices of the agent's own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an external model or an assistant is labelled as such and is not credited to the agent.
-
-**Two idea generators on different principles (Owner decision, 2026-12-24).** Both agents generate ideas, by mechanisms built on different principles, and both are strengthened at the same time so that the competition stays fair; the added components need not be the same. How it is done today: Reverse forecasts its own results, is surprised when it is wrong and asks about itself (`docs/AETHER_ARCHITECTURE.md` in Aether_Reverse); Genesis combines parts into ideas, tries them and selects (`docs/IDEA_GENERATION.md` in Aether_Genesis).
-
-Aether_Genesis and Aether_Reverse are independent, competing research platforms with the same strategic objective: develop increasingly capable mechanisms for AI-system self-improvement. They began from different architectural foundations and must retain independent designs, evolutionary algorithms, internal strategies and implementation choices. Neither platform is a production counterpart, predecessor, read-only reference or subordinate implementation of the other. Reverse's additional program/code-analysis capabilities are properties of its architectural foundation; they do not define a different strategic mission. Competition exists to preserve meaningful choice, challenge conservative convergence and discover both better implementations and genuinely new mechanisms. Aether_Lab evaluates both under comparable, neutral conditions; it does not prescribe or unify their internal mechanisms. Strong results may inform the wider Aether ecosystem only through evidence-backed, explicitly governed adoption. A result winning one comparison does not terminate the other platform's independent development.
+The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means right answers on sequences it has never seen, with false answers counted. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
 
 ### Project notes on Core C2 and C3
 
@@ -172,20 +168,17 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 - C3 in Aether Genesis: workflows run on push for checks. `world-record.yml` takes the memory of a verified session from Aether_Lab; the scheduler of the Control Center starts it.
 - The Shared Core is checked by `.github/scripts/agents-core-check.mjs` in `ci.yml`. Do not edit the text between the Shared Core markers without the Owner's approval. `scripts/security_gate.py` also requires the phrases "independent AI security audit", "second-model critique" and "automated launch gate" in this file or in `docs/SAFETY_AND_GOVERNANCE.md`.
 
-### Mission and operating model
+### Related repositories
 
-Aether Genesis is one of two independent research platforms competing to develop better mechanisms for AI-system self-improvement. Genesis pursues this shared objective from its own architectural foundation and must preserve its independent evolutionary mechanism, research strategy, implementation and evidence lineage. Its research loop is observe → identify a capability gap → formulate falsifiable goals → propose experiments → execute only within authorized isolated boundaries → independently evaluate → retain or reject evidence-backed results.
+- `ecooorg/Aether_Reverse` holds the other half of the agent. The halves share nothing but the board and its message format, so either can be replaced alone.
+- `ecooorg/Aether_Lab` is the world and the judge.
+- `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab` are archived; their material is used only as pinned historical sources.
 
-Related repositories:
-- `ecooorg/Aether_Reverse` is Genesis's independent research competitor, not a production counterpart, predecessor or read-only reference. Both platforms pursue the same self-improvement objective from different architectural foundations. Reverse also provides additional program/code-analysis capabilities; this does not give it a different strategic mission.
-- `ecooorg/Aether_Lab` is the neutral proving ground and evaluator shared by Genesis and Reverse. It applies comparable external criteria but does not dictate, merge or standardize their internal mechanisms.
-- `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab` are archived. Their material is used only as pinned historical sources (for example the ACE curriculum import from an immutable `Cognitive_Lab` commit).
-
-Genesis must remain independently buildable and must not acquire runtime dependencies on the other research platform or Lab by assumption. Cross-repository work is permitted only within the Owner-authorized scope of the current task.
+Genesis must remain independently buildable and must not acquire runtime dependencies on the other repositories by assumption. Cross-repository work is permitted only within the Owner-authorized scope of the current task.
 
 ### Aether_Lab
 
-Aether_Lab is the world and the judge of the new agent (`world/` there). Stage B shadow execution is disabled and the current gate state is NO-GO: live agents are not changed. Submissions to Lab research rounds are retired.
+Aether_Lab is the world and the judge of the new agent (`world/` there). Stage B shadow execution is disabled and the current gate state is NO-GO: live agents are not changed. The research rounds are retired. The tournament of prototypes runs there and touches nothing here.
 
 ### First steps
 
@@ -238,16 +231,12 @@ Run the narrowest relevant test first, then the full checks above for changes af
 - Do not start an untrusted evolution batch until every applicable P0–P6 exit criterion has objective evidence, an independent AI security audit and a second-model critique are complete, and the automated launch gate records GO for the exact commit and worker image. No model may approve its own implementation; development authorization is not authorization to execute arbitrary candidate code.
 - The owner's standing authorization for autonomous repository development does not waive security gates, authorize hostile-code execution, or permit production promotion.
 
-### P0–P6 execution discipline
+### Execution discipline
 
-The Owner authorizes AI-only development through chat instructions. Continue authorized, executable tasks without per-task confirmation; never infer permission to execute candidate code or promote a release from a plan document.
-
-1. Work from the next applicable item in the current Owner-approved scope and verified code dependencies. Do not rely on the removed or missing `docs/PRE_EVOLUTION_PLAN.md`.
-2. Implement, test, document and record evidence for each task. Continue independent work while another check or external task is pending.
-3. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
-4. If a task needs unavailable infrastructure, credentials or a separate-model audit, record it as externally blocked with exact evidence and the automated prerequisite. Do not substitute human review. Continue every other unblocked task; do not mark the gate complete.
-5. Do not stop after a commit, release, successful subtask or progress update while authorized work remains. Stop only when the authorized scope is verified or all remaining work is genuinely blocked by external prerequisites or a platform/tool limit.
-6. Keep only root `NEXT.md` execution checkboxes synchronized with observed work and exact-SHA evidence. Do not create or maintain a local roadmap, capability/status ledger or second task list. A unit test of a policy builder is not proof of real host isolation.
+1. Work only on what the development plan names as under way or next; the pause of the champion covers `champion/`, `challenger/` and `journal/`.
+2. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
+3. If a task needs unavailable infrastructure or credentials, record it as externally blocked with exact evidence and go on with independent work.
+4. Root `NEXT.md` is the only local task list. A unit test of a policy builder is not proof of real host isolation.
 
 ### Git and release workflow
 
@@ -273,6 +262,8 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 
 ### Focused references
 
+They describe the frozen original; the new half is described in the [architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
+
 - Architecture and trust zones: `docs/ARCHITECTURE.md`
 - Threats and residual risks: `docs/THREAT_MODEL.md`
 - Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
@@ -282,8 +273,7 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 - Declarative skill learning, refinement and transfer limits: `docs/LEARNING_AND_TRANSFER.md`
 - Strategy comparison, meta-learning and adaptive-budget limits: `docs/META_LEARNING.md`
 - Gemini ten-key rotation, model cascades and API budgets: `docs/MODEL_PROVIDERS.md`
-- Locale and repository conventions: `docs/PROJECT_PROFILE.md`
-- Version automation: `docs/RELEASE_PROCESS.md`
+- Versions: root `VERSION` and the [versioning standard](https://github.com/ecooorg/Aether/blob/main/VERSIONING_STANDARD.md)
 
 ## Recommended connectors — Aether_Genesis
 
@@ -308,10 +298,6 @@ confirmed comparison, or as a change that is shown to alter no result. Both are 
 **Source-payload ceilings.** Run `python scripts/size_limits.py` before a commit that adds data. Working-tree files without Git internals must
 stay at or below 20 MiB, the Aether-data default-branch tree at or below 500 MiB. Missing, truncated or stale evidence fails closed.
 Never raise a cap automatically, and never use GitHub's repository `size`, commit count or history size as a proxy.
-
-## Strategic evolution injections
-
-- The intake of injection packages ended with the twin copies. [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md) describes it as history. New outside mechanisms are built as challengers.
 
 ## Mandatory Gemini provider policy
 
