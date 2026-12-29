@@ -280,18 +280,19 @@ Connectors the AI assistant should have enabled for this project:
 - **github**: commit directly to main (rule 0), read workflow runs and files
 - **Cloudflare**: Workers and cron schedules used by the Aether projects: deployments and logs
 
-## The original and the new half
+## The original and the half of the champion
 
-**What works and what is frozen.** The new half lives in `champion/`, `challenger/` and `journal/`; everything else, above all
+**Everything here is frozen.** `champion/`, `challenger/` and `journal/` hold half of the champion of the closed line of number sequences; everything else, above all
 `src/aether_genesis/`, is the frozen original of the earlier agent: a store of ready parts that is read, tested and kept working,
 but not developed. Nothing is moved into the original without a separate Owner decision.
 
 **Self-evolution stays off.** `evolution_enabled: false` and `test_evolution_enabled: false` remain; Stage B stays NO-GO. A result of
-the new half is no evidence that the original may evolve by itself.
+the champion is no evidence that the original may evolve by itself.
 
 **Where versions run.** Code of a champion or challenger runs only in the jobs of Aether_Lab without secrets and network
-(`world-session.yml`, `world-compare.yml`) and in the tests of `champion.yml`. A challenger enters `champion/` only by a promised, won and
-confirmed comparison, or as a change that is shown to alter no result. Both are recorded in `journal/`.
+(`world-session.yml`, `world-compare.yml`) and in the tests of `champion.yml`. No challenger is started any
+more; code and memory of the champion change only by a promised, won and
+confirmed comparison, recorded in `journal/`.
 
 **Source-payload ceilings.** Run `python scripts/size_limits.py` before a commit that adds data. Working-tree files without Git internals must
 stay at or below 20 MiB, the Aether-data default-branch tree at or below 500 MiB. Missing, truncated or stale evidence fails closed.
