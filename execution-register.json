@@ -3,10 +3,10 @@
   "title": "Aether Ecosystem Execution Register",
   "canonicalRepository": "ecooorg/Aether",
   "canonicalPath": "AETHER_EXECUTION_REGISTER.json",
-  "canonicalRevision": "322638871f218dcd33de5f31df57548505f5f521",
+  "canonicalRevision": "6d39acc380945dd34c7c8b99c26d768d4103735a",
   "viewRepository": "ecooorg/Aether_Genesis",
   "viewScope": "project-and-shared",
-  "snapshotDate": "2026-12-26",
+  "snapshotDate": "2026-12-29",
   "statuses": {
     "queued": "Queued",
     "in_progress": "In progress",
@@ -23,12 +23,12 @@
     "Aether-data": "Private operational data and archive"
   },
   "counts": {
-    "queued": 4,
-    "in_progress": 1,
+    "queued": 0,
+    "in_progress": 0,
     "blocked": 0,
     "review_required": 0,
     "completed": 6,
-    "retired": 36,
+    "retired": 41,
     "total": 47
   },
   "items": [
@@ -1422,13 +1422,13 @@
         "Aether_Lab"
       ],
       "task": "Homeostat decides what to do; every drive compared with and without.",
-      "status": "in_progress",
+      "status": "retired",
       "depends_on": [
         "WORLD-02"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T11:30:00Z",
-      "updated_by": "owner-instruction-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1452,13 +1452,13 @@
         "Aether_Lab"
       ],
       "task": "Seven days alone, then the switch-off test.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-03"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1482,13 +1482,13 @@
         "Aether_Lab"
       ],
       "task": "The agent proposes its own challengers.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-04"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1512,13 +1512,13 @@
         "Aether_Lab"
       ],
       "task": "Second world: small open-source functions with tests.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-04"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1542,13 +1542,13 @@
         "Aether_Lab"
       ],
       "task": "Owner decision: the new Aether in place of the frozen originals.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-05"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
