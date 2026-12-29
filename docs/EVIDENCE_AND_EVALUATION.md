@@ -1,6 +1,6 @@
 # Evidence and Evaluation Foundation
 
-The evaluator and evidence ledger below remain authoritative for the candidate-evaluation behavior they implement. They do not by themselves establish that Genesis has improved its general reasoning or research capability. The united agent is measured by the [Evaluation protocol](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md). An LLM critique does not replace this evaluator contract.
+The evaluator and evidence ledger below remain authoritative for the candidate-evaluation behavior they implement. They do not by themselves establish that Genesis has improved its general reasoning or research capability. The agent of the project is measured by the seven [goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md). An LLM critique does not replace this evaluator contract.
 
 
 ## Evidence ledger

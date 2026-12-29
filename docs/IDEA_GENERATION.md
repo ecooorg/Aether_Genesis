@@ -8,7 +8,7 @@ The Owner asked for an idea generator built on principles completely different f
 
 ## What runs
 
-**Nothing of this runs since 2026-12-25** (Owner decision). The code belongs to the frozen original and stays as a store of ready parts; the tense below is that of the time when it ran. The present agent searches differently: [architecture](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
+**Nothing of this runs since 2026-12-25** (Owner decision). The code belongs to the frozen original and stays as a store of ready parts; the tense below is that of the time when it ran. The present agent is built differently: [architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md).
 
 `scripts/lab_submit.py` submitted hourly and divided its attempts between four strategies (`AdaptiveBudgetAllocator`, cost-normalized UCB over Lab outcomes):
 

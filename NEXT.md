@@ -1,26 +1,11 @@
-# Aether Genesis — work queue
+# Aether Genesis — where the work is written down
 
-Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-GOALS`) and
-[execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json). Older packages are in `ecooorg/Aether-data`
-under `archive/superseded-docs/`.
+Tasks and their state have one source for all repositories, [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); the stages and their order are in the
+[development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md). This file keeps no list of its own.
 
-## Main work
+## Work
 
-None here. The main work is the seven [goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), done in Aether_Lab by the
-[development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md). This repository is frozen: it is only kept working.
-
-## Agent development strategy
-
-Closed on 2026-12-29 (program of number sequences); nothing of it is restarted. Every step is closed, by its result or by the Owner's decision:
-
-- [x] WORLD-00: finished.
-- [x] WORLD-01: finished.
-- [x] WORLD-02: finished.
-- [x] WORLD-03: ended with the tournament.
-- [x] WORLD-04: closed without a start, replaced by GOALS-01.
-- [x] WORLD-05: closed without a start, replaced by GOALS-04 and GOALS-05.
-- [x] WORLD-06: closed without a start, replaced by GOALS-06.
-- [x] WORLD-07: closed without a start, replaced by GOALS-07.
+None is planned here: the repository is frozen and only kept working. The main work is done in Aether_Lab.
 
 ## Gates that stay
 

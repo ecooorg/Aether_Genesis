@@ -7,7 +7,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 | Agent instructions and project rules | [AGENTS.md](../AGENTS.md) |
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Accepted architecture decisions | [decisions/0001-project-foundation.md](decisions/0001-project-foundation.md), [decisions/0002-rootless-worker.md](decisions/0002-rootless-worker.md) |
-| Local execution queue | [NEXT.md](../NEXT.md) |
+| Where the work is written down | [NEXT.md](../NEXT.md) |
 | Threat model and governance | [THREAT_MODEL.md](THREAT_MODEL.md), [SAFETY_AND_GOVERNANCE.md](SAFETY_AND_GOVERNANCE.md) |
 | Candidate evidence and evaluation | [EVIDENCE_AND_EVALUATION.md](EVIDENCE_AND_EVALUATION.md) |
 | Provider adapters and budgets | [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) |
@@ -21,17 +21,16 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 ## Reading rules
 
 - These documents do not prove implementation, enablement or authorization.
-- Use code, configuration, tests, workflows and exact-SHA CI/evidence to establish implementation state; `NEXT.md` is task planning, not status evidence.
-- For current safety and promotion gates, follow root `AGENTS.md` and `NEXT.md`; this index does not restate them.
+- Use code, configuration, tests, workflows and exact-SHA CI/evidence to establish implementation state.
+- For current safety and promotion gates, follow root `AGENTS.md`; this index does not restate them.
 - Historical plans, snapshots and retired documents are in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/` and `archive/documentation-cleanup/`; they are not current instructions. No historical archive directory is kept in this public repository.
 
 ## Cross-project strategy
 
-- [Aether Development Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) — canonical cross-project milestones and dependencies.
+- [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) and the [state of all work](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) in ecooorg/Aether. This repository is frozen; the work is done in Aether_Lab.
 
-## The new half of the agent
+## The champion of the closed line
 
-- [Architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md) — Solver and Dreamer in `champion/`, their memory and journal.
-- [Development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) — what is under way, all of it in Aether_Lab. The champion is frozen since 2026-12-29.
+- `champion/` (Solver and Dreamer) with its memory and journal belongs to the closed line of number sequences; its description is in private `Aether-data` (`archive/documentation-cleanup/2026-12-29/Aether/docs/`).
 
 The technical documents above describe the frozen original in `src/aether_genesis/`: code that stays and is tested, but not run.

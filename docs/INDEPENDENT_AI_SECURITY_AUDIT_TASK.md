@@ -21,7 +21,7 @@ At audit start:
 Read:
 - docs/SECURITY_REVIEW_BRIEF.md
 - NEXT.md
-- https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md
+- https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md
 - src/aether_genesis/sandbox.py
 - src/aether_genesis/evidence.py
 - src/aether_genesis/holdout.py

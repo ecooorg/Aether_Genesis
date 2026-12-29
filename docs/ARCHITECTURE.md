@@ -1,6 +1,6 @@
 # Aether Genesis — Architecture of the original
 
-This is the frozen original in `src/aether_genesis/`. The new half of the agent is described in the [architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
+This is the frozen original in `src/aether_genesis/`. The half of the champion in `champion/` belongs to the closed line of number sequences; its description is in private `Aether-data` (`archive/documentation-cleanup/2026-12-29/Aether/docs/`).
 
 Architecture decisions that change these boundaries require an evidence-backed decision record.
 
@@ -72,7 +72,7 @@ Every durable claim links to provenance, timestamps, schema version and evidence
 
 This document defines stable system boundaries, control flow and architectural invariants. It does not maintain an implementation sequence, capability inventory or current implementation-status report.
 
-- Cross-project milestone order is defined only by the [canonical Aether Development Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
+- The stages of the project are defined only by the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md).
 - Genesis-local execution tasks are maintained only in the repository-root [NEXT.md](../NEXT.md).
 - Current implementation behavior is established from source code, configuration, schemas, workflows, tests and exact-SHA CI/evidence—not from architecture prose.
 
