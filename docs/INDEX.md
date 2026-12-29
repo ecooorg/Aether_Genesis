@@ -32,6 +32,6 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 ## The new half of the agent
 
 - [Architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md) — Solver and Dreamer in `champion/`, their memory and journal.
-- [Development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) — what is under way. The champion is paused since 2026-12-28.
+- [Development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) — what is under way, all of it in Aether_Lab. The champion is frozen since 2026-12-29.
 
 The technical documents above describe the frozen original in `src/aether_genesis/`: code that stays and is tested, but not run.

@@ -1,27 +1,26 @@
 # Aether Genesis — work queue
 
-Owner decisions of 2026-12-26 and 2026-12-28: the only active program is the agent development strategy,
-[AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Development of the
-champion is paused; new concepts compete in the
-[tournament](https://github.com/ecooorg/Aether_Lab/blob/main/tournament/README.md) of Aether_Lab. Older packages are in
-`ecooorg/Aether-data` under `archive/superseded-docs/`.
+Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-GOALS`) and
+[execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json). Older packages are in `ecooorg/Aether-data`
+under `archive/superseded-docs/`.
 
-Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-WORLD`) and
-[execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json).
+## Main work
+
+None here. The main work is the seven [goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), done in Aether_Lab by the
+[development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md). This repository is frozen: it is only kept working.
 
 ## Agent development strategy
 
-What is under way and next is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), what was
-finished in the [results](https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md).
+Closed on 2026-12-29 (program of number sequences); nothing of it is restarted. Every step is closed, by its result or by the Owner's decision:
 
-- [x] WORLD-00: foundation. Here: new folders `champion/` and `challenger/`, plain search as a baseline.
-- [x] WORLD-01: Solver and Explorer on real sequences. Here: Solver with memory and questions.
-- [x] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: Dreamer: pieces that can rest, links checked by the world, own tasks.
-- [ ] WORLD-03: a source of growth. Parts proven in the tournament enter through `challenger/`, one at a time (Owner, 2026-12-29). Here: the accepted champion stays as it is until a challenger wins and is confirmed.
-- [ ] WORLD-04: seven days alone and the switch-off test. Here: no manual repair for a week.
-- [ ] WORLD-05: challengers proposed by the agent itself. Here: change its own skills, then its own mechanisms.
-- [ ] WORLD-06: second world: small open-source functions with tests.
-- [ ] WORLD-07: Owner decision on the frozen originals.
+- [x] WORLD-00: finished.
+- [x] WORLD-01: finished.
+- [x] WORLD-02: finished.
+- [x] WORLD-03: ended with the tournament.
+- [x] WORLD-04: closed without a start, replaced by GOALS-01.
+- [x] WORLD-05: closed without a start, replaced by GOALS-04 and GOALS-05.
+- [x] WORLD-06: closed without a start, replaced by GOALS-06.
+- [x] WORLD-07: closed without a start, replaced by GOALS-07.
 
 ## Gates that stay
 
