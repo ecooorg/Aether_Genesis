@@ -1,6 +1,6 @@
 # Task Template: Independent AI Security Auditor
 
-**Authority:** audit procedure only. Local uncompleted execution tasks are in root `NEXT.md`; cross-project milestones are in the canonical Aether Roadmap; implementation status must be verified from current code and exact-SHA evidence. This task template does not itself establish current status, GO/NO-GO or authorization.
+**Authority:** audit procedure only. Tasks are in `AETHER_PROGRESS.json` of ecooorg/Aether (root `NEXT.md` points there), stages in its development plan; implementation status must be verified from current code and exact-SHA evidence. This task template does not itself establish current status, GO/NO-GO or authorization.
 
 ## Role
 
@@ -34,7 +34,7 @@ Read:
 - every workflow under .github/workflows/
 - all tests related to the above.
 
-Treat NEXT and the central Roadmap as planning/navigation only, and the traceability matrix as a requirement map. Verify every implementation claim against current HEAD, exact-SHA tests and signed workflow artifacts.
+Treat the task list and the development plan as planning/navigation only, and the traceability matrix as a requirement map. Verify every implementation claim against current HEAD, exact-SHA tests and signed workflow artifacts.
 
 ## Previous audit findings
 

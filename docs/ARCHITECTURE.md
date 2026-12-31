@@ -73,7 +73,7 @@ Every durable claim links to provenance, timestamps, schema version and evidence
 This document defines stable system boundaries, control flow and architectural invariants. It does not maintain an implementation sequence, capability inventory or current implementation-status report.
 
 - The stages of the project are defined only by the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md).
-- Genesis-local execution tasks are maintained only in the repository-root [NEXT.md](../NEXT.md).
+- Tasks are only in [AETHER_PROGRESS.json](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) of ecooorg/Aether; the root [NEXT.md](../NEXT.md) points there and keeps no list.
 - Current implementation behavior is established from source code, configuration, schemas, workflows, tests and exact-SHA CI/evidence—not from architecture prose.
 
 Specialized technical contracts own their respective details:

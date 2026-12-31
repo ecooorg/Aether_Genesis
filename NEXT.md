@@ -11,4 +11,5 @@ None is planned here: the repository is frozen and only kept working. The main w
 
 - The frozen originals are not changed.
 - Code of a candidate or challenger runs only in Aether_Lab's isolation.
-- `evolution_enabled: false` and `test_evolution_enabled: false` stay; Stage B stays NO-GO.
+- `evolution_enabled: false` and `test_evolution_enabled: false` stay; Stage B stays NO-GO. These are
+  the flags of the frozen originals; the agent of the seven goals evolves by generations (development plan, section 6).

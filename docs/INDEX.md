@@ -1,6 +1,6 @@
 # Documentation map
 
-Read `AGENTS.md` first; it is the sole agent instruction entry point. This file is a subordinate locator for unique technical contracts only and does not define status, permissions or execution order. Local execution tasks live only in root `NEXT.md`; implementation state is established only from code, configuration, workflows, tests and exact-SHA evidence.
+Read `AGENTS.md` first; it is the sole agent instruction entry point. This file is a subordinate locator for unique technical contracts only and does not define status, permissions or execution order. Tasks are only in [AETHER_PROGRESS.json](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) of ecooorg/Aether, to which root `NEXT.md` points; implementation state is established only from code, configuration, workflows, tests and exact-SHA evidence.
 
 | Topic | Authoritative document |
 |---|---|
