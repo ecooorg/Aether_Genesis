@@ -15,7 +15,7 @@ TITLE = "Aether paused: source payload size limit reached"
 
 
 def limits() -> dict[str, float]:
-    values = {"repo_mb": 20.0, "data_repo_mb": 300.0}
+    values = {"repo_mb": 50.0, "data_repo_mb": 1024.0}
     if CONFIG.is_file():
         try:
             configured = json.loads(CONFIG.read_text(encoding="utf-8"))

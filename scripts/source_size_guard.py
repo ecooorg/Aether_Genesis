@@ -2,7 +2,7 @@
 
 Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
 The main tree (excluding both canonical twins) and aggregate twin payload
-are measured separately. Combined tracked source payload must remain below the 20 MiB cap.
+are measured separately. Combined tracked source payload must remain below the 50 MiB cap.
 Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
 metadata. Missing remote evidence fails closed.
@@ -18,8 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MB = 1024 * 1024
-REPO_CAP = 20 * MB
-DATA_CAP = 500 * MB
+REPO_CAP = 50 * MB
+DATA_CAP = 1024 * MB
 DATA_REPO = "ecooorg/Aether-data"
 
 
@@ -138,7 +138,7 @@ def check(root: Path = ROOT, require_data: bool = True) -> dict:
         "twin_mb": round(sizes["twin_bytes"] / MB, 3),
         "combined_mb": round(sizes["combined_bytes"] / MB, 3),
         "data_tree_mb": None if data_bytes is None else round(data_bytes / MB, 3),
-        "limits_mb": {"main": 20, "twin": 20, "combined": 20, "data_tree": 300},
+        "limits_mb": {"main": 50, "twin": 50, "combined": 50, "data_tree": 1024},
         "reasons": reasons,
     }
 

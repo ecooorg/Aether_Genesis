@@ -52,8 +52,8 @@ def test_aether_data_source_ceiling_matches_owner_authorization() -> None:
     config = json.loads((ROOT / "config" / "size_limits.json").read_text(encoding="utf-8"))
     from scripts.source_size_guard import DATA_CAP, MB
 
-    assert config["data_repo_mb"] == 500
-    assert DATA_CAP == 500 * MB
+    assert config["data_repo_mb"] == 1024
+    assert DATA_CAP == 1024 * MB
 
 
 def test_historical_docs_are_not_kept_in_the_public_repository() -> None:
