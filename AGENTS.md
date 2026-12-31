@@ -154,15 +154,18 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 - Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there.
 
-### Current program (Owner decisions, 2026-12-29)
+### Current program (Owner decisions, 2026-12-29 and 2026-12-31)
 
-**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
+**The main work is one agent that improves itself toward the seven goals** ([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
 **This repository is frozen:** it holds the original of Genesis and the champion half Solver and Dreamer. No work is planned here. The program of number sequences (champion in two halves, tournament, relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted; its documents are in `ecooorg/Aether-data` under `archive/documentation-cleanup/2026-12-29/Aether/`. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
-## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
+## What the project is after
 
-The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means the seven goals, each with its own mark. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
+Stated in one place: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; no other document restates it. Rules that follow: no language model is trained or put
+inside the agent; only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective
+experience; work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and
+Reverse are frozen and do not compete.
 
 ### Project notes on Core C2 and C3
 
@@ -260,7 +263,7 @@ Report briefly in Russian or English: what changed, exact commit SHA and CI run/
 
 ### Focused references
 
-They describe the frozen original; the new half is described in the [architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
+They describe the frozen original; the agent of the seven goals is described in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md).
 
 - Architecture and trust zones: `docs/ARCHITECTURE.md`
 - Threats and residual risks: `docs/THREAT_MODEL.md`
@@ -309,4 +312,4 @@ Never raise a cap automatically, and never use GitHub's repository `size`, commi
 
 ## Goal and approach
 
-In [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), sections 2 and 4.
+In [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md): section 0 is the goal, sections 3 and 4 how it is checked.
