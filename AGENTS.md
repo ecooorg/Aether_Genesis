@@ -186,7 +186,7 @@ Genesis must remain independently buildable and must not acquire runtime depende
 
 ### Aether_Lab
 
-Aether_Lab holds the islands on which the agent grows and is judged, and the world of the closed line (`world/` there). Stage B shadow execution is disabled and the current gate state is NO-GO: live agents are not changed. The research rounds are retired. The tournament of prototypes runs there and touches nothing here.
+Aether_Lab holds the islands on which the agent grows and is judged, and the world of the closed line (`world/` there). Stage B shadow execution is disabled and the current gate state is NO-GO: live agents are not changed. The research rounds are retired and the tournament of prototypes there is closed.
 
 ### First steps
 
