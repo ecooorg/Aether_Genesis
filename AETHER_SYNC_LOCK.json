@@ -1,7 +1,7 @@
 {
   "schema": "aether.sync-lock/1",
   "canonical_repository": "ecooorg/Aether",
-  "canonical_revision": "cb8895bac251ee1b9d13313ee6630ecd1b7e9f86",
+  "canonical_revision": "6dc7287dcb99b1a9a0a4c8b9c453fa6ef73639d6",
   "shared_core": {
     "version": "v12",
     "sha256": "6f04c581ca0f7c4fb87dcacd6bbad78314f9d6114c6be324d18fa2ecf9283c0f"
