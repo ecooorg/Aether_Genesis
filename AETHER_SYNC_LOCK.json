@@ -1,7 +1,7 @@
 {
   "schema": "aether.sync-lock/1",
   "canonical_repository": "ecooorg/Aether",
-  "canonical_revision": "6569e0d920768c20afe49d561af3987c6cb35cd9",
+  "canonical_revision": "45d6e758ca86371326c8dca22f9079b864c00a8e",
   "shared_core": {
     "version": "v12",
     "sha256": "6f04c581ca0f7c4fb87dcacd6bbad78314f9d6114c6be324d18fa2ecf9283c0f"
@@ -12,7 +12,7 @@
   "files": {
     ".github/scripts/agents-core-check.mjs": "08d585be7041558126d30dfc55ebfad321ee09839b3041a2dfa6f9f38078159e",
     ".github/scripts/doc_paths_check.py": "85c3eaca180784b3be16f9ca350a94636861b34fe4de5e8a8576592d57f902c1",
-    "AGENTS.md": "46400ee814a4fb21b7c86e18df049715cba5068d0986d84ba3c20c633a5074d4",
+    "AGENTS.md": "d81d5765e8d238750f771480ca6b6801a05b46f17b3c606d9f1a617be9261d39",
     "aether_shared_outcomes.py": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d",
     "docs/SELF_IMPROVEMENT_SYNC.json": "4e5cc3798bddd53a412b00f50cbc1ce986348f522704e7caa3369841381f84dc",
     "docs/SELF_IMPROVEMENT_SYNC.md": "4168906884f9d23401b9706323d58db301417d29703bf9e711312be1ff14460b",
