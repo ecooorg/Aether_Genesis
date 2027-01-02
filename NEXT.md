@@ -5,7 +5,8 @@ Tasks and their state have one source for all repositories, [`AETHER_PROGRESS.js
 
 ## Work
 
-None is planned here: the repository is frozen and only kept working. The main work is done in Aether_Lab.
+None now: the repository is frozen and only kept working. It is to become the home of the agent after the agent's first accepted successor of its own
+([Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 5). The main work is done in Aether_Lab.
 
 ## Gates that stay
 

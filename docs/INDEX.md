@@ -27,7 +27,7 @@ Read `AGENTS.md` first; it is the sole agent instruction entry point. This file 
 
 ## Cross-project strategy
 
-- [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) and the [state of all work](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) in ecooorg/Aether. This repository is frozen; the work is done in Aether_Lab.
+- [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) and the [state of all work](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) in ecooorg/Aether. This repository is frozen until the agent moves in ([Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 5); the work is done in Aether_Lab.
 
 ## The champion of the closed line
 
