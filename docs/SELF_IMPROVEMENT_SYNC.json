@@ -32,8 +32,6 @@
       "name": "Fail-closed self-improvement outcome classifier",
       "canonical_path": "aether_shared_outcomes.py",
       "runtime_paths": {
-        "ecooorg/Aether_Genesis": "src/aether_genesis/self_improvement_outcomes.py",
-        "ecooorg/Aether_Reverse": "aether/core/self_improvement_outcomes.py",
         "ecooorg/Aether_Lab": "polygon/self_improvement_outcomes.py",
         "ecooorg/Aether-data": "aether_shared_outcomes.py"
       },

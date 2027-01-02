@@ -155,161 +155,50 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 - Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there.
 
-### Current program (Owner decisions, 2026-12-29 and 2026-12-31)
+### Current program
 
 **The main work is one agent that improves itself toward the seven goals** ([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
-**This repository is frozen:** it holds the original of Genesis and the champion half Solver and Dreamer. No work is planned here now. It is to become the home of the evolving agent after that agent's first accepted successor of its own (Owner, 2027-01-02); nothing is cleared before the Owner's yes at that time. The program of number sequences (champion in two halves, tournament, relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted; its documents are in `ecooorg/Aether-data` under `archive/documentation-cleanup/2026-12-29/Aether/`. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+**Role (Owner, 2027-01-02): this repository is the future home of the evolving agent, apart from its judge** ([Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 5). **The agent does not live here yet:** until its first accepted successor of its own its only home is `agent/` of `ecooorg/Aether_Lab`. What stands here is the prepared house: the folders, the format of the genome and the checks. Do not copy the agent here before step 5.11 of `AETHER_PROGRESS.json` is under way; two homes would be two sources of truth.
+
+The earlier agent that stood here (with its security gates, sandbox and half of the champion) was taken out on 2027-01-02 at the Owner's word. It is kept whole in private `ecooorg/Aether-data` under `archive/retired-agents/`; its README says which parts may be needed again, above all the closed container, before the agent may write real code.
 
 ## What the project is after
 
-Stated in one place: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; no other document restates it. Rules that follow: no language model is put
-inside the agent, and its small networks are taught on made-up worlds; only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective
-experience; work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and
-Reverse are frozen and do not compete.
-
-### Project notes on Core C2 and C3
-
-- C2 in Aether Genesis: `main` is the only permanent branch; private data, logs and archives live in `ecooorg/Aether-data`. Do not delete or trim data.
-- C3 in Aether Genesis: workflows run on push for checks. `world-record.yml` takes the memory of a verified session from Aether_Lab; the scheduler of the Control Center starts it.
-- The Shared Core is checked by `.github/scripts/agents-core-check.mjs` in `ci.yml`. Do not edit the text between the Shared Core markers without the Owner's approval. `scripts/security_gate.py` also requires the phrases "independent AI security audit", "second-model critique" and "automated launch gate" in this file or in `docs/SAFETY_AND_GOVERNANCE.md`.
-
-### Related repositories
-
-- `ecooorg/Aether_Reverse` holds the other half of the closed line's champion (the halves share nothing but the board and its message format) and the tool Reverse, which is in use.
-- `ecooorg/Aether_Lab` is the home of the agent of the seven goals, its world and its judge.
-- `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab` are archived; their material is used only as pinned historical sources.
-
-Genesis must remain independently buildable and must not acquire runtime dependencies on the other repositories by assumption. Cross-repository work is permitted only within the Owner-authorized scope of the current task.
-
-### Aether_Lab
-
-Aether_Lab holds the islands on which the agent grows and is judged, and the world of the closed line (`world/` there). Stage B shadow execution is disabled and the current gate state is NO-GO: live agents are not changed. The research rounds are retired and the tournament of prototypes there is closed.
+Stated in one place: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; no other document restates it. Rules that follow: no language model is put inside the agent; only functional signs are claimed; work done by an outside model or an assistant is labelled as such and is not credited to the agent.
 
 ### First steps
 
-Before changing code:
-1. Read this `AGENTS.md` first. It is the sole agent instruction entry point.
-2. Inspect the current `main` SHA, source code, configuration, workflow definitions, schemas and tests before interpreting any status claim.
-3. Use `docs/INDEX.md` only to locate a unique technical contract; it is navigation, not an authority source.
-4. Tasks and their state are only in `AETHER_PROGRESS.json` of `ecooorg/Aether`. A plan does not prove implementation; code, tests, workflows and exact-SHA evidence do.
-5. For a specialized change, inspect the implementation and its tests first; consult a focused specification only where the contract cannot be derived from code.
+1. Read this `AGENTS.md`, then the code and tests. Code and exact-SHA evidence outrank any description.
+2. Tasks and their state are only in `AETHER_PROGRESS.json` of `ecooorg/Aether`; [`NEXT.md`](NEXT.md) only points there.
 
-### Verified development commands
+### The house
 
-Python target: **3.12+**. Core and tests must work offline and without API keys.
+| Folder | What | Who may change it |
+| --- | --- | --- |
+| `frame/` | The small part that reads the genome, checks it and, later, starts a life, reads the judge's verdict and goes back to the last good generation | Assistant and Owner; **never the agent** |
+| `organs/` | Memory, theories, reader, curiosity, planning; the module made from Reverse: one folder each, replaceable alone | The agent, one at a time, from step 3 of its rights |
+| `memory/` | What passes from life to life, each record with its evidence | The agent, by the rule of step 5.9 |
+| `workshop/` | How it looks for changes | The agent, last of all |
+| `genome.json` | What a generation is made of. Comes with the agent | The agent proposes; a new one enters only with a published verdict of Aether_Lab |
 
-```bash
-python -m pip install -e ".[dev]"
-ruff check .
-mypy
-pytest --cov=aether_genesis --cov-report=term-missing --cov-fail-under=75
-python scripts/check_english_artifacts.py
-```
+### Rules that do not move
 
-Run the narrowest relevant test first, then the full checks above for changes affecting shared behavior, safety, evaluation, configuration or release. CI is authoritative for the exact pushed SHA. Do not claim a check passed unless its result was observed.
+1. The judge, its bars, the worlds and the unseen islands are never here, and nothing here may write to `ecooorg/Aether_Lab`.
+2. What the agent may change is a list in `frame/genome.py`, checked by a test. It is widened only when the judge has accepted a change of the step before.
+3. `frame/`, `.github/`, `scripts/`, `tests/` and the rules are out of the agent's reach always.
+4. Code that the agent wrote runs only in a closed container without network and secrets. Until that container stands and is tested, no such code runs.
+5. Undo is always a new commit; history is never rewritten.
 
-### Product invariants
+### Delivery
 
-- Evidence precedes adoption. Model output, generated hypotheses, candidate claims and self-reported confidence are untrusted proposals, not facts.
-- Preserve provenance: candidate/source digests, parent lineage, evaluator identity/version, suite identity/version, seeds, budgets, configuration and worker policy must remain bound to results.
-- Candidate generation, candidate execution, evaluation, evidence storage and release/promotion are separate trust responsibilities.
-- Inconclusive, incomplete, timed-out, malformed or evaluator-error results are never passes and must not enter success-rate denominators.
-- Compare candidates with a pinned parent and baseline; enforce protected capability floors and fail closed on missing required metrics or identity mismatches.
-- Preserve diversity and lineage, but novelty never bypasses correctness, regression or governance gates.
-- Keep interfaces provider-neutral. Add a provider only behind a bounded contract; do not make core correctness depend on a live model or network service.
-- Keep the trusted runtime immutable to candidate code. Archive acceptance is not promotion; promotion/deployment requires a separate automated gate with independent AI security review and second-model critique; no single model may self-approve.
-- Prefer the smallest evidence-backed change. Do not add parallel subsystems when an existing bounded context can be extended.
-
-### Safety and authorization boundaries
-
-- Candidate execution, network access and the Docker backend remain disabled unless explicitly configured. Preserve safe defaults.
-- The local POSIX runner and Python audit hooks are development conveniences, **not** security sandboxes. Never use them to execute hostile candidates or claim containment.
-- The Docker worker is acceptable for untrusted code only after a real target-host check confirms Linux, rootless daemon mode, immutable image digest, runtime/kernel posture, resource enforcement and adversarial integration tests. Docker shares the host kernel; use a disposable micro-VM if the threat model requires a stronger boundary.
-- Never pass secrets, Git credentials, cloud credentials, model-provider keys, deployment tokens, host mounts or protected evaluation data to a candidate worker.
-- Candidate workers must have no permission to write repository refs, releases, deployments, evaluator policy, protected suites or other ecooorg repositories.
-- Never enable network access for a candidate as a workaround. Keep evaluator and protected holdout assets outside candidate-readable paths.
-- Preserve kill switches, resource limits, digest checks, immutable manifests and evidence integrity checks. Never weaken or bypass them to make tests or a trial pass.
-- Do not start an untrusted evolution batch until every applicable P0–P6 exit criterion has objective evidence, an independent AI security audit and a second-model critique are complete, and the automated launch gate records GO for the exact commit and worker image. No model may approve its own implementation; development authorization is not authorization to execute arbitrary candidate code.
-- The owner's standing authorization for autonomous repository development does not waive security gates, authorize hostile-code execution, or permit production promotion.
-
-### Execution discipline
-
-1. The repository is frozen until the agent moves in. Change it only to keep its checks working or when the development plan names it; that covers `champion/`, `challenger/` and `journal/`.
-2. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
-3. If a task needs unavailable infrastructure or credentials, record it as externally blocked with exact evidence and go on with independent work.
-4. A unit test of a policy builder is not proof of real host isolation.
-
-### Git and release workflow
-
-- Work directly on `main` for all authorized Aether Genesis development. Do not create development branches or pull requests; do not request per-change confirmation. This is the owner's explicit standing instruction.
-- Before each write, inspect the current `main` SHA. Use expected-SHA/fast-forward updates; never force-push, rewrite history or overwrite concurrent work.
-- Deliver one coherent commit per logical change (Core C7), with a descriptive message. Commit messages and all repository-authored text are English.
-- Never commit secrets, credentials, private keys, access tokens or protected evaluation assets. Use GitHub-managed secrets only where a workflow explicitly requires them; never print their values.
-- Update relevant tests and documentation with the implementation. Do not leave docs claiming a feature is operational when only an interface or unit-tested command exists.
-- Change Genesis's root `VERSION` deliberately when a product release is warranted. Hatchling reads package build metadata directly from that file. CI validates the SemVer value; no release-cycle marker, version ledger, generated version commit or automatic tag is used.
-- Never alter other ecooorg repositories or their release/version metadata as part of Genesis work.
-
-### Language, locale and artifacts
-
-- Application, source, comments, documentation, configuration descriptions, logs, generated artifacts and commit messages are English; chat language and the exception for stored data are in Core C6.
-- Project locale is Zurich, Switzerland; use `Europe/Zurich` for user-facing times. Store machine timestamps as timezone-aware ISO 8601, preferably UTC.
-- Keep files UTF-8. Preserve raw external/user data and copies of dialogues and model answers verbatim, in their original language (Core C6). `scripts/check_english_artifacts.py` rejects Cyrillic in repository text files, so raw user content and dialogue exports live only in private `ecooorg/Aether-data`, not in public `Aether_Lab` data or this repository. Public Lab data is limited to the Genesis Stage B shadow population and its manifest. Do not introduce Russian prose into project-authored artifacts.
-
-### Definition of done and reporting
-
-A task is complete only when its implementation, negative/failure behavior, relevant tests, documentation and required CI evidence all agree on the exact final SHA. External prerequisites remain explicitly pending; never imply security certification, hidden-suite independence, production readiness or autonomous evolution without proof.
-
-Report briefly in Russian or English: what changed, exact commit SHA and CI run/result, what remains unverified, and any precise owner action. Do not ask the owner to run shell commands when the repository can encode the check in CI. Ask only for a genuine decision, permission or external action that cannot safely be inferred.
-
-### Focused references
-
-They describe the frozen original; the agent of the seven goals is described in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md).
-
-- Architecture and trust zones: `docs/ARCHITECTURE.md`
-- Threats and residual risks: `docs/THREAT_MODEL.md`
-- Safety, evaluation and promotion rules: `docs/SAFETY_AND_GOVERNANCE.md`
-- Human-free Stage B launch gate: `docs/STAGE_B_AUTOMATED_GATE.md`
-- Tasks: `AETHER_PROGRESS.json` of `ecooorg/Aether`; implementation state: code, configuration, workflows, tests and exact-SHA CI/evidence.
-- Evidence and evaluation contracts: `docs/EVIDENCE_AND_EVALUATION.md`
-- Declarative skill learning, refinement and transfer limits: `docs/LEARNING_AND_TRANSFER.md`
-- Strategy comparison, meta-learning and adaptive-budget limits: `docs/META_LEARNING.md`
-- Gemini ten-key rotation, model cascades and API budgets: `docs/MODEL_PROVIDERS.md`
-- Versions: root `VERSION` and the [versioning standard](https://github.com/ecooorg/Aether/blob/main/VERSIONING_STANDARD.md)
+- C2: `main` is the only permanent branch; private data and archives live in `ecooorg/Aether-data`. C3: checks run on push.
+- Work directly on `main`, one coherent forward-only commit per logical change. Checks: `ruff check .` and `python -m pytest -q`.
+- The root `VERSION` is the only version. Superseded documents go to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Genesis/`.
 
 ## Recommended connectors — Aether_Genesis
 
-Connectors the AI assistant should have enabled for this project:
-
 - **github**: commit directly to main (rule 0), read workflow runs and files
-- **Cloudflare**: Workers and cron schedules used by the Aether projects: deployments and logs
-
-## The original and the half of the champion
-
-**Everything here is frozen.** `champion/`, `challenger/` and `journal/` hold half of the champion of the closed line of number sequences; everything else, above all
-`src/aether_genesis/`, is the frozen original of the earlier agent: a store of ready parts that is read, tested and kept working,
-but not developed. Nothing is moved into the original without a separate Owner decision.
-
-**Self-evolution stays off.** `evolution_enabled: false` and `test_evolution_enabled: false` remain; Stage B stays NO-GO. A result of
-the champion is no evidence that the original may evolve by itself.
-
-**Where versions run.** Code of a champion or challenger runs only in the jobs of Aether_Lab without secrets and network
-(`world-session.yml`, `world-compare.yml`) and in the tests of `champion.yml`. No challenger is started any
-more; code and memory of the champion change only by a promised, won and
-confirmed comparison, recorded in `journal/`.
-
-**Source-payload ceilings.** Run `python scripts/size_limits.py` before a commit that adds data. Working-tree files without Git internals must
-stay at or below 50 MiB, the Aether-data default-branch tree at or below 1 GiB (Owner, 31.12.2026). Missing, truncated or stale evidence fails closed.
-Never raise a cap automatically, and never use GitHub's repository `size`, commit count or history size as a proxy.
-
-## Mandatory Gemini provider policy
-
-- The only permitted Gemini API model IDs are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, in that order. Both normal and deep/strong calls use this same two-model cascade. No other model ID, legacy override, profile override, hidden fallback, or silent substitution is allowed.
-- A workflow that calls Gemini must expose all ten distinct secrets `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, set `GEMINI_REQUIRE_ALL_KEYS=true` and fail closed if any slot is absent or duplicated. Only `independent-ai-security-audit.yml` calls Gemini now, after a run of the rootless Docker check.
-- Key selection is a persisted round-robin cursor across workflow runs. Every attempted model/key request advances to the next configured key; the cursor is stored in the agent's private tracked state file and committed with the task receipt. A new request or workflow must never restart at slot 1 unless slot 10 was the last key used.
-- Gemini failures must preserve sanitized provider HTTP status, provider error status/reason/message, and request diagnostics while redacting all key material. Do not infer quota exhaustion from HTTP 429 alone; distinguish model/path errors, invalid request/schema, permission, quota, and transient service errors.
-- Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
-- Model context is bounded to 128 KiB of source text per generation request. Do not raise this cap without measuring Gemini input tokens; the Free Tier can enforce a per-model input-tokens-per-minute quota even when API keys belong to different projects.
 
 ## Goal and approach
 

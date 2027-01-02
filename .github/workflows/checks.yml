@@ -1,0 +1,36 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Shared rules are the published ones
+        run: node .github/scripts/agents-core-check.mjs AGENTS.md
+      - name: Documents name files that exist, the files are within the limits
+        run: |
+          python .github/scripts/doc_paths_check.py
+          python scripts/size_limits.py
+      - name: The version is one line of three numbers
+        run: grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' VERSION && test "$(wc -l < VERSION)" = 1
+      - name: Style and tests
+        run: |
+          python -m pip install -q ruff==0.14.10 pytest==8.4.2
+          ruff check .
+          python -m pytest -q

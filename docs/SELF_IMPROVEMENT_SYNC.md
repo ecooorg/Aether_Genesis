@@ -27,9 +27,7 @@ The former suite of general rules (system specification, model orchestration, ro
 
 ## 4. Shared code contract
 
-The provider-neutral fail-closed outcome classifier remains a separate shared executable contract. Its canonical source path is `aether_shared_outcomes.py`; it is mirrored in the four repositories and the active runtime adapters are:
-- Genesis: `src/aether_genesis/self_improvement_outcomes.py`
-- Reverse: `aether/core/self_improvement_outcomes.py`
+The provider-neutral fail-closed outcome classifier remains a separate shared executable contract. Its canonical source path is `aether_shared_outcomes.py`; it is mirrored where it is used:
 - Lab: `polygon/self_improvement_outcomes.py`
 - Aether-data: canonical private classifier copy only; no runtime adapter, agent execution or promotion authority.
 
@@ -45,7 +43,7 @@ This classifier normalizes evidence only; it does not authorize execution, write
 ## 5. Responsibilities
 
 - **Aether:** sole publisher of shared rules, the goals and the plan; owns the publication evidence.
-- **Genesis and Reverse:** they hold the frozen originals of the earlier agents and the champion of the closed line, with their security and release gates. What each is for now: [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 4.
+- **Genesis and Reverse:** the prepared home of the agent, and the tool that becomes one of its modules: [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 4.
 - **Lab:** the home of the agent, the islands, their judge and the workshop; a successor takes the agent's place only by the written rule, and nothing is promoted into Genesis or Reverse.
 - **Aether-data:** private operational data and archival store. Workflows in the other repositories may access only documented paths; no application code or GitHub Actions workflow runs there.
 

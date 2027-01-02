@@ -13,14 +13,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-# copies of other trees, inert proposals, and rule sources written for another repository
-SKIPPED_TREES = ("twin_genesis/", "twin_revers/", "twin_generations/", "arena_target/",
-                 "docs/strategic-injections/", "agents/", "archive/")
+# rule sources written for another repository, and the archive
+SKIPPED_TREES = ("agents/", "archive/")
 # files that shared documents mention by path but that live in one repository only
 ELSEWHERE = {
-    "config/projects.json": "Aether_Lab",
     "docs/SYNC_EVIDENCE.json": "Aether",
-    "scripts/memory_store.py": "Aether_Reverse",
     "scripts/publish.py": "Aether",
 }
 NOT_A_CLAIM = re.compile(
