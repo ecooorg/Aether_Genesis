@@ -1,10 +1,10 @@
 {
   "schema": "aether.sync-lock/1",
   "canonical_repository": "ecooorg/Aether",
-  "canonical_revision": "1d8cc0dc403a9a1b83e4e1dd0c2a15a520220bbc",
+  "canonical_revision": "260c633ac6be1ddd35389eb6b95f47b945f7ecdb",
   "shared_core": {
-    "version": "v12",
-    "sha256": "6f04c581ca0f7c4fb87dcacd6bbad78314f9d6114c6be324d18fa2ecf9283c0f"
+    "version": "v13",
+    "sha256": "3246bed5dccda0055aec453657b763d24eb20b8b87538973051fc109e4c2e899"
   },
   "ai_only_contract": {
     "sha256": "d5206067c6ad4c2db5b645faf679dd338c42c0074416492e043d7d770493364a"
@@ -12,9 +12,9 @@
   "files": {
     ".github/scripts/agents-core-check.mjs": "08d585be7041558126d30dfc55ebfad321ee09839b3041a2dfa6f9f38078159e",
     ".github/scripts/doc_paths_check.py": "85c3eaca180784b3be16f9ca350a94636861b34fe4de5e8a8576592d57f902c1",
-    "AGENTS.md": "ae5dbe480ed5232061d9818f1bb1a714f0d58382ccda501a272d115fc1618477",
+    "AGENTS.md": "96f8a4249900702ed4b3bb90a1d15b64bebc93554dde760aa51bc1d26f9747ef",
     "aether_shared_outcomes.py": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d",
-    "docs/SELF_IMPROVEMENT_SYNC.json": "4e5cc3798bddd53a412b00f50cbc1ce986348f522704e7caa3369841381f84dc",
+    "docs/SELF_IMPROVEMENT_SYNC.json": "a87be72fbee9a7bed559ff53c24200cec6d7d612414573dacba4c0c9756de0f6",
     "docs/SELF_IMPROVEMENT_SYNC.md": "fcecee4ed68627b42c67f73ce8ad357645847a95470bade0b18e8959ad3df172",
     "scripts/health_check.py": "91e3cf785ab0bb827f14ee01f477ec3482f0257581f22bc7615e098f4af26eda",
     "scripts/world_record.py": "c889e14ee2b28be326c919c31099979d4bd78f4b5a085d873e9147f151ac0ac4",

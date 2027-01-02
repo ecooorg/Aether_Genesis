@@ -14,8 +14,8 @@
     ]
   },
   "shared_core": {
-    "version": "v12",
-    "sha256": "6f04c581ca0f7c4fb87dcacd6bbad78314f9d6114c6be324d18fa2ecf9283c0f"
+    "version": "v13",
+    "sha256": "3246bed5dccda0055aec453657b763d24eb20b8b87538973051fc109e4c2e899"
   },
   "repositories": [
     "ecooorg/Aether_Genesis",
