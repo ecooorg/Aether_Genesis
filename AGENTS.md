@@ -163,8 +163,8 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ## What the project is after
 
-Stated in one place: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; no other document restates it. Rules that follow: no language model is trained or put
-inside the agent; only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective
+Stated in one place: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; no other document restates it. Rules that follow: no language model is put
+inside the agent, and its small networks are taught on made-up worlds; only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective
 experience; work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and
 Reverse are frozen and do not compete.
 
@@ -176,8 +176,8 @@ Reverse are frozen and do not compete.
 
 ### Related repositories
 
-- `ecooorg/Aether_Reverse` holds the other half of the agent. The halves share nothing but the board and its message format, so either can be replaced alone.
-- `ecooorg/Aether_Lab` is the world and the judge.
+- `ecooorg/Aether_Reverse` holds the other half of the closed line's champion (the halves share nothing but the board and its message format) and the tool Reverse, which is in use.
+- `ecooorg/Aether_Lab` is the home of the agent of the seven goals, its world and its judge.
 - `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab` are archived; their material is used only as pinned historical sources.
 
 Genesis must remain independently buildable and must not acquire runtime dependencies on the other repositories by assumption. Cross-repository work is permitted only within the Owner-authorized scope of the current task.
@@ -235,7 +235,7 @@ Run the narrowest relevant test first, then the full checks above for changes af
 
 ### Execution discipline
 
-1. The repository is frozen. Change it only to keep its checks working or when the development plan names it; that covers `champion/`, `challenger/` and `journal/`.
+1. The repository is frozen until the agent moves in. Change it only to keep its checks working or when the development plan names it; that covers `champion/`, `challenger/` and `journal/`.
 2. A failed test, lint, type check or CI run is an engineering issue: inspect the complete failure, fix the cause and rerun affected checks. Never weaken a gate.
 3. If a task needs unavailable infrastructure or credentials, record it as externally blocked with exact evidence and go on with independent work.
 4. A unit test of a policy builder is not proof of real host isolation.

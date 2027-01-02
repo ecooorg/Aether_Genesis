@@ -8,6 +8,8 @@ Aether is a documentation publisher and governance repository. It is not a fourt
 
 ## 2. Four-repository mirror scope
 
+`ecooorg/Aether_Train` is not a mirror: its short `AGENTS.md` points to the rules published here.
+
 The canonical documents are distributed as byte-identical mirrors to exactly these repositories:
 
 1. `ecooorg/Aether_Genesis`
@@ -43,8 +45,8 @@ This classifier normalizes evidence only; it does not authorize execution, write
 ## 5. Responsibilities
 
 - **Aether:** sole publisher of shared rules, the goals and the plan; owns the publication evidence.
-- **Genesis and Reverse:** frozen; they hold the originals of the earlier agents and the champion of the closed line, with their security and release gates.
-- **Lab:** the islands, their judge and the workshop of the agent; it promotes nothing.
+- **Genesis and Reverse:** they hold the frozen originals of the earlier agents and the champion of the closed line, with their security and release gates. What each is for now: [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 4.
+- **Lab:** the home of the agent, the islands, their judge and the workshop; a successor takes the agent's place only by the written rule, and nothing is promoted into Genesis or Reverse.
 - **Aether-data:** private operational data and archival store. Workflows in the other repositories may access only documented paths; no application code or GitHub Actions workflow runs there.
 
 ## 6. Publication procedure
