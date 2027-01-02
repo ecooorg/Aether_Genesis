@@ -10,17 +10,19 @@
       "ecooorg/Aether_Genesis",
       "ecooorg/Aether_Reverse",
       "ecooorg/Aether_Lab",
+      "ecooorg/Aether_Train",
       "ecooorg/Aether-data"
     ]
   },
   "shared_core": {
-    "version": "v14",
-    "sha256": "6dcfb532e2b29d8eb6b21ffc9e1cd62d94978926b8b99128ecf62b0136722f46"
+    "version": "v15",
+    "sha256": "1571347bcd09deed76decf71078cbe730eb514eb8ad3e13345df3d4f99ba06f0"
   },
   "repositories": [
     "ecooorg/Aether_Genesis",
     "ecooorg/Aether_Reverse",
     "ecooorg/Aether_Lab",
+    "ecooorg/Aether_Train",
     "ecooorg/Aether-data"
   ],
   "shared_files": [
@@ -40,6 +42,6 @@
     }
   ],
   "ai_only_contract": {
-    "sha256": "d5206067c6ad4c2db5b645faf679dd338c42c0074416492e043d7d770493364a"
+    "sha256": "bb269f993df6039a7c62bd0e3a71107ffb08c5b29d782b37b5e8204425a51cde"
   }
 }

@@ -3,18 +3,18 @@
   "canonical_repository": "ecooorg/Aether",
   "canonical_revision": "13f3a1e77a63a957c4473e2f90e74166d50434c2",
   "shared_core": {
-    "version": "v14",
-    "sha256": "6dcfb532e2b29d8eb6b21ffc9e1cd62d94978926b8b99128ecf62b0136722f46"
+    "version": "v15",
+    "sha256": "1571347bcd09deed76decf71078cbe730eb514eb8ad3e13345df3d4f99ba06f0"
   },
   "ai_only_contract": {
-    "sha256": "d5206067c6ad4c2db5b645faf679dd338c42c0074416492e043d7d770493364a"
+    "sha256": "bb269f993df6039a7c62bd0e3a71107ffb08c5b29d782b37b5e8204425a51cde"
   },
   "files": {
-    ".github/scripts/agents-core-check.mjs": "08d585be7041558126d30dfc55ebfad321ee09839b3041a2dfa6f9f38078159e",
+    ".github/scripts/agents-core-check.mjs": "0c704024cc8a2a8c9aa6be2ebda2556e086210583894fec265d32f597323084b",
     ".github/scripts/doc_paths_check.py": "e1f4481b6d8ed70178f1e35dae03465a0bdff69296bc3f0a16c6081257a9c5c2",
-    "AGENTS.md": "62206f4c115d57b8717de1892c672383f96b95d95018625e6bdb0a395e045ea5",
-    "docs/SELF_IMPROVEMENT_SYNC.json": "d24d5b7da8425a36d8eb59ff1e3cd7faf1c220d49778cea1f8cda2a4d07491b8",
-    "docs/SELF_IMPROVEMENT_SYNC.md": "31b592a62a8c7a25614a6355f782edb07897ae6e7019c3b1416ada2fede57184",
+    "AGENTS.md": "7d759c94e2b0cda0d0408ebdda730fe499180bd019ae65031701fe87cdce64a8",
+    "docs/SELF_IMPROVEMENT_SYNC.json": "0da0b7d3c80739d960b8a21545fa0479962f51657e8764cd753a86ccad05089b",
+    "docs/SELF_IMPROVEMENT_SYNC.md": "ca474b795520e40eb8a7f843d059c8b0e3cb0adc9ea30a082b528acad5316cbe",
     "scripts/size_limits.py": "37965e3da1d4fd91fdfc941c6c639fb6589e3b3ea4f9db879d51968773bbf48e"
   }
 }

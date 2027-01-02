@@ -6,18 +6,17 @@
 
 Aether is a documentation publisher and governance repository. It is not a fourth research implementation, an evaluator, a runtime host or an operational data store. The public Control Center entry point remains separate from the private operational data boundary.
 
-## 2. Four-repository mirror scope
-
-`ecooorg/Aether_Train` is not a mirror: its short `AGENTS.md` points to the rules published here.
+## 2. Scope of the mirrors
 
 The canonical documents are distributed as byte-identical mirrors to exactly these repositories:
 
 1. `ecooorg/Aether_Genesis`
 2. `ecooorg/Aether_Reverse`
 3. `ecooorg/Aether_Lab`
-4. Private `ecooorg/Aether-data`
+4. `ecooorg/Aether_Train`
+5. Private `ecooorg/Aether-data`
 
-The canonical source in Aether is additional to these four mirrors. Every path listed in `SELF_IMPROVEMENT_SYNC.json` must have identical content in Aether and all four mirror `main` branches.
+The canonical source in Aether is additional to these five mirrors. Every path listed in `SELF_IMPROVEMENT_SYNC.json` must have identical content in Aether and all five mirror `main` branches.
 
 ## 3. Shared paths
 
@@ -45,6 +44,7 @@ This classifier normalizes evidence only; it does not authorize execution, write
 - **Aether:** sole publisher of shared rules, the goals and the plan; owns the publication evidence.
 - **Genesis and Reverse:** the prepared home of the agent, and the tool that becomes one of its modules: [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 4.
 - **Lab:** the home of the agent, the islands, their judge and the workshop; a successor takes the agent's place only by the written rule, and nothing is promoted into Genesis or Reverse.
+- **Train:** the school where the networks of the agent are taught.
 - **Aether-data:** private operational data and archival store. Workflows in the other repositories may access only documented paths; no application code or GitHub Actions workflow runs there.
 
 ## 6. Publication procedure

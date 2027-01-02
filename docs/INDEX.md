@@ -8,6 +8,6 @@ Read `AGENTS.md` first. This repository is the prepared home of the evolving age
 | Where the work is written down | [NEXT.md](../NEXT.md) |
 | Why the agent lives apart from its judge, what it may change and when it moves in | [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md), section 5 |
 | The genome: format, check, rights of the agent | the code: `frame/genome.py` |
-| Four-repository synchronization | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
+| Synchronization of what the repositories share | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 
 The earlier agent that stood in this repository until 2027-01-02 is kept in private `ecooorg/Aether-data` (`archive/retired-agents/`).

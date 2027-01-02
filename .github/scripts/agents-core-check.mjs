@@ -50,6 +50,8 @@ if (!/^# AGENTS\.md — /.test(text.split('\n')[0] || '')) problems.push('first 
 if (!/Rule 0 \(binding\)/.test(text)) problems.push('Rule 0 header is missing');
 if (text.split('## AI-only development and documentation contract').length !== 2) problems.push('AI-only contract must appear exactly once');
 
+if (existsSync(join(root, 'README.md'))) problems.push('README.md: no repository has a root README; what it says belongs in the Project rules of agents/projects/');
+
 if (problems.length) {
   console.error(`${file}: ${problems.length} problem(s)`);
   for (const problem of problems) console.error(` - ${problem}`);
